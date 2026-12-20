@@ -23,6 +23,8 @@ enum Stance { STAND, CROUCH, CRAWL }
 
 @onready var _head: Node3D = $Head
 @onready var _collision: CollisionShape3D = $Collision
+@onready var _interact_ray: RayCast3D = $Head/Camera/InteractRay
+@onready var _prompt: Label = $HUD/Prompt
 
 var _capsule: CapsuleShape3D
 var _pitch: float = 0.0
@@ -36,7 +38,13 @@ func _ready() -> void:
 	_collision.shape = _capsule
 	_current_height = stand_height
 	_apply_height(_current_height)
+	_interact_ray.add_exception(self)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(_delta: float) -> void:
+	var target: Node = _interact_target()
+	_prompt.text = ("E   " + String(target.call("get_prompt"))) if target != null else ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -45,6 +53,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		rotate_y(-motion.relative.x * mouse_sensitivity)
 		_pitch = clampf(_pitch - motion.relative.y * mouse_sensitivity, deg_to_rad(-85.0), deg_to_rad(85.0))
 		_head.rotation.x = _pitch
+	elif event.is_action_pressed("interact"):
+		var target: Node = _interact_target()
+		if target != null:
+			target.call("interact", self)
 	elif event.is_action_pressed("pause"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -98,6 +110,17 @@ func _speed_for_height() -> float:
 	if Input.is_action_pressed("sprint"):
 		return sprint_speed
 	return walk_speed
+
+
+## The thing in front of the camera that can be used (a door, later a switch or
+## a note): the first node up from what the ray hits that has an interact method.
+func _interact_target() -> Node:
+	if not _interact_ray.is_colliding():
+		return null
+	var node: Node = _interact_ray.get_collider() as Node
+	while node != null and not node.has_method("interact"):
+		node = node.get_parent()
+	return node
 
 
 ## How much the body can grow upward before hitting something (up to `wanted`).
