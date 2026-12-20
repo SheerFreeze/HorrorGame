@@ -2,6 +2,9 @@
 
 A small, single-location horror game in Godot 4.7 (GDScript only). Much smaller than Hollow Crown.
 
+First-person 3D, realistic look. The player is trapped in a house in the woods and must escape an
+ethereal entity that is mostly a presence but at times takes physical form. Slow dread, some chases.
+
 ## Read first
 
 Every session reads the build doc before working, and updates it before ending:
