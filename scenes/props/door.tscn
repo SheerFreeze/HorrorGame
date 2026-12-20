@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/door.gd" id="1_door"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
+resource_local_to_scene = true
+size = Vector3(0.88, 2.19, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_door"]
+albedo_color = Color(0.36, 0.27, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_door")
+size = Vector3(0.88, 2.19, 0.045)
+
+[node name="Door" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="Hinge" type="AnimatableBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, 0)
+shape = SubResource("BoxShape3D_panel")
+
+[node name="Mesh" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, 0)
+mesh = SubResource("BoxMesh_panel")

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/house/cellar.tscn" id="1_1dbvh"]
+[ext_resource type="PackedScene" path="res://scenes/levels/house/ground_floor.tscn" id="2_1doe2"]
+[ext_resource type="PackedScene" path="res://scenes/levels/house/upper_floor.tscn" id="3_d5hi7"]
+[ext_resource type="Material" path="res://resources/materials/graybox_ground.tres" id="4_ywdl5"]
+
+[node name="House" type="Node3D" unique_id=1891020486]
+
+[node name="Cellar" parent="." unique_id=797644317 instance=ExtResource("1_1dbvh")]
+
+[node name="GroundFloor" parent="." unique_id=1205618226 instance=ExtResource("2_1doe2")]
+
+[node name="UpperFloor" parent="." unique_id=1705427088 instance=ExtResource("3_d5hi7")]
+
+[node name="OutsideGround" type="CSGBox3D" parent="." unique_id=839470575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.12, 12)
+use_collision = true
+size = Vector3(160, 0.2, 160)
+material = ExtResource("4_ywdl5")

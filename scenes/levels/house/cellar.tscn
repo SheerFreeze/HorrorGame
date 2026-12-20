@@ -1,0 +1,443 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="1_s2w5i"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="2_ccsc3"]
+[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="3_e62ks"]
+[ext_resource type="Script" path="res://scripts/props/stair.gd" id="4_6jkt3"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stair.tres" id="5_v6t7s"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_vgkim"]
+material = ExtResource("5_v6t7s")
+size = Vector3(0.9, 0.222, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rxgmk"]
+material = ExtResource("5_v6t7s")
+size = Vector3(0.9, 0.394, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_paum6"]
+material = ExtResource("5_v6t7s")
+size = Vector3(0.9, 0.566, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mn672"]
+material = ExtResource("5_v6t7s")
+size = Vector3(0.9, 0.738, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sqsrk"]
+material = ExtResource("5_v6t7s")
+size = Vector3(0.9, 0.91, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hc43q"]
+size = Vector3(0.9, 0.2, 1.8164802)
+
+[node name="Cellar" type="Node3D" unique_id=797644317]
+
+[node name="Floors" type="CSGCombiner3D" parent="." unique_id=67915827]
+use_collision = true
+
+[node name="Slab_CellarEll" type="CSGBox3D" parent="Floors" unique_id=1122542082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -2.75, 5.5)
+size = Vector3(10, 0.3, 11)
+material = ExtResource("1_s2w5i")
+
+[node name="Slab_CellarMain" type="CSGBox3D" parent="Floors" unique_id=1084131835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -2.75, 17.5)
+size = Vector3(20, 0.3, 13)
+material = ExtResource("1_s2w5i")
+
+[node name="Slab_CrawlSpace" type="CSGBox3D" parent="Floors" unique_id=121508054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -1.89, 9.5)
+size = Vector3(8, 0.3, 11)
+material = ExtResource("1_s2w5i")
+
+[node name="Slab_Tunnel" type="CSGBox3D" parent="Floors" unique_id=255092715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -1.89, 9.5)
+size = Vector3(12, 0.3, 0.8)
+material = ExtResource("1_s2w5i")
+
+[node name="Ceiling_Tunnel" type="CSGBox3D" parent="Floors" unique_id=1727547413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -0.765, 9.5)
+size = Vector3(12, 0.15, 0.8)
+material = ExtResource("1_s2w5i")
+
+[node name="Walls" type="CSGCombiner3D" parent="." unique_id=1599993860]
+use_collision = true
+
+[node name="Wall_RootCellar_Back" type="CSGBox3D" parent="Walls" unique_id=74763270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -1.45, 0)
+size = Vector3(6.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_RootCellar_Front" type="CSGBox3D" parent="Walls" unique_id=1227481102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -1.45, 8.5)
+size = Vector3(6.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_RootCellar_Left" type="CSGBox3D" parent="Walls" unique_id=534921889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.45, 4.25)
+size = Vector3(0.15, 2.3, 8.65)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_RootCellar_Right" type="CSGBox3D" parent="Walls" unique_id=776703023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.45, 4.25)
+size = Vector3(0.15, 2.3, 8.65)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_BoilerRoom_Front" type="CSGBox3D" parent="Walls" unique_id=2130922131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -1.45, 11)
+size = Vector3(6.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_BoilerRoom_Left" type="CSGBox3D" parent="Walls" unique_id=1163056508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.45, 9.75)
+size = Vector3(0.15, 2.3, 2.65)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_BoilerRoom_Right" type="CSGBox3D" parent="Walls" unique_id=46515791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.45, 9.75)
+size = Vector3(0.15, 2.3, 2.65)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CoalBin_Back" type="CSGBox3D" parent="Walls" unique_id=1656697384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1.45, 0)
+size = Vector3(4.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CoalBin_Front" type="CSGBox3D" parent="Walls" unique_id=611951372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1.45, 5.2)
+size = Vector3(4.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CoalBin_Left" type="CSGBox3D" parent="Walls" unique_id=58676685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.45, 2.6)
+size = Vector3(0.15, 2.3, 5.35)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CoalBin_Right" type="CSGBox3D" parent="Walls" unique_id=1705248495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -1.45, 2.6)
+size = Vector3(0.15, 2.3, 5.35)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CellarStair_Back" type="CSGBox3D" parent="Walls" unique_id=827053488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, -1.45, 5.2)
+size = Vector3(1.3499998, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CellarStair_Front" type="CSGBox3D" parent="Walls" unique_id=1514051048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, -1.45, 8.6)
+size = Vector3(1.3499998, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CellarStair_Left" type="CSGBox3D" parent="Walls" unique_id=52389175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.45, 6.9)
+size = Vector3(0.15, 2.3, 3.5500007)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CellarStair_Right" type="CSGBox3D" parent="Walls" unique_id=838566877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, -1.45, 6.9)
+size = Vector3(0.15, 2.3, 3.5500007)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_ColdStore_Back" type="CSGBox3D" parent="Walls" unique_id=730121550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, -1.45, 5.2)
+size = Vector3(2.9500003, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_ColdStore_Front" type="CSGBox3D" parent="Walls" unique_id=601330738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, -1.45, 8.6)
+size = Vector3(2.9500003, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_ColdStore_Right" type="CSGBox3D" parent="Walls" unique_id=1214767456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -1.45, 6.9)
+size = Vector3(0.15, 2.3, 3.5500007)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_StairFoot_Back" type="CSGBox3D" parent="Walls" unique_id=1066821444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1.45, 8.6)
+size = Vector3(4.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_StairFoot_Front" type="CSGBox3D" parent="Walls" unique_id=2113145478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1.45, 11)
+size = Vector3(4.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_StairFoot_Left" type="CSGBox3D" parent="Walls" unique_id=1198852409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.45, 9.8)
+size = Vector3(0.15, 2.3, 2.5499997)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_StairFoot_Right" type="CSGBox3D" parent="Walls" unique_id=90240741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -1.45, 9.8)
+size = Vector3(0.15, 2.3, 2.5499997)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_MainCellar_Back" type="CSGBox3D" parent="Walls" unique_id=358402894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -1.45, 11)
+size = Vector3(20.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_MainCellar_Front" type="CSGBox3D" parent="Walls" unique_id=1875070621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -1.45, 24)
+size = Vector3(20.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_MainCellar_Left" type="CSGBox3D" parent="Walls" unique_id=748374910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.45, 17.5)
+size = Vector3(0.15, 2.3, 13.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_MainCellar_Right" type="CSGBox3D" parent="Walls" unique_id=1097101935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1.45, 17.5)
+size = Vector3(0.15, 2.3, 13.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_BrickedUpRoom_Back" type="CSGBox3D" parent="Walls" unique_id=562183949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -1.45, 18)
+size = Vector3(6.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_BrickedUpRoom_Front" type="CSGBox3D" parent="Walls" unique_id=1287805272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -1.45, 24)
+size = Vector3(6.15, 2.3, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_BrickedUpRoom_Left" type="CSGBox3D" parent="Walls" unique_id=230773769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -1.45, 21)
+size = Vector3(0.15, 2.3, 6.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_BrickedUpRoom_Right" type="CSGBox3D" parent="Walls" unique_id=1823182811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1.45, 21)
+size = Vector3(0.15, 2.3, 6.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CrawlSpace_Back" type="CSGBox3D" parent="Walls" unique_id=822927783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -1.29, 4)
+size = Vector3(8.15, 0.9, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CrawlSpace_Front" type="CSGBox3D" parent="Walls" unique_id=160340799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -1.29, 15)
+size = Vector3(8.15, 0.9, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CrawlSpace_Left" type="CSGBox3D" parent="Walls" unique_id=1478763367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1.29, 9.5)
+size = Vector3(0.15, 0.9, 11.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_CrawlSpace_Right" type="CSGBox3D" parent="Walls" unique_id=2016822312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, -1.29, 9.5)
+size = Vector3(0.15, 0.9, 11.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_Tunnel_Back" type="CSGBox3D" parent="Walls" unique_id=1659395556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -1.29, 9.1)
+size = Vector3(12.15, 0.9, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_Tunnel_Front" type="CSGBox3D" parent="Walls" unique_id=635647016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -1.29, 9.9)
+size = Vector3(12.15, 0.9, 0.15)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_Tunnel_Left" type="CSGBox3D" parent="Walls" unique_id=1716047037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, -1.29, 9.5)
+size = Vector3(0.15, 0.9, 0.9499992)
+material = ExtResource("2_ccsc3")
+
+[node name="Wall_Tunnel_Right" type="CSGBox3D" parent="Walls" unique_id=908673687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -1.29, 9.5)
+size = Vector3(0.15, 0.9, 0.9499992)
+material = ExtResource("2_ccsc3")
+
+[node name="Opening_CellarStair_to_StairFoot" type="CSGBox3D" parent="Walls" unique_id=685069330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, -1.45, 8.6)
+operation = 2
+size = Vector3(1.2, 2.3, 0.45)
+
+[node name="Opening_StairFoot_to_MainCellar" type="CSGBox3D" parent="Walls" unique_id=1037146226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1.45, 11)
+operation = 2
+size = Vector3(2, 2.3, 0.45)
+
+[node name="Opening_ColdStore_to_StairFoot" type="CSGBox3D" parent="Walls" unique_id=285714336]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, -1.6, 8.6)
+operation = 2
+size = Vector3(0.8, 2, 0.45)
+
+[node name="Opening_CoalBin_to_ColdStore" type="CSGBox3D" parent="Walls" unique_id=636338993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, -1.6, 5.2)
+operation = 2
+size = Vector3(0.8, 2, 0.45)
+
+[node name="Opening_RootCellar_to_CoalBin" type="CSGBox3D" parent="Walls" unique_id=360705977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.6, 2.6)
+operation = 2
+size = Vector3(0.45, 2, 0.8)
+
+[node name="Opening_RootCellar_to_BoilerRoom" type="CSGBox3D" parent="Walls" unique_id=2120349467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -1.6, 8.5)
+operation = 2
+size = Vector3(0.8, 2, 0.45)
+
+[node name="Opening_BoilerRoom_to_StairFoot" type="CSGBox3D" parent="Walls" unique_id=1288974967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -1.6, 9.8)
+operation = 2
+size = Vector3(0.45, 2, 0.8)
+
+[node name="Opening_MainCellar_to_CrawlSpace" type="CSGBox3D" parent="Walls" unique_id=1792382495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1.29, 13.5)
+operation = 2
+size = Vector3(0.45, 0.9, 0.8)
+
+[node name="Opening_CrawlSpace_to_Tunnel" type="CSGBox3D" parent="Walls" unique_id=1327076289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, -1.29, 9.5)
+operation = 2
+size = Vector3(0.45, 0.9, 0.8)
+
+[node name="RoomLabels" type="Node3D" parent="." unique_id=1860240377]
+
+[node name="Label_RootCellar" type="Label3D" parent="RoomLabels" unique_id=51499053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.7, 4.25)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Root cellar"
+font_size = 48
+
+[node name="Label_BoilerRoom" type="Label3D" parent="RoomLabels" unique_id=649534722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.7, 9.75)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Boiler room"
+font_size = 48
+
+[node name="Label_CoalBin" type="Label3D" parent="RoomLabels" unique_id=1199230894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.7, 2.6)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Coal bin"
+font_size = 48
+
+[node name="Label_CellarStair" type="Label3D" parent="RoomLabels" unique_id=1997364453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, -0.7, 6.9)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Cellar stair"
+font_size = 48
+
+[node name="Label_ColdStore" type="Label3D" parent="RoomLabels" unique_id=281241182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, -0.7, 6.9)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Cold store"
+font_size = 48
+
+[node name="Label_StairFoot" type="Label3D" parent="RoomLabels" unique_id=145714316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.7, 9.8)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Stair foot"
+font_size = 48
+
+[node name="Label_MainCellar" type="Label3D" parent="RoomLabels" unique_id=1805493589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.7, 17.5)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Main cellar"
+font_size = 48
+
+[node name="Label_BrickedUpRoom" type="Label3D" parent="RoomLabels" unique_id=379144578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -0.7, 21)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Bricked-up room"
+font_size = 48
+
+[node name="Label_CrawlSpace" type="Label3D" parent="RoomLabels" unique_id=516974258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -1.14, 9.5)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Crawl space"
+font_size = 48
+
+[node name="Label_Tunnel" type="Label3D" parent="RoomLabels" unique_id=1333764342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -1.14, 9.5)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Tunnel"
+font_size = 48
+
+[node name="Doors" type="Node3D" parent="." unique_id=1324491826]
+
+[node name="Door_ColdStore_to_StairFoot" parent="Doors" unique_id=1217104502 instance=ExtResource("3_e62ks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, -2.6, 8.6)
+width = 0.8
+height = 2.0
+
+[node name="Door_CoalBin_to_ColdStore" parent="Doors" unique_id=258013016 instance=ExtResource("3_e62ks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, -2.6, 5.2)
+width = 0.8
+height = 2.0
+
+[node name="Door_RootCellar_to_CoalBin" parent="Doors" unique_id=923511393 instance=ExtResource("3_e62ks")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, -2.6, 2.2)
+width = 0.8
+height = 2.0
+
+[node name="Door_RootCellar_to_BoilerRoom" parent="Doors" unique_id=550859764 instance=ExtResource("3_e62ks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, -2.6, 8.5)
+width = 0.8
+height = 2.0
+
+[node name="Door_BoilerRoom_to_StairFoot" parent="Doors" unique_id=1780409649 instance=ExtResource("3_e62ks")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, -2.6, 9.4)
+width = 0.8
+height = 2.0
+
+[node name="Stairs" type="Node3D" parent="." unique_id=1859410114]
+
+[node name="Stair_UpIntoCrawlSpace" type="Node3D" parent="Stairs" unique_id=1044844800]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 18.4, -2.6, 13.05)
+script = ExtResource("4_6jkt3")
+width = 0.8999999999999986
+run_length = 1.6000000000000014
+rise = 0.8600000000000001
+steps = 5
+
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_UpIntoCrawlSpace" unique_id=148867050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.061, -0.16)
+mesh = SubResource("BoxMesh_vgkim")
+
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_UpIntoCrawlSpace" unique_id=1618570378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.147, -0.48)
+mesh = SubResource("BoxMesh_rxgmk")
+
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_UpIntoCrawlSpace" unique_id=301886479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.233, -0.8)
+mesh = SubResource("BoxMesh_paum6")
+
+[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_UpIntoCrawlSpace" unique_id=1345909480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.319, -1.12)
+mesh = SubResource("BoxMesh_mn672")
+
+[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_UpIntoCrawlSpace" unique_id=465626576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.405, -1.44)
+mesh = SubResource("BoxMesh_sqsrk")
+
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_UpIntoCrawlSpace" unique_id=1651594217]
+
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_UpIntoCrawlSpace/Ramp" unique_id=192079222]
+transform = Transform3D(1, 0, 0, 0, 0.8808244, -0.47344312, 0, 0.47344312, 0.8808244, 0.45, 0.34191757, -0.84734434)
+shape = SubResource("BoxShape3D_hc43q")

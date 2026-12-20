@@ -29,6 +29,18 @@ milestones, decision log, open questions and session log.
 - Exported builds go to `builds/` here (git-ignored).
 - Before any file write, check the working directory is `C:\horror-game` (or a worktree of it).
 
+## How the house is built
+
+- The house is normal, editable scenes: `scenes/levels/house/house.tscn` instances `cellar.tscn`,
+  `ground_floor.tscn` and `upper_floor.tscn`. In each: `Floors` and `Walls` (CSGCombiner3D, one named
+  CSGBox3D per wall, slab and opening), `Doors` (instances of `scenes/props/door.tscn`), `Stairs`
+  (`Stair` nodes from `scripts/props/stair.gd`, with a "Rebuild steps" button) and `RoomLabels`.
+- Edit those scenes in the editor. They are the source of truth.
+- `scripts/tools/build_house_scenes.gd` made them once from the plan in the build doc. Running it again
+  with `-- --force` OVERWRITES all four floor scenes and loses hand edits: only do that on purpose.
+- `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb` as a reference for
+  modelling the real house in Blender.
+
 ## Quick standards
 
 - GDScript with static typing everywhere. snake_case files, PascalCase nodes and classes.

@@ -2,32 +2,43 @@
 class_name Door
 extends Node3D
 ## A hinged door the player can open and close with the interact key.
-## The hinge sits at this node's origin; the closed panel runs along local +X,
-## from the hinge to the latch side. It always swings away from the player.
+## Scene: scenes/props/door.tscn. The hinge sits at this node's origin; the
+## closed panel runs along local +X, from the hinge to the latch side. It always
+## swings away from the player. Width, height and thickness resize the panel in
+## the editor too.
 
-@export var width: float = 0.9
-@export var height: float = 2.1
-@export var thickness: float = 0.045
+@export var width: float = 0.9:
+	set(value):
+		width = value
+		_apply_size()
+@export var height: float = 2.2:
+	set(value):
+		height = value
+		_apply_size()
+@export var thickness: float = 0.045:
+	set(value):
+		thickness = value
+		_apply_size()
 @export var open_angle: float = 100.0
 ## Degrees per second.
 @export var swing_speed: float = 150.0
 @export var locked: bool = false
 @export var locked_message: String = "Locked"
-@export var color: Color = Color(0.36, 0.27, 0.2)
 
 var is_open: bool = false
 
-var _hinge: AnimatableBody3D
 var _angle: float = 0.0
 var _target_angle: float = 0.0
 
+@onready var _hinge: AnimatableBody3D = $Hinge
+
 
 func _ready() -> void:
-	_build()
+	_apply_size()
 
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint() or _hinge == null:
+	if Engine.is_editor_hint():
 		return
 	_angle = move_toward(_angle, _target_angle, swing_speed * delta)
 	_hinge.rotation.y = deg_to_rad(_angle)
@@ -54,31 +65,14 @@ func interact(user: Node3D) -> void:
 		is_open = true
 
 
-func _build() -> void:
-	for child: Node in get_children():
-		remove_child(child)
-		child.queue_free()
-	_hinge = AnimatableBody3D.new()
-	_hinge.name = "Hinge"
-	add_child(_hinge)
-
+func _apply_size() -> void:
+	var collision: CollisionShape3D = get_node_or_null("Hinge/Collision")
+	var mesh_instance: MeshInstance3D = get_node_or_null("Hinge/Mesh")
+	if collision == null or mesh_instance == null:
+		return
 	var panel_size := Vector3(maxf(width - 0.02, 0.05), maxf(height - 0.01, 0.05), thickness)
-	var panel_centre := Vector3(width * 0.5, height * 0.5, 0.0)
-
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = panel_size
-	collision.shape = shape
-	collision.position = panel_centre
-	_hinge.add_child(collision)
-
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.position = panel_centre
-	var mesh := BoxMesh.new()
-	mesh.size = panel_size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.8
-	mesh.material = material
-	mesh_instance.mesh = mesh
-	_hinge.add_child(mesh_instance)
+	var centre := Vector3(width * 0.5, height * 0.5, 0.0)
+	(collision.shape as BoxShape3D).size = panel_size
+	collision.position = centre
+	(mesh_instance.mesh as BoxMesh).size = panel_size
+	mesh_instance.position = centre
