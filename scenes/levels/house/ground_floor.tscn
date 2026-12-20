@@ -1,1233 +1,1463 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="1_nurip"]
-[ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="2_x4do5"]
-[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="3_4nke1"]
-[ext_resource type="Script" path="res://scripts/props/stair.gd" id="4_yu5lt"]
-[ext_resource type="Material" path="res://resources/materials/graybox_stair.tres" id="5_t8arb"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_q2dc8"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.23333333, 0.25555557)
-
-[sub_resource type="BoxMesh" id="BoxMesh_suox5"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.41666666, 0.25555557)
+[ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="1_x4do5"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="2_4nke1"]
+[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="3_yu5lt"]
+[ext_resource type="Script" path="res://scripts/props/stair.gd" id="4_t8arb"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stair.tres" id="5_q2dc8"]
+[ext_resource type="Script" path="res://scripts/props/spiral_stair.gd" id="6_suox5"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_8dhl2"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.6, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.21818182, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0bwfd"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.78333336, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.38636363, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ob55d"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.96666664, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.55454546, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lmek3"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.15, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.7227273, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gwp5g"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.3333334, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.8909091, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ljudt"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.5166667, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 1.0590909, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_1u0kr"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.7, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 1.2272727, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gb4lf"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.8833333, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 1.3954545, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_02vhv"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.0666666, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 1.5636364, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_s53x0"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.25, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 1.7318182, 0.26363635)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ma321"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.4333334, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 1.9, 0.26363635)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ettw4"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.6166666, 0.25555557)
+[sub_resource type="BoxShape3D" id="BoxShape3D_ettw4"]
+size = Vector3(1.4, 0.2, 3.43984)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0cxfe"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.8, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ujgtb"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.9833333, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_d8bxe"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 3.1666667, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_66w1u"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 3.35, 0.25555557)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_7jpws"]
-size = Vector3(1.2, 0.2, 5.661272)
+[sub_resource type="BoxMesh" id="BoxMesh_7jpws"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_s8etx"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.23333333, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_sja5s"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.41666666, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ygv2k"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.6, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_iv13h"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.78333336, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ebm5e"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.96666664, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.4, 0.05, 0.29)
 
-[sub_resource type="BoxMesh" id="BoxMesh_hf0hc"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 1.15, 0.24)
+[sub_resource type="BoxShape3D" id="BoxShape3D_hf0hc"]
+size = Vector3(1.4, 0.2, 3.43984)
 
 [sub_resource type="BoxMesh" id="BoxMesh_kuikc"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 1.3333334, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.23, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2cjam"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 1.5166667, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.41, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_26r3o"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 1.7, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.59, 0.34666666)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4hd02"]
-size = Vector3(1.1, 0.2, 2.718106)
+[sub_resource type="BoxMesh" id="BoxMesh_4hd02"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.77, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_j1e2t"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.95, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wrln5"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 1.13, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tc7t6"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 1.31, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_shc3v"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 1.49, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ivpnt"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 1.67, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nru5q"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 1.85, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_o7xc3"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 2.03, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fwfl7"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 2.21, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rk8x0"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.1, 0.05, 0.24)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 2.39, 0.34666666)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5wd32"]
-size = Vector3(1.1, 0.2, 2.718106)
+[sub_resource type="BoxMesh" id="BoxMesh_5wd32"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 2.57, 0.34666666)
 
 [sub_resource type="BoxMesh" id="BoxMesh_8gkdc"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.23571429, 0.24285714)
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 2.75, 0.34666666)
 
-[sub_resource type="BoxMesh" id="BoxMesh_dixsj"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.42142856, 0.24285714)
+[sub_resource type="BoxShape3D" id="BoxShape3D_dixsj"]
+size = Vector3(1.2, 0.2, 5.859181)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wmu68"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.60714287, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hgmbr"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.79285717, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8ud6w"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 0.9785714, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7kjqm"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.1642857, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vwpjn"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.35, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cu5sm"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.5357143, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_41w4w"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.7214285, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6ij0x"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 1.9071429, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_adywl"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.0928571, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_nd0q6"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.2785714, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_e3owx"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.4642856, 0.24285714)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2h65e"]
-material = ExtResource("5_t8arb")
-size = Vector3(1.2, 2.65, 0.24285714)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_3rjgs"]
-size = Vector3(1.2, 0.2, 4.280187)
-
-[sub_resource type="BoxMesh" id="BoxMesh_5205m"]
-material = ExtResource("5_t8arb")
+material = ExtResource("5_q2dc8")
 size = Vector3(0.9, 0.23, 0.28)
 
-[sub_resource type="BoxMesh" id="BoxMesh_jrvds"]
-material = ExtResource("5_t8arb")
+[sub_resource type="BoxMesh" id="BoxMesh_hgmbr"]
+material = ExtResource("5_q2dc8")
 size = Vector3(0.9, 0.41, 0.28)
 
-[sub_resource type="BoxMesh" id="BoxMesh_17kx1"]
-material = ExtResource("5_t8arb")
+[sub_resource type="BoxMesh" id="BoxMesh_8ud6w"]
+material = ExtResource("5_q2dc8")
 size = Vector3(0.9, 0.59, 0.28)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_fe4eu"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_7kjqm"]
 size = Vector3(0.9, 0.2, 0.998599)
 
-[node name="GroundFloor" type="Node3D" unique_id=1205618226]
+[sub_resource type="CylinderMesh" id="CylinderMesh_vwpjn"]
+material = ExtResource("5_q2dc8")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 4.7
 
-[node name="Floors" type="CSGCombiner3D" parent="." unique_id=1463009734]
+[sub_resource type="BoxShape3D" id="BoxShape3D_cu5sm"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_41w4w"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ij0x"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_adywl"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nd0q6"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e3owx"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2h65e"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3rjgs"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5205m"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jrvds"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_17kx1"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fe4eu"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pci1k"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1pjv5"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hk060"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f1b2v"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ibjej"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3wdv2"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ih61w"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3sd8a"]
+size = Vector3(1.2, 0.12, 0.53014374)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bqvm4"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xl2m6"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_egjau"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6vwy0"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_65pnx"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aolvb"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dcxhv"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_84vl3"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wgkfn"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gopw0"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8a6sq"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iq4nu"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ifq2u"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iswu7"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qytvx"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rwt0f"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1mnt8"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hkiyi"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8pb8e"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e886d"]
+material = ExtResource("5_q2dc8")
+size = Vector3(1.2, 0.06, 0.44532076)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g3ys6"]
+height = 4.7
+radius = 0.15
+
+[node name="GroundFloor" type="Node3D" unique_id=424808980]
+
+[node name="Floors" type="CSGCombiner3D" parent="." unique_id=1690461573]
 use_collision = true
 
-[node name="Slab_Ell" type="CSGBox3D" parent="Floors" unique_id=784872056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.15, 5.5)
-size = Vector3(10, 0.3, 11)
-material = ExtResource("1_nurip")
+[node name="Slab_Ell" type="CSGBox3D" parent="Floors" unique_id=49570837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -0.15, 6)
+size = Vector3(12, 0.3, 12)
+material = ExtResource("1_x4do5")
 
-[node name="Slab_Main" type="CSGBox3D" parent="Floors" unique_id=1822772478]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.15, 17.5)
-size = Vector3(20, 0.3, 13)
-material = ExtResource("1_nurip")
+[node name="Slab_Main" type="CSGBox3D" parent="Floors" unique_id=1851782930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -0.15, 21)
+size = Vector3(26, 0.3, 18)
+material = ExtResource("1_x4do5")
 
-[node name="Slab_Wing" type="CSGBox3D" parent="Floors" unique_id=1022165940]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -0.69, 9.5)
-size = Vector3(8, 0.3, 11)
-material = ExtResource("1_nurip")
+[node name="Slab_Wing" type="CSGBox3D" parent="Floors" unique_id=660940410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.69, 16)
+size = Vector3(10, 0.3, 8)
+material = ExtResource("1_x4do5")
 
-[node name="Slab_Porch" type="CSGBox3D" parent="Floors" unique_id=143500646]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.15, 25.5)
-size = Vector3(10, 0.3, 3)
-material = ExtResource("1_nurip")
+[node name="Slab_Sunroom" type="CSGBox3D" parent="Floors" unique_id=229661187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.15, 25)
+size = Vector3(8, 0.3, 8)
+material = ExtResource("1_x4do5")
 
-[node name="Slab_BackStairHalfLanding" type="CSGBox3D" parent="Floors" unique_id=851783385]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.55, 7.12)
-size = Vector3(2.4, 0.2, 1.04)
-material = ExtResource("1_nurip")
+[node name="Slab_Porch" type="CSGBox3D" parent="Floors" unique_id=1505437966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -0.15, 31.5)
+size = Vector3(12, 0.3, 3)
+material = ExtResource("1_x4do5")
 
-[node name="Hole_CellarStair" type="CSGBox3D" parent="Floors" unique_id=1834556006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, -0.2, 6.9)
+[node name="Slab_EntryStairLanding" type="CSGBox3D" parent="Floors" unique_id=1171336768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.2, 1.75, 21.7)
+size = Vector3(2.4, 0.2, 3.4)
+material = ExtResource("1_x4do5")
+
+[node name="Ceiling_Sunroom" type="CSGBox3D" parent="Floors" unique_id=1465183938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.075, 25)
+size = Vector3(8, 0.15, 8)
+material = ExtResource("1_x4do5")
+
+[node name="Hole_CellarStair" type="CSGBox3D" parent="Floors" unique_id=1692300085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, -0.2, 8.4)
 operation = 2
-size = Vector3(1.2, 0.6, 3.4)
-material = ExtResource("1_nurip")
+size = Vector3(1.2, 0.6, 5.2)
+material = ExtResource("1_x4do5")
 
-[node name="Walls" type="CSGCombiner3D" parent="." unique_id=1385101332]
+[node name="Hole_ServantStair" type="CSGBox3D" parent="Floors" unique_id=646417098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, -0.2, 2)
+operation = 2
+size = Vector3(2.8, 0.6, 2.8)
+material = ExtResource("1_x4do5")
+
+[node name="Walls" type="CSGCombiner3D" parent="." unique_id=595382261]
 use_collision = true
 
-[node name="Wall_Mudroom_Back" type="CSGBox3D" parent="Walls" unique_id=1001187745]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.5, 0)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Mudroom_Front" type="CSGBox3D" parent="Walls" unique_id=1400498188]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.5, 3)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Mudroom_Left" type="CSGBox3D" parent="Walls" unique_id=13709715]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.5)
-size = Vector3(0.15, 3, 3.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Mudroom_Right" type="CSGBox3D" parent="Walls" unique_id=192297223]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 1.5)
-size = Vector3(0.15, 3, 3.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Kitchen_Back" type="CSGBox3D" parent="Walls" unique_id=1629948478]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.5, 3)
-size = Vector3(6.15, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Kitchen_Front" type="CSGBox3D" parent="Walls" unique_id=806989605]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.5, 8.5)
-size = Vector3(6.15, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Kitchen_Left" type="CSGBox3D" parent="Walls" unique_id=546906644]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 5.75)
-size = Vector3(0.15, 3, 5.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Kitchen_Right" type="CSGBox3D" parent="Walls" unique_id=1678503749]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 5.75)
-size = Vector3(0.15, 3, 5.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_KitchenPassage_Back" type="CSGBox3D" parent="Walls" unique_id=116693495]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 3)
-size = Vector3(2.5499997, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_KitchenPassage_Front" type="CSGBox3D" parent="Walls" unique_id=989185355]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 4.4)
-size = Vector3(2.5499997, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_KitchenPassage_Left" type="CSGBox3D" parent="Walls" unique_id=2015361688]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 3.7)
-size = Vector3(0.15, 3, 1.5500001)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_KitchenPassage_Right" type="CSGBox3D" parent="Walls" unique_id=609120438]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 3.7)
-size = Vector3(0.15, 3, 1.5500001)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CellarStair_Back" type="CSGBox3D" parent="Walls" unique_id=1200330721]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.5, 4.4)
-size = Vector3(1.3499998, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CellarStair_Front" type="CSGBox3D" parent="Walls" unique_id=181116337]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.5, 6.6)
-size = Vector3(1.3499998, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CellarStair_Left" type="CSGBox3D" parent="Walls" unique_id=800762091]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 5.5)
-size = Vector3(0.15, 3, 2.35)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CellarStair_Right" type="CSGBox3D" parent="Walls" unique_id=1277181313]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 5.5)
-size = Vector3(0.15, 3, 2.35)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_PantryCloset_Back" type="CSGBox3D" parent="Walls" unique_id=1319578863]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7999997, 1.5, 4.4)
-size = Vector3(1.3499998, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_PantryCloset_Front" type="CSGBox3D" parent="Walls" unique_id=2109986539]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7999997, 1.5, 6.6)
-size = Vector3(1.3499998, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_PantryCloset_Right" type="CSGBox3D" parent="Walls" unique_id=328595938]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 5.5)
-size = Vector3(0.15, 3, 2.35)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackStair_Back" type="CSGBox3D" parent="Walls" unique_id=1345465207]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 6.6)
-size = Vector3(2.5499997, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackStair_Front" type="CSGBox3D" parent="Walls" unique_id=1994348573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 11)
-size = Vector3(2.5499997, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackStair_Left" type="CSGBox3D" parent="Walls" unique_id=2080970472]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 8.8)
-size = Vector3(0.15, 3, 4.55)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackStair_Right" type="CSGBox3D" parent="Walls" unique_id=821082767]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 8.8)
-size = Vector3(0.15, 3, 4.55)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_HalfBath_Back" type="CSGBox3D" parent="Walls" unique_id=1624821041]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.5, 8.5)
-size = Vector3(2.75, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_HalfBath_Front" type="CSGBox3D" parent="Walls" unique_id=832916278]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.5, 11)
-size = Vector3(2.75, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_HalfBath_Left" type="CSGBox3D" parent="Walls" unique_id=663831448]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 9.75)
-size = Vector3(0.15, 3, 2.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_HalfBath_Right" type="CSGBox3D" parent="Walls" unique_id=2062163835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.5, 9.75)
-size = Vector3(0.15, 3, 2.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_ButlersPantry_Back" type="CSGBox3D" parent="Walls" unique_id=1744280450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.5, 8.5)
-size = Vector3(3.5500002, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_ButlersPantry_Front" type="CSGBox3D" parent="Walls" unique_id=164927303]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.5, 11)
-size = Vector3(3.5500002, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_ButlersPantry_Right" type="CSGBox3D" parent="Walls" unique_id=1736981208]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 9.75)
-size = Vector3(0.15, 3, 2.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackHall_Back" type="CSGBox3D" parent="Walls" unique_id=2096349592]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.5, 0)
-size = Vector3(1.7500004, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackHall_Front" type="CSGBox3D" parent="Walls" unique_id=1979446921]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.5, 11)
-size = Vector3(1.7500004, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackHall_Left" type="CSGBox3D" parent="Walls" unique_id=506448759]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 5.5)
-size = Vector3(0.15, 3, 11.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackHall_Right" type="CSGBox3D" parent="Walls" unique_id=492808572]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 5.5)
-size = Vector3(0.15, 3, 11.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_DiningRoom_Back" type="CSGBox3D" parent="Walls" unique_id=1617122637]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.5, 11)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_DiningRoom_Front" type="CSGBox3D" parent="Walls" unique_id=951172240]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.5, 17.5)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_DiningRoom_Left" type="CSGBox3D" parent="Walls" unique_id=307067000]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 14.25)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_DiningRoom_Right" type="CSGBox3D" parent="Walls" unique_id=620080606]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 14.25)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Parlor_Front" type="CSGBox3D" parent="Walls" unique_id=400342647]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.5, 24)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Parlor_Left" type="CSGBox3D" parent="Walls" unique_id=2032614157]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 20.75)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Parlor_Right" type="CSGBox3D" parent="Walls" unique_id=1439009074]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 20.75)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CenterHall_Back" type="CSGBox3D" parent="Walls" unique_id=349094035]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 11)
-size = Vector3(3.3500009, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CenterHall_Front" type="CSGBox3D" parent="Walls" unique_id=1735596575]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 24)
-size = Vector3(3.3500009, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CenterHall_Left" type="CSGBox3D" parent="Walls" unique_id=1614090287]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.5, 17.5)
-size = Vector3(0.15, 3, 13.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_CenterHall_Right" type="CSGBox3D" parent="Walls" unique_id=164898327]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.5, 17.5)
-size = Vector3(0.15, 3, 13.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_SittingRoom_Back" type="CSGBox3D" parent="Walls" unique_id=947897637]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.5, 11)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_SittingRoom_Front" type="CSGBox3D" parent="Walls" unique_id=938597043]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.5, 17.5)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_SittingRoom_Left" type="CSGBox3D" parent="Walls" unique_id=398058222]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.5, 14.25)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_SittingRoom_Right" type="CSGBox3D" parent="Walls" unique_id=2025515979]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, 14.25)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Library_Front" type="CSGBox3D" parent="Walls" unique_id=467663613]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.5, 24)
-size = Vector3(8.549999, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Library_Left" type="CSGBox3D" parent="Walls" unique_id=1115764086]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.5, 20.75)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_Library_Right" type="CSGBox3D" parent="Walls" unique_id=1012832184]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, 20.75)
-size = Vector3(0.15, 3, 6.65)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_WingHall_Back" type="CSGBox3D" parent="Walls" unique_id=1525340168]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 0.96, 4)
-size = Vector3(1.7500004, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_WingHall_Front" type="CSGBox3D" parent="Walls" unique_id=444647643]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 0.96, 15)
-size = Vector3(1.7500004, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_WingHall_Left" type="CSGBox3D" parent="Walls" unique_id=316974650]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.96, 9.5)
-size = Vector3(0.15, 3, 11.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_WingHall_Right" type="CSGBox3D" parent="Walls" unique_id=512996703]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0.96, 9.5)
-size = Vector3(0.15, 3, 11.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_OwnersRoom_Back" type="CSGBox3D" parent="Walls" unique_id=1674631334]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 0.96, 4)
-size = Vector3(6.5499997, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_OwnersRoom_Front" type="CSGBox3D" parent="Walls" unique_id=1984193085]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 0.96, 10)
-size = Vector3(6.5499997, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_OwnersRoom_Left" type="CSGBox3D" parent="Walls" unique_id=1134751458]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0.96, 7)
-size = Vector3(0.15, 3, 6.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_OwnersRoom_Right" type="CSGBox3D" parent="Walls" unique_id=1502284332]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.96, 7)
-size = Vector3(0.15, 3, 6.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_OwnersStorage_Front" type="CSGBox3D" parent="Walls" unique_id=1431661581]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 0.96, 15)
-size = Vector3(6.5499997, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_OwnersStorage_Left" type="CSGBox3D" parent="Walls" unique_id=230890888]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0.96, 12.5)
-size = Vector3(0.15, 3, 5.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_OwnersStorage_Right" type="CSGBox3D" parent="Walls" unique_id=943085906]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.96, 12.5)
-size = Vector3(0.15, 3, 5.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackStair_BetweenFlights" type="CSGBox3D" parent="Walls" unique_id=1961699674]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.15, 8.72)
-size = Vector3(0.15, 4.3, 2.3100004)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_BackStair_UnderLanding" type="CSGBox3D" parent="Walls" unique_id=2015949903]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.725, 7.12)
-size = Vector3(0.15, 1.45, 1.1899999)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_UnderStairCupboard_Front" type="CSGBox3D" parent="Walls" unique_id=151662739]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.15, 8.6)
-size = Vector3(1.3499998, 2.3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Wall_UnderStairCupboard_Back" type="CSGBox3D" parent="Walls" unique_id=1167144777]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.5, 9.8)
-size = Vector3(1.3499998, 3, 0.15)
-material = ExtResource("2_x4do5")
-
-[node name="Opening_Outside_to_BackHall" type="CSGBox3D" parent="Walls" unique_id=1088206734]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.1, 0)
+[node name="Wall_Mudroom_Back" type="CSGBox3D" parent="Walls" unique_id=1306665051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.7, 0)
+size = Vector3(6.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Mudroom_Front" type="CSGBox3D" parent="Walls" unique_id=1300350461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.7, 4)
+size = Vector3(6.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Mudroom_Left" type="CSGBox3D" parent="Walls" unique_id=857082408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.7, 2)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Mudroom_Right" type="CSGBox3D" parent="Walls" unique_id=1280476348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.7, 2)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Laundry_Back" type="CSGBox3D" parent="Walls" unique_id=2132396994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1.7, 0)
+size = Vector3(3.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Laundry_Front" type="CSGBox3D" parent="Walls" unique_id=57565244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1.7, 4)
+size = Vector3(3.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Laundry_Right" type="CSGBox3D" parent="Walls" unique_id=1511577497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 1.7, 2)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_ServantStair_Back" type="CSGBox3D" parent="Walls" unique_id=614718677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 1.7, 0)
+size = Vector3(3.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_ServantStair_Front" type="CSGBox3D" parent="Walls" unique_id=293037406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 1.7, 4)
+size = Vector3(3.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_ServantStair_Right" type="CSGBox3D" parent="Walls" unique_id=1569723110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 1.7, 2)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Kitchen_Back" type="CSGBox3D" parent="Walls" unique_id=2037032306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.7, 4)
+size = Vector3(12.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Kitchen_Front" type="CSGBox3D" parent="Walls" unique_id=962654072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.7, 12)
+size = Vector3(12.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Kitchen_Left" type="CSGBox3D" parent="Walls" unique_id=800713564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.7, 8)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Kitchen_Right" type="CSGBox3D" parent="Walls" unique_id=573562390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 1.7, 8)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CellarStair_Back" type="CSGBox3D" parent="Walls" unique_id=1535225334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, 1.7, 5)
+size = Vector3(1.3500007, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CellarStair_Front" type="CSGBox3D" parent="Walls" unique_id=1546466354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, 1.7, 11)
+size = Vector3(1.3500007, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CellarStair_Left" type="CSGBox3D" parent="Walls" unique_id=222880578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.7, 8)
+size = Vector3(0.15, 3.4, 6.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CellarStair_Right" type="CSGBox3D" parent="Walls" unique_id=1449610425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 1.7, 8)
+size = Vector3(0.15, 3.4, 6.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Library_Back" type="CSGBox3D" parent="Walls" unique_id=1122459650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.7, 12)
+size = Vector3(9.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Library_Front" type="CSGBox3D" parent="Walls" unique_id=1847704965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.7, 19)
+size = Vector3(9.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Library_Left" type="CSGBox3D" parent="Walls" unique_id=1736959394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.7, 15.5)
+size = Vector3(0.15, 3.4, 7.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Library_Right" type="CSGBox3D" parent="Walls" unique_id=1429413190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.7, 15.5)
+size = Vector3(0.15, 3.4, 7.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_LivingRoom_Front" type="CSGBox3D" parent="Walls" unique_id=1964411048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.7, 30)
+size = Vector3(9.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_LivingRoom_Left" type="CSGBox3D" parent="Walls" unique_id=38258894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.7, 24.5)
+size = Vector3(0.15, 3.4, 11.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_LivingRoom_Right" type="CSGBox3D" parent="Walls" unique_id=102682307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.7, 24.5)
+size = Vector3(0.15, 3.4, 11.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Den_Back" type="CSGBox3D" parent="Walls" unique_id=2115203114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.75, 1.7, 12)
+size = Vector3(3.65, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Den_Front" type="CSGBox3D" parent="Walls" unique_id=1914469240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.75, 1.7, 20)
+size = Vector3(3.65, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Den_Left" type="CSGBox3D" parent="Walls" unique_id=327437235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.7, 16)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Den_Right" type="CSGBox3D" parent="Walls" unique_id=1948109303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1.7, 16)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_RearHall_Back" type="CSGBox3D" parent="Walls" unique_id=667000072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.7, 12)
+size = Vector3(3.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_RearHall_Front" type="CSGBox3D" parent="Walls" unique_id=1896231828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.7, 20)
+size = Vector3(3.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_RearHall_Right" type="CSGBox3D" parent="Walls" unique_id=1380614534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 1.7, 16)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CoatCloset_Back" type="CSGBox3D" parent="Walls" unique_id=257040766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 1.7, 12)
+size = Vector3(3.65, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CoatCloset_Front" type="CSGBox3D" parent="Walls" unique_id=1797488893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 1.7, 16)
+size = Vector3(3.65, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CoatCloset_Left" type="CSGBox3D" parent="Walls" unique_id=1574231943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 1.7, 14)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_CoatCloset_Right" type="CSGBox3D" parent="Walls" unique_id=1224952197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 1.7, 14)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_PowderRoom_Front" type="CSGBox3D" parent="Walls" unique_id=1475286490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 1.7, 20)
+size = Vector3(3.65, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_PowderRoom_Left" type="CSGBox3D" parent="Walls" unique_id=412755182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 1.7, 18)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_PowderRoom_Right" type="CSGBox3D" parent="Walls" unique_id=416707681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 1.7, 18)
+size = Vector3(0.15, 3.4, 4.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_ButlersPantry_Back" type="CSGBox3D" parent="Walls" unique_id=1799239463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 1.7, 12)
+size = Vector3(7.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_ButlersPantry_Front" type="CSGBox3D" parent="Walls" unique_id=1688938666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 1.7, 20)
+size = Vector3(7.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_ButlersPantry_Left" type="CSGBox3D" parent="Walls" unique_id=691687926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 1.7, 16)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_ButlersPantry_Right" type="CSGBox3D" parent="Walls" unique_id=1145119829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 1.7, 16)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_EntryHall_Back" type="CSGBox3D" parent="Walls" unique_id=628612284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1.7, 20)
+size = Vector3(8.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_EntryHall_Front" type="CSGBox3D" parent="Walls" unique_id=847469436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1.7, 30)
+size = Vector3(8.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_EntryHall_Left" type="CSGBox3D" parent="Walls" unique_id=593119057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.7, 25)
+size = Vector3(0.15, 3.4, 10.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_EntryHall_Right" type="CSGBox3D" parent="Walls" unique_id=726512138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.7, 25)
+size = Vector3(0.15, 3.4, 10.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_DiningRoom_Back" type="CSGBox3D" parent="Walls" unique_id=6197547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1.7, 20)
+size = Vector3(9.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_DiningRoom_Front" type="CSGBox3D" parent="Walls" unique_id=1295033773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1.7, 30)
+size = Vector3(9.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_DiningRoom_Right" type="CSGBox3D" parent="Walls" unique_id=775656092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 1.7, 25)
+size = Vector3(0.15, 3.4, 10.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_WingHall_Back" type="CSGBox3D" parent="Walls" unique_id=712507030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.16, 12)
+size = Vector3(2.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_WingHall_Front" type="CSGBox3D" parent="Walls" unique_id=1656514953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.16, 20)
+size = Vector3(2.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_WingHall_Left" type="CSGBox3D" parent="Walls" unique_id=993070452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.16, 16)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_WingHall_Right" type="CSGBox3D" parent="Walls" unique_id=1149724108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.16, 16)
+size = Vector3(0.15, 3.4, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_OwnersRoom_Back" type="CSGBox3D" parent="Walls" unique_id=2109631850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.16, 12)
+size = Vector3(8.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_OwnersRoom_Front" type="CSGBox3D" parent="Walls" unique_id=2107417956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.16, 17)
+size = Vector3(8.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_OwnersRoom_Left" type="CSGBox3D" parent="Walls" unique_id=234903892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, 14.5)
+size = Vector3(0.15, 3.4, 5.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_OwnersRoom_Right" type="CSGBox3D" parent="Walls" unique_id=1533264452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.16, 14.5)
+size = Vector3(0.15, 3.4, 5.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_OwnersStorage_Front" type="CSGBox3D" parent="Walls" unique_id=1165442387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.16, 20)
+size = Vector3(8.15, 3.4, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_OwnersStorage_Left" type="CSGBox3D" parent="Walls" unique_id=1317195940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, 18.5)
+size = Vector3(0.15, 3.4, 3.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_OwnersStorage_Right" type="CSGBox3D" parent="Walls" unique_id=492105267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.16, 18.5)
+size = Vector3(0.15, 3.4, 3.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Sunroom_Back" type="CSGBox3D" parent="Walls" unique_id=249090270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 21)
+size = Vector3(8.15, 3, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Sunroom_Front" type="CSGBox3D" parent="Walls" unique_id=2112649555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 29)
+size = Vector3(8.15, 3, 0.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Sunroom_Left" type="CSGBox3D" parent="Walls" unique_id=581063763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 25)
+size = Vector3(0.15, 3, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Wall_Sunroom_Right" type="CSGBox3D" parent="Walls" unique_id=315356426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 25)
+size = Vector3(0.15, 3, 8.15)
+material = ExtResource("2_4nke1")
+
+[node name="Opening_EntryHall_to_Outside" type="CSGBox3D" parent="Walls" unique_id=1823036032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1.3, 30)
+operation = 2
+size = Vector3(1.6, 2.6, 0.45)
+
+[node name="Opening_LivingRoom_to_EntryHall" type="CSGBox3D" parent="Walls" unique_id=160590556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.4, 28.2)
+operation = 2
+size = Vector3(0.45, 2.8, 2.4)
+
+[node name="Opening_EntryHall_to_DiningRoom" type="CSGBox3D" parent="Walls" unique_id=2061127398]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.4, 25)
+operation = 2
+size = Vector3(0.45, 2.8, 3)
+
+[node name="Opening_Library_to_LivingRoom" type="CSGBox3D" parent="Walls" unique_id=550462848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.3, 19)
+operation = 2
+size = Vector3(2, 2.6, 0.45)
+
+[node name="Opening_Library_to_Den" type="CSGBox3D" parent="Walls" unique_id=90824596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.2, 15.5)
+operation = 2
+size = Vector3(0.45, 2.4, 1)
+
+[node name="Opening_Den_to_RearHall" type="CSGBox3D" parent="Walls" unique_id=1517112913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1.2, 16)
+operation = 2
+size = Vector3(0.45, 2.4, 0.9)
+
+[node name="Opening_RearHall_to_EntryHall" type="CSGBox3D" parent="Walls" unique_id=881617773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.2, 20)
+operation = 2
+size = Vector3(1, 2.4, 0.45)
+
+[node name="Opening_Kitchen_to_RearHall" type="CSGBox3D" parent="Walls" unique_id=1143790406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1.2, 12)
+operation = 2
+size = Vector3(1, 2.4, 0.45)
+
+[node name="Opening_RearHall_to_PowderRoom" type="CSGBox3D" parent="Walls" unique_id=2012229621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 1.1, 18)
+operation = 2
+size = Vector3(0.45, 2.2, 0.8)
+
+[node name="Opening_RearHall_to_CoatCloset" type="CSGBox3D" parent="Walls" unique_id=471328416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 1.1, 14)
+operation = 2
+size = Vector3(0.45, 2.2, 0.8)
+
+[node name="Opening_ButlersPantry_to_DiningRoom" type="CSGBox3D" parent="Walls" unique_id=153656182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 1.2, 20)
+operation = 2
+size = Vector3(1, 2.4, 0.45)
+
+[node name="Opening_Kitchen_to_ButlersPantry" type="CSGBox3D" parent="Walls" unique_id=764300538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 1.2, 12)
+operation = 2
+size = Vector3(1, 2.4, 0.45)
+
+[node name="Opening_Mudroom_to_Kitchen" type="CSGBox3D" parent="Walls" unique_id=1972278092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.1, 4)
 operation = 2
 size = Vector3(1, 2.2, 0.45)
 
-[node name="Opening_Mudroom_to_BackHall" type="CSGBox3D" parent="Walls" unique_id=1026224418]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.1, 1.5)
+[node name="Opening_Outside_to_Mudroom" type="CSGBox3D" parent="Walls" unique_id=1679202640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.1, 0)
 operation = 2
-size = Vector3(0.45, 2.2, 0.9)
+size = Vector3(1, 2.2, 0.45)
 
-[node name="Opening_Mudroom_to_Kitchen" type="CSGBox3D" parent="Walls" unique_id=498989442]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.1, 3)
-operation = 2
-size = Vector3(0.9, 2.2, 0.45)
-
-[node name="Opening_Kitchen_to_KitchenPassage" type="CSGBox3D" parent="Walls" unique_id=1330174133]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.1, 3.7)
-operation = 2
-size = Vector3(0.45, 2.2, 1)
-
-[node name="Opening_KitchenPassage_to_BackHall" type="CSGBox3D" parent="Walls" unique_id=454081345]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.1, 3.7)
-operation = 2
-size = Vector3(0.45, 2.2, 0.9)
-
-[node name="Opening_Kitchen_to_CellarStair" type="CSGBox3D" parent="Walls" unique_id=1703882821]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, 4.8)
-operation = 2
-size = Vector3(0.45, 2, 0.8)
-
-[node name="Opening_PantryCloset_to_BackHall" type="CSGBox3D" parent="Walls" unique_id=340184673]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1, 5.5)
-operation = 2
-size = Vector3(0.45, 2, 0.8)
-
-[node name="Opening_CellarStair_to_BackStair" type="CSGBox3D" parent="Walls" unique_id=527358856]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.7, 6.6)
-operation = 2
-size = Vector3(1.2, 1.4, 0.45)
-
-[node name="Opening_BackStair_to_BackHall" type="CSGBox3D" parent="Walls" unique_id=1670301981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.1, 10.4)
-operation = 2
-size = Vector3(0.45, 2.2, 0.9)
-
-[node name="Opening_Kitchen_to_HalfBath" type="CSGBox3D" parent="Walls" unique_id=179090482]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.1, 8.5)
+[node name="Opening_Laundry_to_Kitchen" type="CSGBox3D" parent="Walls" unique_id=1692859151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1.1, 4)
 operation = 2
 size = Vector3(0.8, 2.2, 0.45)
 
-[node name="Opening_Kitchen_to_ButlersPantry" type="CSGBox3D" parent="Walls" unique_id=454786609]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.1, 8.5)
+[node name="Opening_ServantStair_to_Kitchen" type="CSGBox3D" parent="Walls" unique_id=401056000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 1.1, 4)
 operation = 2
-size = Vector3(0.9, 2.2, 0.45)
+size = Vector3(0.8, 2.2, 0.45)
 
-[node name="Opening_ButlersPantry_to_DiningRoom" type="CSGBox3D" parent="Walls" unique_id=1581072016]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.1, 11)
+[node name="Opening_Kitchen_to_CellarStair" type="CSGBox3D" parent="Walls" unique_id=1605963957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, 1, 5)
 operation = 2
-size = Vector3(0.9, 2.2, 0.45)
+size = Vector3(0.8, 2, 0.45)
 
-[node name="Opening_BackHall_to_CenterHall" type="CSGBox3D" parent="Walls" unique_id=1372974167]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.2, 11)
+[node name="Opening_WingHall_to_Library" type="CSGBox3D" parent="Walls" unique_id=98287919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.93, 16)
 operation = 2
-size = Vector3(1.6, 2.4, 0.45)
+size = Vector3(0.45, 2.94, 0.9)
 
-[node name="Opening_DiningRoom_to_CenterHall" type="CSGBox3D" parent="Walls" unique_id=1095312374]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.2, 14)
-operation = 2
-size = Vector3(0.45, 2.4, 1.4)
-
-[node name="Opening_DiningRoom_to_Parlor" type="CSGBox3D" parent="Walls" unique_id=755982168]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.2, 17.5)
-operation = 2
-size = Vector3(2.4, 2.4, 0.45)
-
-[node name="Opening_Parlor_to_CenterHall" type="CSGBox3D" parent="Walls" unique_id=653320890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.2, 20.5)
-operation = 2
-size = Vector3(0.45, 2.4, 1.4)
-
-[node name="Opening_CenterHall_to_SittingRoom" type="CSGBox3D" parent="Walls" unique_id=801622413]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.2, 13)
-operation = 2
-size = Vector3(0.45, 2.4, 1.4)
-
-[node name="Opening_CenterHall_to_Library" type="CSGBox3D" parent="Walls" unique_id=1766712644]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.2, 23)
-operation = 2
-size = Vector3(0.45, 2.4, 1.2)
-
-[node name="Opening_CenterHall_to_Outside" type="CSGBox3D" parent="Walls" unique_id=2112320469]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.2, 24)
-operation = 2
-size = Vector3(1.2, 2.4, 0.45)
-
-[node name="Opening_SittingRoom_to_WingHall" type="CSGBox3D" parent="Walls" unique_id=122863873]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.83, 13.5)
-operation = 2
-size = Vector3(0.45, 2.74, 0.9)
-
-[node name="Opening_WingHall_to_OwnersRoom" type="CSGBox3D" parent="Walls" unique_id=122317370]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0.56, 7)
+[node name="Opening_OwnersRoom_to_WingHall" type="CSGBox3D" parent="Walls" unique_id=997287763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.56, 14.5)
 operation = 2
 size = Vector3(0.45, 2.2, 0.9)
 
-[node name="Opening_WingHall_to_OwnersStorage" type="CSGBox3D" parent="Walls" unique_id=1320414054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0.56, 12.5)
+[node name="Opening_OwnersStorage_to_WingHall" type="CSGBox3D" parent="Walls" unique_id=805515375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.56, 18.5)
 operation = 2
 size = Vector3(0.45, 2.2, 0.9)
 
-[node name="RoomLabels" type="Node3D" parent="." unique_id=1984143138]
+[node name="Opening_Sunroom_to_LivingRoom" type="CSGBox3D" parent="Walls" unique_id=1576534453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.3, 25)
+operation = 2
+size = Vector3(0.45, 2.6, 1.6)
 
-[node name="Label_Mudroom" type="Label3D" parent="RoomLabels" unique_id=95907853]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.9, 1.5)
+[node name="RoomLabels" type="Node3D" parent="." unique_id=11981729]
+
+[node name="Label_Mudroom" type="Label3D" parent="RoomLabels" unique_id=1016656631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.9, 2)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 1, 1, 0.6)
 text = "Mudroom"
 font_size = 48
 
-[node name="Label_Kitchen" type="Label3D" parent="RoomLabels" unique_id=2104758125]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.9, 5.75)
+[node name="Label_Laundry" type="Label3D" parent="RoomLabels" unique_id=460262849]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1.9, 2)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Laundry"
+font_size = 48
+
+[node name="Label_ServantStair" type="Label3D" parent="RoomLabels" unique_id=1600176015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 1.9, 2)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Servant stair"
+font_size = 48
+
+[node name="Label_Kitchen" type="Label3D" parent="RoomLabels" unique_id=1796784612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.9, 8)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 1, 1, 0.6)
 text = "Kitchen"
 font_size = 48
 
-[node name="Label_KitchenPassage" type="Label3D" parent="RoomLabels" unique_id=1284841955]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.9, 3.7)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Kitchen passage"
-font_size = 48
-
-[node name="Label_CellarStair" type="Label3D" parent="RoomLabels" unique_id=1104260887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.9, 5.5)
+[node name="Label_CellarStair" type="Label3D" parent="RoomLabels" unique_id=1326470990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, 1.9, 8)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 1, 1, 0.6)
 text = "Cellar stair"
 font_size = 48
 
-[node name="Label_PantryCloset" type="Label3D" parent="RoomLabels" unique_id=1381358875]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 1.9, 5.5)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Pantry closet"
-font_size = 48
-
-[node name="Label_BackStair" type="Label3D" parent="RoomLabels" unique_id=1997337931]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.9, 8.8)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Back stair"
-font_size = 48
-
-[node name="Label_HalfBath" type="Label3D" parent="RoomLabels" unique_id=2130911903]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.9, 9.75)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Half bath"
-font_size = 48
-
-[node name="Label_ButlersPantry" type="Label3D" parent="RoomLabels" unique_id=1049854321]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.9, 9.75)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Butler's pantry"
-font_size = 48
-
-[node name="Label_BackHall" type="Label3D" parent="RoomLabels" unique_id=274149358]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.9, 5.5)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Back hall"
-font_size = 48
-
-[node name="Label_DiningRoom" type="Label3D" parent="RoomLabels" unique_id=864026643]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.9, 14.25)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Dining room"
-font_size = 48
-
-[node name="Label_Parlor" type="Label3D" parent="RoomLabels" unique_id=1985396757]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.9, 20.75)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Parlor"
-font_size = 48
-
-[node name="Label_CenterHall" type="Label3D" parent="RoomLabels" unique_id=392448873]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.9, 17.5)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Center hall"
-font_size = 48
-
-[node name="Label_SittingRoom" type="Label3D" parent="RoomLabels" unique_id=1511260637]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.9, 14.25)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 1, 1, 0.6)
-text = "Sitting room"
-font_size = 48
-
-[node name="Label_Library" type="Label3D" parent="RoomLabels" unique_id=1312138479]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.9, 20.75)
+[node name="Label_Library" type="Label3D" parent="RoomLabels" unique_id=1604353708]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.9, 15.5)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 1, 1, 0.6)
 text = "Library"
 font_size = 48
 
-[node name="Label_WingHall" type="Label3D" parent="RoomLabels" unique_id=1246207240]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 1.36, 9.5)
+[node name="Label_LivingRoom" type="Label3D" parent="RoomLabels" unique_id=1868374757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.9, 24.5)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Living room"
+font_size = 48
+
+[node name="Label_Den" type="Label3D" parent="RoomLabels" unique_id=1135446936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.75, 1.9, 16)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Den"
+font_size = 48
+
+[node name="Label_RearHall" type="Label3D" parent="RoomLabels" unique_id=1378688206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.9, 16)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Rear hall"
+font_size = 48
+
+[node name="Label_CoatCloset" type="Label3D" parent="RoomLabels" unique_id=1819305877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 1.9, 14)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Coat closet"
+font_size = 48
+
+[node name="Label_PowderRoom" type="Label3D" parent="RoomLabels" unique_id=666264308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 1.9, 18)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Powder room"
+font_size = 48
+
+[node name="Label_ButlersPantry" type="Label3D" parent="RoomLabels" unique_id=2116448857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 1.9, 16)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Butler's pantry"
+font_size = 48
+
+[node name="Label_EntryHall" type="Label3D" parent="RoomLabels" unique_id=925933313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1.9, 25)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Entry hall"
+font_size = 48
+
+[node name="Label_DiningRoom" type="Label3D" parent="RoomLabels" unique_id=236787720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1.9, 25)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Dining room"
+font_size = 48
+
+[node name="Label_WingHall" type="Label3D" parent="RoomLabels" unique_id=1346234196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.36, 16)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 1, 1, 0.6)
 text = "Wing hall"
 font_size = 48
 
-[node name="Label_OwnersRoom" type="Label3D" parent="RoomLabels" unique_id=1485665230]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 1.36, 7)
+[node name="Label_OwnersRoom" type="Label3D" parent="RoomLabels" unique_id=198243761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.36, 14.5)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 1, 1, 0.6)
 text = "Owner's room"
 font_size = 48
 
-[node name="Label_OwnersStorage" type="Label3D" parent="RoomLabels" unique_id=1386245498]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 1.36, 12.5)
+[node name="Label_OwnersStorage" type="Label3D" parent="RoomLabels" unique_id=175817548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.36, 18.5)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 1, 1, 0.6)
 text = "Owner's storage"
 font_size = 48
 
-[node name="Doors" type="Node3D" parent="." unique_id=882677995]
+[node name="Label_Sunroom" type="Label3D" parent="RoomLabels" unique_id=187913997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.9, 25)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Sunroom"
+font_size = 48
 
-[node name="Door_Outside_to_BackHall" parent="Doors" unique_id=1456917007 instance=ExtResource("3_4nke1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 0, 0)
-width = 1.0
+[node name="Doors" type="Node3D" parent="." unique_id=10148692]
 
-[node name="Door_Mudroom_to_BackHall" parent="Doors" unique_id=556719490 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0, 1.05)
-
-[node name="Door_Mudroom_to_Kitchen" parent="Doors" unique_id=1916839398 instance=ExtResource("3_4nke1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, 3)
-
-[node name="Door_KitchenPassage_to_BackHall" parent="Doors" unique_id=798292986 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0, 3.25)
-
-[node name="Door_Kitchen_to_CellarStair" parent="Doors" unique_id=662090173 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 4.4)
-width = 0.8
-height = 2.0
-locked_message = "Locked. The deadbolt needs the owner's key"
-
-[node name="Door_PantryCloset_to_BackHall" parent="Doors" unique_id=1636799359 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0, 5.1)
-width = 0.8
-height = 2.0
-
-[node name="Door_BackStair_to_BackHall" parent="Doors" unique_id=1174722769 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0, 9.95)
-
-[node name="Door_Kitchen_to_HalfBath" parent="Doors" unique_id=1625665742 instance=ExtResource("3_4nke1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 8.5)
-width = 0.8
-
-[node name="Door_Kitchen_to_ButlersPantry" parent="Doors" unique_id=1379752052 instance=ExtResource("3_4nke1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0, 8.5)
-
-[node name="Door_ButlersPantry_to_DiningRoom" parent="Doors" unique_id=1992766873 instance=ExtResource("3_4nke1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0, 11)
-
-[node name="Door_DiningRoom_to_CenterHall_LeftLeaf" parent="Doors" unique_id=1321117290 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0, 13.3)
-width = 0.7
-height = 2.4
-
-[node name="Door_DiningRoom_to_CenterHall_RightLeaf" parent="Doors" unique_id=461231006 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.4, 0, 14.7)
-width = 0.7
-height = 2.4
-
-[node name="Door_Parlor_to_CenterHall_LeftLeaf" parent="Doors" unique_id=815347756 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0, 19.8)
-width = 0.7
-height = 2.4
-
-[node name="Door_Parlor_to_CenterHall_RightLeaf" parent="Doors" unique_id=836137202 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.4, 0, 21.2)
-width = 0.7
-height = 2.4
-
-[node name="Door_CenterHall_to_SittingRoom_LeftLeaf" parent="Doors" unique_id=1149460176 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.6, 0, 12.3)
-width = 0.7
-height = 2.4
-
-[node name="Door_CenterHall_to_SittingRoom_RightLeaf" parent="Doors" unique_id=293431578 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.6, 0, 13.7)
-width = 0.7
-height = 2.4
-
-[node name="Door_CenterHall_to_Library_LeftLeaf" parent="Doors" unique_id=1384120171 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.6, 0, 22.4)
-width = 0.6
-height = 2.4
-
-[node name="Door_CenterHall_to_Library_RightLeaf" parent="Doors" unique_id=912404398 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.6, 0, 23.6)
-width = 0.6
-height = 2.4
-
-[node name="Door_CenterHall_to_Outside" parent="Doors" unique_id=188977472 instance=ExtResource("3_4nke1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0, 24)
-width = 1.2
-height = 2.4
+[node name="Door_EntryHall_to_Outside" parent="Doors" unique_id=833150732 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 0, 30)
+width = 1.6
+height = 2.6
+swing_direction = 1
 locked_message = "It will not open"
 
-[node name="Door_SittingRoom_to_WingHall" parent="Doors" unique_id=1642988244 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20, -0.54, 13.05)
-height = 2.74
+[node name="Door_Library_to_LivingRoom_LeftLeaf" parent="Doors" unique_id=2091237888 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 19)
+width = 1.0
+height = 2.6
+swing_direction = -1
+
+[node name="Door_Library_to_LivingRoom_RightLeaf" parent="Doors" unique_id=1280846617 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 15.5, 0, 19)
+width = 1.0
+height = 2.6
+swing_direction = 1
+
+[node name="Door_Library_to_Den" parent="Doors" unique_id=979574474 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 19, 0, 15)
+width = 1.0
+height = 2.4
+swing_direction = -1
+
+[node name="Door_Den_to_RearHall" parent="Doors" unique_id=1395502114 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.5, 0, 15.55)
+height = 2.4
+swing_direction = -1
+
+[node name="Door_RearHall_to_EntryHall" parent="Doors" unique_id=90584352 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 20)
+width = 1.0
+height = 2.4
+swing_direction = -1
+
+[node name="Door_RearHall_to_PowderRoom" parent="Doors" unique_id=1963526785 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 25.5, 0, 17.6)
+width = 0.8
+swing_direction = -1
+
+[node name="Door_RearHall_to_CoatCloset" parent="Doors" unique_id=399436792 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 25.5, 0, 13.6)
+width = 0.8
+swing_direction = -1
+
+[node name="Door_ButlersPantry_to_DiningRoom" parent="Doors" unique_id=948913677 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 20)
+width = 1.0
+height = 2.4
+swing_direction = -1
+
+[node name="Door_Kitchen_to_ButlersPantry" parent="Doors" unique_id=192079332 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 12)
+width = 1.0
+height = 2.4
+swing_direction = 1
+
+[node name="Door_Mudroom_to_Kitchen" parent="Doors" unique_id=1976553118 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 4)
+width = 1.0
+swing_direction = -1
+
+[node name="Door_Outside_to_Mudroom" parent="Doors" unique_id=1800572494 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 0)
+width = 1.0
+swing_direction = -1
+
+[node name="Door_Laundry_to_Kitchen" parent="Doors" unique_id=1409045797 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.1, 0, 4)
+width = 0.8
+swing_direction = -1
+
+[node name="Door_ServantStair_to_Kitchen" parent="Doors" unique_id=282799074 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.1, 0, 4)
+width = 0.8
+swing_direction = -1
+
+[node name="Door_Kitchen_to_CellarStair" parent="Doors" unique_id=1278451715 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 0, 5)
+width = 0.8
+height = 2.0
+swing_direction = 1
+locked_message = "Locked. The deadbolt needs the owner's key"
+
+[node name="Door_WingHall_to_Library" parent="Doors" unique_id=1947066799 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10, -0.54, 15.55)
+height = 2.94
+swing_direction = 1
 locked_message = "Owner's wing: no guests"
 
-[node name="Door_WingHall_to_OwnersRoom" parent="Doors" unique_id=1438145708 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 21.6, -0.54, 6.55)
+[node name="Door_OwnersRoom_to_WingHall" parent="Doors" unique_id=1058247078 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, -0.54, 14.05)
+swing_direction = -1
 locked_message = "Owner's wing: no guests"
 
-[node name="Door_WingHall_to_OwnersStorage" parent="Doors" unique_id=620931858 instance=ExtResource("3_4nke1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 21.6, -0.54, 12.05)
+[node name="Door_OwnersStorage_to_WingHall" parent="Doors" unique_id=1728685693 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, -0.54, 18.05)
+swing_direction = -1
 locked_message = "Owner's wing: no guests"
 
-[node name="Stairs" type="Node3D" parent="." unique_id=193188588]
+[node name="Door_Sunroom_to_LivingRoom_LeftLeaf" parent="Doors" unique_id=927089266 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10, 0, 24.2)
+width = 0.8
+height = 2.6
+swing_direction = 1
 
-[node name="Stair_Main" type="Node3D" parent="Stairs" unique_id=1266680145]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, 22)
-script = ExtResource("4_yu5lt")
-width = 1.1999999999999993
-run_length = 4.600000000000001
-rise = 3.3
-steps = 18
+[node name="Door_Sunroom_to_LivingRoom_RightLeaf" parent="Doors" unique_id=275267058 instance=ExtResource("3_yu5lt")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, 25.8)
+width = 0.8
+height = 2.6
+swing_direction = -1
 
-[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=1083725362]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.06666667, -0.12777779)
-mesh = SubResource("BoxMesh_q2dc8")
+[node name="Stairs" type="Node3D" parent="." unique_id=1232589749]
 
-[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=823719500]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.15833333, -0.38333333)
-mesh = SubResource("BoxMesh_suox5")
+[node name="Stair_EntryFirstFlight" type="Node3D" parent="Stairs" unique_id=983616467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 26.3)
+script = ExtResource("4_t8arb")
+width = 1.3999999999999986
+run_length = 2.900000000000002
+rise = 1.85
+steps = 11
 
-[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=408675402]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.25, -0.6388889)
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=770276727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.05909091, -0.13181818)
 mesh = SubResource("BoxMesh_8dhl2")
 
-[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=460034841]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.34166667, -0.89444447)
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=2102521956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.14318182, -0.39545456)
 mesh = SubResource("BoxMesh_0bwfd")
 
-[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=1581560272]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.43333334, -1.15)
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=331913566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.22727273, -0.65909094)
 mesh = SubResource("BoxMesh_ob55d")
 
-[node name="Step06" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=794855991]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.525, -1.4055556)
+[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=426766647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.31136364, -0.9227273)
 mesh = SubResource("BoxMesh_lmek3")
 
-[node name="Step07" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=637750002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.6166667, -1.6611111)
+[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=1627241594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.39545456, -1.1863636)
 mesh = SubResource("BoxMesh_gwp5g")
 
-[node name="Step08" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=686470093]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.7083333, -1.9166666)
+[node name="Step06" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=567574280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.47954544, -1.45)
 mesh = SubResource("BoxMesh_ljudt")
 
-[node name="Step09" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=18167986]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.8, -2.1722221)
+[node name="Step07" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=1005354386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.56363636, -1.7136364)
 mesh = SubResource("BoxMesh_1u0kr")
 
-[node name="Step10" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=535961687]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.89166665, -2.4277778)
+[node name="Step08" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=1167103388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.64772725, -1.9772727)
 mesh = SubResource("BoxMesh_gb4lf")
 
-[node name="Step11" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=1161739411]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98333335, -2.6833334)
+[node name="Step09" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=1839643407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.7318182, -2.240909)
 mesh = SubResource("BoxMesh_02vhv")
 
-[node name="Step12" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=199141995]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.075, -2.9388888)
+[node name="Step10" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=432659944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.8159091, -2.5045455)
 mesh = SubResource("BoxMesh_s53x0")
 
-[node name="Step13" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=897193529]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.1666666, -3.1944444)
+[node name="Step11" type="MeshInstance3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=932621049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.9, -2.7681818)
 mesh = SubResource("BoxMesh_ma321")
 
-[node name="Step14" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=235576492]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.2583333, -3.45)
-mesh = SubResource("BoxMesh_ettw4")
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_EntryFirstFlight" unique_id=2040872120]
 
-[node name="Step15" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=2084422366]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.35, -3.7055554)
-mesh = SubResource("BoxMesh_0cxfe")
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_EntryFirstFlight/Ramp" unique_id=843038436]
+transform = Transform3D(1, 0, 0, 0, 0.84306246, -0.5378157, 0, 0.5378157, 0.84306246, 0.7, 0.8406938, -1.5037816)
+shape = SubResource("BoxShape3D_ettw4")
 
-[node name="Step16" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=512110883]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.4416667, -3.961111)
-mesh = SubResource("BoxMesh_ujgtb")
-
-[node name="Step17" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=441726051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.5333333, -4.2166667)
-mesh = SubResource("BoxMesh_d8bxe")
-
-[node name="Step18" type="MeshInstance3D" parent="Stairs/Stair_Main" unique_id=548239245]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.625, -4.4722223)
-mesh = SubResource("BoxMesh_66w1u")
-
-[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_Main" unique_id=2055550128]
-
-[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_Main/Ramp" unique_id=1564034846]
-transform = Transform3D(1, 0, 0, 0, 0.81253827, -0.5829079, 0, 0.5829079, 0.81253827, 0.6, 1.5687461, -2.3582907)
-shape = SubResource("BoxShape3D_7jpws")
-
-[node name="Stair_BackLowerFlight" type="Node3D" parent="Stairs" unique_id=938262870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 9.8)
-script = ExtResource("4_yu5lt")
-run_length = 2.160000000000001
-
-[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=436329736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.06666667, -0.12)
-mesh = SubResource("BoxMesh_s8etx")
-
-[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=7500212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.15833333, -0.36)
-mesh = SubResource("BoxMesh_sja5s")
-
-[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=1847144122]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.25, -0.6)
-mesh = SubResource("BoxMesh_ygv2k")
-
-[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=1646809989]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.34166667, -0.84)
-mesh = SubResource("BoxMesh_iv13h")
-
-[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=2049044051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.43333334, -1.08)
-mesh = SubResource("BoxMesh_ebm5e")
-
-[node name="Step06" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=192177670]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.525, -1.32)
-mesh = SubResource("BoxMesh_hf0hc")
-
-[node name="Step07" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=2076519351]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.6166667, -1.56)
-mesh = SubResource("BoxMesh_kuikc")
-
-[node name="Step08" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=664937848]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.7083333, -1.8)
-mesh = SubResource("BoxMesh_2cjam")
-
-[node name="Step09" type="MeshInstance3D" parent="Stairs/Stair_BackLowerFlight" unique_id=1362596359]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.8, -2.04)
-mesh = SubResource("BoxMesh_26r3o")
-
-[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_BackLowerFlight" unique_id=1413368252]
-
-[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_BackLowerFlight/Ramp" unique_id=547388703]
-transform = Transform3D(1, 0, 0, 0, 0.794671, -0.60704035, 0, 0.60704035, 0.794671, 0.55, 0.7455329, -1.140704)
-shape = SubResource("BoxShape3D_4hd02")
-
-[node name="Stair_BackUpperFlight" type="Node3D" parent="Stairs" unique_id=1237454863]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7.1, 1.65, 7.64)
-script = ExtResource("4_yu5lt")
-run_length = 2.160000000000001
+[node name="Stair_EntrySecondFlight" type="Node3D" parent="Stairs" unique_id=288517479]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 21.4, 1.85, 20)
+script = ExtResource("4_t8arb")
+width = 1.3999999999999986
+run_length = 2.900000000000002
+rise = 1.85
+steps = 10
 solid = false
 
-[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=626793911]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.15833333, -0.12)
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=1134227899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.16, -0.145)
+mesh = SubResource("BoxMesh_0cxfe")
+
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=459700635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.345, -0.435)
+mesh = SubResource("BoxMesh_ujgtb")
+
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=1326658984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.53, -0.725)
+mesh = SubResource("BoxMesh_d8bxe")
+
+[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=1335820965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.715, -1.015)
+mesh = SubResource("BoxMesh_66w1u")
+
+[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=456974577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.9, -1.305)
+mesh = SubResource("BoxMesh_7jpws")
+
+[node name="Step06" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=1399647774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.085, -1.595)
+mesh = SubResource("BoxMesh_s8etx")
+
+[node name="Step07" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=584696430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.27, -1.885)
+mesh = SubResource("BoxMesh_sja5s")
+
+[node name="Step08" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=2055701897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.455, -2.175)
+mesh = SubResource("BoxMesh_ygv2k")
+
+[node name="Step09" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=402931035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.64, -2.465)
+mesh = SubResource("BoxMesh_iv13h")
+
+[node name="Step10" type="MeshInstance3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=535428537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.825, -2.755)
+mesh = SubResource("BoxMesh_ebm5e")
+
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_EntrySecondFlight" unique_id=99718503]
+
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_EntrySecondFlight/Ramp" unique_id=420148561]
+transform = Transform3D(1, 0, 0, 0, 0.84306246, -0.5378157, 0, 0.5378157, 0.84306246, 0.7, 0.8406938, -1.5037816)
+shape = SubResource("BoxShape3D_hf0hc")
+
+[node name="Stair_Cellar" type="Node3D" parent="Stairs" unique_id=924943551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -2.7, 11)
+script = ExtResource("4_t8arb")
+width = 1.1999999999999993
+run_length = 5.2
+rise = 2.7
+steps = 15
+
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=814459226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.065, -0.17333333)
+mesh = SubResource("BoxMesh_kuikc")
+
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1814676255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.155, -0.52)
+mesh = SubResource("BoxMesh_2cjam")
+
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=378926643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.245, -0.8666667)
+mesh = SubResource("BoxMesh_26r3o")
+
+[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=2009049688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.335, -1.2133334)
+mesh = SubResource("BoxMesh_4hd02")
+
+[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1848930659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.425, -1.56)
 mesh = SubResource("BoxMesh_j1e2t")
 
-[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=1292113980]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.34166667, -0.36)
+[node name="Step06" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=910043238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.515, -1.9066666)
 mesh = SubResource("BoxMesh_wrln5")
 
-[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=908731969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.525, -0.6)
+[node name="Step07" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=130947901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.605, -2.2533333)
 mesh = SubResource("BoxMesh_tc7t6")
 
-[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=220038362]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.7083333, -0.84)
+[node name="Step08" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=625039888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.695, -2.6)
 mesh = SubResource("BoxMesh_shc3v")
 
-[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=769844796]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.89166665, -1.08)
+[node name="Step09" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=870115055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.785, -2.9466667)
 mesh = SubResource("BoxMesh_ivpnt")
 
-[node name="Step06" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=55085336]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.075, -1.32)
+[node name="Step10" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1940646011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.875, -3.2933333)
 mesh = SubResource("BoxMesh_nru5q")
 
-[node name="Step07" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=576061725]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.2583333, -1.56)
+[node name="Step11" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1745001775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.965, -3.64)
 mesh = SubResource("BoxMesh_o7xc3")
 
-[node name="Step08" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=1477911708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.4416667, -1.8)
+[node name="Step12" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1453256245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.055, -3.9866667)
 mesh = SubResource("BoxMesh_fwfl7")
 
-[node name="Step09" type="MeshInstance3D" parent="Stairs/Stair_BackUpperFlight" unique_id=1671420593]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.625, -2.04)
+[node name="Step13" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=642611097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.145, -4.3333335)
 mesh = SubResource("BoxMesh_rk8x0")
 
-[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_BackUpperFlight" unique_id=1167830838]
+[node name="Step14" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=735284333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.235, -4.68)
+mesh = SubResource("BoxMesh_5wd32")
 
-[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_BackUpperFlight/Ramp" unique_id=601470325]
-transform = Transform3D(1, 0, 0, 0, 0.794671, -0.60704035, 0, 0.60704035, 0.794671, 0.55, 0.7455329, -1.140704)
-shape = SubResource("BoxShape3D_5wd32")
-
-[node name="Stair_Cellar" type="Node3D" parent="Stairs" unique_id=1075576287]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -2.6, 8.6)
-script = ExtResource("4_yu5lt")
-width = 1.2000000000000002
-run_length = 3.3999999999999995
-rise = 2.6
-steps = 14
-
-[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=599274638]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.067857146, -0.12142857)
+[node name="Step15" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=174798114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.325, -5.0266666)
 mesh = SubResource("BoxMesh_8gkdc")
 
-[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=665693614]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.16071428, -0.3642857)
-mesh = SubResource("BoxMesh_dixsj")
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_Cellar" unique_id=834778868]
 
-[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1959816718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.25357142, -0.60714287)
-mesh = SubResource("BoxMesh_wmu68")
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_Cellar/Ramp" unique_id=73220997]
+transform = Transform3D(1, 0, 0, 0, 0.88749605, -0.46081528, 0, 0.46081528, 0.88749605, 0.6, 1.2612504, -2.6460814)
+shape = SubResource("BoxShape3D_dixsj")
 
-[node name="Step04" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1800928341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.34642857, -0.85)
-mesh = SubResource("BoxMesh_hgmbr")
-
-[node name="Step05" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1907957889]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.43928573, -1.0928571)
-mesh = SubResource("BoxMesh_8ud6w")
-
-[node name="Step06" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1565329194]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.5321429, -1.3357143)
-mesh = SubResource("BoxMesh_7kjqm")
-
-[node name="Step07" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1089375805]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.625, -1.5785714)
-mesh = SubResource("BoxMesh_vwpjn")
-
-[node name="Step08" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1052167579]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.7178571, -1.8214285)
-mesh = SubResource("BoxMesh_cu5sm")
-
-[node name="Step09" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=632168745]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.8107143, -2.0642858)
-mesh = SubResource("BoxMesh_41w4w")
-
-[node name="Step10" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=376861259]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.9035714, -2.307143)
-mesh = SubResource("BoxMesh_6ij0x")
-
-[node name="Step11" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=159271480]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.99642855, -2.55)
-mesh = SubResource("BoxMesh_adywl")
-
-[node name="Step12" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=421290568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.0892857, -2.7928572)
-mesh = SubResource("BoxMesh_nd0q6")
-
-[node name="Step13" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=168842180]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.1821429, -3.0357144)
-mesh = SubResource("BoxMesh_e3owx")
-
-[node name="Step14" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=1434035909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.275, -3.2785714)
-mesh = SubResource("BoxMesh_2h65e")
-
-[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_Cellar" unique_id=1299482353]
-
-[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_Cellar/Ramp" unique_id=1101739259]
-transform = Transform3D(1, 0, 0, 0, 0.79435784, -0.6074501, 0, 0.6074501, 0.79435784, 0.6, 1.2205641, -1.760745)
-shape = SubResource("BoxShape3D_3rjgs")
-
-[node name="Stair_DownIntoWing" type="Node3D" parent="Stairs" unique_id=2001946668]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.84, -0.54, 13.95)
-script = ExtResource("4_yu5lt")
+[node name="Stair_DownIntoWing" type="Node3D" parent="Stairs" unique_id=503041476]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.16, -0.54, 15.55)
+script = ExtResource("4_t8arb")
 width = 0.8999999999999986
 run_length = 0.8399999999999999
 rise = 0.54
 steps = 3
 
-[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_DownIntoWing" unique_id=877245273]
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_DownIntoWing" unique_id=651546503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.065, -0.14)
-mesh = SubResource("BoxMesh_5205m")
+mesh = SubResource("BoxMesh_wmu68")
 
-[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_DownIntoWing" unique_id=2009579783]
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Stair_DownIntoWing" unique_id=84534640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.155, -0.42)
-mesh = SubResource("BoxMesh_jrvds")
+mesh = SubResource("BoxMesh_hgmbr")
 
-[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_DownIntoWing" unique_id=1364340949]
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Stair_DownIntoWing" unique_id=637153478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.245, -0.7)
-mesh = SubResource("BoxMesh_17kx1")
+mesh = SubResource("BoxMesh_8ud6w")
 
-[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_DownIntoWing" unique_id=1071843827]
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Stair_DownIntoWing" unique_id=1110477107]
 
-[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_DownIntoWing/Ramp" unique_id=1778626903]
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_DownIntoWing/Ramp" unique_id=709177744]
 transform = Transform3D(1, 0, 0, 0, 0.8411785, -0.5407576, 0, 0.5407576, 0.8411785, 0.45, 0.18588215, -0.47407573)
+shape = SubResource("BoxShape3D_7kjqm")
+
+[node name="SpiralStair_GroundToUpper" type="Node3D" parent="Stairs" unique_id=1370343236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, 2)
+script = ExtResource("6_suox5")
+
+[node name="Post" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=524492262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+mesh = SubResource("CylinderMesh_vwpjn")
+
+[node name="WalkingSurface" type="StaticBody3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=150790681]
+
+[node name="Plate01" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1916306133]
+transform = Transform3D(-0.15643445, 0.5536328, -0.8179358, 0, 0.8281315, 0.5605339, 0.98768836, 0.08768681, -0.1295483, -0.15054381, 0.042812113, 0.73550504)
+shape = SubResource("BoxShape3D_cu5sm")
+
+[node name="Plate02" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1052175057]
+transform = Transform3D(-0.4539906, 0.49943933, -0.7378705, 0, 0.8281315, 0.5605339, 0.89100647, 0.2544771, -0.37596393, -0.37045923, 0.22781211, 0.6529863)
+shape = SubResource("BoxShape3D_41w4w")
+
+[node name="Plate03" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=214396134]
+transform = Transform3D(-0.70710677, 0.3963573, -0.58557737, 0, 0.8281315, 0.5605339, 0.70710677, 0.3963573, -0.58557737, -0.5541115, 0.4128121, 0.50654864)
+shape = SubResource("BoxShape3D_6ij0x")
+
+[node name="Plate04" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1560094535]
+transform = Transform3D(-0.89100647, 0.2544771, -0.3759639, 0, 0.8281315, 0.5605339, 0.45399058, 0.49943933, -0.7378705, -0.68352354, 0.5978121, 0.31052652)
+shape = SubResource("BoxShape3D_adywl")
+
+[node name="Plate05" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1845185755]
+transform = Transform3D(-0.98768836, 0.08768681, -0.1295483, 0, 0.8281315, 0.5605339, 0.15643445, 0.5536328, -0.8179358, -0.7460274, 0.7828121, 0.08410788)
+shape = SubResource("BoxShape3D_nd0q6")
+
+[node name="Plate06" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1110053436]
+transform = Transform3D(-0.98768836, -0.08768676, 0.12954824, 0, 0.8281315, 0.5605339, -0.15643437, 0.5536328, -0.8179358, -0.73550504, 0.9678122, -0.15054381)
+shape = SubResource("BoxShape3D_e3owx")
+
+[node name="Plate07" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1860624791]
+transform = Transform3D(-0.8910065, -0.25447708, 0.37596387, 0, 0.8281315, 0.5605339, -0.45399055, 0.49943936, -0.7378706, -0.6529863, 1.1528121, -0.37045923)
+shape = SubResource("BoxShape3D_2h65e")
+
+[node name="Plate08" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1902733345]
+transform = Transform3D(-0.7071068, -0.39635727, 0.5855773, 0, 0.8281315, 0.5605339, -0.7071067, 0.39635733, -0.5855774, -0.50654864, 1.3378122, -0.5541115)
+shape = SubResource("BoxShape3D_3rjgs")
+
+[node name="Plate09" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1980020201]
+transform = Transform3D(-0.45399067, -0.49943933, 0.7378705, 0, 0.8281315, 0.5605339, -0.89100647, 0.25447714, -0.375964, -0.31052652, 1.5228121, -0.68352354)
+shape = SubResource("BoxShape3D_5205m")
+
+[node name="Plate10" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=533438997]
+transform = Transform3D(-0.15643452, -0.55363274, 0.81793576, 0, 0.8281315, 0.5605339, -0.9876883, 0.08768685, -0.12954836, -0.08410789, 1.7078122, -0.7460274)
+shape = SubResource("BoxShape3D_jrvds")
+
+[node name="Plate11" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=87040670]
+transform = Transform3D(0.15643454, -0.55363274, 0.81793576, 0, 0.8281315, 0.5605339, -0.9876883, -0.08768686, 0.12954837, 0.15054381, 1.8928121, -0.73550504)
+shape = SubResource("BoxShape3D_17kx1")
+
+[node name="Plate12" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1948891648]
+transform = Transform3D(0.45399067, -0.49943927, 0.73787045, 0, 0.8281315, 0.5605339, -0.8910064, -0.25447714, 0.375964, 0.37045923, 2.0778122, -0.6529863)
 shape = SubResource("BoxShape3D_fe4eu")
+
+[node name="Plate13" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=857090182]
+transform = Transform3D(0.70710665, -0.39635736, 0.5855775, 0, 0.8281315, 0.5605339, -0.7071069, -0.39635724, 0.5855773, 0.5541115, 2.2628121, -0.50654864)
+shape = SubResource("BoxShape3D_pci1k")
+
+[node name="Plate14" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=866745536]
+transform = Transform3D(0.8910065, -0.25447705, 0.37596384, 0, 0.8281315, 0.5605339, -0.45399052, -0.49943936, 0.7378706, 0.68352354, 2.447812, -0.31052652)
+shape = SubResource("BoxShape3D_1pjv5")
+
+[node name="Plate15" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=72658839]
+transform = Transform3D(0.98768836, -0.087686755, 0.12954822, 0, 0.8281315, 0.5605339, -0.15643436, -0.5536328, 0.8179358, 0.7460274, 2.632812, -0.08410788)
+shape = SubResource("BoxShape3D_hk060")
+
+[node name="Plate16" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=7152968]
+transform = Transform3D(0.98768836, 0.08768668, -0.1295481, 0, 0.8281315, 0.5605339, 0.15643422, -0.5536328, 0.8179358, 0.73550504, 2.8178122, 0.15054381)
+shape = SubResource("BoxShape3D_f1b2v")
+
+[node name="Plate17" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=2016223456]
+transform = Transform3D(0.8910066, 0.254477, -0.37596375, 0, 0.8281315, 0.5605339, 0.4539904, -0.4994394, 0.73787063, 0.6529863, 3.0028121, 0.37045923)
+shape = SubResource("BoxShape3D_ibjej")
+
+[node name="Plate18" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=259224560]
+transform = Transform3D(0.70710677, 0.3963573, -0.58557737, 0, 0.8281315, 0.5605339, 0.70710677, -0.3963573, 0.58557737, 0.50654864, 3.187812, 0.5541115)
+shape = SubResource("BoxShape3D_3wdv2")
+
+[node name="Plate19" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=314862944]
+transform = Transform3D(0.45399037, 0.4994394, -0.73787063, 0, 0.8281315, 0.5605339, 0.8910066, -0.254477, 0.37596372, 0.31052652, 3.372812, 0.68352354)
+shape = SubResource("BoxShape3D_ih61w")
+
+[node name="Plate20" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/WalkingSurface" unique_id=1600688644]
+transform = Transform3D(0.15643467, 0.55363274, -0.81793576, 0, 0.8281315, 0.5605339, 0.9876883, -0.08768693, 0.12954848, 0.08410789, 3.5578122, 0.74602747)
+shape = SubResource("BoxShape3D_3sd8a")
+
+[node name="Step01" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=746002371]
+transform = Transform3D(-0.15643445, 0, -0.98768836, 0, 1, 0, 0.98768836, 0, -0.15643445, -0.11732585, 0.155, 0.7407662)
+mesh = SubResource("BoxMesh_bqvm4")
+
+[node name="Step02" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=436451066]
+transform = Transform3D(-0.4539906, 0, -0.89100647, 0, 1, 0, 0.89100647, 0, -0.4539906, -0.34049287, 0.34, 0.6682549)
+mesh = SubResource("BoxMesh_xl2m6")
+
+[node name="Step03" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1197864579]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -0.53033006, 0.525, 0.53033006)
+mesh = SubResource("BoxMesh_egjau")
+
+[node name="Step04" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=109736687]
+transform = Transform3D(-0.89100647, 0, -0.45399058, 0, 1, 0, 0.45399058, 0, -0.89100647, -0.6682549, 0.71, 0.34049287)
+mesh = SubResource("BoxMesh_6vwy0")
+
+[node name="Step05" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=170288638]
+transform = Transform3D(-0.98768836, 0, -0.15643445, 0, 1, 0, 0.15643445, 0, -0.98768836, -0.7407662, 0.895, 0.11732585)
+mesh = SubResource("BoxMesh_65pnx")
+
+[node name="Step06" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=147655266]
+transform = Transform3D(-0.98768836, 0, 0.15643437, 0, 1, 0, -0.15643437, 0, -0.98768836, -0.7407662, 1.08, -0.11732585)
+mesh = SubResource("BoxMesh_aolvb")
+
+[node name="Step07" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1383579720]
+transform = Transform3D(-0.8910065, 0, 0.45399055, 0, 1, 0, -0.45399055, 0, -0.8910065, -0.6682549, 1.265, -0.34049287)
+mesh = SubResource("BoxMesh_dcxhv")
+
+[node name="Step08" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=2007196339]
+transform = Transform3D(-0.7071068, 0, 0.7071067, 0, 1, 0, -0.7071067, 0, -0.7071068, -0.53033006, 1.45, -0.53033006)
+mesh = SubResource("BoxMesh_84vl3")
+
+[node name="Step09" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1544486195]
+transform = Transform3D(-0.45399067, 0, 0.89100647, 0, 1, 0, -0.89100647, 0, -0.45399067, -0.34049287, 1.635, -0.6682549)
+mesh = SubResource("BoxMesh_wgkfn")
+
+[node name="Step10" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1481725665]
+transform = Transform3D(-0.15643452, 0, 0.9876883, 0, 1, 0, -0.9876883, 0, -0.15643452, -0.11732585, 1.82, -0.7407662)
+mesh = SubResource("BoxMesh_gopw0")
+
+[node name="Step11" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=389837147]
+transform = Transform3D(0.15643454, 0, 0.9876883, 0, 1, 0, -0.9876883, 0, 0.15643454, 0.11732585, 2.005, -0.7407662)
+mesh = SubResource("BoxMesh_8a6sq")
+
+[node name="Step12" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1237469395]
+transform = Transform3D(0.45399067, 0, 0.8910064, 0, 1, 0, -0.8910064, 0, 0.45399067, 0.34049287, 2.19, -0.6682549)
+mesh = SubResource("BoxMesh_iq4nu")
+
+[node name="Step13" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1184407805]
+transform = Transform3D(0.70710665, 0, 0.7071069, 0, 1, 0, -0.7071069, 0, 0.70710665, 0.53033006, 2.375, -0.53033006)
+mesh = SubResource("BoxMesh_ifq2u")
+
+[node name="Step14" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1123498093]
+transform = Transform3D(0.8910065, 0, 0.45399052, 0, 1, 0, -0.45399052, 0, 0.8910065, 0.6682549, 2.56, -0.34049287)
+mesh = SubResource("BoxMesh_iswu7")
+
+[node name="Step15" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1851132921]
+transform = Transform3D(0.98768836, 0, 0.15643436, 0, 1, 0, -0.15643436, 0, 0.98768836, 0.7407662, 2.745, -0.11732585)
+mesh = SubResource("BoxMesh_qytvx")
+
+[node name="Step16" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1369096104]
+transform = Transform3D(0.98768836, 0, -0.15643422, 0, 1, 0, 0.15643422, 0, 0.98768836, 0.7407662, 2.93, 0.11732585)
+mesh = SubResource("BoxMesh_rwt0f")
+
+[node name="Step17" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=995606640]
+transform = Transform3D(0.8910066, 0, -0.4539904, 0, 1, 0, 0.4539904, 0, 0.8910066, 0.6682549, 3.115, 0.34049287)
+mesh = SubResource("BoxMesh_1mnt8")
+
+[node name="Step18" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1343414835]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0.53033006, 3.3, 0.53033006)
+mesh = SubResource("BoxMesh_hkiyi")
+
+[node name="Step19" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1399259497]
+transform = Transform3D(0.45399037, 0, -0.8910066, 0, 1, 0, 0.8910066, 0, 0.45399037, 0.34049287, 3.485, 0.6682549)
+mesh = SubResource("BoxMesh_8pb8e")
+
+[node name="Step20" type="MeshInstance3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1217856903]
+transform = Transform3D(0.15643467, 0, -0.9876883, 0, 1, 0, 0.9876883, 0, 0.15643467, 0.11732585, 3.67, 0.7407662)
+mesh = SubResource("BoxMesh_e886d")
+
+[node name="PostCollision" type="StaticBody3D" parent="Stairs/SpiralStair_GroundToUpper" unique_id=1561809662]
+
+[node name="Collision" type="CollisionShape3D" parent="Stairs/SpiralStair_GroundToUpper/PostCollision" unique_id=98201860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+shape = SubResource("CylinderShape3D_g3ys6")

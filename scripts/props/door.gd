@@ -20,6 +20,9 @@ extends Node3D
 		thickness = value
 		_apply_size()
 @export var open_angle: float = 100.0
+## Which way the door opens: 1 swings the latch toward local -Z, -1 toward local +Z,
+## 0 always away from whoever opens it. Real doors open into rooms, not halls.
+@export_enum("Toward +Z:-1", "Away from user:0", "Toward -Z:1") var swing_direction: int = 0
 ## Degrees per second.
 @export var swing_speed: float = 150.0
 @export var locked: bool = false
@@ -60,7 +63,9 @@ func interact(user: Node3D) -> void:
 		is_open = false
 	else:
 		# Positive angles swing the latch side toward local -Z, so open away from the user.
-		var side: float = 1.0 if to_local(user.global_position).z > 0.0 else -1.0
+		var side: float = float(swing_direction)
+		if swing_direction == 0:
+			side = 1.0 if to_local(user.global_position).z > 0.0 else -1.0
 		_target_angle = open_angle * side
 		is_open = true
 
