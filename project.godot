@@ -1,0 +1,32 @@
+; Horror game (working title: horror-game). Made for Godot 4.7.
+; Build doc: https://claude.ai/artifact/WS7MTeh4175KsdzY9fwfa1
+; Kept apart from Hollow Crown: own folder, own repo, own name, own user:// folder.
+config_version=5
+
+[application]
+
+config/name="Horror Game (working title)"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="horror-game"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/vsync/vsync_mode=1
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
