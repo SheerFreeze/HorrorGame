@@ -2,11 +2,13 @@
 
 A small, single-location horror game in Godot 4.7 (GDScript only). Much smaller than Hollow Crown.
 
-First-person 3D, realistic look. The player is trapped in the farmhouse of a run-down farm at the
-edge of the woods and must escape an ethereal entity that is mostly a presence but at times takes
-physical form. Slow dread, some chases; dirty and grotesque throughout, with gore that escalates.
+First-person 3D, realistic look. The player rented a remote farmhouse-style house for the weekend
+(a generic vacation rental, never a real brand) and becomes trapped there. It has a detached garage,
+a field of very tall grass you cannot see through, and the woods behind. Not a working farm.
+They must escape an ethereal entity that is mostly a presence but at times takes physical form.
+Slow dread, some chases. The rental starts clean and staged, then rots; gore escalates by act.
 
-Current focus: build the farmhouse (layout Option B in the build doc), the farm around it, and the
+Current focus: build the house (layout Option B in the build doc), the property around it, and the
 atmosphere first. The entity, chases and story wait until milestone M4.
 
 ## Read first
