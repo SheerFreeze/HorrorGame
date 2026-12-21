@@ -5,523 +5,523 @@
 [ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="3_4sldq"]
 [ext_resource type="PackedScene" path="res://scenes/props/window.tscn" id="4_mkmd5"]
 
-[node name="UpperFloor" type="Node3D" unique_id=690488224]
+[node name="UpperFloor" type="Node3D" unique_id=526009951]
 
-[node name="Floors" type="CSGCombiner3D" parent="." unique_id=2070629336]
+[node name="Floors" type="CSGCombiner3D" parent="." unique_id=1518578853]
 use_collision = true
 
-[node name="Slab_Upper" type="CSGBox3D" parent="Floors" unique_id=2021290184]
+[node name="Slab_Upper" type="CSGBox3D" parent="Floors" unique_id=1006121640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.52928, 4.65, 16.09344)
 size = Vector3(57.05856, 0.3, 32.18688)
 material = ExtResource("1_nxhqg")
 
-[node name="Ceiling_Upper" type="CSGBox3D" parent="Floors" unique_id=2091877067]
+[node name="Ceiling_Upper" type="CSGBox3D" parent="Floors" unique_id=414678069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.52928, 8.475, 16.09344)
 size = Vector3(57.05856, 0.15, 32.18688)
 material = ExtResource("1_nxhqg")
 
-[node name="Hole_OpenToEntranceHall" type="CSGBox3D" parent="Floors" unique_id=352713189]
+[node name="Hole_OpenToEntranceHall" type="CSGBox3D" parent="Floors" unique_id=506630942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72384, 4.65, 21.9456)
 operation = 2
 size = Vector3(17.55648, 0.5, 20.48256)
 material = ExtResource("1_nxhqg")
 
-[node name="Walls" type="CSGCombiner3D" parent="." unique_id=2108248479]
+[node name="Walls" type="CSGCombiner3D" parent="." unique_id=920965734]
 use_collision = true
 
-[node name="Wall_ChildsRoom_Back" type="CSGBox3D" parent="Walls" unique_id=1625011373]
+[node name="Wall_ChildsRoom_Back" type="CSGBox3D" parent="Walls" unique_id=1702195794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6576, 6.6, 0)
 size = Vector3(7.4652, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_ChildsRoom_Front" type="CSGBox3D" parent="Walls" unique_id=1099506586]
+[node name="Wall_ChildsRoom_Front" type="CSGBox3D" parent="Walls" unique_id=1810802100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6576, 6.6, 10.24128)
 size = Vector3(7.4652, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_ChildsRoom_Left" type="CSGBox3D" parent="Walls" unique_id=1351410882]
+[node name="Wall_ChildsRoom_Left" type="CSGBox3D" parent="Walls" unique_id=578043170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 5.12064)
 size = Vector3(0.15, 3.6, 10.391279)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_ChildsRoom_Right" type="CSGBox3D" parent="Walls" unique_id=2019750209]
+[node name="Wall_ChildsRoom_Right" type="CSGBox3D" parent="Walls" unique_id=797798483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3152, 6.6, 5.12064)
 size = Vector3(0.15, 3.6, 10.391279)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom2_Back" type="CSGBox3D" parent="Walls" unique_id=1789838400]
+[node name="Wall_Bedroom2_Back" type="CSGBox3D" parent="Walls" unique_id=515506703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.435841, 6.6, 0)
 size = Vector3(10.39128, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom2_Front" type="CSGBox3D" parent="Walls" unique_id=204807332]
+[node name="Wall_Bedroom2_Front" type="CSGBox3D" parent="Walls" unique_id=195303311]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.435841, 6.6, 10.24128)
 size = Vector3(10.39128, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom2_Right" type="CSGBox3D" parent="Walls" unique_id=1375405022]
+[node name="Wall_Bedroom2_Right" type="CSGBox3D" parent="Walls" unique_id=1442591272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.55648, 6.6, 5.12064)
 size = Vector3(0.15, 3.6, 10.391279)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_ChildsCloset_Back" type="CSGBox3D" parent="Walls" unique_id=1618395129]
+[node name="Wall_ChildsCloset_Back" type="CSGBox3D" parent="Walls" unique_id=811177762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85216, 6.6, 0)
 size = Vector3(3.0760798, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_ChildsCloset_Front" type="CSGBox3D" parent="Walls" unique_id=595415939]
+[node name="Wall_ChildsCloset_Front" type="CSGBox3D" parent="Walls" unique_id=1472063997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85216, 6.6, 3.6576)
 size = Vector3(3.0760798, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_ChildsCloset_Left" type="CSGBox3D" parent="Walls" unique_id=718778421]
+[node name="Wall_ChildsCloset_Left" type="CSGBox3D" parent="Walls" unique_id=279196610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.38912, 6.6, 1.8288)
 size = Vector3(0.15, 3.6, 3.8076)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_ChildsCloset_Right" type="CSGBox3D" parent="Walls" unique_id=19676495]
+[node name="Wall_ChildsCloset_Right" type="CSGBox3D" parent="Walls" unique_id=1931780900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3152, 6.6, 1.8288)
 size = Vector3(0.15, 3.6, 3.8076)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_YourCloset_Back" type="CSGBox3D" parent="Walls" unique_id=1364399637]
+[node name="Wall_YourCloset_Back" type="CSGBox3D" parent="Walls" unique_id=110201739]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.6, 0)
 size = Vector3(3.0760798, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_YourCloset_Front" type="CSGBox3D" parent="Walls" unique_id=579896393]
+[node name="Wall_YourCloset_Front" type="CSGBox3D" parent="Walls" unique_id=436879632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.6, 3.6576)
 size = Vector3(3.0760798, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_YourCloset_Right" type="CSGBox3D" parent="Walls" unique_id=1639674965]
+[node name="Wall_YourCloset_Right" type="CSGBox3D" parent="Walls" unique_id=1132383261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.24128, 6.6, 1.8288)
 size = Vector3(0.15, 3.6, 3.8076)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_HallBath_Back" type="CSGBox3D" parent="Walls" unique_id=837250065]
+[node name="Wall_HallBath_Back" type="CSGBox3D" parent="Walls" unique_id=1767870988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.48256, 6.6, 0)
 size = Vector3(6.0021596, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_HallBath_Front" type="CSGBox3D" parent="Walls" unique_id=1521899642]
+[node name="Wall_HallBath_Front" type="CSGBox3D" parent="Walls" unique_id=1859460192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.48256, 6.6, 5.85216)
 size = Vector3(6.0021596, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_HallBath_Left" type="CSGBox3D" parent="Walls" unique_id=2130980543]
+[node name="Wall_HallBath_Left" type="CSGBox3D" parent="Walls" unique_id=350298488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.55648, 6.6, 2.92608)
 size = Vector3(0.15, 3.6, 6.00216)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_HallBath_Right" type="CSGBox3D" parent="Walls" unique_id=2144835443]
+[node name="Wall_HallBath_Right" type="CSGBox3D" parent="Walls" unique_id=59073262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.40864, 6.6, 2.92608)
 size = Vector3(0.15, 3.6, 6.00216)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LinenCloset_Back" type="CSGBox3D" parent="Walls" unique_id=1853437059]
+[node name="Wall_LinenCloset_Back" type="CSGBox3D" parent="Walls" unique_id=1677099797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.96512, 6.6, 0)
 size = Vector3(6.0021615, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LinenCloset_Front" type="CSGBox3D" parent="Walls" unique_id=1162956169]
+[node name="Wall_LinenCloset_Front" type="CSGBox3D" parent="Walls" unique_id=2096531735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.96512, 6.6, 4.38912)
 size = Vector3(6.0021615, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LinenCloset_Left" type="CSGBox3D" parent="Walls" unique_id=446471291]
+[node name="Wall_LinenCloset_Left" type="CSGBox3D" parent="Walls" unique_id=660278634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.03904, 6.6, 2.19456)
 size = Vector3(0.15, 3.6, 4.53912)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LinenCloset_Right" type="CSGBox3D" parent="Walls" unique_id=1584137791]
+[node name="Wall_LinenCloset_Right" type="CSGBox3D" parent="Walls" unique_id=767817246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.8912, 6.6, 2.19456)
 size = Vector3(0.15, 3.6, 4.53912)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LeftHall_Back" type="CSGBox3D" parent="Walls" unique_id=246923490]
+[node name="Wall_LeftHall_Back" type="CSGBox3D" parent="Walls" unique_id=468652687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.6, 10.24128)
 size = Vector3(17.70648, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LeftHall_Front" type="CSGBox3D" parent="Walls" unique_id=1733946584]
+[node name="Wall_LeftHall_Front" type="CSGBox3D" parent="Walls" unique_id=864936840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.6, 16.09344)
 size = Vector3(17.70648, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LeftHall_Left" type="CSGBox3D" parent="Walls" unique_id=799970192]
+[node name="Wall_LeftHall_Left" type="CSGBox3D" parent="Walls" unique_id=1945675273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 13.167359)
 size = Vector3(0.15, 3.6, 6.0021596)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_LeftHall_Right" type="CSGBox3D" parent="Walls" unique_id=230279838]
+[node name="Wall_LeftHall_Right" type="CSGBox3D" parent="Walls" unique_id=1151560826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.55648, 6.6, 13.167359)
 size = Vector3(0.15, 3.6, 6.0021596)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom1_Front" type="CSGBox3D" parent="Walls" unique_id=240485507]
+[node name="Wall_Bedroom1_Front" type="CSGBox3D" parent="Walls" unique_id=1193206968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.6, 32.18688)
 size = Vector3(17.70648, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom1_Left" type="CSGBox3D" parent="Walls" unique_id=1584163904]
+[node name="Wall_Bedroom1_Left" type="CSGBox3D" parent="Walls" unique_id=2072760099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 24.14016)
 size = Vector3(0.15, 3.6, 16.243439)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom1_Right" type="CSGBox3D" parent="Walls" unique_id=1408779989]
+[node name="Wall_Bedroom1_Right" type="CSGBox3D" parent="Walls" unique_id=342727908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.55648, 6.6, 24.14016)
 size = Vector3(0.15, 3.6, 16.243439)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom1Closet_Back" type="CSGBox3D" parent="Walls" unique_id=1361333617]
+[node name="Wall_Bedroom1Closet_Back" type="CSGBox3D" parent="Walls" unique_id=331825595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.92608, 6.6, 16.09344)
 size = Vector3(6.00216, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom1Closet_Front" type="CSGBox3D" parent="Walls" unique_id=894953896]
+[node name="Wall_Bedroom1Closet_Front" type="CSGBox3D" parent="Walls" unique_id=1432025592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.92608, 6.6, 19.75104)
 size = Vector3(6.00216, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom1Closet_Left" type="CSGBox3D" parent="Walls" unique_id=1818430358]
+[node name="Wall_Bedroom1Closet_Left" type="CSGBox3D" parent="Walls" unique_id=1537555323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 17.92224)
 size = Vector3(0.15, 3.6, 3.8076005)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom1Closet_Right" type="CSGBox3D" parent="Walls" unique_id=1131094744]
+[node name="Wall_Bedroom1Closet_Right" type="CSGBox3D" parent="Walls" unique_id=114755709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85216, 6.6, 17.92224)
 size = Vector3(0.15, 3.6, 3.8076005)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath1_Back" type="CSGBox3D" parent="Walls" unique_id=1092835444]
+[node name="Wall_Bath1_Back" type="CSGBox3D" parent="Walls" unique_id=2052826367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6304, 6.6, 16.09344)
 size = Vector3(6.0021605, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath1_Front" type="CSGBox3D" parent="Walls" unique_id=1703114408]
+[node name="Wall_Bath1_Front" type="CSGBox3D" parent="Walls" unique_id=788976232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6304, 6.6, 23.40864)
 size = Vector3(6.0021605, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath1_Left" type="CSGBox3D" parent="Walls" unique_id=1192167045]
+[node name="Wall_Bath1_Left" type="CSGBox3D" parent="Walls" unique_id=1233713465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.70432, 6.6, 19.75104)
 size = Vector3(0.15, 3.6, 7.465201)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath1_Right" type="CSGBox3D" parent="Walls" unique_id=1182788009]
+[node name="Wall_Bath1_Right" type="CSGBox3D" parent="Walls" unique_id=23607439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.55648, 6.6, 19.75104)
 size = Vector3(0.15, 3.6, 7.465201)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3_Back" type="CSGBox3D" parent="Walls" unique_id=635191478]
+[node name="Wall_Bedroom3_Back" type="CSGBox3D" parent="Walls" unique_id=1331972233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.6, 0)
 size = Vector3(13.317358, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3_Front" type="CSGBox3D" parent="Walls" unique_id=1449497726]
+[node name="Wall_Bedroom3_Front" type="CSGBox3D" parent="Walls" unique_id=1064225692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.6, 10.24128)
 size = Vector3(13.317358, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3_Left" type="CSGBox3D" parent="Walls" unique_id=1376572254]
+[node name="Wall_Bedroom3_Left" type="CSGBox3D" parent="Walls" unique_id=1170338962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.8912, 6.6, 5.12064)
 size = Vector3(0.15, 3.6, 10.391279)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3_Right" type="CSGBox3D" parent="Walls" unique_id=902706787]
+[node name="Wall_Bedroom3_Right" type="CSGBox3D" parent="Walls" unique_id=330199562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, 6.6, 5.12064)
 size = Vector3(0.15, 3.6, 10.391279)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3Closet_Back" type="CSGBox3D" parent="Walls" unique_id=1485777432]
+[node name="Wall_Bedroom3Closet_Back" type="CSGBox3D" parent="Walls" unique_id=390095379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.6, 0)
 size = Vector3(6.0021577, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3Closet_Front" type="CSGBox3D" parent="Walls" unique_id=298910445]
+[node name="Wall_Bedroom3Closet_Front" type="CSGBox3D" parent="Walls" unique_id=1771446896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.6, 3.6576)
 size = Vector3(6.0021577, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3Closet_Left" type="CSGBox3D" parent="Walls" unique_id=985482581]
+[node name="Wall_Bedroom3Closet_Left" type="CSGBox3D" parent="Walls" unique_id=1601568854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.2064, 6.6, 1.8288)
 size = Vector3(0.15, 3.6, 3.8076)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom3Closet_Right" type="CSGBox3D" parent="Walls" unique_id=709807150]
+[node name="Wall_Bedroom3Closet_Right" type="CSGBox3D" parent="Walls" unique_id=588644124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, 6.6, 1.8288)
 size = Vector3(0.15, 3.6, 3.8076)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_RightHall_Front" type="CSGBox3D" parent="Walls" unique_id=621485912]
+[node name="Wall_RightHall_Front" type="CSGBox3D" parent="Walls" unique_id=492087478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.6, 16.09344)
 size = Vector3(13.317358, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_RightHall_Left" type="CSGBox3D" parent="Walls" unique_id=62036314]
+[node name="Wall_RightHall_Left" type="CSGBox3D" parent="Walls" unique_id=1521668836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.8912, 6.6, 13.167359)
 size = Vector3(0.15, 3.6, 6.0021596)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_RightHall_Right" type="CSGBox3D" parent="Walls" unique_id=268126712]
+[node name="Wall_RightHall_Right" type="CSGBox3D" parent="Walls" unique_id=1771659025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, 6.6, 13.167359)
 size = Vector3(0.15, 3.6, 6.0021596)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom4_Front" type="CSGBox3D" parent="Walls" unique_id=1814447669]
+[node name="Wall_Bedroom4_Front" type="CSGBox3D" parent="Walls" unique_id=81683886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.6, 32.18688)
 size = Vector3(13.317358, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom4_Left" type="CSGBox3D" parent="Walls" unique_id=1377089225]
+[node name="Wall_Bedroom4_Left" type="CSGBox3D" parent="Walls" unique_id=1869824090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.8912, 6.6, 24.14016)
 size = Vector3(0.15, 3.6, 16.243439)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom4_Right" type="CSGBox3D" parent="Walls" unique_id=86329927]
+[node name="Wall_Bedroom4_Right" type="CSGBox3D" parent="Walls" unique_id=1947226383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, 6.6, 24.14016)
 size = Vector3(0.15, 3.6, 16.243439)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom4Closet_Back" type="CSGBox3D" parent="Walls" unique_id=1061100855]
+[node name="Wall_Bedroom4Closet_Back" type="CSGBox3D" parent="Walls" unique_id=943867993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.6, 16.09344)
 size = Vector3(6.0021577, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom4Closet_Front" type="CSGBox3D" parent="Walls" unique_id=848710945]
+[node name="Wall_Bedroom4Closet_Front" type="CSGBox3D" parent="Walls" unique_id=498560405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.6, 19.75104)
 size = Vector3(6.0021577, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom4Closet_Left" type="CSGBox3D" parent="Walls" unique_id=1417009170]
+[node name="Wall_Bedroom4Closet_Left" type="CSGBox3D" parent="Walls" unique_id=559032535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.2064, 6.6, 17.92224)
 size = Vector3(0.15, 3.6, 3.8076005)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bedroom4Closet_Right" type="CSGBox3D" parent="Walls" unique_id=1374029913]
+[node name="Wall_Bedroom4Closet_Right" type="CSGBox3D" parent="Walls" unique_id=909963362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, 6.6, 17.92224)
 size = Vector3(0.15, 3.6, 3.8076005)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath4_Back" type="CSGBox3D" parent="Walls" unique_id=480971030]
+[node name="Wall_Bath4_Back" type="CSGBox3D" parent="Walls" unique_id=154470532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.81728, 6.6, 16.09344)
 size = Vector3(6.0021577, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath4_Front" type="CSGBox3D" parent="Walls" unique_id=645854739]
+[node name="Wall_Bath4_Front" type="CSGBox3D" parent="Walls" unique_id=262686661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.81728, 6.6, 23.40864)
 size = Vector3(6.0021577, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath4_Left" type="CSGBox3D" parent="Walls" unique_id=733950986]
+[node name="Wall_Bath4_Left" type="CSGBox3D" parent="Walls" unique_id=2009306506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.8912, 6.6, 19.75104)
 size = Vector3(0.15, 3.6, 7.465201)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Bath4_Right" type="CSGBox3D" parent="Walls" unique_id=720920024]
+[node name="Wall_Bath4_Right" type="CSGBox3D" parent="Walls" unique_id=1375353353]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.74336, 6.6, 19.75104)
 size = Vector3(0.15, 3.6, 7.465201)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_Landing_Back" type="CSGBox3D" parent="Walls" unique_id=1652817985]
+[node name="Wall_Landing_Back" type="CSGBox3D" parent="Walls" unique_id=941693705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72384, 6.6, 0)
 size = Vector3(26.48472, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Wall_OverFrontDoor" type="CSGBox3D" parent="Walls" unique_id=1875329659]
+[node name="Wall_OverFrontDoor" type="CSGBox3D" parent="Walls" unique_id=1692947222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72384, 6.6, 32.18688)
 size = Vector3(26.48472, 3.6, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Railing_Landing" type="CSGBox3D" parent="Walls" unique_id=1705264492]
+[node name="Railing_Landing" type="CSGBox3D" parent="Walls" unique_id=1451681588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.723839, 5.3, 11.70432)
 size = Vector3(11.854321, 1, 0.15)
 material = ExtResource("2_tvwms")
 
-[node name="Railing_LeftGallery" type="CSGBox3D" parent="Walls" unique_id=945955952]
+[node name="Railing_LeftGallery" type="CSGBox3D" parent="Walls" unique_id=460438130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9456, 5.3, 21.945599)
 size = Vector3(0.15, 1, 20.632559)
 material = ExtResource("2_tvwms")
 
-[node name="Railing_RightGallery" type="CSGBox3D" parent="Walls" unique_id=1921918512]
+[node name="Railing_RightGallery" type="CSGBox3D" parent="Walls" unique_id=1792843324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.50208, 5.3, 21.945599)
 size = Vector3(0.15, 1, 20.632559)
 material = ExtResource("2_tvwms")
 
-[node name="Opening_Bedroom2_to_Outside" type="CSGBox3D" parent="Walls" unique_id=1227314622]
+[node name="Opening_Bedroom2_to_Outside" type="CSGBox3D" parent="Walls" unique_id=1321661049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.55648, 6.05, 8.41248)
 operation = 2
 size = Vector3(0.45, 2.5, 1.3716)
 
-[node name="Opening_HallBath_to_Outside" type="CSGBox3D" parent="Walls" unique_id=1251589236]
+[node name="Opening_HallBath_to_Outside" type="CSGBox3D" parent="Walls" unique_id=1642010949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.48256, 6.05, 5.85216)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_LinenCloset_to_Outside" type="CSGBox3D" parent="Walls" unique_id=129429290]
+[node name="Opening_LinenCloset_to_Outside" type="CSGBox3D" parent="Walls" unique_id=185835917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.96512, 6.05, 4.38912)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_ChildsRoom_to_LeftHall" type="CSGBox3D" parent="Walls" unique_id=1857780027]
+[node name="Opening_ChildsRoom_to_LeftHall" type="CSGBox3D" parent="Walls" unique_id=1916548616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6576, 6.05, 10.24128)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_LeftHall_to_Outside" type="CSGBox3D" parent="Walls" unique_id=845269267]
+[node name="Opening_LeftHall_to_Outside" type="CSGBox3D" parent="Walls" unique_id=1174685777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.55648, 6.3, 13.16736)
 operation = 2
 size = Vector3(0.45, 3, 4.38912)
 
-[node name="Opening_LeftHall_to_Bedroom1" type="CSGBox3D" parent="Walls" unique_id=1401927491]
+[node name="Opening_LeftHall_to_Bedroom1" type="CSGBox3D" parent="Walls" unique_id=415893612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.05, 16.09344)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_Bedroom1_to_Bath1" type="CSGBox3D" parent="Walls" unique_id=1022177795]
+[node name="Opening_Bedroom1_to_Bath1" type="CSGBox3D" parent="Walls" unique_id=651832282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.70432, 6.05, 19.75104)
 operation = 2
 size = Vector3(0.45, 2.5, 1.3716)
 
-[node name="Opening_Bedroom1Closet_to_Bedroom1" type="CSGBox3D" parent="Walls" unique_id=1085454509]
+[node name="Opening_Bedroom1Closet_to_Bedroom1" type="CSGBox3D" parent="Walls" unique_id=719751329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.92608, 6.05, 19.75104)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_Outside_to_Bedroom3" type="CSGBox3D" parent="Walls" unique_id=1285740354]
+[node name="Opening_Outside_to_Bedroom3" type="CSGBox3D" parent="Walls" unique_id=732795205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.8912, 6.05, 7.3152)
 operation = 2
 size = Vector3(0.45, 2.5, 1.3716)
 
-[node name="Opening_Bedroom3Closet_to_Bedroom3" type="CSGBox3D" parent="Walls" unique_id=1666529907]
+[node name="Opening_Bedroom3Closet_to_Bedroom3" type="CSGBox3D" parent="Walls" unique_id=1371924608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.05, 3.6576)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_Outside_to_RightHall" type="CSGBox3D" parent="Walls" unique_id=2041990746]
+[node name="Opening_Outside_to_RightHall" type="CSGBox3D" parent="Walls" unique_id=1466163216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.8912, 6.3, 13.16736)
 operation = 2
 size = Vector3(0.45, 3, 4.38912)
 
-[node name="Opening_RightHall_to_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=329251714]
+[node name="Opening_RightHall_to_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=2122023092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.05, 16.09344)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_Bath4_to_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=1162615987]
+[node name="Opening_Bath4_to_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=1771445438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.74336, 6.05, 19.75104)
 operation = 2
 size = Vector3(0.45, 2.5, 1.3716)
 
-[node name="Opening_Bedroom4Closet_to_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=1257368611]
+[node name="Opening_Bedroom4Closet_to_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=1732821096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.05, 19.75104)
 operation = 2
 size = Vector3(1.3716, 2.5, 0.45)
 
-[node name="Opening_YourCloset_to_Bedroom2" type="CSGBox3D" parent="Walls" unique_id=893821324]
+[node name="Opening_YourCloset_to_Bedroom2" type="CSGBox3D" parent="Walls" unique_id=1172642258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 5.95, 3.6576)
 operation = 2
 size = Vector3(1.143, 2.3, 0.45)
 
-[node name="Opening_ChildsCloset_to_ChildsRoom" type="CSGBox3D" parent="Walls" unique_id=761334834]
+[node name="Opening_ChildsCloset_to_ChildsRoom" type="CSGBox3D" parent="Walls" unique_id=316300210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85216, 5.45, 3.6576)
 operation = 2
 size = Vector3(1.143, 1.3, 0.45)
 
-[node name="Opening_ChildsCloset_to_YourCloset" type="CSGBox3D" parent="Walls" unique_id=552392121]
+[node name="Opening_ChildsCloset_to_YourCloset" type="CSGBox3D" parent="Walls" unique_id=85839594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3152, 5.05, 1.8288)
 operation = 2
 size = Vector3(0.45, 0.5, 0.6)
 
-[node name="WindowOpening_ChildsRoom" type="CSGBox3D" parent="Walls" unique_id=1658719877]
+[node name="WindowOpening_ChildsRoom" type="CSGBox3D" parent="Walls" unique_id=1143661344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19456, 6.7, 0)
 operation = 2
 size = Vector3(1.3716, 2, 0.45)
 
-[node name="WindowOpening_ChildsRoom_2" type="CSGBox3D" parent="Walls" unique_id=362320536]
+[node name="WindowOpening_ChildsRoom_2" type="CSGBox3D" parent="Walls" unique_id=1384240051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, 6.58368)
 operation = 2
 size = Vector3(0.45, 2, 1.3716)
 
-[node name="WindowOpening_Bedroom2" type="CSGBox3D" parent="Walls" unique_id=121355920]
+[node name="WindowOpening_Bedroom2" type="CSGBox3D" parent="Walls" unique_id=1372719041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.89888, 6.7, 0)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_HallBath" type="CSGBox3D" parent="Walls" unique_id=1347406319]
+[node name="WindowOpening_HallBath" type="CSGBox3D" parent="Walls" unique_id=1123891880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.48256, 6.7, 0)
 operation = 2
 size = Vector3(1.143, 1.4, 0.45)
 
-[node name="WindowOpening_Outside" type="CSGBox3D" parent="Walls" unique_id=1512473280]
+[node name="WindowOpening_Outside" type="CSGBox3D" parent="Walls" unique_id=1102216654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.79776, 6.7, 0)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Outside_2" type="CSGBox3D" parent="Walls" unique_id=1210211957]
+[node name="WindowOpening_Outside_2" type="CSGBox3D" parent="Walls" unique_id=1361171757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.64992, 6.7, 0)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Bedroom3" type="CSGBox3D" parent="Walls" unique_id=517674401]
+[node name="WindowOpening_Bedroom3" type="CSGBox3D" parent="Walls" unique_id=1010691690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5488, 6.7, 0)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Bedroom3_2" type="CSGBox3D" parent="Walls" unique_id=1420929069]
+[node name="WindowOpening_Bedroom3_2" type="CSGBox3D" parent="Walls" unique_id=1892793028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, 6.7, 6.58368)
 operation = 2
 size = Vector3(0.45, 2, 1.6002)
 
-[node name="WindowOpening_Bedroom1" type="CSGBox3D" parent="Walls" unique_id=671640324]
+[node name="WindowOpening_Bedroom1" type="CSGBox3D" parent="Walls" unique_id=237733735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, 24.87168)
 operation = 2
 size = Vector3(0.45, 2, 1.6002)
 
-[node name="WindowOpening_Bedroom1_2" type="CSGBox3D" parent="Walls" unique_id=1190696729]
+[node name="WindowOpening_Bedroom1_2" type="CSGBox3D" parent="Walls" unique_id=20641385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, 29.2608)
 operation = 2
 size = Vector3(0.45, 2, 1.6002)
 
-[node name="WindowOpening_Bedroom1_3" type="CSGBox3D" parent="Walls" unique_id=1801590711]
+[node name="WindowOpening_Bedroom1_3" type="CSGBox3D" parent="Walls" unique_id=618267543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.38912, 6.7, 32.18688)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Bedroom1_4" type="CSGBox3D" parent="Walls" unique_id=1904497089]
+[node name="WindowOpening_Bedroom1_4" type="CSGBox3D" parent="Walls" unique_id=173883553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.16736, 6.7, 32.18688)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Outside_3" type="CSGBox3D" parent="Walls" unique_id=1567315735]
+[node name="WindowOpening_Outside_3" type="CSGBox3D" parent="Walls" unique_id=413306742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.33472, 6.7, 32.18688)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Outside_4" type="CSGBox3D" parent="Walls" unique_id=1597135789]
+[node name="WindowOpening_Outside_4" type="CSGBox3D" parent="Walls" unique_id=67490350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.11296, 6.7, 32.18688)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=2026263331]
+[node name="WindowOpening_Bedroom4" type="CSGBox3D" parent="Walls" unique_id=1081274926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.28032, 6.7, 32.18688)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Bedroom4_2" type="CSGBox3D" parent="Walls" unique_id=2097685569]
+[node name="WindowOpening_Bedroom4_2" type="CSGBox3D" parent="Walls" unique_id=1950751985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.7, 32.18688)
 operation = 2
 size = Vector3(1.6002, 2, 0.45)
 
-[node name="WindowOpening_Bedroom4_3" type="CSGBox3D" parent="Walls" unique_id=1321993371]
+[node name="WindowOpening_Bedroom4_3" type="CSGBox3D" parent="Walls" unique_id=1495889087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, 6.7, 26.33472)
 operation = 2
 size = Vector3(0.45, 2, 1.6002)
 
-[node name="RoomLabels" type="Node3D" parent="." unique_id=219714729]
+[node name="RoomLabels" type="Node3D" parent="." unique_id=792346250]
 
-[node name="Label_ChildsRoom" type="Label3D" parent="RoomLabels" unique_id=1467441349]
+[node name="Label_ChildsRoom" type="Label3D" parent="RoomLabels" unique_id=420577816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6576, 6.7, 5.12064)
 pixel_size = 0.003
 billboard = 1
@@ -529,7 +529,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Child's room"
 font_size = 48
 
-[node name="Label_Bedroom2" type="Label3D" parent="RoomLabels" unique_id=57659465]
+[node name="Label_Bedroom2" type="Label3D" parent="RoomLabels" unique_id=796809270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.43584, 6.7, 5.12064)
 pixel_size = 0.003
 billboard = 1
@@ -537,7 +537,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bedroom 2"
 font_size = 48
 
-[node name="Label_ChildsCloset" type="Label3D" parent="RoomLabels" unique_id=653370987]
+[node name="Label_ChildsCloset" type="Label3D" parent="RoomLabels" unique_id=1959559123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85216, 6.7, 1.8288)
 pixel_size = 0.003
 billboard = 1
@@ -545,7 +545,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Child's closet"
 font_size = 48
 
-[node name="Label_YourCloset" type="Label3D" parent="RoomLabels" unique_id=727275942]
+[node name="Label_YourCloset" type="Label3D" parent="RoomLabels" unique_id=930134170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.7, 1.8288)
 pixel_size = 0.003
 billboard = 1
@@ -553,7 +553,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Your closet"
 font_size = 48
 
-[node name="Label_HallBath" type="Label3D" parent="RoomLabels" unique_id=1829105093]
+[node name="Label_HallBath" type="Label3D" parent="RoomLabels" unique_id=575253977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.48256, 6.7, 2.92608)
 pixel_size = 0.003
 billboard = 1
@@ -561,7 +561,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Hall bath"
 font_size = 48
 
-[node name="Label_LinenCloset" type="Label3D" parent="RoomLabels" unique_id=1303363014]
+[node name="Label_LinenCloset" type="Label3D" parent="RoomLabels" unique_id=496626426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.96512, 6.7, 2.19456)
 pixel_size = 0.003
 billboard = 1
@@ -569,7 +569,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Linen closet"
 font_size = 48
 
-[node name="Label_LeftHall" type="Label3D" parent="RoomLabels" unique_id=1281068752]
+[node name="Label_LeftHall" type="Label3D" parent="RoomLabels" unique_id=530964131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.7, 13.16736)
 pixel_size = 0.003
 billboard = 1
@@ -577,7 +577,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Left hall"
 font_size = 48
 
-[node name="Label_Bedroom1" type="Label3D" parent="RoomLabels" unique_id=1038088171]
+[node name="Label_Bedroom1" type="Label3D" parent="RoomLabels" unique_id=1362665972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.77824, 6.7, 24.14016)
 pixel_size = 0.003
 billboard = 1
@@ -585,7 +585,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bedroom 1"
 font_size = 48
 
-[node name="Label_Bedroom1Closet" type="Label3D" parent="RoomLabels" unique_id=1332916474]
+[node name="Label_Bedroom1Closet" type="Label3D" parent="RoomLabels" unique_id=1786557282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.92608, 6.7, 17.92224)
 pixel_size = 0.003
 billboard = 1
@@ -593,7 +593,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bedroom 1 closet"
 font_size = 48
 
-[node name="Label_Bath1" type="Label3D" parent="RoomLabels" unique_id=2036694274]
+[node name="Label_Bath1" type="Label3D" parent="RoomLabels" unique_id=1264377321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6304, 6.7, 19.75104)
 pixel_size = 0.003
 billboard = 1
@@ -601,7 +601,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bath 1"
 font_size = 48
 
-[node name="Label_Bedroom3" type="Label3D" parent="RoomLabels" unique_id=145654749]
+[node name="Label_Bedroom3" type="Label3D" parent="RoomLabels" unique_id=1654686503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.7, 5.12064)
 pixel_size = 0.003
 billboard = 1
@@ -609,7 +609,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bedroom 3"
 font_size = 48
 
-[node name="Label_Bedroom3Closet" type="Label3D" parent="RoomLabels" unique_id=593061687]
+[node name="Label_Bedroom3Closet" type="Label3D" parent="RoomLabels" unique_id=1923073357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.7, 1.8288)
 pixel_size = 0.003
 billboard = 1
@@ -617,7 +617,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bedroom 3 closet"
 font_size = 48
 
-[node name="Label_RightHall" type="Label3D" parent="RoomLabels" unique_id=1725350778]
+[node name="Label_RightHall" type="Label3D" parent="RoomLabels" unique_id=72520529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.7, 13.16736)
 pixel_size = 0.003
 billboard = 1
@@ -625,7 +625,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Right hall"
 font_size = 48
 
-[node name="Label_Bedroom4" type="Label3D" parent="RoomLabels" unique_id=112903922]
+[node name="Label_Bedroom4" type="Label3D" parent="RoomLabels" unique_id=1316667455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.47488, 6.7, 24.14016)
 pixel_size = 0.003
 billboard = 1
@@ -633,7 +633,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bedroom 4"
 font_size = 48
 
-[node name="Label_Bedroom4Closet" type="Label3D" parent="RoomLabels" unique_id=1986991992]
+[node name="Label_Bedroom4Closet" type="Label3D" parent="RoomLabels" unique_id=577000023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 6.7, 17.92224)
 pixel_size = 0.003
 billboard = 1
@@ -641,7 +641,7 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bedroom 4 closet"
 font_size = 48
 
-[node name="Label_Bath4" type="Label3D" parent="RoomLabels" unique_id=559492927]
+[node name="Label_Bath4" type="Label3D" parent="RoomLabels" unique_id=1217102889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.81728, 6.7, 19.75104)
 pixel_size = 0.003
 billboard = 1
@@ -649,159 +649,159 @@ modulate = Color(1, 1, 1, 0.6)
 text = "Bath 4"
 font_size = 48
 
-[node name="Doors" type="Node3D" parent="." unique_id=1791243301]
+[node name="Doors" type="Node3D" parent="." unique_id=1335081223]
 
-[node name="Door_Bedroom2_to_Outside" parent="Doors" unique_id=261958413 instance=ExtResource("3_4sldq")]
+[node name="Door_Bedroom2_to_Outside" parent="Doors" unique_id=1507427359 instance=ExtResource("3_4sldq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.55648, 4.8, 7.72668)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_HallBath_to_Outside" parent="Doors" unique_id=1763679241 instance=ExtResource("3_4sldq")]
+[node name="Door_HallBath_to_Outside" parent="Doors" unique_id=1367591421 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.79676, 4.8, 5.85216)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = 1
 
-[node name="Door_LinenCloset_to_Outside" parent="Doors" unique_id=319058103 instance=ExtResource("3_4sldq")]
+[node name="Door_LinenCloset_to_Outside" parent="Doors" unique_id=1327930184 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.27932, 4.8, 4.38912)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = 1
 
-[node name="Door_ChildsRoom_to_LeftHall" parent="Doors" unique_id=1781289983 instance=ExtResource("3_4sldq")]
+[node name="Door_ChildsRoom_to_LeftHall" parent="Doors" unique_id=1778281676 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9718, 4.8, 10.24128)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_LeftHall_to_Bedroom1" parent="Doors" unique_id=1176358534 instance=ExtResource("3_4sldq")]
+[node name="Door_LeftHall_to_Bedroom1" parent="Doors" unique_id=221466054 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.09244, 4.8, 16.09344)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_Bedroom1_to_Bath1" parent="Doors" unique_id=2102288673 instance=ExtResource("3_4sldq")]
+[node name="Door_Bedroom1_to_Bath1" parent="Doors" unique_id=733025790 instance=ExtResource("3_4sldq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.70432, 4.8, 19.06524)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_Bedroom1Closet_to_Bedroom1" parent="Doors" unique_id=1089923205 instance=ExtResource("3_4sldq")]
+[node name="Door_Bedroom1Closet_to_Bedroom1" parent="Doors" unique_id=1727784464 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.24028, 4.8, 19.75104)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_Outside_to_Bedroom3" parent="Doors" unique_id=1486167067 instance=ExtResource("3_4sldq")]
+[node name="Door_Outside_to_Bedroom3" parent="Doors" unique_id=1214889412 instance=ExtResource("3_4sldq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 43.8912, 4.8, 6.6294)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = 1
 
-[node name="Door_Bedroom3Closet_to_Bedroom3" parent="Doors" unique_id=655070352 instance=ExtResource("3_4sldq")]
+[node name="Door_Bedroom3Closet_to_Bedroom3" parent="Doors" unique_id=924383277 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.44668, 4.8, 3.6576)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_RightHall_to_Bedroom4" parent="Doors" unique_id=222258492 instance=ExtResource("3_4sldq")]
+[node name="Door_RightHall_to_Bedroom4" parent="Doors" unique_id=268589526 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.78908, 4.8, 16.09344)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_Bath4_to_Bedroom4" parent="Doors" unique_id=2012376520 instance=ExtResource("3_4sldq")]
+[node name="Door_Bath4_to_Bedroom4" parent="Doors" unique_id=1064924765 instance=ExtResource("3_4sldq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 49.74336, 4.8, 19.06524)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = 1
 
-[node name="Door_Bedroom4Closet_to_Bedroom4" parent="Doors" unique_id=364815298 instance=ExtResource("3_4sldq")]
+[node name="Door_Bedroom4Closet_to_Bedroom4" parent="Doors" unique_id=1855917768 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.44668, 4.8, 19.75104)
 width = 1.3716000000000002
 height = 2.5
 swing_direction = -1
 
-[node name="Door_YourCloset_to_Bedroom2" parent="Doors" unique_id=1988963808 instance=ExtResource("3_4sldq")]
+[node name="Door_YourCloset_to_Bedroom2" parent="Doors" unique_id=118694204 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.20674, 4.8, 3.6576)
 width = 1.1430000000000002
 height = 2.3
 swing_direction = -1
 
-[node name="Door_ChildsCloset_to_ChildsRoom" parent="Doors" unique_id=823703955 instance=ExtResource("3_4sldq")]
+[node name="Door_ChildsCloset_to_ChildsRoom" parent="Doors" unique_id=60440768 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.28066, 4.8, 3.6576)
 width = 1.1430000000000002
 height = 1.3
 swing_direction = -1
 
-[node name="Windows" type="Node3D" parent="." unique_id=871714967]
+[node name="Windows" type="Node3D" parent="." unique_id=82096927]
 
-[node name="Window_ChildsRoom" parent="Windows" unique_id=989972119 instance=ExtResource("4_mkmd5")]
+[node name="Window_ChildsRoom" parent="Windows" unique_id=1006301868 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19456, 5.7, 0)
 width = 1.3716000000000002
 
-[node name="Window_ChildsRoom_2" parent="Windows" unique_id=162167257 instance=ExtResource("4_mkmd5")]
+[node name="Window_ChildsRoom_2" parent="Windows" unique_id=1308298868 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 5.7, 6.58368)
 width = 1.3716000000000002
 
-[node name="Window_Bedroom2" parent="Windows" unique_id=1839636450 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom2" parent="Windows" unique_id=1142169003 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.89888, 5.7, 0)
 width = 1.6002
 
-[node name="Window_HallBath" parent="Windows" unique_id=2034060961 instance=ExtResource("4_mkmd5")]
+[node name="Window_HallBath" parent="Windows" unique_id=113894924 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.48256, 6, 0)
 width = 1.1430000000000002
 height = 1.4
 
-[node name="Window_Outside" parent="Windows" unique_id=992723526 instance=ExtResource("4_mkmd5")]
+[node name="Window_Outside" parent="Windows" unique_id=990096674 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.79776, 5.7, 0)
 width = 1.6002
 
-[node name="Window_Outside_2" parent="Windows" unique_id=1484751337 instance=ExtResource("4_mkmd5")]
+[node name="Window_Outside_2" parent="Windows" unique_id=1501689316 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.64992, 5.7, 0)
 width = 1.6002
 
-[node name="Window_Bedroom3" parent="Windows" unique_id=1637252168 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom3" parent="Windows" unique_id=403712478 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5488, 5.7, 0)
 width = 1.6002
 
-[node name="Window_Bedroom3_2" parent="Windows" unique_id=1850686669 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom3_2" parent="Windows" unique_id=2030751800 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 57.05856, 5.7, 6.58368)
 width = 1.6002
 
-[node name="Window_Bedroom1" parent="Windows" unique_id=817515050 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom1" parent="Windows" unique_id=1876397765 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 5.7, 24.87168)
 width = 1.6002
 
-[node name="Window_Bedroom1_2" parent="Windows" unique_id=1748829305 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom1_2" parent="Windows" unique_id=1548001164 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 5.7, 29.2608)
 width = 1.6002
 
-[node name="Window_Bedroom1_3" parent="Windows" unique_id=506461795 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom1_3" parent="Windows" unique_id=1209104580 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.38912, 5.7, 32.18688)
 width = 1.6002
 
-[node name="Window_Bedroom1_4" parent="Windows" unique_id=1618133722 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom1_4" parent="Windows" unique_id=105849636 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.16736, 5.7, 32.18688)
 width = 1.6002
 
-[node name="Window_Outside_3" parent="Windows" unique_id=1756945443 instance=ExtResource("4_mkmd5")]
+[node name="Window_Outside_3" parent="Windows" unique_id=1096164300 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.33472, 5.7, 32.18688)
 width = 1.6002
 
-[node name="Window_Outside_4" parent="Windows" unique_id=141295734 instance=ExtResource("4_mkmd5")]
+[node name="Window_Outside_4" parent="Windows" unique_id=650527446 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.11296, 5.7, 32.18688)
 width = 1.6002
 
-[node name="Window_Bedroom4" parent="Windows" unique_id=1832545807 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom4" parent="Windows" unique_id=597696482 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.28032, 5.7, 32.18688)
 width = 1.6002
 
-[node name="Window_Bedroom4_2" parent="Windows" unique_id=1360687918 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom4_2" parent="Windows" unique_id=469977582 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13248, 5.7, 32.18688)
 width = 1.6002
 
-[node name="Window_Bedroom4_3" parent="Windows" unique_id=768717256 instance=ExtResource("4_mkmd5")]
+[node name="Window_Bedroom4_3" parent="Windows" unique_id=2005060032 instance=ExtResource("4_mkmd5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 57.05856, 5.7, 26.33472)
 width = 1.6002

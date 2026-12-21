@@ -1,0 +1,446 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_ground.tres" id="1_k2gf2"]
+[ext_resource type="Material" path="res://resources/materials/graybox_gravel.tres" id="2_ge8kd"]
+[ext_resource type="Material" path="res://resources/materials/graybox_siding.tres" id="3_loobn"]
+[ext_resource type="Material" path="res://resources/materials/graybox_roof.tres" id="4_0myhn"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="5_6g34a"]
+[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="6_341xx"]
+[ext_resource type="Material" path="res://resources/materials/graybox_barn.tres" id="7_qxicw"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="8_0jm1b"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="9_n5oey"]
+[ext_resource type="Material" path="res://resources/materials/graybox_car.tres" id="10_cxotd"]
+[ext_resource type="Script" path="res://scripts/props/tree_scatter.gd" id="11_jcnic"]
+[ext_resource type="Script" path="res://scripts/props/grass_field.gd" id="12_b4e3e"]
+
+[sub_resource type="Curve3D" id="Curve3D_gpo81"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 28.5, 0, 72, 0, 0, 0, 0, 0, 0, 28.5, 0, 226, 0, 0, 0, 0, 0, 0, 28.5, 0, 360),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_b4w3f"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 40, 0, 63, 0, 0, 0, 0, 0, 0, 72, 0, 55, 0, 0, 0, 0, 0, 0, 74, 0, 10, 0, 0, 0, 0, 0, 0, 80, 0, -30, 0, 0, 0, 0, 0, 0, 104, 0, -55),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_85g6y"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 17, 0, 63, 0, 0, 0, 0, 0, 0, -5, 0, 67, 0, 0, 0, 0, 0, 0, -34, 0, 67, 0, 0, 0, 0, 0, 0, -34, 0, 59),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d1bdy"]
+size = Vector3(662, 30, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xy0gu"]
+size = Vector3(662, 30, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_742ck"]
+size = Vector3(1, 30, 662)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ad5gj"]
+size = Vector3(1, 30, 662)
+
+[node name="Property" type="Node3D" unique_id=1857221023]
+
+[node name="Ground" type="CSGCombiner3D" parent="." unique_id=1578642438]
+use_collision = true
+
+[node name="Land" type="CSGBox3D" parent="Ground" unique_id=2033171162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -0.12, 20)
+size = Vector3(680, 0.2, 680)
+material = ExtResource("1_k2gf2")
+
+[node name="Cut_House" type="CSGBox3D" parent="Ground" unique_id=2111314953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.52928, -0.15, 16.09344)
+operation = 2
+size = Vector3(57.05856, 0.7, 32.18688)
+
+[node name="Cut_FrontPorch" type="CSGBox3D" parent="Ground" unique_id=468964264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.52928, -0.15, 35.84448)
+operation = 2
+size = Vector3(71.68896, 0.7, 7.3152)
+
+[node name="Cut_LeftPorch" type="CSGBox3D" parent="Ground" unique_id=2125013781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6576, -0.15, 19.75104)
+operation = 2
+size = Vector3(7.3152, 0.7, 24.87168)
+
+[node name="Cut_RightPorch" type="CSGBox3D" parent="Ground" unique_id=1467704483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.71616, -0.15, 19.75104)
+operation = 2
+size = Vector3(7.3152, 0.7, 24.87168)
+
+[node name="Roads" type="Node3D" parent="." unique_id=767322575]
+
+[node name="Road_Driveway" type="Path3D" parent="Roads" unique_id=1286281198]
+curve = SubResource("Curve3D_gpo81")
+
+[node name="Surface" type="CSGPolygon3D" parent="Roads/Road_Driveway" unique_id=1733999286]
+use_collision = true
+polygon = PackedVector2Array(-3.4, -0.1, -3.4, -0.03, -3, 0.05, 3, 0.05, 3.4, -0.03, 3.4, -0.1)
+mode = 2
+path_node = NodePath("..")
+path_interval_type = 0
+path_interval = 1.0
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = true
+path_continuous_u = true
+path_u_distance = 1.0
+path_joined = false
+material = ExtResource("2_ge8kd")
+
+[node name="Road_Service" type="Path3D" parent="Roads" unique_id=764562659]
+curve = SubResource("Curve3D_b4w3f")
+
+[node name="Surface" type="CSGPolygon3D" parent="Roads/Road_Service" unique_id=657821244]
+use_collision = true
+polygon = PackedVector2Array(-2.65, -0.1, -2.65, -0.03, -2.25, 0.05, 2.25, 0.05, 2.65, -0.03, 2.65, -0.1)
+mode = 2
+path_node = NodePath("..")
+path_interval_type = 0
+path_interval = 1.0
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = true
+path_continuous_u = true
+path_u_distance = 1.0
+path_joined = false
+material = ExtResource("2_ge8kd")
+
+[node name="Road_GarageSpur" type="Path3D" parent="Roads" unique_id=2078789298]
+curve = SubResource("Curve3D_85g6y")
+
+[node name="Surface" type="CSGPolygon3D" parent="Roads/Road_GarageSpur" unique_id=358401102]
+use_collision = true
+polygon = PackedVector2Array(-2.65, -0.1, -2.65, -0.03, -2.25, 0.05, 2.25, 0.05, 2.65, -0.03, 2.65, -0.1)
+mode = 2
+path_node = NodePath("..")
+path_interval_type = 0
+path_interval = 1.0
+path_simplify_angle = 0.0
+path_rotation = 2
+path_rotation_accurate = false
+path_local = true
+path_continuous_u = true
+path_u_distance = 1.0
+path_joined = false
+material = ExtResource("2_ge8kd")
+
+[node name="Turnaround" type="CSGPolygon3D" parent="Roads" unique_id=1218273628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, 60)
+use_collision = true
+polygon = PackedVector2Array(0, -0.1, 13.4, -0.1, 13.4, -0.03, 13, 0.05, 0, 0.05)
+mode = 1
+spin_degrees = 360.0
+spin_sides = 32
+material = ExtResource("2_ge8kd")
+
+[node name="Buildings" type="Node3D" parent="." unique_id=1379174558]
+
+[node name="Garage" type="Node3D" parent="Buildings" unique_id=1060840993]
+
+[node name="Walls" type="CSGCombiner3D" parent="Buildings/Garage" unique_id=1918343477]
+use_collision = true
+
+[node name="Shell" type="CSGBox3D" parent="Buildings/Garage/Walls" unique_id=1906774042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 2.35, 52)
+size = Vector3(16, 5.3, 13)
+material = ExtResource("3_loobn")
+
+[node name="Inside" type="CSGBox3D" parent="Buildings/Garage/Walls" unique_id=50917429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 2.74, 52)
+operation = 2
+size = Vector3(15.4, 5.52, 12.4)
+
+[node name="Opening_GarageDoor" type="CSGBox3D" parent="Buildings/Garage/Walls" unique_id=277114523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 2, 58.5)
+operation = 2
+size = Vector3(11, 4, 1)
+
+[node name="Opening_SideDoor" type="CSGBox3D" parent="Buildings/Garage/Walls" unique_id=583472103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 1.15, 50)
+operation = 2
+size = Vector3(1, 2.3, 1.1)
+
+[node name="Roof" type="CSGPolygon3D" parent="Buildings/Garage" unique_id=1943284226]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25.5, 5, 52)
+use_collision = true
+polygon = PackedVector2Array(-7, 0, 7, 0, 0, 2.8)
+depth = 17.0
+material = ExtResource("4_0myhn")
+
+[node name="GarageDoor" type="CSGBox3D" parent="Buildings/Garage" unique_id=1379331086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 2, 58.35)
+size = Vector3(11, 4, 0.1)
+material = ExtResource("5_6g34a")
+
+[node name="Door_GarageSide" parent="Buildings" unique_id=198748547 instance=ExtResource("6_341xx")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -26, 0, 49.5)
+width = 1.0
+
+[node name="Barn" type="Node3D" parent="Buildings" unique_id=1739649112]
+
+[node name="Walls" type="CSGCombiner3D" parent="Buildings/Barn" unique_id=1865465973]
+use_collision = true
+
+[node name="Shell" type="CSGBox3D" parent="Buildings/Barn/Walls" unique_id=666881182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 3.85, -55)
+size = Vector3(32, 8.3, 20)
+material = ExtResource("7_qxicw")
+
+[node name="Inside" type="CSGBox3D" parent="Buildings/Barn/Walls" unique_id=823880959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 4.24, -55)
+operation = 2
+size = Vector3(31.4, 8.52, 19.4)
+
+[node name="Opening_BarnDoor" type="CSGBox3D" parent="Buildings/Barn/Walls" unique_id=1568542686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, 3, -55)
+operation = 2
+size = Vector3(1, 6, 6)
+
+[node name="Opening_HayDoor" type="CSGBox3D" parent="Buildings/Barn/Walls" unique_id=1439230916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, 9, -55)
+operation = 2
+size = Vector3(1, 2.4, 2.4)
+
+[node name="Roof" type="CSGPolygon3D" parent="Buildings/Barn" unique_id=83049929]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 138.5, 8, -55)
+use_collision = true
+polygon = PackedVector2Array(-10.5, 0, 10.5, 0, 0, 6)
+depth = 33.0
+material = ExtResource("4_0myhn")
+
+[node name="Silo" type="CSGCombiner3D" parent="Buildings" unique_id=1580921323]
+use_collision = true
+
+[node name="Tube" type="CSGCylinder3D" parent="Buildings/Silo" unique_id=458899396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 11, -42)
+radius = 4.5
+height = 22.0
+sides = 24
+material = ExtResource("5_6g34a")
+
+[node name="Dome" type="CSGSphere3D" parent="Buildings/Silo" unique_id=1773017426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 22, -42)
+radius = 4.5
+radial_segments = 24
+rings = 8
+material = ExtResource("5_6g34a")
+
+[node name="Windmill" type="Node3D" parent="Buildings" unique_id=911501609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -100)
+
+[node name="Tower" type="CSGPolygon3D" parent="Buildings/Windmill" unique_id=1756335348]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+use_collision = true
+polygon = PackedVector2Array(0, 0, 3.5, 0, 0.8, 16, 0, 16)
+mode = 1
+spin_degrees = 360.0
+spin_sides = 4
+material = ExtResource("5_6g34a")
+
+[node name="Rotor" type="Node3D" parent="Buildings/Windmill" unique_id=47264523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.5, 1.2)
+
+[node name="Blade00" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1511979089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade01" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1606683276]
+transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, -1.2, 2.078461, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade02" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=109782676]
+transform = Transform3D(0.49999997, -0.86602545, 0, 0.86602545, 0.49999997, 0, 0, 0, 1, -2.0784612, 1.1999999, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade03" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1182387061]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -2.4, -1.04907336e-07, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade04" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1741098667]
+transform = Transform3D(-0.50000006, -0.8660254, 0, 0.8660254, -0.50000006, 0, 0, 0, 1, -2.078461, -1.2000002, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade05" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=194254384]
+transform = Transform3D(-0.8660254, -0.50000006, 0, 0.50000006, -0.8660254, 0, 0, 0, 1, -1.2000002, -2.078461, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade06" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=545042758]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 2.0981467e-07, -2.4, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade07" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1705357362]
+transform = Transform3D(-0.8660254, 0.49999997, 0, -0.49999997, -0.8660254, 0, 0, 0, 1, 1.1999999, -2.078461, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade08" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=197402531]
+transform = Transform3D(-0.4999999, 0.86602545, 0, -0.86602545, -0.4999999, 0, 0, 0, 1, 2.0784612, -1.1999998, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade09" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1863126754]
+transform = Transform3D(1.1924881e-08, 1, 0, -1, 1.1924881e-08, 0, 0, 0, 1, 2.4, 2.8619715e-08, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade10" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1091357911]
+transform = Transform3D(0.4999999, 0.86602545, 0, -0.86602545, 0.4999999, 0, 0, 0, 1, 2.0784612, 1.1999998, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Blade11" type="CSGBox3D" parent="Buildings/Windmill/Rotor" unique_id=1266866736]
+transform = Transform3D(0.8660253, 0.5000002, 0, -0.5000002, 0.8660253, 0, 0, 0, 1, 1.2000005, 2.078461, 0)
+size = Vector3(0.5, 4, 0.05)
+material = ExtResource("5_6g34a")
+
+[node name="Tail" type="CSGBox3D" parent="Buildings/Windmill" unique_id=1004516579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.5, -2.2)
+size = Vector3(0.05, 1.8, 3.5)
+material = ExtResource("5_6g34a")
+
+[node name="Well" type="CSGCombiner3D" parent="Buildings" unique_id=811254304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -20)
+use_collision = true
+
+[node name="Ring" type="CSGCylinder3D" parent="Buildings/Well" unique_id=680270454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+radius = 1.2
+height = 0.85
+sides = 16
+material = ExtResource("8_0jm1b")
+
+[node name="Shaft" type="CSGCylinder3D" parent="Buildings/Well" unique_id=1028331040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+operation = 2
+radius = 0.85
+height = 3.0
+sides = 16
+
+[node name="PostWest" type="CSGBox3D" parent="Buildings/Well" unique_id=935570487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.1, 0)
+size = Vector3(0.15, 2.2, 0.15)
+material = ExtResource("9_n5oey")
+
+[node name="PostEast" type="CSGBox3D" parent="Buildings/Well" unique_id=490163198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.1, 0)
+size = Vector3(0.15, 2.2, 0.15)
+material = ExtResource("9_n5oey")
+
+[node name="Beam" type="CSGBox3D" parent="Buildings/Well" unique_id=767914496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+size = Vector3(2.4, 0.15, 0.15)
+material = ExtResource("9_n5oey")
+
+[node name="YourCar" type="CSGCombiner3D" parent="Buildings" unique_id=2127235642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.95, 0.05, 66)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Buildings/YourCar" unique_id=1148258880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+size = Vector3(1.9, 0.8, 4.6)
+material = ExtResource("10_cxotd")
+
+[node name="Cabin" type="CSGBox3D" parent="Buildings/YourCar" unique_id=372215315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.2)
+size = Vector3(1.7, 0.6, 2.4)
+material = ExtResource("10_cxotd")
+
+[node name="Gate" type="CSGCombiner3D" parent="Buildings" unique_id=1689956427]
+use_collision = true
+
+[node name="Post_25" type="CSGBox3D" parent="Buildings/Gate" unique_id=1156238200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0.75, 226)
+size = Vector3(0.25, 1.6, 0.25)
+material = ExtResource("9_n5oey")
+
+[node name="Post_32" type="CSGBox3D" parent="Buildings/Gate" unique_id=281976802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0.75, 226)
+size = Vector3(0.25, 1.6, 0.25)
+material = ExtResource("9_n5oey")
+
+[node name="Rail0" type="CSGBox3D" parent="Buildings/Gate" unique_id=1823532162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0.3, 226)
+size = Vector3(6.8, 0.08, 0.06)
+material = ExtResource("5_6g34a")
+
+[node name="Rail1" type="CSGBox3D" parent="Buildings/Gate" unique_id=1712309965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0.57, 226)
+size = Vector3(6.8, 0.08, 0.06)
+material = ExtResource("5_6g34a")
+
+[node name="Rail2" type="CSGBox3D" parent="Buildings/Gate" unique_id=1102215549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0.84, 226)
+size = Vector3(6.8, 0.08, 0.06)
+material = ExtResource("5_6g34a")
+
+[node name="Rail3" type="CSGBox3D" parent="Buildings/Gate" unique_id=1132535206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 1.11, 226)
+size = Vector3(6.8, 0.08, 0.06)
+material = ExtResource("5_6g34a")
+
+[node name="Rail4" type="CSGBox3D" parent="Buildings/Gate" unique_id=1591883709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 1.38, 226)
+size = Vector3(6.8, 0.08, 0.06)
+material = ExtResource("5_6g34a")
+
+[node name="Nature" type="Node3D" parent="." unique_id=1413011894]
+
+[node name="Woods" type="Node3D" parent="Nature" unique_id=1410081191]
+script = ExtResource("11_jcnic")
+area = Rect2(-300, -320, 680, 680)
+clearing = Rect2(-170, -140, 420, 370)
+spacing = 7.0
+
+[node name="Orchard" type="Node3D" parent="Nature" unique_id=194037983]
+script = ExtResource("11_jcnic")
+layout = 1
+area = Rect2(-150, 80, 90, 125)
+spacing = 9.0
+canopy = 1
+min_height = 4.0
+max_height = 6.0
+trunk_radius = 0.16
+trunk_color = Color(0.24, 0.2, 0.16, 1)
+leaf_color = Color(0.17, 0.22, 0.12, 1)
+random_seed = 23
+
+[node name="TallGrass" type="Node3D" parent="Nature" unique_id=2072664744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 0, 20)
+script = ExtResource("12_b4e3e")
+size = Vector2(147, 195)
+
+[node name="Boundary" type="StaticBody3D" parent="." unique_id=1543301319]
+
+[node name="WallNorth" type="CollisionShape3D" parent="Boundary" unique_id=1555794239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 15, -310)
+shape = SubResource("BoxShape3D_d1bdy")
+
+[node name="WallSouth" type="CollisionShape3D" parent="Boundary" unique_id=73053695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 15, 350)
+shape = SubResource("BoxShape3D_xy0gu")
+
+[node name="WallWest" type="CollisionShape3D" parent="Boundary" unique_id=1352009098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -290, 15, 20)
+shape = SubResource("BoxShape3D_742ck")
+
+[node name="WallEast" type="CollisionShape3D" parent="Boundary" unique_id=1684880481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370, 15, 20)
+shape = SubResource("BoxShape3D_ad5gj")

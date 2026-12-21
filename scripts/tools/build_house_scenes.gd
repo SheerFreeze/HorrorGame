@@ -2,7 +2,7 @@ extends SceneTree
 ## One-off tool: writes the farmhouse gray-box as normal, editable scenes from the
 ## floor plan in the build doc ("The farmhouse, from the concept board").
 ##
-##   scenes/levels/house/house.tscn         the whole house + outside ground
+##   scenes/levels/house/house.tscn         the whole house (the ground is in property.tscn)
 ##   scenes/levels/house/cellar.tscn        one scene per floor; every wall,
 ##   scenes/levels/house/ground_floor.tscn  opening, slab, stair, door and room
 ##   scenes/levels/house/upper_floor.tscn   label is its own named node
@@ -300,22 +300,8 @@ func _build_house() -> Node3D:
 		var floor_scene: PackedScene = load(OUT_DIR + file)
 		var instance: Node = floor_scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		_add(root, instance, root)
-	# The yard around the house, with the house's footprint cut out so nothing
-	# outside reaches into the cellar or the stairwells.
-	var ground := CSGCombiner3D.new()
-	ground.name = "OutsideGround"
-	ground.use_collision = true
-	_add(root, ground, root)
-	var yard := CSGBox3D.new()
-	yard.name = "Yard"
-	yard.size = Vector3(160.0, 0.2, 160.0)
-	yard.position = Vector3(18.0, -0.12, 15.0)
-	yard.material = _materials["ground"]
-	_add(ground, yard, root)
-	for cut: Array in _map_rects(FOOTPRINT):
-		var box := _box(cut[0], cut[1], cut[2], cut[3], cut[4], -0.5, 0.2, "ground")
-		box.operation = CSGShape3D.OPERATION_SUBTRACTION
-		_add(ground, box, root)
+	# The ground outside (with this footprint cut out) lives in
+	# scenes/levels/property/property.tscn.
 	return root
 
 

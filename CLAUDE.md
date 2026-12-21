@@ -8,8 +8,12 @@ a field of very tall grass you cannot see through, and the woods behind. Not a w
 They must escape an ethereal entity that is mostly a presence but at times takes physical form.
 Slow dread, some chases. The rental starts clean and staged, then rots; gore escalates by act.
 
-Current focus: build the house (layout Option B in the build doc), the property around it, and the
-atmosphere first. The entity, chases and story wait until milestone M4.
+Where it goes: the player may go outside on the property, but the game ends up in the cellar and
+continues deep under it, through the hidden tunnel, into an abstract, surreal realm of fear and dread.
+
+Current focus: the house and property gray-boxes are built (blueprints in `docs/blueprints/`). Next is
+the environment pass (lighting, fog, sky, ground and nature detail), leading up to modelling the house
+in Blender. The entity, chases and story wait until milestone M4.
 
 ## Read first
 
@@ -47,3 +51,13 @@ milestones, decision log, open questions and session log.
 - Signals up, method calls down. Shared state only in autoloads. Tunables are `@export`.
 - All input through InputMap actions.
 - Keep the game runnable after every session; commit after each working step.
+
+## How the property is built
+
+- `scenes/levels/property/property.tscn` (instanced in `scenes/main.tscn`) holds the ground (with the
+  house's footprint cut out), gravel roads (`Path3D` curves: drag the points to reshape), the outbuildings,
+  the woods, the orchard, the tall grass and the invisible boundary. Edit it in the editor.
+- The woods and orchard are `TreeScatter` nodes, the field a `GrassField` node: change their settings in the
+  Inspector and they regenerate. Their trees and grass are never saved into the scene.
+- `scripts/tools/build_property_scene.gd` made it once from the site plan; `-- --force` overwrites it.
+  `scripts/tools/site_svg.ps1` draws the site plan from the same numbers.
