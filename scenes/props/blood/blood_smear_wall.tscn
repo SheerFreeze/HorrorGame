@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/props/blood/smear_wall.png" id="1_2o7nu"]
+[ext_resource type="Texture2D" path="res://resources/props/blood/wet.png" id="2_b4qs8"]
+
+[node name="BloodSmearWall" type="Node3D" unique_id=31517696]
+
+[node name="Decal" type="Decal" parent="." unique_id=355174704]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.85, 0)
+size = Vector3(0.75, 0.12, 1.7)
+texture_albedo = ExtResource("1_2o7nu")
+texture_orm = ExtResource("2_b4qs8")
+normal_fade = 0.4
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 8.0

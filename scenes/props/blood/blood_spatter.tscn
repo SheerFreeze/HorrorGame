@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/props/blood/spatter.png" id="1_6w8w1"]
+[ext_resource type="Texture2D" path="res://resources/props/blood/wet.png" id="2_yb0om"]
+
+[node name="BloodSpatter" type="Node3D" unique_id=1003955397]
+
+[node name="Decal" type="Decal" parent="." unique_id=1523905589]
+size = Vector3(1, 0.12, 1)
+texture_albedo = ExtResource("1_6w8w1")
+texture_orm = ExtResource("2_yb0om")
+normal_fade = 0.4
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 8.0

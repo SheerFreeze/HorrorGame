@@ -84,6 +84,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/clutter/`: small rental things (books, mug, towels, pictures, suitcase, curtains). No scripts, and only the suitcase is solid.
   Table things have their origin at the bottom; wall things at their middle, back on the wall, front +Z.
   Curtains: origin on the floor under the middle of the window, `downstairs` for 2.6 m windows and `upstairs` for 2.0 m ones, each `open` or `closed`.
+- Things for the story path, look only (no scripts, no collision, not placed yet): `clutter/phone_table.tscn`, `phone_wall.tscn` (`Handset` lifts off), `tape_player.tscn` (`PlayButton`, `Cassette/ReelLeft`, `ReelRight`) and `travel_bag.tscn` (open and hollow);
+  `items/door_key.tscn` (origin at the door face, bow toward +Z), `wire_hanger.tscn` and `wire_hanger_bent.tscn`; `closet/` (rails, clothes, shoebox with `Lid`, blanket, toys, `broken_wall_edge.tscn`).
+  Clothes: origin on the rail, which runs along X. Rails: origin on the floor, back against the wall. Their meshes are in `resources/props/meshes/`.
+- `scenes/props/blood/`: blood as `Decal`s, so it never flickers. Floor ones lie flat with their origin on the floor; `blood_smear_wall.tscn` has its origin at the bottom, back on the wall, front +Z.
+  To put `blood_spatter.tscn` on a wall, turn it 90 degrees around X. Change the size on the `Decal`, or scale the root.
 - `furniture/kitchen/fridge.tscn` (`scripts/props/fridge.gd`) opens with E and is one of the lights: its light shines while the door is open. It is hollow, so things can stand on the shelves.
   `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).

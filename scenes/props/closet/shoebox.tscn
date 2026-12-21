@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nsspl"]
+albedo_color = Color(0.4, 0.29, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_itakm"]
+material = SubResource("StandardMaterial3D_nsspl")
+size = Vector3(0.34, 0.004, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gqyio"]
+material = SubResource("StandardMaterial3D_nsspl")
+size = Vector3(0.34, 0.13, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ogn1"]
+material = SubResource("StandardMaterial3D_nsspl")
+size = Vector3(0.004, 0.13, 0.212)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xpf4v"]
+material = SubResource("StandardMaterial3D_nsspl")
+size = Vector3(0.34, 0.13, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ygt56"]
+material = SubResource("StandardMaterial3D_nsspl")
+size = Vector3(0.004, 0.13, 0.212)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jsl8b"]
+albedo_color = Color(0.65, 0.62, 0.53, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_aefna"]
+material = SubResource("StandardMaterial3D_jsl8b")
+size = Vector3(0.0015, 0.045, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8eap"]
+albedo_color = Color(0.28, 0.1, 0.08, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_7w8df"]
+material = SubResource("StandardMaterial3D_f8eap")
+size = Vector3(0.352, 0.004, 0.232)
+
+[sub_resource type="BoxMesh" id="BoxMesh_otea0"]
+material = SubResource("StandardMaterial3D_f8eap")
+size = Vector3(0.352, 0.036, 0.003)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iote8"]
+material = SubResource("StandardMaterial3D_f8eap")
+size = Vector3(0.003, 0.036, 0.226)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v7be1"]
+material = SubResource("StandardMaterial3D_f8eap")
+size = Vector3(0.352, 0.036, 0.003)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3habu"]
+material = SubResource("StandardMaterial3D_f8eap")
+size = Vector3(0.003, 0.036, 0.226)
+
+[node name="Shoebox" type="Node3D" unique_id=1861839933]
+
+[node name="Box" type="Node3D" parent="." unique_id=245878711]
+
+[node name="Bottom" type="MeshInstance3D" parent="Box" unique_id=219836194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("BoxMesh_itakm")
+
+[node name="Long" type="MeshInstance3D" parent="Box" unique_id=1497333442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, -0.108)
+mesh = SubResource("BoxMesh_gqyio")
+
+[node name="Short" type="MeshInstance3D" parent="Box" unique_id=435560027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.168, 0.065, 0)
+mesh = SubResource("BoxMesh_2ogn1")
+
+[node name="Long2" type="MeshInstance3D" parent="Box" unique_id=363085835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0.108)
+mesh = SubResource("BoxMesh_xpf4v")
+
+[node name="Short2" type="MeshInstance3D" parent="Box" unique_id=1753522248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.168, 0.065, 0)
+mesh = SubResource("BoxMesh_ygt56")
+
+[node name="SizeLabel" type="MeshInstance3D" parent="Box" unique_id=40427711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1708, 0.06, 0.03)
+mesh = SubResource("BoxMesh_aefna")
+
+[node name="Lid" type="Node3D" parent="." unique_id=1592845871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132, 0)
+
+[node name="Top" type="MeshInstance3D" parent="Lid" unique_id=961543509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+mesh = SubResource("BoxMesh_7w8df")
+
+[node name="Long" type="MeshInstance3D" parent="Lid" unique_id=999718277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.016, -0.1145)
+mesh = SubResource("BoxMesh_otea0")
+
+[node name="Short" type="MeshInstance3D" parent="Lid" unique_id=158057833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1745, -0.016, 0)
+mesh = SubResource("BoxMesh_iote8")
+
+[node name="Long2" type="MeshInstance3D" parent="Lid" unique_id=1078241097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.016, 0.1145)
+mesh = SubResource("BoxMesh_v7be1")
+
+[node name="Short2" type="MeshInstance3D" parent="Lid" unique_id=892369516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1745, -0.016, 0)
+mesh = SubResource("BoxMesh_3habu")

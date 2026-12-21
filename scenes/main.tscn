@@ -17,11 +17,21 @@
 [ext_resource type="PackedScene" uid="uid://b4pr0gibh7bit" path="res://scenes/props/furniture/utility/coat_rack.tscn" id="13_jscy8"]
 [ext_resource type="PackedScene" path="res://scenes/audio/footstep_zones.tscn" id="14_a8y0u"]
 [ext_resource type="PackedScene" uid="uid://bw64r0em7x8oc" path="res://scenes/props/furniture/kitchen/counter.tscn" id="14_pm3ni"]
+[ext_resource type="PackedScene" uid="uid://ckyy2qbts373b" path="res://scenes/props/furniture/living/rug.tscn" id="14_qkpxi"]
+[ext_resource type="PackedScene" uid="uid://c2m77wnqwokwj" path="res://scenes/props/furniture/living/fireplace.tscn" id="15_5q0nq"]
 [ext_resource type="PackedScene" uid="uid://dklnrwtdf8mx3" path="res://scenes/props/furniture/kitchen/counter_sink.tscn" id="15_y6deb"]
+[ext_resource type="PackedScene" uid="uid://ckvd8yftfx4ad" path="res://scenes/props/furniture/living/coffee_table.tscn" id="16_dgi5k"]
 [ext_resource type="PackedScene" uid="uid://bhv66l051jlbc" path="res://scenes/props/furniture/kitchen/fridge.tscn" id="16_og1vs"]
 [ext_resource type="PackedScene" uid="uid://b32n2uebs2ust" path="res://scenes/props/furniture/utility/water_heater.tscn" id="17_2wyq8"]
+[ext_resource type="PackedScene" uid="uid://brgjixdnd8bhi" path="res://scenes/props/furniture/living/armchair.tscn" id="17_j8jky"]
+[ext_resource type="PackedScene" uid="uid://cumrx58070qyt" path="res://scenes/props/furniture/living/sofa.tscn" id="18_kmb1v"]
 [ext_resource type="PackedScene" uid="uid://dcb2yn0ihtgvt" path="res://scenes/props/furniture/utility/washer.tscn" id="18_vxglm"]
+[ext_resource type="PackedScene" uid="uid://cj60e2ahcyicq" path="res://scenes/props/furniture/living/side_table.tscn" id="19_fuf3a"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity.tscn" id="20_entity"]
+[ext_resource type="PackedScene" uid="uid://c5om62ym0gntv" path="res://scenes/props/furniture/living/tv_stand.tscn" id="20_pibwh"]
+[ext_resource type="PackedScene" uid="uid://caxmstnlqywj" path="res://scenes/props/furniture/kitchen/kitchen_island.tscn" id="24_c6pm6"]
+[ext_resource type="PackedScene" uid="uid://bbpb2fn2o6ptv" path="res://scenes/props/furniture/kitchen/stove.tscn" id="25_5he1u"]
+[ext_resource type="PackedScene" uid="uid://bbmk12sj82sp" path="res://scenes/props/furniture/kitchen/wall_cabinet.tscn" id="26_5poiv"]
 
 [node name="Main" type="Node3D" unique_id=275800120]
 
@@ -90,18 +100,57 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.674154, 0, 31.680794)
 
 [node name="GreatRoom" type="Node3D" parent="Rooms" unique_id=1115368250]
 
+[node name="Rug" parent="Rooms/GreatRoom" unique_id=1584582459 instance=ExtResource("14_qkpxi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.143394, 0, 21.585585)
+
+[node name="Fireplace" parent="Rooms/GreatRoom" unique_id=473714050 instance=ExtResource("15_5q0nq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.44332, 0, 31.6241)
+
+[node name="CoffeeTable" parent="Rooms/GreatRoom" unique_id=1434536084 instance=ExtResource("16_dgi5k")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.175141, 0, 21.6788)
+
+[node name="Armchair" parent="Rooms/GreatRoom" unique_id=1176925009 instance=ExtResource("17_j8jky")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 6.5103183, 0, 17.044117)
+
+[node name="Sofa" parent="Rooms/GreatRoom" unique_id=2028217355 instance=ExtResource("18_kmb1v")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.174057, -1.1920929e-07, 21.600697)
+
+[node name="SideTable" parent="Rooms/GreatRoom" unique_id=1705380043 instance=ExtResource("19_fuf3a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.966746, 2.3841858e-07, 19.893991)
+
+[node name="SideTable2" parent="Rooms/GreatRoom" unique_id=236597920 instance=ExtResource("19_fuf3a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.966746, 2.3841858e-07, 23.327908)
+
+[node name="TvStand" parent="Rooms/GreatRoom" unique_id=563068105 instance=ExtResource("20_pibwh")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.42078662, -0.08252275, 21.655159)
+
 [node name="DiningRoom" type="Node3D" parent="Rooms" unique_id=1043046077]
 
 [node name="Kitchen" type="Node3D" parent="Rooms" unique_id=858336445]
 
 [node name="Counter" parent="Rooms/Kitchen" unique_id=314303489 instance=ExtResource("14_pm3ni")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.842396, -1.1920929e-07, 6.4554725)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.559505, -1.1920929e-07, 7.0139556)
+
+[node name="Counter2" parent="Rooms/Kitchen" unique_id=234293799 instance=ExtResource("14_pm3ni")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.559505, -1.1920929e-07, 4.5829897)
 
 [node name="CounterSink" parent="Rooms/Kitchen" unique_id=1280568020 instance=ExtResource("15_y6deb")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.56, 0, 5.8034472)
 
 [node name="Fridge" parent="Rooms/Kitchen" unique_id=910745197 instance=ExtResource("16_og1vs")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 49.013412, 1.1920929e-07, 7.6148167)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 50.371334, 1.1920929e-07, 11.201342)
+
+[node name="KitchenIsland" parent="Rooms/Kitchen" unique_id=577947074 instance=ExtResource("24_c6pm6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.48186, 0, 6.647908)
+
+[node name="Stove" parent="Rooms/Kitchen" unique_id=237590411 instance=ExtResource("25_5he1u")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.507698, -4.7683716e-07, 3.4499574)
+
+[node name="WallCabinet" parent="Rooms/Kitchen" unique_id=1972975482 instance=ExtResource("26_5poiv")]
+transform = Transform3D(2.9802322e-08, 0, -1, 0, 1, 0, 1, 0, 2.9802322e-08, 56.758316, 0, 3.506371)
+
+[node name="WallCabinet2" parent="Rooms/Kitchen" unique_id=1451334042 instance=ExtResource("26_5poiv")]
+transform = Transform3D(2.9802322e-08, 0, -1, 0, 1, 0, 1, 0, 2.9802322e-08, 56.758316, 0, 8.238594)
 
 [node name="Study" type="Node3D" parent="Rooms" unique_id=814101123]
 

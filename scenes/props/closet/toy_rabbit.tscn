@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/toy_rabbit_body.res" id="1_oljmf"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/toy_rabbit_eye_stitch.res" id="2_orx4i"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fifrj"]
+albedo_color = Color(0.46, 0.4, 0.33, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n37x6"]
+albedo_color = Color(0.01, 0.01, 0.01, 1)
+roughness = 0.15
+
+[sub_resource type="SphereMesh" id="SphereMesh_dnee1"]
+material = SubResource("StandardMaterial3D_n37x6")
+radius = 0.0065
+height = 0.013
+radial_segments = 14
+rings = 7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vphr0"]
+albedo_color = Color(0.25, 0.1, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_2l7sv"]
+material = SubResource("StandardMaterial3D_vphr0")
+radius = 0.006
+height = 0.012
+radial_segments = 14
+rings = 7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g5u5k"]
+albedo_color = Color(0.05, 0.05, 0.055, 1)
+roughness = 0.9
+
+[node name="ToyRabbit" type="Node3D" unique_id=146401037]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1941948299]
+mesh = ExtResource("1_oljmf")
+surface_material_override/0 = SubResource("StandardMaterial3D_fifrj")
+
+[node name="Eye" type="MeshInstance3D" parent="." unique_id=36604688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.186, 0.056)
+mesh = SubResource("SphereMesh_dnee1")
+
+[node name="Nose" type="MeshInstance3D" parent="." unique_id=184043054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.168, 0.061)
+mesh = SubResource("SphereMesh_2l7sv")
+
+[node name="EyeStitch" type="MeshInstance3D" parent="." unique_id=1774619567]
+mesh = ExtResource("2_orx4i")
+surface_material_override/0 = SubResource("StandardMaterial3D_g5u5k")
