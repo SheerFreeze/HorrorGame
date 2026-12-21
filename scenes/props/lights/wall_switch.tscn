@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/props/wall_switch.gd" id="script"]
 [ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="plate"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="PackedScene" path="res://scenes/audio/wall_switch_sounds.tscn" id="sounds"]
 
 [sub_resource type="BoxShape3D" id="Shape_reach"]
 size = Vector3(0.2, 0.26, 0.08)
@@ -34,3 +35,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 [node name="Stick" type="MeshInstance3D" parent="Lever"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.018)
 mesh = SubResource("Mesh_lever")
+
+[node name="WallSwitchSounds" parent="." instance=ExtResource("sounds")]

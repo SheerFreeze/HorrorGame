@@ -61,6 +61,7 @@ func interact(_user: Node3D) -> void:
 	if not can_switch:
 		return
 	switch_used.emit()
+	used_by_hand.emit()
 	if is_out:
 		_message_left = MESSAGE_TIME
 		return

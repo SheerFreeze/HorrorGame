@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/props/ceiling_fan.gd" id="script"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+[ext_resource type="PackedScene" path="res://scenes/audio/light_sounds.tscn" id="sounds"]
 
 [sub_resource type="CylinderMesh" id="Mesh_canopy"]
 material = ExtResource("dark")
@@ -184,3 +185,6 @@ mesh = SubResource("Mesh_chain")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_pull")
+
+[node name="LightSounds" parent="." instance=ExtResource("sounds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0)

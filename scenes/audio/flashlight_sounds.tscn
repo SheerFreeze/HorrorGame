@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/flashlight_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/clicks/flashlight_button_takes.tres" id="button"]
+[ext_resource type="AudioStream" path="res://assets/audio/flashlight/battery_in/battery_in_01.wav" id="battery"]
+
+[node name="FlashlightSounds" type="Node"]
+script = ExtResource("script")
+
+[node name="Button" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("button")
+bus = &"Effects"
+
+[node name="Battery" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("battery")
+bus = &"Effects"

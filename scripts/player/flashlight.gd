@@ -7,6 +7,8 @@ extends Node3D
 
 signal toggled(is_on: bool)
 signal battery_emptied
+## A battery was put in.
+signal charged
 
 @export var starts_on: bool = false
 @export_group("Battery")
@@ -71,6 +73,9 @@ func _process(delta: float) -> void:
 ## Adds charge, for example from a found battery (1 = a full one).
 func add_charge(amount: float) -> void:
 	charge = clampf(charge + amount, 0.0, 1.0)
+	# The entity drains it with negative amounts.
+	if amount > 0.0:
+		charged.emit()
 
 
 ## The beam fails for this many seconds, then shines again as before. The switch and
