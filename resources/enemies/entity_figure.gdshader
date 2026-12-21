@@ -5,9 +5,9 @@ render_mode unshaded;
 // no light and shines on nothing. `solid` 0 is gone, 1 is fully there.
 
 instance uniform float solid : hint_range(0.0, 1.0) = 1.0;
-uniform vec3 body_color : source_color = vec3(0.02, 0.022, 0.028);
-uniform vec3 edge_color : source_color = vec3(0.1, 0.11, 0.13);
-uniform float edge_width : hint_range(0.5, 8.0) = 2.0;
+uniform vec3 body_color : source_color = vec3(0.05, 0.055, 0.066);
+uniform vec3 edge_color : source_color = vec3(0.12, 0.13, 0.15);
+uniform float edge_width : hint_range(0.5, 8.0) = 1.5;
 
 varying vec3 shape_position;
 
