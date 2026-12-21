@@ -23,6 +23,9 @@ https://claude.ai/artifact/WS7MTeh4175KsdzY9fwfa1
 It holds the session rules, scope limits, design pillars, systems, Godot standards,
 milestones, decision log, open questions and session log.
 
+`docs/HANDOFF.md` says what is merged, what waits on which branch, and how to carry on with this game on another computer.
+The overseer keeps it current and updates it before the user switches computers.
+
 ## Kept apart from Hollow Crown
 
 - This project lives at `C:\horror-game`. Hollow Crown lives at `C:\Hollow Crown\Hoardguard` — never read from,
