@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/audio/rain_sound.tscn" id="2_rain"]
+
+[node name="SoundTest" type="Node3D"]
+
+[node name="Main" parent="." instance=ExtResource("1_main")]
+
+[node name="RainSound" parent="." instance=ExtResource("2_rain")]

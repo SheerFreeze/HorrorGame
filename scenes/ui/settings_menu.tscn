@@ -1,0 +1,184 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_script"]
+[ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/setting_slider.tscn" id="3_slider"]
+[ext_resource type="PackedScene" path="res://scenes/ui/setting_choice.tscn" id="4_choice"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_pages"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Groups" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 150.0
+offset_top = -160.0
+offset_right = 650.0
+offset_bottom = 160.0
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Sound" type="Button" parent="Groups"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"GroupButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_pages")
+text = "Sound"
+alignment = 0
+
+[node name="Display" type="Button" parent="Groups"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"GroupButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_pages")
+text = "Display"
+alignment = 0
+
+[node name="Controls" type="Button" parent="Groups"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"GroupButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_pages")
+text = "Controls"
+alignment = 0
+
+[node name="Back" type="Button" parent="Groups"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Back"
+alignment = 0
+
+[node name="Pages" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 820.0
+offset_right = 1740.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Sound" type="VBoxContainer" parent="Pages"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Master" parent="Pages/Sound" instance=ExtResource("3_slider")]
+layout_mode = 2
+group = "sound"
+key = "master"
+caption = "Master volume"
+
+[node name="Music" parent="Pages/Sound" instance=ExtResource("3_slider")]
+layout_mode = 2
+group = "sound"
+key = "music"
+caption = "Music"
+
+[node name="Ambience" parent="Pages/Sound" instance=ExtResource("3_slider")]
+layout_mode = 2
+group = "sound"
+key = "ambience"
+caption = "Ambience"
+
+[node name="Effects" parent="Pages/Sound" instance=ExtResource("3_slider")]
+layout_mode = 2
+group = "sound"
+key = "effects"
+caption = "Effects"
+
+[node name="Gap" type="Control" parent="Pages/Sound"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Reset" type="Button" parent="Pages/Sound"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SmallButton"
+text = "Reset to default"
+alignment = 0
+
+[node name="Display" type="VBoxContainer" parent="Pages"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Fullscreen" parent="Pages/Display" instance=ExtResource("4_choice")]
+layout_mode = 2
+group = "display"
+key = "fullscreen"
+caption = "Fullscreen"
+
+[node name="Resolution" parent="Pages/Display" instance=ExtResource("4_choice")]
+layout_mode = 2
+group = "display"
+key = "resolution"
+caption = "Resolution"
+
+[node name="Gap" type="Control" parent="Pages/Display"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Reset" type="Button" parent="Pages/Display"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SmallButton"
+text = "Reset to default"
+alignment = 0
+
+[node name="Controls" type="VBoxContainer" parent="Pages"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="MouseSensitivity" parent="Pages/Controls" instance=ExtResource("3_slider")]
+layout_mode = 2
+group = "controls"
+key = "mouse_sensitivity"
+caption = "Mouse sensitivity"
+lowest = 5.0
+
+[node name="Gap" type="Control" parent="Pages/Controls"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Reset" type="Button" parent="Pages/Controls"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SmallButton"
+text = "Reset to default"
+alignment = 0
