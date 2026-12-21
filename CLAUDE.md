@@ -51,8 +51,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `Night` has Editable Children on in `main.tscn`: values changed there win over the ones in `night.tscn`.
 - `scenes/player/flashlight.tscn` is the player's flashlight (F). Battery time, dimming and hand lag are on its root;
   brightness, reach and beam width are on `Beam`.
-- `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn` and `upper_floor.tscn`.
-  In each: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
+- `scenes/levels/house/porch.tscn` is the placeholder wrap-around porch (front, left, right), one `scenes/props/porch/` post or rail
+  per piece: move, copy or delete them. Its floor is in `ground_floor.tscn`. The railing opens at the front door and the mudroom door.
+- `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn`, `upper_floor.tscn` and `porch.tscn`.
+  In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
   `Collision` and `Glass`), `Stairs` (step meshes plus an invisible `Ramp` you walk on) and `RoomLabels`.
 - `scenes/levels/property/property.tscn` holds `Ground` (the house's footprint cut out), `Roads`
@@ -74,7 +76,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   All its behaviour numbers are on its root, in groups; `Body` holds the look of the placeholder. `Show State` prints what it is doing.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
   Other things can call `hear(point, metres)`, `take_form()` and `fade_away()` on it. `scenes/enemies/entity_test.tscn` is the whole level with the entity in it.
-  Check it with `tests/entity_check.gd` after any change to it, the player, the doors or the house.
+  Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
+- `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
+  The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
+- `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
+  only and removes itself from exported releases. Add a slider as one line in `SLIDERS` in `scripts/dev/dev_panel.gd`.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.
 - `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb`, the reference for
   modelling the real house in Blender.

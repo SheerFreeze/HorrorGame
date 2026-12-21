@@ -1,0 +1,309 @@
+[gd_scene format=3 uid="uid://bmnv0xpnn1ddl"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_siding.tres" id="siding"]
+[ext_resource type="Material" path="res://resources/materials/graybox_roof.tres" id="roof"]
+[ext_resource type="PackedScene" uid="uid://ba5h0jcihoijc" path="res://scenes/props/porch/porch_post.tscn" id="post"]
+[ext_resource type="PackedScene" uid="uid://bdio381nfhb0v" path="res://scenes/props/porch/porch_rail.tscn" id="rail"]
+
+[sub_resource type="BoxMesh" id="Mesh_BeamFront"]
+material = ExtResource("siding")
+size = Vector3(71.289, 0.26, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_BeamLeft"]
+material = ExtResource("siding")
+size = Vector3(0.2, 0.26, 31.7869)
+
+[sub_resource type="BoxMesh" id="Mesh_BeamRight"]
+material = ExtResource("siding")
+size = Vector3(0.2, 0.26, 31.7869)
+
+[node name="Porch" type="Node3D"]
+
+[node name="Roof" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Outer" type="CSGCombiner3D" parent="Roof"]
+
+[node name="SlopeSides" type="CSGPolygon3D" parent="Roof/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 60)
+polygon = PackedVector2Array(-7.7152, 3, -7.7152, 3.75, 0, 4.95, 57.0586, 4.95, 64.7738, 3.75, 64.7738, 3)
+depth = 120.0
+material = ExtResource("roof")
+
+[node name="SlopeFront" type="CSGPolygon3D" parent="Roof/Outer"]
+operation = 1
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0, 0)
+polygon = PackedVector2Array(-60, 3, -60, 4.95, 32.1869, 4.95, 39.9021, 3.75, 39.9021, 3)
+depth = 120.0
+material = ExtResource("roof")
+
+[node name="Inner" type="CSGCombiner3D" parent="Roof"]
+operation = 2
+
+[node name="SlopeSides" type="CSGPolygon3D" parent="Roof/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 60)
+polygon = PackedVector2Array(-8.0152, 2.9, -8.0152, 3.5633, 0, 4.81, 57.0586, 4.81, 65.0738, 3.5633, 65.0738, 2.9)
+depth = 120.0
+material = ExtResource("roof")
+
+[node name="SlopeFront" type="CSGPolygon3D" parent="Roof/Inner"]
+operation = 1
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0, 0)
+polygon = PackedVector2Array(-60, 2.9, -60, 4.81, 32.1869, 4.81, 40.2021, 3.5633, 40.2021, 2.9)
+depth = 120.0
+material = ExtResource("roof")
+
+[node name="Cut_House" type="CSGBox3D" parent="Roof"]
+operation = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5293, 4, -13.9066)
+size = Vector3(57.1886, 6, 92.3169)
+material = ExtResource("roof")
+
+[node name="Cut_Back" type="CSGBox3D" parent="Roof"]
+operation = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5293, 4, -33.0848)
+size = Vector3(140, 6, 80)
+material = ExtResource("roof")
+
+[node name="Beams" type="Node3D" parent="."]
+
+[node name="BeamFront" type="MeshInstance3D" parent="Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5293, 3.58, 39.2021)
+mesh = SubResource("Mesh_BeamFront")
+
+[node name="BeamLeft" type="MeshInstance3D" parent="Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 3.58, 23.4086)
+mesh = SubResource("Mesh_BeamLeft")
+
+[node name="BeamRight" type="MeshInstance3D" parent="Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 3.58, 23.4086)
+mesh = SubResource("Mesh_BeamRight")
+
+[node name="Posts" type="Node3D" parent="."]
+
+[node name="Post_Front1" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 39.2021)
+
+[node name="Post_Front2" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4213, 0, 39.2021)
+
+[node name="Post_Front3" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1726, 0, 39.2021)
+
+[node name="Post_Front4" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7665, 0, 39.2021)
+
+[node name="Post_Front5" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3604, 0, 39.2021)
+
+[node name="Post_Front6" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9543, 0, 39.2021)
+
+[node name="Post_Front7" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5482, 0, 39.2021)
+
+[node name="Post_Front8" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1421, 0, 39.2021)
+
+[node name="Post_Front9" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.736, 0, 39.2021)
+
+[node name="Post_Front10" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.3299, 0, 39.2021)
+
+[node name="Post_Front11" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.9238, 0, 39.2021)
+
+[node name="Post_Front12" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5238, 0, 39.2021)
+
+[node name="Post_Front13" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.0294, 0, 39.2021)
+
+[node name="Post_Front14" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5349, 0, 39.2021)
+
+[node name="Post_Front15" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.0405, 0, 39.2021)
+
+[node name="Post_Front16" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.546, 0, 39.2021)
+
+[node name="Post_Front17" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.0516, 0, 39.2021)
+
+[node name="Post_Front18" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5571, 0, 39.2021)
+
+[node name="Post_Front19" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.0627, 0, 39.2021)
+
+[node name="Post_Front20" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5682, 0, 39.2021)
+
+[node name="Post_Front21" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 39.2021)
+
+[node name="Post_Left1" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 7.6152)
+
+[node name="Post_Left2" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 11.1249)
+
+[node name="Post_Left3" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 14.6345)
+
+[node name="Post_Left4" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 18.1442)
+
+[node name="Post_Left5" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 21.6538)
+
+[node name="Post_Left6" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 25.1635)
+
+[node name="Post_Left7" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 28.6731)
+
+[node name="Post_Left8" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 32.1828)
+
+[node name="Post_Left9" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0152, 0, 35.6924)
+
+[node name="Post_Right1" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 7.6152)
+
+[node name="Post_Right2" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 11.2122)
+
+[node name="Post_Right3" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 14.8091)
+
+[node name="Post_Right4" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 18.4061)
+
+[node name="Post_Right5" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 22.003)
+
+[node name="Post_Right6" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 25.6)
+
+[node name="Post_Right7" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 29.2)
+
+[node name="Post_Right8" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 32.534)
+
+[node name="Post_Right9" parent="Posts" instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.0738, 0, 35.8681)
+
+[node name="Rails" type="Node3D" parent="."]
+
+[node name="Rail_Front1" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2182, 0, 39.2021)
+
+[node name="Rail_Front2" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6243, 0, 39.2021)
+
+[node name="Rail_Front3" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9696, 0, 39.2021)
+
+[node name="Rail_Front4" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5635, 0, 39.2021)
+
+[node name="Rail_Front5" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1574, 0, 39.2021)
+
+[node name="Rail_Front6" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7513, 0, 39.2021)
+
+[node name="Rail_Front7" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.3452, 0, 39.2021)
+
+[node name="Rail_Front8" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.9391, 0, 39.2021)
+
+[node name="Rail_Front9" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.533, 0, 39.2021)
+
+[node name="Rail_Front10" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.1269, 0, 39.2021)
+
+[node name="Rail_Front11" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.2766, 0, 39.2021)
+
+[node name="Rail_Front12" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.7822, 0, 39.2021)
+
+[node name="Rail_Front13" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.2877, 0, 39.2021)
+
+[node name="Rail_Front14" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.7933, 0, 39.2021)
+
+[node name="Rail_Front15" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.2988, 0, 39.2021)
+
+[node name="Rail_Front16" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.8043, 0, 39.2021)
+
+[node name="Rail_Front17" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.3099, 0, 39.2021)
+
+[node name="Rail_Front18" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.8154, 0, 39.2021)
+
+[node name="Rail_Front19" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.321, 0, 39.2021)
+
+[node name="Rail_Left1" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 9.37)
+
+[node name="Rail_Left2" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 12.8797)
+
+[node name="Rail_Left3" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 16.3893)
+
+[node name="Rail_Left4" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 19.899)
+
+[node name="Rail_Left5" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 23.4086)
+
+[node name="Rail_Left6" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 26.9183)
+
+[node name="Rail_Left7" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 30.4279)
+
+[node name="Rail_Left8" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 33.9376)
+
+[node name="Rail_Left9" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.0152, 0, 37.4473)
+
+[node name="Rail_Right1" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 9.4137)
+
+[node name="Rail_Right2" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 13.0106)
+
+[node name="Rail_Right3" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 16.6076)
+
+[node name="Rail_Right4" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 20.2046)
+
+[node name="Rail_Right5" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 23.8015)
+
+[node name="Rail_Right7" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 30.867)
+
+[node name="Rail_Right8" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 34.201)
+
+[node name="Rail_Right9" parent="Rails" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 37.5351)

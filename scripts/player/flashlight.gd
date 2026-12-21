@@ -31,7 +31,8 @@ signal battery_emptied
 
 var is_on: bool = false
 
-var _full_energy: float = 0.0
+## The beam's strength with a good battery, read from the Beam light.
+var full_energy: float = 0.0
 var _aim: Quaternion = Quaternion.IDENTITY
 var _flicker_time: float = 0.0
 var _flicker_strength: float = 1.0
@@ -40,7 +41,7 @@ var _flicker_strength: float = 1.0
 
 
 func _ready() -> void:
-	_full_energy = _beam.light_energy
+	full_energy = _beam.light_energy
 	_aim = _view_rotation()
 	_set_on(starts_on)
 
@@ -60,7 +61,7 @@ func _process(delta: float) -> void:
 		charge = maxf(charge - delta / (battery_minutes * 60.0), 0.0)
 		if charge == 0.0:
 			battery_emptied.emit()
-	_beam.light_energy = _full_energy * _battery_strength() * _update_flicker(delta)
+	_beam.light_energy = full_energy * _battery_strength() * _update_flicker(delta)
 
 
 ## Adds charge, for example from a found battery (1 = a full one).

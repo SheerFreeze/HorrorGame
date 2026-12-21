@@ -1,6 +1,6 @@
-extends SceneTree
+extends Node
 ## Tries the entity in the real level without anyone playing.
-## Run: godot --headless --path . --script res://tests/entity_check.gd
+## Run: godot --headless --path . res://tests/entity_check.tscn
 
 var _level: Node3D
 var _entity: Entity
@@ -9,7 +9,7 @@ var _log: Array[String] = []
 var _failed: int = 0
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 
@@ -24,8 +24,10 @@ func _run() -> void:
 	wardrobe.name = "Wardrobe"
 	wardrobe.position = Vector3(8, 0, 14)
 	_level.add_child(wardrobe)
-	root.add_child(_level)
-	current_scene = _level
+	# Stays when the level is started again.
+	get_tree().current_scene = null
+	get_tree().root.add_child(_level)
+	get_tree().current_scene = _level
 	_player = _level.get_node("Player")
 	for name: String in ["took_form", "noticed", "chasing", "lost", "faded", "caught", "driven_back"]:
 		_entity.connect(name, func() -> void: _log.append(name))
@@ -45,7 +47,7 @@ func _run() -> void:
 	await _check_noise()
 	await _check_starting_over()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
-	quit(_failed)
+	get_tree().quit(_failed)
 
 
 func _say(ok: bool, what: String) -> void:
@@ -56,7 +58,7 @@ func _say(ok: bool, what: String) -> void:
 
 func _frames(count: int) -> void:
 	for _i: int in count:
-		await physics_frame
+		await get_tree().physics_frame
 
 
 ## Waits until a signal shows up in the log. Returns the seconds it took, or -1.
@@ -65,7 +67,7 @@ func _wait_for(what: String, seconds: float) -> float:
 	while ticks < seconds * 60.0:
 		if _log.has(what):
 			return ticks / 60.0
-		await physics_frame
+		await get_tree().physics_frame
 		ticks += 1
 	return -1.0
 
@@ -152,7 +154,7 @@ func _check_stairs() -> void:
 	var highest_gap: float = 0.0
 	var ticks: int = 0
 	while ticks < 1800 and not _log.has("caught"):
-		await physics_frame
+		await get_tree().physics_frame
 		ticks += 1
 		var query := PhysicsRayQueryParameters3D.create(_entity.global_position + Vector3.UP * 0.6, _entity.global_position + Vector3.DOWN, 1)
 		var hit: Dictionary = _entity.get_world_3d().direct_space_state.intersect_ray(query)
@@ -169,7 +171,7 @@ func _check_light() -> void:
 	var nearest: float = INF
 	for _i: int in 60 * 12:
 		_look_at(_entity.global_position + Vector3.UP * 0.8)
-		await physics_frame
+		await get_tree().physics_frame
 		nearest = minf(nearest, _entity._senses.distance_to_player())
 	_say(not _log.has("caught") and _log.has("driven_back"), "a flashlight kept on it holds it off for 12 s (nearest %.1f m, charge left %.2f)" % [nearest, _player.flashlight.charge])
 	var back: float = 0.0
@@ -182,7 +184,7 @@ func _check_light() -> void:
 	_player.flashlight.charge = 0.05
 	for _i: int in 60 * 10:
 		_look_at(_entity.global_position + Vector3.UP * 0.8)
-		await physics_frame
+		await get_tree().physics_frame
 	_say(_log.has("caught"), "a dying flashlight does not stop it")
 
 
@@ -219,7 +221,7 @@ func _check_noise() -> void:
 	_say(_log.has("noticed") and _entity.state == Entity.State.INVESTIGATE, "goes to look at a sound")
 	var ticks: int = 0
 	while ticks < 1200 and _entity.state == Entity.State.INVESTIGATE:
-		await physics_frame
+		await get_tree().physics_frame
 		ticks += 1
 	_say(_entity.global_position.distance_to(Vector3(47, 0, 9)) < 1.5, "reaches the place the sound came from")
 	await _place(Vector3(20, 0.05, 28), Vector3(47, 0, 9), Entity.State.WANDER)
@@ -244,14 +246,13 @@ func _check_wardrobe() -> void:
 
 func _check_starting_over() -> void:
 	# The level is started again from its scene file, so give it one with the entity in it.
-	change_scene_to_file("res://scenes/enemies/entity_test.tscn")
-	_level.queue_free()
+	get_tree().change_scene_to_file("res://scenes/enemies/entity_test.tscn")
 	await _frames(10)
-	var entity: Entity = current_scene.get_node("Entity")
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
 	await entity.get_node("Navigation").ready_to_walk
 	await _frames(2)
 	entity._catch()
-	await create_timer(3.5).timeout
+	await get_tree().create_timer(3.5).timeout
 	await _frames(30)
-	var again: Entity = current_scene.get_node_or_null("Entity") if current_scene != null else null
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
 	_say(again != null and not is_instance_valid(entity) and again._player != null and again.state == Entity.State.GONE, "being caught starts the level again and the new entity works")

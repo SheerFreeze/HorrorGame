@@ -141,6 +141,13 @@ group = "display"
 key = "resolution"
 caption = "Resolution"
 
+[node name="Quality" parent="Pages/Display" instance=ExtResource("4_choice")]
+layout_mode = 2
+names = Array[String](["Low", "Medium", "High"])
+group = "display"
+key = "quality"
+caption = "Graphics quality"
+
 [node name="Gap" type="Control" parent="Pages/Display"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2

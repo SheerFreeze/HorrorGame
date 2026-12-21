@@ -4,12 +4,14 @@ extends Node
 
 signal changed(group: String, key: String)
 
+enum Quality { LOW, MEDIUM, HIGH }
+
 const FILE: String = "user://settings.cfg"
 ## Seconds after the last change before it is written, so dragging a slider saves once.
 const SAVE_DELAY: float = 0.5
 const DEFAULTS: Dictionary[String, Dictionary] = {
 	"sound": {"master": 100.0, "music": 100.0, "ambience": 100.0, "effects": 100.0},
-	"display": {"fullscreen": false, "resolution": Vector2i(1920, 1080)},
+	"display": {"fullscreen": false, "resolution": Vector2i(1920, 1080), "quality": Quality.HIGH},
 	"controls": {"mouse_sensitivity": 50.0},
 }
 const BUSES: Dictionary[String, StringName] = {
@@ -90,7 +92,10 @@ func _apply(group: String, key: String) -> void:
 		"sound":
 			_apply_volume(BUSES[key], _values[group][key])
 		"display":
-			_apply_display()
+			if key == "quality":
+				_apply_quality(_values[group][key])
+			else:
+				_apply_display()
 		"controls":
 			mouse_scale = _values[group][key] / 50.0
 
@@ -126,6 +131,39 @@ func _apply_display() -> void:
 		window.move_to_center()
 
 
+## High is the look as set in the project settings. The lower levels only change how
+## finely things are drawn, never the light itself: buildings stay just as dark.
+## The rain thins itself out (scripts/effects/rain_quality.gd).
+func _apply_quality(quality: Quality) -> void:
+	var window: Window = get_window()
+	var shadow_size: int = ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")
+	var soft_moon: int = ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality")
+	var soft_lamps: int = ProjectSettings.get_setting("rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality")
+	var smoothing: int = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
+	var mist_size: int = ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_size")
+	var mist_depth: int = ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_depth")
+	var screen_smoothing: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_DISABLED
+	match quality:
+		Quality.MEDIUM:
+			shadow_size = 4096
+			smoothing = Viewport.MSAA_2X
+			soft_moon = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
+		Quality.LOW:
+			shadow_size = 2048
+			smoothing = Viewport.MSAA_DISABLED
+			screen_smoothing = Viewport.SCREEN_SPACE_AA_FXAA
+			soft_moon = RenderingServer.SHADOW_QUALITY_HARD
+			soft_lamps = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
+			mist_size = 48
+			mist_depth = 48
+	RenderingServer.directional_shadow_atlas_set_size(shadow_size, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(soft_moon)
+	RenderingServer.positional_soft_shadow_filter_set_quality(soft_lamps)
+	RenderingServer.environment_set_volumetric_fog_volume_size(mist_size, mist_depth)
+	window.msaa_3d = smoothing as Viewport.MSAA
+	window.screen_space_aa = screen_smoothing
+
+
 func _load() -> void:
 	var file := ConfigFile.new()
 	if file.load(FILE) != OK:
@@ -136,6 +174,7 @@ func _load() -> void:
 			# A damaged or hand-edited file must not break the game.
 			if typeof(value) == typeof(DEFAULTS[group][key]):
 				_values[group][key] = value
+	_values["display"]["quality"] = clampi(_values["display"]["quality"], Quality.LOW, Quality.HIGH)
 
 
 func _save() -> void:

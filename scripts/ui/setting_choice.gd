@@ -1,7 +1,10 @@
 class_name SettingChoice
 extends SettingRow
 ## A setting you step through with the arrows. Scene: scenes/ui/setting_choice.tscn.
-## Shows Off and On, or the screen sizes for the resolution.
+## Shows Off and On, the screen sizes for the resolution, or the names in Names.
+
+## Names for a setting that is a number, from 0 up. Empty for the others.
+@export var names: Array[String] = []
 
 @onready var _value_label: Label = $Value
 @onready var _previous: Button = $Previous
@@ -32,10 +35,16 @@ func _show_value() -> void:
 		_value_label.text = "On" if value else "Off"
 	elif value is Vector2i:
 		_value_label.text = "%d x %d" % [value.x, value.y]
+	elif value is int:
+		_value_label.text = names[value]
 
 
 func _step(by: int) -> void:
-	var options: Array = Settings.resolutions() if key == "resolution" else [false, true]
+	var options: Array = [false, true]
+	if key == "resolution":
+		options = Settings.resolutions()
+	elif not names.is_empty():
+		options = range(names.size())
 	var index: int = options.find(Settings.get_value(group, key))
 	# A size saved on another screen is not in the list: start from the largest.
 	index = options.size() - 1 if index < 0 else posmod(index + by, options.size())
