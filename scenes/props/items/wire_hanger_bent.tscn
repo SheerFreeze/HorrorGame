@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/wire_hanger_bent_wire.res" id="1_lcvxr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vg0h6"]
+albedo_color = Color(0.42, 0.41, 0.39, 1)
+metallic = 0.8
+roughness = 0.35
+
+[node name="WireHangerBent" type="Node3D" unique_id=688322453]
+
+[node name="Wire" type="MeshInstance3D" parent="." unique_id=1798675036]
+mesh = ExtResource("1_lcvxr")
+surface_material_override/0 = SubResource("StandardMaterial3D_vg0h6")
