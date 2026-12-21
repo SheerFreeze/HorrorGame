@@ -2,7 +2,8 @@ extends Node
 ## Autoload "Progress": what the player has done and carries, and the last checkpoint.
 ## Everything is a name in one list (a key taken, a note read, a thing that happened),
 ## so steps can be added, moved or taken out without renumbering anything.
-## The Route in the level brings the last checkpoint back when the level starts again.
+## Dying never undoes them. What the player carries does go back to the last checkpoint:
+## the Route in the level brings that back when the level starts again.
 
 ## Something was taken, read or happened for the first time.
 signal added(id: StringName)
@@ -40,50 +41,51 @@ func clear() -> void:
 	_checkpoint.clear()
 
 
-## Keeps everything as it is now. The player comes back at `place`.
+## Keeps what the player carries and where they come back. What they have done is not
+## part of it: that stays done, also after dying.
 func save_checkpoint(id: StringName, place: Transform3D, level: Node) -> void:
 	var player: PlayerController = find_player(level)
 	if player == null:
 		return
-	var doors: Dictionary[NodePath, Array] = {}
-	for node: Node in level.find_children("*", "Door", true, false):
-		var door: Door = node as Door
-		doors[level.get_path_to(door)] = [door.target_degrees(), door.locked]
-	var batteries: Array[NodePath] = []
-	for node: Node in level.find_children("*", "Battery", true, false):
-		batteries.append(level.get_path_to(node))
+	var pickups: Dictionary[NodePath, int] = {}
+	for pickup: ItemPickup in _pickups(level):
+		pickups[level.get_path_to(pickup)] = pickup.count
 	_checkpoint = {
-		"id": id, "place": place, "done": _done.duplicate(), "doors": doors,
-		"batteries": batteries, "charge": player.flashlight.charge,
+		"id": id, "place": place, "pickups": pickups, "charge": player.flashlight.charge,
+		"carried": Inventory.snapshot(),
 	}
 	checkpoint_reached.emit(id)
 
 
-## Forgets what happened after the checkpoint. Called before the level's own nodes are ready.
-func roll_back() -> void:
-	_done.clear()
-	if has_checkpoint():
-		_done.merge(_checkpoint["done"])
+func checkpoint_id() -> StringName:
+	return _checkpoint.get("id", &"")
 
 
-## Puts the level's doors, batteries and player back to the checkpoint.
+## Gives back what the player carried at the checkpoint, and puts them there.
+## Things taken since then lie in the level again.
 func restore(level: Node) -> void:
 	var player: PlayerController = find_player(level)
 	if player == null or not has_checkpoint():
 		return
-	var doors: Dictionary = _checkpoint["doors"]
-	for path: NodePath in doors:
-		var door: Door = level.get_node_or_null(path) as Door
-		if door != null:
-			door.place(doors[path][0], doors[path][1])
-	var batteries: Array = _checkpoint["batteries"]
-	for node: Node in level.find_children("*", "Battery", true, false):
-		if not batteries.has(level.get_path_to(node)):
-			node.queue_free()
+	var pickups: Dictionary = _checkpoint["pickups"]
+	for pickup: ItemPickup in _pickups(level):
+		var path: NodePath = level.get_path_to(pickup)
+		if pickups.has(path):
+			pickup.count = pickups[path]
+		else:
+			pickup.queue_free()
+	Inventory.restore(_checkpoint["carried"])
+	player.flashlight.charge = _checkpoint["charge"]
 	player.global_transform = _checkpoint["place"]
 	player.velocity = Vector3.ZERO
-	player.flashlight.charge = _checkpoint["charge"]
 	checkpoint_restored.emit(_checkpoint["id"])
+
+
+func _pickups(level: Node) -> Array[ItemPickup]:
+	var found: Array[ItemPickup] = []
+	for node: Node in level.find_children("*", "ItemPickup", true, false):
+		found.append(node as ItemPickup)
+	return found
 
 
 static func find_player(level: Node) -> PlayerController:

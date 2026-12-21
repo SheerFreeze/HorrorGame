@@ -20,5 +20,11 @@ func _ready() -> void:
 	door.locked_message = locked_message
 	door.key_id = key_id
 	door.free_side = free_side
-	if starts_locked:
+	if starts_locked and not Progress.has(_unlocked_id()):
 		door.place(0.0, true)
+	door.unlocked.connect(func() -> void: Progress.add(_unlocked_id()))
+
+
+## An opened lock stays open, also after dying.
+func _unlocked_id() -> StringName:
+	return StringName("unlocked " + door_name)

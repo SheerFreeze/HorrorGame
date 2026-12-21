@@ -5,9 +5,11 @@ extends Node3D
 ## it brings back the last checkpoint.
 
 
-## Runs before anything in the level is ready, so taken things know they are taken.
+## Without a checkpoint to come back to, the story starts from nothing.
 func _enter_tree() -> void:
-	Progress.roll_back()
+	if not Progress.has_checkpoint():
+		Progress.clear()
+		Inventory.clear()
 
 
 func _ready() -> void:

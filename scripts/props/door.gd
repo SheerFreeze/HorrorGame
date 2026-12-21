@@ -88,9 +88,7 @@ func interact(user: Node3D) -> void:
 		unlock_door()
 		return
 	if locked:
-		# A short rattle against the frame.
-		_angle = 2.0
-		rattled.emit()
+		rattle()
 		return
 	if is_ajar():
 		open_wide(user)
@@ -106,6 +104,12 @@ func interact(user: Node3D) -> void:
 		is_open = true
 	_is_swinging = true
 	swing_started.emit(from_shut)
+
+
+## A short rattle against the frame.
+func rattle() -> void:
+	_angle = 2.0
+	rattled.emit()
 
 
 ## Pushes a door that is open a crack all the way open. Anyone can: the player or the entity.
