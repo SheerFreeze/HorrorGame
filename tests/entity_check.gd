@@ -1855,6 +1855,8 @@ func _begin_walk(route: PackedVector3Array, metres: float) -> void:
 	_delays.clear()
 	_step_loud.clear()
 	_player.velocity = Vector3.ZERO
+	# Put nearby is no new start for it, but here nothing from before may count.
+	_entity._follower._last_feet = Vector3.INF
 	await _stand(0.2)
 	_feet.clear()
 	await _walk(metres / _player.walk_speed)
