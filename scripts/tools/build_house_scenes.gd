@@ -90,8 +90,8 @@ const GROUND_ROOMS: Array = [
 
 const GROUND_DOORS: Array = [
 	[42.0, 44.0, "h", 6.0, "main", 2.7, "front"],     # front door, onto the porch
-	[30.0, 32.0, "v", 10.0, "main", 3.2, "open"],     # entrance hall - great room, wide opening
-	[42.0, 16.0, "h", 4.0, "main", 3.2, "open"],      # entrance hall - dining room, between the stairs
+	[30.0, 37.0, "v", 12.0, "main", 3.2, "open"],     # entrance hall - great room, wide opening in front of the stair
+	[42.0, 16.0, "h", 12.0, "main", 3.2, "open"],     # entrance hall - dining room, between the stairs
 	[52.0, 8.0, "v", 12.0, "main", 3.4, "open"],      # dining room - kitchen, open plan
 	[32.0, 8.0, "v", 3.0, "main", 2.5, "door"],       # back hall - dining room
 	[27.0, 0.0, "h", 3.0, "main", 2.5, "door"],       # back door
@@ -102,7 +102,7 @@ const GROUND_DOORS: Array = [
 	[56.5, 16.0, "h", 5.0, "main", 3.0, "open"],      # kitchen - rear hall
 	[67.0, 16.0, "h", 3.0, "main", 2.5, "door"],      # kitchen - pantry
 	[75.0, 16.0, "h", 2.5, "main", 2.5, "door"],      # kitchen - broom closet
-	[54.0, 30.0, "v", 4.0, "main", 2.7, "door"],      # rear hall - entrance hall
+	[54.0, 37.0, "v", 4.0, "main", 2.7, "door"],      # rear hall - entrance hall, in front of the stair
 	[60.5, 20.0, "h", 3.0, "main", 2.3, "cellar"],    # THE cellar door, in the rear hall
 	[62.0, 40.0, "v", 3.0, "main", 2.5, "door"],      # rear hall - mudroom
 	[70.0, 32.0, "h", 3.0, "main", 2.5, "door"],      # mudroom - laundry
@@ -184,18 +184,15 @@ const FOOTPRINT: Array = [
 ## Straight stairs: [name, x0, x1, y0, y1 (feet), low, high (m), rises toward, steps, solid]
 const CELLAR_STAIRS: Array = []
 const GROUND_STAIRS: Array = [
+	["Stair_EntryLeft", 30.0, 34.0, 16.0, 30.0, 0.0, 4.1, "-z", 22, true],
+	["Stair_EntryRight", 50.0, 54.0, 16.0, 30.0, 0.0, 4.1, "-z", 22, true],
 	["Stair_Cellar", 59.0, 62.0, 21.0, 36.0, -2.7, 0.0, "-z", 15, true],
 ]
 
 ## Curved and spiral stairs: [name, centre x, centre y (feet), inner, outer radius
 ## (feet), base, rise (m), turns, steps, start angle, clockwise, centre post]
-## The twin curved stairs: each starts near the middle of the entrance hall and
-## sweeps out and back up to the landing.
 const CELLAR_SPIRALS: Array = []
-const GROUND_SPIRALS: Array = [
-	["CurvedStair_Left", 40.0, 16.0, 6.0, 10.0, 0.0, 4.1, 0.25, 18, 90.0, false, false],
-	["CurvedStair_Right", 44.0, 16.0, 6.0, 10.0, 0.0, 4.1, 0.25, 18, 90.0, true, false],
-]
+const GROUND_SPIRALS: Array = []
 
 
 var _materials: Dictionary = {}

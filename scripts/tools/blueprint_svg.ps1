@@ -106,17 +106,18 @@ $g += Room "BROOM" 72 16 6 8 -NoDims -Size 11
 $g += Room "LAUNDRY" 62 24 16 8 -Size 12
 $g += Room "MUDROOM" 62 32 16 12
 $g += Treads 59 21 3 15 15 "y"
-$g += Curve 40 16 6 10 90 180 18
-$g += Curve 44 16 6 10 90 0 18
-$g += Note 42 25.5 "UP" 11 $TEXT
-$g += Note 42 27 "TWIN CURVED STAIRS" 10
+$g += Treads 30 16 4 14 22 "y"
+$g += Treads 50 16 4 14 22 "y"
+$g += Note 32 31.6 "UP" 11 $TEXT
+$g += Note 52 31.6 "UP" 11 $TEXT
+$g += Note 42 23 "STAIRS UP BOTH SIDES" 10
 $g += Note 60.5 37.5 "DN" 10 $TEXT
 foreach ($d in @(
     @(42,44,"h",6), @(32,8,"v",3), @(27,0,"h",3), @(27,16,"h",3), @(22,4,"v",3), @(22,12,"v",3), @(7,16,"h",3),
-    @(67,16,"h",3), @(75,16,"h",2.5), @(54,30,"v",4), @(62,40,"v",3), @(70,32,"h",3), @(78,38,"v",3), @(58,44,"h",3))) {
+    @(67,16,"h",3), @(75,16,"h",2.5), @(54,37,"v",4), @(62,40,"v",3), @(70,32,"h",3), @(78,38,"v",3), @(58,44,"h",3))) {
     $g += Door $d[0] $d[1] $d[2] $d[3]
 }
-foreach ($d in @(@(30,32,"v",10), @(42,16,"h",4), @(52,8,"v",12), @(56.5,16,"h",5))) { $g += Door $d[0] $d[1] $d[2] $d[3] "open" }
+foreach ($d in @(@(30,37,"v",12), @(42,16,"h",12), @(52,8,"v",12), @(56.5,16,"h",5))) { $g += Door $d[0] $d[1] $d[2] $d[3] "open" }
 $g += Mark 60.5 20 "h" 3
 $g += Note 39 51 "WRAPAROUND PORCH" 12 $SUB
 $g += DimH 0 78 (-4) "78'-0&quot;"
@@ -140,8 +141,8 @@ $u += Room "BATH" 60 22 8 10 -NoDims -Size 12
 $u += "<path d='M240 0 H600 M240 440 H600' stroke='$WALL' stroke-width='3'/>"
 $u += "<path d='M340 160 H500 M300 160 V440 M540 160 V440' stroke='$WALL' stroke-width='5'/>"
 $u += "<rect x='300' y='160' width='240' height='280' fill='none' stroke='$THIN' stroke-width='1' stroke-dasharray='6 5'/>"
-$u += Curve 40 16 6 10 90 180 18
-$u += Curve 44 16 6 10 90 0 18
+$u += Treads 30 16 4 14 22 "y"
+$u += Treads 50 16 4 14 22 "y"
 $u += Note 42 7 "UPPER LANDING" 14 $TEXT
 $u += Note 42 8.8 "36'-0&quot; x 16'-0&quot;" 11
 $u += "<rect x='400' y='10' width='40' height='30' fill='none' stroke='$THIN' stroke-width='1' stroke-dasharray='4 3'/>"

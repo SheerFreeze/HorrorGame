@@ -47,5 +47,25 @@ func _initialize() -> void:
 			if not ok:
 				problems += 1
 			print("  %5.0f deg  expected %5.2f  surface %6.2f  headroom %5.2f  %s" % [degrees, point.y, surface, headroom, "ok" if ok else "PROBLEM"])
-	print("Spiral check: %d problem(s)" % problems)
+	# Straight flights: walk up the middle of each, from foot to top.
+	for stair: Node in house.find_children("Stair_*", "Node3D", true, false):
+		var flight: Node3D = stair
+		var width: float = flight.get("width")
+		var run: float = flight.get("run_length")
+		var rise: float = flight.get("rise")
+		print("%s: rise %.2f m over %.2f m" % [flight.name, rise, run])
+		for i: int in range(1, 10):
+			var t: float = i / 10.0
+			var point: Vector3 = flight.global_transform * Vector3(width * 0.5, rise * t, -run * t)
+			var down := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.5, point + Vector3.DOWN * 1.0)
+			var hit: Dictionary = space.intersect_ray(down)
+			var up := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.05, point + Vector3.UP * 3.0)
+			var above: Dictionary = space.intersect_ray(up)
+			var surface: float = (hit["position"] as Vector3).y if not hit.is_empty() else -INF
+			var headroom: float = (above["position"] as Vector3).y - point.y if not above.is_empty() else INF
+			var ok: bool = absf(surface - point.y) <= MAX_ERROR and headroom >= MIN_HEADROOM
+			if not ok:
+				problems += 1
+			print("  %3.0f%%  expected %5.2f  surface %6.2f  headroom %5.2f  %s" % [t * 100.0, point.y, surface, headroom, "ok" if ok else "PROBLEM"])
+	print("Stair check: %d problem(s)" % problems)
 	quit(1 if problems > 0 else 0)
