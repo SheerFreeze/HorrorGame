@@ -1,9 +1,11 @@
 extends Node
 ## Saves pictures of the entity in the real level, seen by the player's own camera.
 ## Run with a window: godot --max-fps 60 --path . res://tests/entity_pictures.tscn -- --out=<folder>
+## With --copy after it, only the copy of a piece of furniture.
 ## It always stops by itself after 55 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
+var _only_copy: bool = false
 
 
 func _ready() -> void:
@@ -11,6 +13,7 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
+		_only_copy = _only_copy or argument == "--copy"
 	_run.call_deferred()
 
 
@@ -28,6 +31,11 @@ func _run() -> void:
 	get_tree().current_scene = level
 	var player: PlayerController = level.get_node("Player")
 	await entity.get_node("Navigation").ready_to_walk
+	if _only_copy:
+		await _copy_pictures(level, entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
 	# The lamp it hides in, then eyes in the dark, without the flashlight.
 	lamp.set_on(true)
 	player.global_position = Vector3(8, 0.05, 20.5)
@@ -103,3 +111,57 @@ func _aim(player: PlayerController, point: Vector3) -> void:
 func _save(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, name])
+
+
+## A chair and its copy: beside each other, turned, the hand, and the roaches.
+func _copy_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	var chair: Node3D = (load("res://scenes/props/furniture/dining/dining_chair.tscn") as PackedScene).instantiate()
+	chair.position = Vector3(8, 0, 20)
+	level.add_child(chair)
+	# Some light over the whole room, so both chairs show.
+	var light := OmniLight3D.new()
+	light.position = Vector3(8, 3.5, 22.5)
+	light.omni_range = 14.0
+	light.light_energy = 0.6
+	level.add_child(light)
+	var mimic: EntityMimic = entity._presence.mimic
+	entity.copied_pieces = ["dining_chair"]
+	entity.hand_chance = 1.0
+	entity.roach_chance = 1.0
+	entity.hand_hold_seconds = 2.0
+	player.flashlight._set_on(true)
+	player.global_position = Vector3(8, 0.05, 15.5)
+	_aim(player, Vector3(8, 1.6, 10))
+	entity.copy_furniture()
+	for _i: int in 240:
+		if mimic.copy != null:
+			break
+		await get_tree().process_frame
+	if mimic.copy == null:
+		print("no copy")
+		return
+	var place: Vector3 = mimic.copy.global_position
+	var middle: Vector3 = place + Vector3.UP * 0.5
+	# Straight on, with the original beside it.
+	player.global_position = place + Vector3(0, 0.05, 3.2)
+	for _i: int in 50:
+		_aim(player, middle)
+		await get_tree().process_frame
+	await _save("20_beside")
+	for _i: int in 50:
+		_aim(player, middle)
+		player.rotation.y += deg_to_rad(27.0)
+		await get_tree().process_frame
+	await _save("21_turned")
+	for frame: int in 500:
+		_aim(player, place + Vector3.UP * 0.3)
+		await get_tree().process_frame
+		if frame == 330:
+			await _save("22_roaches_start")
+	await _save("23_roaches")
+	# Close: the hand comes.
+	player.global_position = place + (player.global_position - place).normalized() * 1.1
+	for _i: int in 60:
+		_aim(player, place + Vector3(0, 0.0, 0.45))
+		await get_tree().process_frame
+	await _save("24_hand")

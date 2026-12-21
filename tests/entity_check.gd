@@ -60,7 +60,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide or haunt.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -104,6 +104,10 @@ func _run() -> void:
 		await _check_television()
 		await _check_one_body()
 		await _check_light_floors()
+	if part in ["", "copy"]:
+		await _check_copy()
+	# Last: the copy part ends by taking the entity out, and this starts the level again.
+	if part in ["", "haunt"]:
 		await _check_starting_over()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -1107,3 +1111,324 @@ func _check_one_body() -> void:
 				shown.append(child.name)
 		_say(shown.size() == 1 and shown[0] == _entity._body.name, "%s: only its own body shows %s" % [form_name, shown])
 	_entity.fade_away()
+
+
+var _copy_faults: Array[String] = []
+
+
+## The copy of a piece of furniture: where it turns up, turning, the hand and the roaches.
+func _check_copy() -> void:
+	var mimic: EntityMimic = _entity._presence.mimic
+	for piece: Array in [["dining/dining_chair", Vector3(8, 0, 20)], ["living/floor_lamp", Vector3(11, 0, 23)], ["utility/coat_rack", Vector3(5, 0, 26)]]:
+		var node: Node3D = (load("res://scenes/props/furniture/%s.tscn" % piece[0]) as PackedScene).instantiate()
+		node.position = piece[1]
+		_level.add_child(node)
+	_entity.copy_appeared.connect(_copy_came_or_went.bind("appeared"))
+	_entity.copy_gone.connect(_copy_came_or_went.bind("went"))
+	for name: String in ["hand_grabbed", "hand_let_go"]:
+		_entity.connect(name, func() -> void: _log.append(name))
+	for name: String in ["copy_turned", "hand_reached", "roaches_started"]:
+		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
+	await _check_copy_places(mimic)
+	await _check_copy_timing(mimic)
+	await _check_copy_turning(mimic)
+	await _check_copy_hand(mimic)
+	await _check_copy_roaches(mimic)
+	await _check_copy_and_hunt(mimic)
+	_say(_copy_faults.is_empty(), "furniture: never seen coming or going %s" % [_copy_faults])
+	await _check_copy_never_stuck(mimic)
+
+
+func _copy_came_or_went(place: Vector3, what: String) -> void:
+	_log.append("copy_" + what)
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	for height: float in [0.1, 0.5, 0.9]:
+		var point: Vector3 = place + Vector3.UP * height
+		if not camera.is_position_in_frustum(point):
+			continue
+		var query := PhysicsRayQueryParameters3D.create(camera.global_position, point, 1)
+		var skipped: Array[RID] = [_player.get_rid()]
+		for node: Node in _entity._presence.mimic.find_children("*", "CollisionObject3D", true, false):
+			skipped.append((node as CollisionObject3D).get_rid())
+		query.exclude = skipped
+		if _level.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			_copy_faults.append("%s in view at %s" % [what, place])
+			return
+
+
+## A player standing somewhere, the entity without a body, and no copy.
+func _begin_copy(at: Vector3, look: Vector3) -> void:
+	var mimic: EntityMimic = _entity._presence.mimic
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._must_copy = false
+	_entity._presence._copy_left = 100000.0
+	for _i: int in 120:
+		if mimic.copy == null and not mimic.hand.is_out():
+			break
+		_look_at(at + (at - (mimic.spot())) + Vector3.UP * 1.6)
+		await get_tree().physics_frame
+	_look_at(look)
+	await _frames(3)
+	_log.clear()
+
+
+## Turns up as a copy of the chair, with only what the check needs.
+func _get_copy(player_at: Vector3, with_hand: bool, with_roaches: bool) -> bool:
+	_entity.copied_pieces = ["dining_chair"]
+	await _begin_copy(player_at, player_at + Vector3(0, 1.6, -5))
+	_entity.hand_chance = 1.0 if with_hand else 0.0
+	_entity.roach_chance = 1.0 if with_roaches else 0.0
+	_entity.copy_furniture()
+	return await _wait_for("copy_appeared", 5.0) >= 0.0
+
+
+func _check_copy_places(mimic: EntityMimic) -> void:
+	var kinds: Dictionary[String, int] = {}
+	var hands: int = 0
+	var roaches: int = 0
+	var count: int = 0
+	var bad: Array[String] = []
+	var lamps: int = get_tree().get_nodes_in_group("light_fixtures").size()
+	# In the great room, then in the bedroom by the nightstand.
+	for spot: Array in [[Vector3(8, 0.05, 17), 45], [Vector3(12, 4.85, 6), 15]]:
+		await _begin_copy(spot[0], (spot[0] as Vector3) + Vector3(0, 1.6, -4))
+		for i: int in spot[1]:
+			_player.rotation.y = TAU * i / 7.0
+			await _frames(1)
+			if not mimic.appear():
+				continue
+			await _frames(1)
+			count += 1
+			var file: String = mimic.original.scene_file_path.get_file().get_basename()
+			kinds[file] = kinds.get(file, 0) + 1
+			hands += int(mimic.has_hand)
+			roaches += int(mimic.has_roaches)
+			var at: Vector3 = mimic.copy.global_position
+			if at.distance_to(mimic.original.global_position) > 3.6:
+				bad.append("far from the original")
+			if absf(at.y - (spot[0] as Vector3).y) > 0.1:
+				bad.append("not on the floor")
+			for door: Door in _entity._navigation.doors:
+				if door.to_global(Vector3(door.width * 0.5, 0, 0)).distance_to(at) < 1.6:
+					bad.append("at a door")
+			for shape: Node in mimic.copy.find_children("*", "CollisionShape3D", true, false):
+				var query := PhysicsShapeQueryParameters3D.new()
+				query.shape = (shape as CollisionShape3D).shape
+				query.transform = (shape as CollisionShape3D).global_transform.translated(Vector3.UP * 0.02)
+				query.exclude = [(mimic.copy as CollisionObject3D).get_rid()]
+				for hit: Dictionary in _level.get_world_3d().direct_space_state.intersect_shape(query):
+					bad.append("in " + String((hit["collider"] as Node).name))
+			if get_tree().get_nodes_in_group("light_fixtures").size() != lamps \
+					or not mimic.copy.find_children("*", "Light3D", true, false).is_empty():
+				bad.append("counts as a lamp")
+			if mimic.appear():
+				bad.append("two at once")
+			var place: Vector3 = mimic.copy.global_position
+			mimic.let_be()
+			for _j: int in 30:
+				if mimic.copy == null:
+					break
+				_look_at(_senses_eyes() * 2.0 - place)
+				await get_tree().physics_frame
+			if mimic.copy != null:
+				bad.append("did not go")
+				break
+	_say(count >= 30 and bad.is_empty(), "furniture: %d copies on free floor by the original, not at doors %s %s" % [count, kinds, bad])
+	_say(kinds.get("nightstand", 0) > 0 and kinds.get("floor_lamp", 0) > 0, "furniture: copies the nightstand in the bedroom, and a floor lamp that is no lamp")
+	_say(hands > 0 and hands < count and roaches > 0 and roaches < count, "furniture: a random mix, %d hands and %d roaches in %d" % [hands, roaches, count])
+
+
+func _check_copy_timing(mimic: EntityMimic) -> void:
+	await _begin_copy(Vector3(8, 0.05, 17), Vector3(8, 1.6, 12))
+	_entity._presence._copy_left = 0.0
+	await _frames(150)
+	_say(mimic.copy == null, "furniture: none while the player's mind is steady")
+	_entity._mind.sanity = 0.7
+	var took: float = await _wait_for("copy_appeared", 20.0)
+	var wait: float = _entity._presence._copy_left
+	_say(took >= 0.0 and wait > _entity.copy_shortest - 1.0 and wait <= _entity.copy_longest, "furniture: comes below 80%% sanity (%.1f s), the next in %.0f s" % [took, wait])
+	# Walks off without ever seeing it: it stays. Sees it and leaves: it goes.
+	await _frames(240)
+	_say(mimic.copy != null, "furniture: waits for the player to find it")
+	if mimic.copy == null:
+		return
+	_look_at(mimic.copy.global_position + Vector3.UP * 0.5)
+	await _frames(20)
+	_player.global_position = Vector3(23.5, 4.85, 9)
+	_say(await _wait_for("copy_went", 6.0) >= 0.0, "furniture: goes when the player has left")
+
+
+func _check_copy_turning(mimic: EntityMimic) -> void:
+	if not await _get_copy(Vector3(8, 0.05, 16), false, false):
+		_say(false, "furniture: no copy to turn")
+		return
+	var at: Vector3 = mimic.copy.global_position
+	var normal: float = mimic._normal_yaw
+	var ways: Array[float] = []
+	var faults: int = 0
+	for round_: int in 3:
+		for aside: float in [36.0, 0.0]:
+			for frame: int in 40:
+				_look_at(at + Vector3.UP * 0.6)
+				_player.rotation.y += deg_to_rad(aside)
+				await get_tree().physics_frame
+				if frame < 3:
+					continue
+				var toward: Vector3 = _player.global_position - at
+				var wanted: float = atan2(toward.x, toward.z) if aside > 0.0 else normal
+				if absf(angle_difference(mimic.copy.global_rotation.y, wanted)) > deg_to_rad(13.0):
+					faults += 1
+				var yaw: float = snappedf(mimic.copy.global_rotation.y, 0.01)
+				if not ways.has(yaw):
+					ways.append(yaw)
+	_say(faults == 0 and ways.size() == 2 and _log.has("copy_turned"), "furniture: faces the player off to the side, normal when looked at, never in between (%d wrong, %d ways)" % [faults, ways.size()])
+	_say(mimic.copy.global_position == at, "furniture: stays in its place")
+
+
+## Walks at the copy until the hand has hold. Returns false if it never does.
+func _walk_into_hand(mimic: EntityMimic) -> bool:
+	# From the side away from the original, which would be in the way.
+	var away: Vector3 = (mimic.copy.global_position - mimic.original.global_position).normalized() * 2.2
+	_player.global_position = mimic.copy.global_position + away + Vector3.UP * 0.05
+	Input.action_press("move_forward")
+	for _i: int in 600:
+		if _log.has("hand_grabbed"):
+			return true
+		if mimic.copy != null:
+			_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
+		await get_tree().physics_frame
+	return false
+
+
+func _check_copy_hand(mimic: EntityMimic) -> void:
+	if not await _get_copy(Vector3(8, 0.05, 16), true, false):
+		_say(false, "furniture: no copy to grab from")
+		return
+	_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
+	await _frames(60)
+	_say(not _log.has("hand_reached"), "hand: stays in while the player keeps away")
+	var ok: bool = await _walk_into_hand(mimic)
+	var sanity: float = _entity.get_sanity()
+	var at: Vector3 = _player.global_position
+	var gap: Vector3 = mimic.copy.global_position - at
+	_say(ok and Vector2(gap.x, gap.z).length() < _entity.hand_distance + 0.05, "hand: grabs at %.2f m" % Vector2(gap.x, gap.z).length())
+	_say(absf(sanity - 0.85) < 0.03, "hand: costs 15%% sanity (%.2f left)" % sanity)
+	# The player keeps pulling, away from it.
+	_look_at(at * 2.0 - mimic.copy.global_position + Vector3.UP * 1.6)
+	var ticks: int = 0
+	var moved: float = 0.0
+	while not _log.has("hand_let_go") and ticks < 300:
+		moved = maxf(moved, _player.global_position.distance_to(at))
+		await get_tree().physics_frame
+		ticks += 1
+	_say(moved < 0.05 and absf(ticks / 60.0 - _entity.hand_hold_seconds) < 0.1, "hand: holds the player still for %.2f s (moved %.2f m)" % [ticks / 60.0, moved])
+	await _frames(45)
+	_say(_player.global_position.distance_to(at) > 0.5 and not _player.is_held(), "hand: lets go, the player walks off")
+	await _frames(20)
+	_say(not mimic.hand.is_out() and not mimic.hand.visible, "hand: slides back under")
+	_log.clear()
+	var again: bool = mimic.copy != null and await _walk_near(mimic, 90)
+	_say(not again, "hand: only once for each copy")
+	Input.action_release("move_forward")
+
+
+func _walk_near(mimic: EntityMimic, frames: int) -> bool:
+	_player.global_position = mimic.copy.global_position + (_player.global_position - mimic.copy.global_position).limit_length(1.0)
+	_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
+	await _frames(frames)
+	return _log.has("hand_reached")
+
+
+func _check_copy_roaches(mimic: EntityMimic) -> void:
+	if not await _get_copy(Vector3(8, 0.05, 16), false, true):
+		_say(false, "furniture: no copy with roaches")
+		return
+	_player.flashlight._set_on(true)
+	var place: Vector3 = mimic.copy.global_position
+	var ticks: int = 0
+	var most: int = 0
+	var before: float = _entity.get_sanity()
+	while not _log.has("roaches_started") and ticks < 900:
+		_player.flashlight.charge = 1.0
+		_look_at(place + Vector3.UP * 0.4)
+		await get_tree().physics_frame
+		ticks += 1
+	_say(absf(ticks / 60.0 - _entity.roach_look_seconds) < 0.4, "roaches: come after %.1f s on screen" % (ticks / 60.0))
+	_say(before - _entity.get_sanity() < 0.03, "roaches: looking costs nothing until then")
+	before = _entity.get_sanity()
+	var spread: float = 0.0
+	var lost: int = 0
+	for i: int in 480:
+		_player.flashlight.charge = 1.0
+		_look_at(place + Vector3.UP * 0.4)
+		await get_tree().physics_frame
+		most = maxi(most, mimic.roaches.count())
+		if i % 60 == 0:
+			for at: Vector3 in mimic.roaches._at:
+				spread = maxf(spread, at.distance_to(place))
+				if at.y < place.y - 0.05:
+					lost += 1
+	var cost: float = (before - _entity.get_sanity()) / 8.0
+	_say(most > 30 and most <= _entity.roach_most and spread > 1.0 and spread < mimic.roaches.farthest + 0.6 and lost == 0, "roaches: %d at most, up to %.1f m away, %d through the floor" % [most, spread, lost])
+	_say(absf(cost - _entity.sanity_lost_looking) < 0.01, "roaches: looking costs %.3f a second" % cost)
+	_look_at(_senses_eyes() * 2.0 - place)
+	await _frames(60)
+	_entity._presence.leave()
+	await _frames(720)
+	_say(mimic.copy == null and mimic.roaches.count() == 0, "roaches: all gone in the end")
+
+
+## Out of sanity by the hand: the hunt waits until it has let go. No copies in a hunt.
+func _check_copy_and_hunt(mimic: EntityMimic) -> void:
+	if not await _get_copy(Vector3(8, 0.05, 16), true, false):
+		_say(false, "furniture: no copy before the hunt")
+		return
+	_entity._mind.sanity = 0.12
+	_entity.can_hunt = true
+	_entity._state_time = 0.0
+	var ok: bool = await _walk_into_hand(mimic)
+	Input.action_release("move_forward")
+	_say(ok and _entity.get_sanity() <= 0.0, "hand: can take the last of the sanity")
+	var early: bool = false
+	while not _log.has("hand_let_go"):
+		early = early or _entity.is_physical
+		await get_tree().physics_frame
+	var took: float = await _wait_for("took_form", 20.0)
+	_say(not early and took >= 0.0 and not _log.has("caught"), "hand: does not kill, the hunt starts %.1f s after it lets go" % took)
+	_look_at(_senses_eyes() * 2.0 - mimic.spot())
+	await _frames(40)
+	_say(mimic.copy == null and _entity._presence.place == EntityPresence.Place.NOWHERE, "furniture: gone once the hunt is on and nobody looks")
+	_log.clear()
+	_entity.copy_furniture()
+	_entity._presence._copy_left = 0.0
+	_entity._mind.sanity = 0.5
+	await _frames(60)
+	_say(not _log.has("copy_appeared"), "furniture: never during a hunt")
+	_entity.fade_away()
+
+
+func _check_copy_never_stuck(mimic: EntityMimic) -> void:
+	if not await _get_copy(Vector3(8, 0.05, 16), true, false):
+		_say(false, "furniture: no copy to pause")
+		return
+	await _walk_into_hand(mimic)
+	Input.action_release("move_forward")
+	await _frames(20)
+	get_tree().paused = true
+	for _i: int in 90:
+		await get_tree().process_frame
+	var held: bool = _player.is_held()
+	get_tree().paused = false
+	_say(held and await _wait_for("hand_let_go", 1.0) >= 0.0 and not _player.is_held(), "hand: a pause in the middle only waits, then it lets go")
+	if not await _get_copy(Vector3(8, 0.05, 16), true, false):
+		_say(false, "furniture: no copy for the last check")
+		return
+	await _walk_into_hand(mimic)
+	Input.action_release("move_forward")
+	held = _player.is_held()
+	_entity.queue_free()
+	await _frames(75)
+	_say(held and not _player.is_held(), "hand: the player comes free even if the entity is taken away (held before: %s)" % held)

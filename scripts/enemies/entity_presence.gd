@@ -1,7 +1,8 @@
 class_name EntityPresence
 extends Node3D
 ## The entity while it has no body. It jumps from place to place unseen, and hides
-## in a lit lamp, which flickers slowly, or as a pair of eyes in the dark. Looking
+## in a lit lamp, which flickers slowly, as a pair of eyes in the dark, or now and then
+## as a copy of a piece of furniture (entity_mimic.gd). Looking
 ## at it costs sanity. A lamp flickers faster the longer it is looked at, and in the
 ## end the bulb blows for good. Numbers come from entity.gd.
 
@@ -13,7 +14,7 @@ signal seen(place: Vector3)
 signal shuffled(place: Vector3)
 signal lamp_blown(lamp: LightFixture)
 
-enum Place { NOWHERE, LAMP, EYES }
+enum Place { NOWHERE, LAMP, EYES, FURNITURE }
 
 ## Time between flicker changes in a lamp it hides in, at first and just before it blows.
 const SLOW_FLICKER := Vector2(0.55, 1.3)
@@ -37,7 +38,10 @@ var _stay_left: float = 3.0
 var _blink_left: float = 2.0
 var _dart_left: float = 0.0
 var _dart: Vector3 = Vector3.ZERO
+var _copy_left: float = 0.0
+var _must_copy: bool = false
 
+@onready var mimic: EntityMimic = $Mimic
 @onready var _eyes: Node3D = $Eyes
 
 
@@ -50,9 +54,27 @@ func setup(entity: Entity, senses: EntitySenses, navigation: EntityNavigation) -
 	_entity = entity
 	_senses = senses
 	_navigation = navigation
+	mimic.setup(entity, senses, navigation)
+	_wait_to_copy()
 
 
 func update(delta: float) -> void:
+	_copy_left -= delta
+	if place == Place.FURNITURE:
+		mimic.update(delta)
+		gaze = mimic.gaze
+		looked = mimic.watched
+		if not mimic.is_active:
+			leave()
+		return
+	if place == Place.NOWHERE and _wants_to_copy():
+		if mimic.appear():
+			_must_copy = false
+			_wait_to_copy()
+			place = Place.FURNITURE
+			return
+		# No good place, or the player might see it. Soon again.
+		_copy_left = 1.0
 	if place == Place.LAMP and (not is_instance_valid(_lamp) or not _lamp.is_lit()):
 		# Somebody switched its lamp off.
 		leave()
@@ -75,6 +97,8 @@ func update(delta: float) -> void:
 
 ## Where it is now.
 func spot() -> Vector3:
+	if place == Place.FURNITURE:
+		return mimic.spot()
 	return _light_position(_lamp) if place == Place.LAMP and is_instance_valid(_lamp) else global_position
 
 
@@ -83,12 +107,36 @@ func leave() -> void:
 	if place == Place.LAMP and is_instance_valid(_lamp):
 		_lamp.flicker_step = _lamp_flicker
 	_lamp = null
+	mimic.let_be()
 	place = Place.NOWHERE
 	gaze = 0.0
 	looked = 0.0
 	_dart_left = 0.0
 	_eyes.visible = false
 	_stay_left = randf_range(_entity.jump_shortest, _entity.jump_longest)
+
+
+## Turns up as a copy of furniture as soon as it can do so unseen. For testing.
+func copy_furniture() -> void:
+	_must_copy = true
+	_copy_left = 0.0
+	if place == Place.LAMP or place == Place.EYES:
+		leave()
+
+
+## The hand is on the player, or on its way.
+func is_grabbing() -> bool:
+	return mimic.is_grabbing()
+
+
+func _wants_to_copy() -> bool:
+	if _copy_left > 0.0:
+		return false
+	return _must_copy or (_entity.copies_furniture and _entity.get_sanity() < _entity.copy_sanity_below)
+
+
+func _wait_to_copy() -> void:
+	_copy_left = randf_range(_entity.copy_shortest, _entity.copy_longest)
 
 
 ## Goes into a lit lamp. Returns false when it cannot.
