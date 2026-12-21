@@ -5,62 +5,62 @@
 
 [sub_resource type="BoxMesh" id="Mesh_Body"]
 material = ExtResource("porcelain")
-size = Vector3(0.76, 0.9, 0.66)
+size = Vector3(0.95, 1.125, 0.825)
 
 [sub_resource type="BoxShape3D" id="Shape_Body"]
-size = Vector3(0.76, 0.9, 0.66)
+size = Vector3(0.95, 1.125, 0.825)
 
 [sub_resource type="BoxMesh" id="Mesh_Cooktop"]
 material = ExtResource("dark")
-size = Vector3(0.76, 0.02, 0.66)
+size = Vector3(0.95, 0.025, 0.825)
 
 [sub_resource type="BoxShape3D" id="Shape_Cooktop"]
-size = Vector3(0.76, 0.02, 0.66)
+size = Vector3(0.95, 0.025, 0.825)
 
 [sub_resource type="BoxMesh" id="Mesh_Panel"]
 material = ExtResource("porcelain")
-size = Vector3(0.76, 0.2, 0.06)
+size = Vector3(0.95, 0.25, 0.075)
 
 [sub_resource type="BoxShape3D" id="Shape_Panel"]
-size = Vector3(0.76, 0.2, 0.06)
+size = Vector3(0.95, 0.25, 0.075)
 
 [sub_resource type="BoxMesh" id="Mesh_OvenDoor"]
 material = ExtResource("dark")
-size = Vector3(0.6, 0.5, 0.01)
+size = Vector3(0.75, 0.625, 0.0125)
 
 [sub_resource type="BoxShape3D" id="Shape_OvenDoor"]
-size = Vector3(0.6, 0.5, 0.01)
+size = Vector3(0.75, 0.625, 0.0125)
 
 [node name="Stove" type="StaticBody3D"]
 
 [node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5625, 0)
 mesh = SubResource("Mesh_Body")
 
 [node name="BodyCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5625, 0)
 shape = SubResource("Shape_Body")
 
 [node name="Cooktop" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1375, 0)
 mesh = SubResource("Mesh_Cooktop")
 
 [node name="CooktopCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1375, 0)
 shape = SubResource("Shape_Cooktop")
 
 [node name="Panel" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.275, -0.375)
 mesh = SubResource("Mesh_Panel")
 
 [node name="PanelCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.275, -0.375)
 shape = SubResource("Shape_Panel")
 
 [node name="OvenDoor" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.335)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5625, 0.41875)
 mesh = SubResource("Mesh_OvenDoor")
 
 [node name="OvenDoorCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.335)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5625, 0.41875)
 shape = SubResource("Shape_OvenDoor")

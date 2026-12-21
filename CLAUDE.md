@@ -37,7 +37,7 @@ milestones, decision log, open questions and session log.
 
 Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
 rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd`,
-`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd`, `scripts/props/light_fixture.gd`, `scripts/props/ceiling_fan.gd`, `scripts/props/hanging_bulb.gd`, `scripts/props/television.gd`, `scripts/props/wall_switch.gd`, `scripts/props/grandfather_clock.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd`, `scripts/props/light_fixture.gd`, `scripts/props/ceiling_fan.gd`, `scripts/props/hanging_bulb.gd`, `scripts/props/television.gd`, `scripts/props/wall_switch.gd`, `scripts/props/grandfather_clock.gd`, `scripts/props/fridge.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
 - `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
@@ -84,6 +84,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/clutter/`: small rental things (books, mug, towels, pictures, suitcase, curtains). No scripts, and only the suitcase is solid.
   Table things have their origin at the bottom; wall things at their middle, back on the wall, front +Z.
   Curtains: origin on the floor under the middle of the window, `downstairs` for 2.6 m windows and `upstairs` for 2.0 m ones, each `open` or `closed`.
+- `furniture/kitchen/fridge.tscn` (`scripts/props/fridge.gd`) opens with E and is one of the lights: its light shines while the door is open. It is hollow, so things can stand on the shelves.
+  `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
