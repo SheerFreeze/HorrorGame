@@ -5,6 +5,8 @@ extends Node
 ## With --tv instead, only the TV and every image on it.
 ## With --figure, only the figure in every kind of place. With --tv-cost no pictures, but
 ## how long the frames take with the TV on and with each of its images.
+## With --follow, only what the player sees when the follower strikes, and the figure in
+## the darkest place.
 ## It always stops by itself after 55 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
@@ -12,6 +14,7 @@ var _only_copy: bool = false
 var _only_tv: bool = false
 var _only_figure: bool = false
 var _only_cost: bool = false
+var _only_follow: bool = false
 
 
 func _ready() -> void:
@@ -23,6 +26,7 @@ func _ready() -> void:
 		_only_tv = _only_tv or argument == "--tv"
 		_only_figure = _only_figure or argument == "--figure"
 		_only_cost = _only_cost or argument == "--tv-cost"
+		_only_follow = _only_follow or argument == "--follow"
 	_run.call_deferred()
 
 
@@ -41,11 +45,14 @@ func _run() -> void:
 	var player: PlayerController = level.get_node("Player")
 	await entity.get_node("Navigation").ready_to_walk
 	entity.uses_figure = false
-	if _only_copy or _only_tv or _only_figure or _only_cost:
+	entity.uses_follower = false
+	if _only_copy or _only_tv or _only_figure or _only_cost or _only_follow:
 		if _only_copy:
 			await _copy_pictures(level, entity, player)
 		elif _only_figure:
 			await _figure_pictures(entity, player)
+		elif _only_follow:
+			await _follow_pictures(level, entity, player)
 		elif _only_cost:
 			await _tv_cost(level, entity, player)
 		else:
@@ -126,6 +133,9 @@ func _aim(player: PlayerController, point: Vector3) -> void:
 
 
 func _save(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		# Only tried out: there is no picture to save.
+		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, name])
 
@@ -235,7 +245,7 @@ func _tv_pictures(level: Node3D, entity: Entity, player: PlayerController) -> vo
 
 
 ## The figure in the dark as the player finds it, and one that stays in the light.
-func _figure_pictures(entity: Entity, player: PlayerController) -> void:
+func _figure_pictures(entity: Entity, player: PlayerController, only: String = "") -> void:
 	var figure: EntityFigure = entity._figure
 	entity._presence._stay_left = 100000.0
 	entity._presence._copy_left = 100000.0
@@ -248,6 +258,8 @@ func _figure_pictures(entity: Entity, player: PlayerController) -> void:
 		["window", EntityFigure.Kind.WINDOW, Vector3(8, 0.05, 16)], ["window_up", EntityFigure.Kind.WINDOW, Vector3(8, 4.85, 22)],
 	]
 	for shot: Array in shots:
+		if only != "" and shot[0] != only:
+			continue
 		figure.vanish()
 		player.velocity = Vector3.ZERO
 		player.global_position = shot[2]
@@ -277,6 +289,58 @@ func _figure_pictures(entity: Entity, player: PlayerController) -> void:
 				_aim(player, at + Vector3(0.0, 1.2, 0.0) + figure.global_basis.x * 0.9)
 				await get_tree().process_frame
 			await _save("f_%s_lit" % shot[0])
+
+
+## The kill in a dark room at three moments, with the flashlight on, in front of a wall,
+## and with other brightness.
+func _follow_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	var follower: EntityFollower = entity._follower
+	var skin: ShaderMaterial = ((follower.get_node("Body/Face") as MeshInstance3D).mesh as QuadMesh).material
+	var usual: Vector2 = Vector2(skin.get_shader_parameter("brightness"), follower._light_energy)
+	entity.show_state = false
+	entity.can_hunt = false
+	entity._presence._stay_left = 100000.0
+	entity._presence._copy_left = 100000.0
+	# Name, times into it, flashlight, looking at, brightness of the face and the light.
+	var shots: Array = [
+		["dark", [0.05, 0.25, 0.5], false, Vector3(8, 1.6, 30), usual],
+		["flashlight", [0.4], true, Vector3(8, 1.6, 30), usual],
+		["dimmer", [0.4], false, Vector3(8, 1.6, 30), usual * 0.6],
+		["brighter", [0.4], false, Vector3(8, 1.6, 30), usual * 1.7],
+		["wall", [0.4], false, Vector3(0, 1.6, 16), usual],
+	]
+	for shot: Array in shots:
+		entity._change_state(Entity.State.GONE)
+		entity._state_time = -100000.0
+		player.set_physics_process(true)
+		player.velocity = Vector3.ZERO
+		player.global_position = Vector3(8, 0.05, 16) if shot[0] != "wall" else Vector3(1.6, 0.05, 16)
+		player.flashlight._set_on(shot[2])
+		skin.set_shader_parameter("brightness", (shot[4] as Vector2).x)
+		follower._light_energy = (shot[4] as Vector2).y
+		if shot[0] == "wall":
+			# Up against it.
+			Input.action_press("move_forward")
+		for _i: int in 60:
+			_aim(player, shot[3])
+			await get_tree().process_frame
+		Input.action_release("move_forward")
+		follower.phase = EntityFollower.Phase.FOLLOWING
+		follower._must_kill = true
+		follower._answer_turn()
+		for time: float in shot[1]:
+			while follower.is_striking() and entity.follow_strike_seconds - follower._strike_left < time:
+				await get_tree().process_frame
+			await _save("k_%s_%02d" % [shot[0], int(time * 100.0)])
+		while follower.is_striking():
+			await get_tree().process_frame
+		print("%s: state %s" % [shot[0], Entity.State.keys()[entity.state]])
+	skin.set_shader_parameter("brightness", usual.x)
+	follower._light_energy = usual.y
+	entity._change_state(Entity.State.GONE)
+	entity._state_time = -100000.0
+	await _figure_pictures(entity, player, "hall_far")
+	await _figure_pictures(entity, player, "window")
 
 
 ## The TV on with nothing against it, then each image, the first time and three times

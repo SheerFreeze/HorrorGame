@@ -47,6 +47,15 @@ signal figure_moved_closer(place: Vector3)
 signal figure_stayed(place: Vector3)
 ## It goes. `why` is Light, Stayed (the flashlight failed), SteppedAside, Unseen, Hunt or Sent.
 signal figure_gone(place: Vector3, why: StringName)
+## One footstep behind the player that is not theirs. `loudness` is 0 to 1; `surface` is the
+## ground there (its steps are the sounds), or null if not known.
+signal follower_stepped(place: Vector3, loudness: float, surface: FootstepSurface)
+## The player crouches or crawls, and a board creaks once where it stands.
+signal follower_creaked(place: Vector3)
+## Nobody follows any more. Never make it heard: the player must not learn that it is over.
+signal follower_gone(place: Vector3)
+## It is in the player's face. `caught` comes when they are dead, about 0.6 s later.
+signal follower_struck(place: Vector3)
 ## It saw or heard something and is on its way.
 signal noticed
 signal chasing
@@ -183,6 +192,49 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Lost at once when the player first sees it. Looking at it costs the usual on top.
 @export_range(0.0, 1.0) var sanity_lost_by_figure: float = 0.05
 
+@export_group("Follower")
+## Footsteps behind the player indoors that stop a step after theirs. Stopping is always
+## safe; turning round to look may kill. The game never says so.
+@export var uses_follower: bool = true
+## Only while the player has less sanity than this, and more than the other: with less a
+## hunt is too near.
+@export_range(0.0, 1.0) var follow_sanity_below: float = 0.75
+@export_range(0.0, 1.0) var follow_sanity_above: float = 0.1
+## Shortest and longest time from one time to the next, in seconds.
+@export var follow_shortest: float = 300.0
+@export var follow_longest: float = 600.0
+## How long it follows, in seconds.
+@export var follow_stay_shortest: float = 20.0
+@export var follow_stay_longest: float = 40.0
+## How far behind it walks the first time, in metres; how much nearer each time after
+## that; and never nearer than this.
+@export var follow_distance: float = 5.0
+@export var follow_closer_metres: float = 0.5
+@export var follow_nearest: float = 2.0
+## Seconds its step comes after the player's own.
+@export var follow_step_delay: float = 0.12
+## When the player runs, its steps are up to this much later still, never the same.
+@export var follow_run_unevenness: float = 0.15
+## Loudness of its steps when it is at its nearest, 0 to 1.
+@export_range(0.0, 1.0) var follow_walk_loudness: float = 0.6
+@export_range(0.0, 1.0) var follow_run_loudness: float = 1.0
+## From this time on it makes two steps after the player has stopped, not one.
+@export var follow_two_steps_from: int = 3
+## Seconds after the player crouches or crawls before the board creaks.
+@export var follow_creak_seconds: float = 1.2
+## It is gone when the player has stood still this long, in seconds.
+@export var follow_still_seconds: float = 4.0
+## This far round from the direction they walked counts as turning round, in degrees.
+@export var follow_turn_angle: float = 120.0
+## Chance that turning round kills. Rolled once each time it follows.
+@export_range(0.0, 1.0) var follow_kill_chance: float = 0.125
+## Seconds it is in the player's face before they are dead.
+@export var follow_strike_seconds: float = 0.6
+## Lost for each step heard after the player has stopped.
+@export_range(0.0, 1.0) var sanity_lost_by_follow_step: float = 0.02
+## Lost by turning round when nobody is there.
+@export_range(0.0, 1.0) var sanity_lost_by_turning: float = 0.05
+
 @export_group("Sanity (1 is steady, 0 is gone)")
 ## Lost each second while looking straight at it.
 @export var sanity_lost_looking: float = 0.045
@@ -202,8 +254,8 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		can_hunt = value
 		if not can_hunt and is_node_ready():
 			fade_away()
-## Off: nothing of it while it has no body. No lamps, eyes, copied furniture, TV or
-## figure, and no sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
+## Off: nothing of it while it has no body. No lamps, eyes, copied furniture, TV,
+## figure or follower, and no sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
 ## that is Can Hunt. Turning it on again starts all the waits from the beginning.
 @export var can_haunt: bool = true:
 	set(value):
@@ -217,10 +269,12 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 			_presence.start_afresh()
 			_tv.start_afresh()
 			_figure.start_afresh()
+			_follower.start_afresh()
 		else:
 			_presence.vanish()
 			_tv.vanish()
 			_figure.vanish()
+			_follower.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -313,6 +367,16 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			show_figure(true)
+## Tick it while the game runs to be followed as soon as you walk indoors.
+@export var follow_now: bool = false:
+	set(value):
+		if value:
+			follow_player()
+## The same, but this time turning round certainly kills.
+@export var follow_and_kill_now: bool = false:
+	set(value):
+		if value:
+			follow_player(true)
 
 var state: State = State.WAITING
 ## The form it hunts in, or hunted in last.
@@ -346,6 +410,7 @@ var _retreat_point: Vector3 = Vector3.ZERO
 @onready var _presence: EntityPresence = $Presence
 @onready var _tv: EntityTv = $Tv
 @onready var _figure: EntityFigure = $Figure
+@onready var _follower: EntityFollower = $Follower
 @onready var _forms: Node = $Forms
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -384,6 +449,10 @@ func _ready() -> void:
 	_figure.moved_closer.connect(figure_moved_closer.emit)
 	_figure.stayed.connect(figure_stayed.emit)
 	_figure.gone.connect(figure_gone.emit)
+	_follower.stepped.connect(follower_stepped.emit)
+	_follower.creaked.connect(follower_creaked.emit)
+	_follower.gone.connect(follower_gone.emit)
+	_follower.struck.connect(follower_struck.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -396,7 +465,7 @@ func _physics_process(delta: float) -> void:
 		_haunt(delta)
 		# A hunt waits until the hand under the furniture has let go, and until a scare
 		# on a TV is over.
-		if not _presence.is_grabbing() and not _tv.is_scaring() and (_must_form or _is_hunt_due()):
+		if state == State.GONE and not _presence.is_grabbing() and not _tv.is_scaring() and not _follower.is_striking() and (_must_form or _is_hunt_due()):
 			_try_to_form()
 		return
 	_listen()
@@ -448,8 +517,9 @@ func _process(_delta: float) -> void:
 			parts.append("looked at for %.1f s" % _presence.looked)
 		parts.append(_tv.describe())
 		parts.append(_figure.describe())
+		parts.append(_follower.describe())
 	if not can_haunt:
-		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV and figure do nothing")
+		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV, figure and follower do nothing")
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
 	_state_label.text = "Entity: " + ", ".join(parts)
 
@@ -490,6 +560,7 @@ func take_form(form_name: StringName = &"") -> void:
 func copy_furniture() -> void:
 	if state == State.GONE and can_haunt:
 		_figure.leave(&"Sent")
+		_follower.vanish()
 		_presence.copy_furniture()
 
 
@@ -498,6 +569,7 @@ func copy_furniture() -> void:
 func scare_with_tv() -> void:
 	if state == State.GONE and can_haunt:
 		_figure.leave(&"Sent")
+		_follower.vanish()
 		_tv.scare_soon()
 
 
@@ -506,13 +578,29 @@ func scare_with_tv() -> void:
 ## fails. For story moments and testing.
 func show_figure(stays: bool = false) -> void:
 	if state == State.GONE and can_haunt:
+		_follower.vanish()
 		_figure.appear_soon(stays)
 
 
-## A copy of furniture stands somewhere, or a TV is on by its doing: no figure now.
+## Footsteps follow the player as soon as they walk indoors, whatever their sanity.
+## `kills`: turning round certainly kills. For story moments and testing.
+func follow_player(kills: bool = false) -> void:
+	if state == State.GONE and can_haunt:
+		_figure.leave(&"Sent")
+		_follower.follow_soon(kills)
+
+
+## The player dies here and now, the same way as when a hunt catches them.
+func kill_player() -> void:
+	if state == State.GONE:
+		_catch(true)
+
+
+## A copy of furniture stands somewhere, or a TV is on by its doing, or there is a figure
+## or a follower: nothing new now.
 func is_other_trick_on() -> bool:
 	return _presence.place == EntityPresence.Place.FURNITURE or _presence.mimic.copy != null or _presence.gaze > 0.0 \
-			or _tv.phase != EntityTv.Phase.OFF
+			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following()
 
 
 ## The player's flashlight fails for this many seconds.
@@ -660,6 +748,7 @@ func _on_ready_to_walk() -> void:
 	_presence.setup(self, _senses, _navigation)
 	_tv.setup(self, _senses)
 	_figure.setup(self, _senses, _navigation)
+	_follower.setup(self, _player, _senses)
 	_mover.doors_moved_by_others()
 	_change_state(State.GONE)
 	_state_time = -first_form_seconds
@@ -678,9 +767,14 @@ func _haunt(delta: float) -> void:
 		if not _is_hunt_due() and _senses.player_has_light(light_weakest_charge):
 			_mind.update(delta, 0.0, true, self)
 		return
-	_update_figure(delta)
-	# One trick at a time: while the figure stands, it is nowhere else.
-	if not _figure.is_standing():
+	_update_follower(delta)
+	if state != State.GONE:
+		# It just killed the player.
+		return
+	if not _follower.is_following():
+		_update_figure(delta)
+	# One trick at a time: while the figure stands or it follows, it is nowhere else.
+	if not _figure.is_standing() and not _follower.is_following():
 		_presence.update(delta)
 		_tv.update(delta)
 	var gaze: float = maxf(_presence.gaze, _figure.gaze)
@@ -693,6 +787,16 @@ func _haunt(delta: float) -> void:
 		return
 	if not in_tv_light or gaze > 0.0:
 		_mind.update(delta, gaze, _senses.player_has_light(light_weakest_charge), self)
+
+
+func _update_follower(delta: float) -> void:
+	if _follower.is_wanted() and not is_player_grabbed() and not _tv.is_scaring():
+		_presence.leave()
+		_tv.turn_off()
+	var followed: bool = _follower.is_following()
+	_follower.update(delta)
+	if _follower.is_following() and not followed:
+		_presence.leave()
 
 
 func _update_figure(delta: float) -> void:
@@ -804,6 +908,7 @@ func _try_to_form() -> void:
 		_presence.leave()
 		_tv.turn_off()
 		_figure.leave(&"Hunt")
+		_follower.vanish()
 		is_physical = true
 		_awareness = 0.0
 		_fear_left = 0.0
@@ -1061,7 +1166,8 @@ func _nearest_to_player(points: PackedVector3Array) -> float:
 	return nearest
 
 
-func _catch() -> void:
+## `at_once`: the screen is black immediately, instead of fading.
+func _catch(at_once: bool = false) -> void:
 	_change_state(State.CAUGHT)
 	_mover.stop()
 	caught.emit()
@@ -1069,6 +1175,8 @@ func _catch() -> void:
 		return
 	_player.set_physics_process(false)
 	_player.set_process_unhandled_input(false)
+	if at_once:
+		_black.color.a = 1.0
 	var tween: Tween = create_tween()
 	tween.tween_property(_black, "color:a", 1.0, 0.5)
 	tween.tween_interval(1.5)
