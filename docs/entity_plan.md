@@ -1,0 +1,84 @@
+# The entity: what is settled and what comes next
+
+Decisions are in the build doc's Decision log; they win over this file. Numbers here are suggested starting values
+unless marked **decided**. Every number should be an `@export`.
+
+## Built, waiting for the user to approve the look
+
+On `claude/entity-049148`, not in `main`: the figure, the follower, the hand at the bedroom door
+(`scenes/enemies/door_hand.tscn`) and `can_haunt`. How each works is in the comments of its script and on the entity root
+in the Inspector, where the Testing group makes each scare come at once.
+- The follower kills even with `can_hunt` off; `can_haunt` stops it. Nothing in the game may explain or hint at its rule.
+- The door hand: put it under the door’s `Hinge` at (width - 0.01, about 1.05, 0). `reach_in(seconds)`, `grip()`,
+  `pull_back(seconds)`, `vanish()`. Pull back before the door is less than about 12 degrees open.
+- Shining the flashlight on a window hides the figure outside. Not seen on screen: the figure upstairs, and the last small
+  change to the follower’s face (closer, dimmer near walls).
+
+## Not built yet
+
+### The house joins in
+- **Decided:** the house never shuts a door during a chase. When the player is not being chased, they may hear a door
+  shut somewhere in the background.
+- Sanity below 85%, every 2 to 5 minutes, more often as sanity drops. 2% sanity if the player sees it happen, nothing
+  if they only find it afterwards.
+- A closed door opens slowly, a few rooms away. A door they shut is open when they come back, without a sound.
+  A door heard shutting is a real door: one they left open is now shut.
+- The ceiling fan slows to a stop as they walk under it, then turns the other way. The cellar bulb swings.
+  The fridge stands open in the dark. Below 50% only: the clock strikes thirteen, and lamps along a hall go out one
+  at a time toward the player.
+- Never locks the player in, never blocks the way on, never the same thing twice in a row.
+
+### The false catch
+- **Decided:** black screen as in a real death, then the player wakes up alone somewhere else in the house, in a place
+  they have already been.
+- About 1 catch in 6, at most once an hour, never the first catch. Black for 2 seconds longer than a real death.
+- The hunt is over, the flashlight is off, doors nearby stand open, sanity is 40%.
+- Never past a locked door or ahead of the route.
+
+### It remembers where the player hides
+- **Decided:** it searches a place harder each time it is used. Rarely it already waits inside a place used too often:
+  the door slams, and when opened again it is empty. That costs sanity but does not kill.
+- 1st time: as now. 2nd: searches near there first. 3rd: checks inside unless the player holds still. 4th and later:
+  goes straight there and opens it. One step is forgotten for every hunt the player hides somewhere else.
+- All forms share the memory, and it is kept after dying. Scratch marks inside a wardrobe used too often.
+- Waiting inside: from the 4th time, only when no hunt is going on, 20% sanity.
+
+### The first enemy (upstairs left hall)
+- **Decided:** humanoid; its hand is the one that closed the bedroom door and is clearly wrong. It must be shot or it
+  kills. The body stays, and is found gone later. Sanity does not drop before that.
+- Its own scene, separate from `Entity`: `scenes/enemies/hall_enemy.tscn`, origin on the floor, front +Z.
+  `start()`, `take_shot(point: Vector3, direction: Vector3)`, signals `died` and `caught_player`.
+  Catching the player ends in the same level restart as `Entity`.
+- Too thin, arms to its knees, face turned away. 5 hits in the body or 2 in the head. Each hit makes it stagger half a
+  step, then a bit faster.
+
+### Outside
+- **Decided:** which form depends on where the player is: one among the trees, something in the tall grass, one behind
+  the corners of the windmill, barn and other buildings. In the open it stalks from a distance, lowers sanity, stays
+  out of sight and works its way closer. Shortly after being spotted it disappears and starts again further back at a
+  different spot. In the grass or at the barn it uses the shorter distance to start hunting. The player should always
+  question whether they saw it.
+- Starts at 40 to 60 m, moves only while unseen, stays about 1 second after being spotted. Now and then what they spot
+  is only a tree or a post.
+- The walkable area now covers the house and its surroundings only (`Walk Area` on `Navigation`).
+- Ideas for events: a light and someone in the bedroom window, the car's headlights, the windmill turning the wrong way,
+  knocking in the well, barn doors open, one tree too many in the orchard, three seconds without rain sound.
+
+### What a shot does to the entity
+- **Decided:** the gun is very limited and hardly helps. The rest is open.
+- Idea: it cannot be killed. Crawler: knocked out of a lunge, 3 seconds. Tall One: only a head shot stops it, 4 seconds.
+  Still One: nothing, and the muzzle flash lets it come closer. Furniture copy: comes apart, the bullet is wasted.
+  It hears a shot anywhere in the house.
+
+### Later
+- The Crawler climbs walls and ceilings, once the lunges have been tried in play.
+- The entity uses `open_wide()` on doors that are ajar, once the route branch is in main.
+- Other enemies that come when sanity drops too far.
+
+## Open questions for the user
+1. The first enemy: does it walk slowly and then rush (suggested), or charge at once?
+2. The first enemy: are 5 body hits or 2 head hits right?
+3. Outside: if it reaches the player unnoticed in the open, does a chase start (suggested), or does it kill?
+4. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
+5. Which events happen outside?
+6. Are the looks of the figure, the follower's face and the door hand right?
