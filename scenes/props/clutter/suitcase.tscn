@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://cq5nomefm3egn"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.08, 0.12, 0.2, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = SubResource("Mat_1")
+size = Vector3(0.52, 0.72, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.06, 0.09, 0.15, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_Rib"]
+material = SubResource("Mat_2")
+size = Vector3(0.02, 0.66, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_Rib2"]
+material = SubResource("Mat_2")
+size = Vector3(0.02, 0.66, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_Rib3"]
+material = SubResource("Mat_2")
+size = Vector3(0.02, 0.66, 0.3)
+
+[sub_resource type="CylinderMesh" id="Mesh_Wheel"]
+material = ExtResource("dark")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.03
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_Wheel2"]
+material = ExtResource("dark")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.03
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_Wheel3"]
+material = ExtResource("dark")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.03
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_Wheel4"]
+material = ExtResource("dark")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.03
+radial_segments = 20
+
+[sub_resource type="BoxMesh" id="Mesh_HandleTop"]
+material = ExtResource("dark")
+size = Vector3(0.24, 0.025, 0.03)
+
+[sub_resource type="CylinderMesh" id="Mesh_HandlePole"]
+material = ExtResource("metal")
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.3
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="Mesh_HandlePole2"]
+material = ExtResource("metal")
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.3
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="Mat_3"]
+albedo_color = Color(0.72, 0.69, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Tag"]
+material = SubResource("Mat_3")
+size = Vector3(0.05, 0.08, 0.004)
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.52, 0.8, 0.3)
+
+[node name="Suitcase" type="StaticBody3D"]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("Shape_body")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="Rib" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.42, 0)
+mesh = SubResource("Mesh_Rib")
+
+[node name="Rib2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("Mesh_Rib2")
+
+[node name="Rib3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.42, 0)
+mesh = SubResource("Mesh_Rib3")
+
+[node name="Wheel" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.2, 0.03, -0.09)
+mesh = SubResource("Mesh_Wheel")
+
+[node name="Wheel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.2, 0.03, 0.09)
+mesh = SubResource("Mesh_Wheel2")
+
+[node name="Wheel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.2, 0.03, -0.09)
+mesh = SubResource("Mesh_Wheel3")
+
+[node name="Wheel4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.2, 0.03, 0.09)
+mesh = SubResource("Mesh_Wheel4")
+
+[node name="HandleTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.1)
+mesh = SubResource("Mesh_HandleTop")
+
+[node name="HandlePole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.93, -0.1)
+mesh = SubResource("Mesh_HandlePole")
+
+[node name="HandlePole2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.93, -0.1)
+mesh = SubResource("Mesh_HandlePole2")
+
+[node name="Tag" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.97815, -0.20791, 0, 0.20791, 0.97815, 0, 0, 0, 1, 0.2, 0.7, 0.153)
+mesh = SubResource("Mesh_Tag")

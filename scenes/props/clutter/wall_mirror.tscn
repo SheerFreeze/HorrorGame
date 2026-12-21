@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://ccw2hq76d5gjt"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.36, 0.39, 0.41, 1)
+roughness = 0.12
+
+[sub_resource type="BoxMesh" id="Mesh_Glass"]
+material = SubResource("Mat_1")
+size = Vector3(0.71, 1.11, 0.014)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameTop"]
+material = ExtResource("wood")
+size = Vector3(0.75, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameBottom"]
+material = ExtResource("wood")
+size = Vector3(0.75, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameLeft"]
+material = ExtResource("wood")
+size = Vector3(0.05, 1.15, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameRight"]
+material = ExtResource("wood")
+size = Vector3(0.05, 1.15, 0.04)
+
+[node name="WallMirror" type="Node3D"]
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
+mesh = SubResource("Mesh_Glass")
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.02)
+mesh = SubResource("Mesh_FrameTop")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0.02)
+mesh = SubResource("Mesh_FrameBottom")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, 0.02)
+mesh = SubResource("Mesh_FrameLeft")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, 0.02)
+mesh = SubResource("Mesh_FrameRight")
