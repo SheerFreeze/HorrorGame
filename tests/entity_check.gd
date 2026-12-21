@@ -102,6 +102,7 @@ func _run() -> void:
 		await _check_presence()
 		await _check_other_lights()
 		await _check_television()
+		await _check_one_body()
 		await _check_light_floors()
 		await _check_starting_over()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
@@ -1092,3 +1093,17 @@ func _check_changing_form() -> void:
 
 func _has_changed() -> bool:
 	return _log.any(func(entry: String) -> bool: return entry.begins_with("changed"))
+
+
+## Whatever form it takes, only that body shows.
+func _check_one_body() -> void:
+	for form_name: StringName in [&"Crawler", &"TallOne", &"StillOne", &"Crawler"]:
+		_entity._use_form(_entity.get_node("Forms/" + form_name) as EntityForm)
+		_entity._body.gather()
+		await get_tree().create_timer(1.5).timeout
+		var shown: PackedStringArray = []
+		for child: Node in _entity.find_children("*", "EntityBody", true, false):
+			if (child as Node3D).is_visible_in_tree():
+				shown.append(child.name)
+		_say(shown.size() == 1 and shown[0] == _entity._body.name, "%s: only its own body shows %s" % [form_name, shown])
+	_entity.fade_away()

@@ -472,6 +472,9 @@ func _pick_form(except: EntityForm = null) -> EntityForm:
 
 
 func _use_form(new_form: EntityForm) -> void:
+	# Never two bodies at once.
+	if _body != null and _body != new_form.body:
+		_body.come_apart()
 	form = new_form
 	_body = form.body
 	_senses.eye_height = form.eye_height
