@@ -10,6 +10,11 @@ extends Node3D
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var volume_db: float = 0.0
 ## Loudness of the outdoor rain when the player is in no zone.
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var open_air_db: float = 0.0
+@export_group("While paused")
+## How much quieter the rain is while the game is paused. It keeps playing.
+@export_range(-60.0, 0.0, 0.5, "suffix:dB") var paused_db: float = -10.0
+## Seconds it takes to drop when the game is paused, and to come back.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var paused_fade_time: float = 0.4
 @export_group("Tone")
 ## Takes away more of the hissy top. 0 leaves the recordings as they are (already softened a little).
 @export_range(0.0, 24.0, 0.5, "suffix:dB") var softness_db: float = 0.0
@@ -26,6 +31,8 @@ var _outside_level: float = 0.0
 var _inside_level: float = 0.0
 var _roof_level: float = 0.0
 var _muffle_hz: float = CLEAR_HZ
+var _pause_level: float = 1.0
+var _zone: RainZone
 var _is_first_update: bool = true
 var _muffle: AudioEffectLowPassFilter
 var _softness: AudioEffectHighShelfFilter
@@ -37,6 +44,8 @@ var _query := PhysicsPointQueryParameters3D.new()
 
 
 func _ready() -> void:
+	# Keep playing while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var bus: int = AudioServer.get_bus_index(BUS)
 	if bus >= 0:
 		_muffle = AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
@@ -51,7 +60,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var zone: RainZone = current_zone()
+	var is_paused: bool = get_tree().paused
+	if not is_paused:
+		_zone = current_zone()
+	var zone: RainZone = _zone
 	# Jump straight to the right sound when the game starts, blend after that.
 	var step: float = 1.0 if _is_first_update else 1.0 - exp(-3.0 * delta / blend_time)
 	_is_first_update = false
@@ -62,7 +74,8 @@ func _physics_process(delta: float) -> void:
 	var wanted_hz: float = zone.muffle_hz if zone != null else CLEAR_HZ
 	_muffle_hz = exp(lerpf(log(_muffle_hz), log(wanted_hz), step))
 
-	var overall: float = db_to_linear(volume_db)
+	_pause_level = lerpf(_pause_level, db_to_linear(paused_db) if is_paused else 1.0, 1.0 - exp(-3.0 * delta / paused_fade_time))
+	var overall: float = db_to_linear(volume_db) * _pause_level
 	_outside.volume_linear = _outside_level * overall
 	_inside.volume_linear = _inside_level * overall
 	_roof.volume_linear = _roof_level * overall
