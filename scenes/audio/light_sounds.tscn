@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/light_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/clicks/bulb_pop_takes.tres" id="pop"]
+[ext_resource type="AudioStream" path="res://assets/audio/switches/lamp_on/lamp_on_01.wav" id="on1"]
+[ext_resource type="AudioStream" path="res://assets/audio/switches/lamp_on/lamp_on_02.wav" id="on2"]
+[ext_resource type="AudioStream" path="res://assets/audio/switches/lamp_on/lamp_on_03.wav" id="on3"]
+[ext_resource type="AudioStream" path="res://assets/audio/switches/lamp_off/lamp_off_01.wav" id="off1"]
+[ext_resource type="AudioStream" path="res://assets/audio/switches/lamp_off/lamp_off_02.wav" id="off2"]
+[ext_resource type="AudioStream" path="res://assets/audio/switches/lamp_off/lamp_off_03.wav" id="off3"]
+
+[node name="LightSounds" type="Node3D"]
+script = ExtResource("script")
+on_clicks = Array[AudioStream]([ExtResource("on1"), ExtResource("on2"), ExtResource("on3")])
+off_clicks = Array[AudioStream]([ExtResource("off1"), ExtResource("off2"), ExtResource("off3")])
+
+[node name="Click" type="AudioStreamPlayer3D" parent="."]
+unit_size = 3.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Pop" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("pop")
+unit_size = 6.0
+max_distance = 60.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"

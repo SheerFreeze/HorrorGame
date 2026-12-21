@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/test/click_sound_test.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="main"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/ceiling_light.tscn" id="light"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/ceiling_fan.tscn" id="fan"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/wall_switch.tscn" id="switch"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/table_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/living/floor_lamp.tscn" id="floor"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/living/side_table.tscn" id="table"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/battery.tscn" id="battery"]
+
+[node name="ClickSoundTest" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Main" parent="." instance=ExtResource("main")]
+
+[node name="Room" type="Node3D" parent="."]
+
+[node name="CeilingFan" parent="Room" instance=ExtResource("fan")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5, 4.5, 21.66)
+
+[node name="WallSwitch" parent="Room" instance=ExtResource("switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.075, 1.2, 21.66)
+
+[node name="Table1" parent="Room" instance=ExtResource("table")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0, 0, 20.2)
+
+[node name="Lamp1" parent="Room" instance=ExtResource("lamp")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0, 0.627, 20.2)
+
+[node name="Table2" parent="Room" instance=ExtResource("table")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0, 0, 19.0)
+
+[node name="Lamp2" parent="Room" instance=ExtResource("lamp")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0, 0.627, 19.0)
+
+[node name="Table3" parent="Room" instance=ExtResource("table")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0, 0, 17.8)
+
+[node name="Lamp3" parent="Room" instance=ExtResource("lamp")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0, 0.627, 17.8)
+
+[node name="FloorLamp" parent="Room" instance=ExtResource("floor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0, 0, 23.0)
+
+[node name="Battery1" parent="Room" instance=ExtResource("battery")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.02, 21.2)
+
+[node name="Battery2" parent="Room" instance=ExtResource("battery")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.02, 22.0)
+
+[node name="Player" parent="Main" index="3"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5, 0.1, 21.66)
+
+[editable path="Main"]

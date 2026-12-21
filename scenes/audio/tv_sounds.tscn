@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/tv_sounds.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/tv/tv_static.wav" id="tv_static"]
+[ext_resource type="AudioStream" path="res://assets/audio/tv/tv_on.wav" id="tv_on"]
+[ext_resource type="AudioStream" path="res://assets/audio/tv/tv_off.wav" id="tv_off"]
+
+[node name="TvSounds" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Static" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("tv_static")
+unit_size = 5.0
+max_distance = 60.0
+bus = &"Effects"
+
+[node name="SwitchOn" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("tv_on")
+unit_size = 3.0
+max_distance = 60.0
+bus = &"Effects"
+
+[node name="SwitchOff" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("tv_off")
+unit_size = 3.0
+max_distance = 60.0
+bus = &"Effects"
+
+[node name="Scare" type="AudioStreamPlayer3D" parent="."]
+unit_size = 10.0
+max_distance = 60.0
+bus = &"Effects"

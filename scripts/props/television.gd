@@ -5,6 +5,9 @@ extends LightFixture
 ## Scene: scenes/props/furniture/living/tv_stand.tscn. It works like any other
 ## light: set_on(true) makes it come on by itself.
 
+## A picture came up in place of the static.
+signal picture_shown
+
 @export_group("Static")
 ## How much the static makes its light jump: 0 is steady, 1 is wild.
 @export_range(0.0, 1.0, 0.05) var unrest: float = 0.45
@@ -55,6 +58,7 @@ func show_picture(picture: Texture2D) -> void:
 	_has_picture = true
 	_set_on_screen("picture", picture)
 	_set_on_screen("picture_amount", 1.0)
+	picture_shown.emit()
 
 
 func hide_picture() -> void:

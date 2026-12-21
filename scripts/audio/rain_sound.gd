@@ -67,11 +67,15 @@ func _physics_process(delta: float) -> void:
 	# Jump straight to the right sound when the game starts, blend after that.
 	var step: float = 1.0 if _is_first_update else 1.0 - exp(-3.0 * delta / blend_time)
 	_is_first_update = false
-	_outside_level = lerpf(_outside_level, _level(zone.outside_db if zone != null else open_air_db), step)
-	_inside_level = lerpf(_inside_level, _level(zone.inside_db if zone != null else RainZone.SILENT_DB), step)
-	_roof_level = lerpf(_roof_level, _level(zone.roof_db if zone != null else RainZone.SILENT_DB), step)
+	var wanted := Vector3(_level(open_air_db), 0.0, 0.0)
+	if zone != null:
+		var energies: Vector3 = zone.energies()
+		wanted = Vector3(sqrt(energies.x), sqrt(energies.y), sqrt(energies.z))
+	_outside_level = lerpf(_outside_level, wanted.x, step)
+	_inside_level = lerpf(_inside_level, wanted.y, step)
+	_roof_level = lerpf(_roof_level, wanted.z, step)
 	# Pitch is heard in steps of doubling, so blend it that way.
-	var wanted_hz: float = zone.muffle_hz if zone != null else CLEAR_HZ
+	var wanted_hz: float = zone.blended_muffle_hz() if zone != null else CLEAR_HZ
 	_muffle_hz = exp(lerpf(log(_muffle_hz), log(wanted_hz), step))
 
 	_pause_level = lerpf(_pause_level, db_to_linear(paused_db) if is_paused else 1.0, 1.0 - exp(-3.0 * delta / paused_fade_time))
