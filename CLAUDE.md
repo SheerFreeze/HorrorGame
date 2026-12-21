@@ -70,6 +70,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
+- `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
+  The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
+- `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
+  only and removes itself from exported releases. Add a slider as one line in `SLIDERS` in `scripts/dev/dev_panel.gd`.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.
 - `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb`, the reference for
   modelling the real house in Blender.
