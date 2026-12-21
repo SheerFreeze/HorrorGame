@@ -20,6 +20,8 @@ const TURN_BACK_MARGIN: float = 5.0
 ## Degrees from the middle of the view that count as seen when it comes or goes; a bit
 ## more than the corners of the screen.
 const VIEW_ANGLE: float = 63.0
+## Metres between the points that are checked for sight when it comes or goes.
+const SEEN_STEP: float = 0.05
 ## How far the player must be when it appears.
 const APPEAR_NEAREST: float = 2.5
 const DOOR_CLEARANCE: float = 1.6
@@ -366,14 +368,41 @@ func _is_on_screen(camera: Camera3D) -> bool:
 	return false
 
 
+## Is any bit of it in view? A corner past the arm of a sofa is enough, so after its
+## corners it looks at the whole of every side that faces the player.
 func _would_be_seen(there: Transform3D) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return true
 	for point: Vector3 in _points(there):
-		if rad_to_deg((-camera.global_basis.z).angle_to(point - camera.global_position)) < VIEW_ANGLE and _is_clear(point):
+		if _is_point_seen(camera, point):
 			return true
+	var from: Vector3 = there.affine_inverse() * camera.global_position
+	for axis: int in 3:
+		var side: float
+		if from[axis] > _box.end[axis]:
+			side = _box.end[axis]
+		elif from[axis] < _box.position[axis]:
+			side = _box.position[axis]
+		else:
+			continue
+		var across: int = (axis + 1) % 3
+		var along: int = (axis + 2) % 3
+		var columns: int = maxi(ceili(_box.size[across] / SEEN_STEP), 1)
+		var rows: int = maxi(ceili(_box.size[along] / SEEN_STEP), 1)
+		for column: int in columns + 1:
+			for row: int in rows + 1:
+				var point := Vector3.ZERO
+				point[axis] = side
+				point[across] = _box.position[across] + _box.size[across] * column / columns
+				point[along] = _box.position[along] + _box.size[along] * row / rows
+				if _is_point_seen(camera, there * point):
+					return true
 	return false
+
+
+func _is_point_seen(camera: Camera3D, point: Vector3) -> bool:
+	return rad_to_deg((-camera.global_basis.z).angle_to(point - camera.global_position)) < VIEW_ANGLE and _is_clear(point)
 
 
 ## In the open for the player, whichever way they look.
