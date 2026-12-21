@@ -47,8 +47,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `Rain` is `scenes/effects/rain.tscn` (`Drops` near the player, `FarDrops` out to 85 m), and `RainShelter` is what stops drops at roofs and trees.
   `Player/RainFollow` in `main.tscn` keeps the rain around the player.
   `IndoorDark` holds one `ReflectionProbe` per building that makes it darker inside; resize them if walls move.
-  The house has no light of its own at night (House `ambient_color_energy` 0, the user's choice): the flashlight must stay necessary.
-  That value is set in `main.tscn` (`Night` has Editable Children on) and wins over the one in `night.tscn`.
+  No building has light of its own at night (`ambient_color_energy` 0, the user's choice): the flashlight must stay necessary.
+  `Night` has Editable Children on in `main.tscn`: values changed there win over the ones in `night.tscn`.
 - `scenes/player/flashlight.tscn` is the player's flashlight (F). Battery time, dimming and hand lag are on its root;
   brightness, reach and beam width are on `Beam`.
 - `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn` and `upper_floor.tscn`.
