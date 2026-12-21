@@ -46,7 +46,7 @@ signal finished
 ## How close to the middle of the view the door has to be.
 @export_range(1.0, 60.0, 1.0, "suffix:°") var look_angle: float = 22.0
 ## The eyes narrow on the door while the hand is there. Smaller is closer.
-@export_range(20.0, 75.0, 1.0, "suffix:°") var stare_fov: float = 38.0
+@export_range(20.0, 75.0, 1.0, "suffix:°") var stare_fov: float = 20.0
 
 const CHECKPOINT: StringName = &"start"
 
@@ -97,7 +97,7 @@ func _play() -> void:
 	await _until_door_is_seen(player, door)
 	var camera: Camera3D = player.get_node("Head/Camera")
 	var fov: float = camera.fov
-	create_tween().tween_property(camera, "fov", stare_fov, 2.5).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(camera, "fov", stare_fov, 1.8).set_trans(Tween.TRANS_SINE)
 	_hand.let_go.connect(func() -> void: hand_let_go.emit(), CONNECT_ONE_SHOT)
 	await _hand.reach_in(door)
 	hand_touched_door.emit()
@@ -116,7 +116,9 @@ func _play() -> void:
 	await _wait(get_up_delay)
 	# From here the story has the player's head too.
 	player.set_process_unhandled_input(false)
-	await _get_up(player, _bag.global_position)
+	player.flashlight.turn_on()
+	# A little past it, so the flashlight in the right hand falls on the bag.
+	await _get_up(player, _bag.to_global(Vector3(-0.17, 0.15, -0.17)))
 	await _wait(bag_seconds)
 	Inventory.pick_up(gun)
 	Inventory.pick_up(clip, spare_clips)
@@ -139,6 +141,7 @@ func _wake_again() -> void:
 	await _wait(0.6)
 	woke_again.emit()
 	create_tween().tween_property(_black, "color:a", 0.0, 0.5)
+	player.flashlight.turn_on()
 	await _get_up(player, player.global_position + _stand_point.global_basis * Vector3(0.0, 1.0, -6.0))
 	_give_back(player)
 

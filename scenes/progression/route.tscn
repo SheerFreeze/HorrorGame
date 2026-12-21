@@ -188,7 +188,7 @@ door_speed = 9.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.62, 5.65, 1.83)
 id = &"clothes_moved"
 prompt = "Push the clothes aside"
-moves_by = Vector3(0, 0, 1.05)
+moves_by = Vector3(0, 0, 1.2)
 
 [node name="Reach" parent="LockedRoom/ClothesOverHole" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

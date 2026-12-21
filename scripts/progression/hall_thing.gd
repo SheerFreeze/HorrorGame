@@ -110,7 +110,7 @@ func _lie_down() -> void:
 
 
 func _lying() -> Transform3D:
-	return Transform3D(Basis(Vector3.RIGHT, deg_to_rad(88.0)), Vector3(0.0, 0.16, 0.9))
+	return Transform3D(Basis(Vector3.RIGHT, deg_to_rad(88.0)), Vector3(0.0, 0.16, -0.9))
 
 
 func _catch() -> void:

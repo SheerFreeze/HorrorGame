@@ -9,7 +9,7 @@ signal let_go
 
 @export_range(0.1, 5.0, 0.1, "suffix:s") var reach_seconds: float = 1.3
 @export var height: float = 1.5
-@export var size: float = 1.35
+@export var size: float = 1.7
 @export var arm_length: float = 1.4
 ## How far each finger joint bends around the edge, in degrees.
 @export var grip_degrees: float = 27.0
