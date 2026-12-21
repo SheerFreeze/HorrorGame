@@ -13,6 +13,8 @@ signal swing_started(from_shut: bool)
 signal swing_ended(is_shut: bool)
 ## Someone tried it while it was locked.
 signal rattled
+## The lock turned, by a key or by the story.
+signal lock_turned(is_locked: bool)
 
 @export var width: float = 0.9:
 	set(value):
@@ -36,12 +38,18 @@ signal rattled
 ## A solid outside door: it closes with a heavier sound.
 @export var heavy: bool = false
 @export var locked_message: String = "Locked"
+## The item that unlocks it, for example cellar_key. Empty: no key fits.
+@export var key_id: StringName = &""
+## The side where the lock turns without a key, for example because the key is in it.
+@export_enum("+Z side:1", "None:0", "-Z side:-1") var free_side: int = 0
 
 var is_open: bool = false
 
 var _angle: float = 0.0
 var _target_angle: float = 0.0
 var _is_swinging: bool = false
+## Degrees per second for this swing only. 0 uses swing_speed.
+var _story_speed: float = 0.0
 
 @onready var _hinge: AnimatableBody3D = $Hinge
 
@@ -53,25 +61,31 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	_angle = move_toward(_angle, _target_angle, swing_speed * delta)
+	var speed: float = _story_speed if _story_speed > 0.0 else swing_speed
+	_angle = move_toward(_angle, _target_angle, speed * delta)
 	_hinge.rotation.y = deg_to_rad(_angle)
 	if _is_swinging and is_equal_approx(_angle, _target_angle):
 		_is_swinging = false
+		_story_speed = 0.0
 		swing_ended.emit(not is_open)
 
 
 func get_prompt() -> String:
 	if locked:
-		return locked_message
+		return "Unlock" if _can_unlock() else locked_message
 	return "Close" if is_open else "Open"
 
 
 func interact(user: Node3D) -> void:
+	if locked and _can_unlock(user):
+		set_locked(false)
+		return
 	if locked:
 		# A short rattle against the frame.
 		_angle = 2.0
 		rattled.emit()
 		return
+	_story_speed = 0.0
 	var from_shut: bool = is_zero_approx(_angle)
 	if is_open:
 		_target_angle = 0.0
@@ -85,6 +99,62 @@ func interact(user: Node3D) -> void:
 		is_open = true
 	_is_swinging = true
 	swing_started.emit(from_shut)
+
+
+## The story closes it, at its own pace. Does nothing to a door that is shut.
+func shut(degrees_per_second: float) -> void:
+	if not is_open:
+		return
+	_story_speed = degrees_per_second
+	_target_angle = 0.0
+	is_open = false
+	_is_swinging = true
+	swing_started.emit(false)
+
+
+## The story opens it, all the way or just a crack, at its own pace.
+func open_to(degrees: float, degrees_per_second: float) -> void:
+	var from_shut: bool = is_zero_approx(_angle)
+	_story_speed = degrees_per_second
+	_target_angle = degrees * _story_side()
+	is_open = true
+	_is_swinging = true
+	swing_started.emit(from_shut)
+
+
+## Puts it somewhere at once, without a sound: how a scene starts, or a checkpoint.
+func place(degrees: float, is_locked: bool) -> void:
+	_angle = degrees
+	_target_angle = degrees
+	_is_swinging = false
+	_story_speed = 0.0
+	is_open = not is_zero_approx(degrees)
+	locked = is_locked
+
+
+func set_locked(value: bool) -> void:
+	if locked == value:
+		return
+	locked = value
+	lock_turned.emit(value)
+
+
+## Where it stands or is going, in degrees.
+func target_degrees() -> float:
+	return _target_angle
+
+
+func _story_side() -> float:
+	return 1.0 if swing_direction == 0 else float(swing_direction)
+
+
+func _can_unlock(user: Node3D = null) -> bool:
+	if key_id != &"" and Progress.has(key_id):
+		return true
+	if free_side == 0:
+		return false
+	var person: Node3D = user if user != null else get_viewport().get_camera_3d()
+	return person != null and signf(to_local(person.global_position).z) == float(free_side)
 
 
 func _apply_size() -> void:

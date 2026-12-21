@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/progression/route.tscn" id="2_route"]
+
+[node name="RouteTest" type="Node3D"]
+
+[node name="Main" parent="." instance=ExtResource("1_main")]
+
+[node name="Route" parent="." instance=ExtResource("2_route")]
+
+[node name="Door_Bedroom2_to_Outside" parent="Main/House/UpperFloor/Doors" index="0"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.55648, 4.8, 9.09828)
+swing_direction = 1
+
+[editable path="Main"]
+[editable path="Main/House"]
+[editable path="Main/House/UpperFloor"]

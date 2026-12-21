@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/opening.gd" id="1_opening"]
+
+[node name="Opening" type="Node3D"]
+script = ExtResource("1_opening")
+
+[node name="BedView" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.9, 6.05, 1.05)
+
+[node name="StandPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 4.82, 3.3)
+
+[node name="HallLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.9, 6.7, 10.6)
+visible = false
+light_color = Color(1, 0.76, 0.5, 1)
+light_energy = 6.0
+shadow_enabled = true
+omni_range = 14.0
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Black" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
