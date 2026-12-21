@@ -37,6 +37,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 10, 5)
 [node name="Property" parent="." unique_id=2073268895 instance=ExtResource("3_property")]
 
 [node name="House" parent="." unique_id=2009716512 instance=ExtResource("1_house")]
+metadata/_edit_lock_ = true
 
 [node name="Player" parent="." unique_id=548707043 instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.85, 5.12)
@@ -124,7 +125,5 @@ show_state = true
 [node name="FootstepZones" parent="." unique_id=1331568588 instance=ExtResource("14_a8y0u")]
 
 [editable path="Night"]
-[editable path="House"]
-[editable path="House/Porch"]
 [editable path="Player"]
 [editable path="Entity"]
