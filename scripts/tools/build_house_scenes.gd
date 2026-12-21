@@ -107,7 +107,6 @@ const GROUND_DOORS: Array = [
 	[62.0, 40.0, "v", 3.0, "main", 2.5, "door"],      # rear hall - mudroom
 	[70.0, 32.0, "h", 3.0, "main", 2.5, "door"],      # mudroom - laundry
 	[78.0, 38.0, "v", 3.0, "main", 2.5, "door"],      # mudroom - side porch
-	[58.0, 44.0, "h", 3.0, "main", 2.5, "door"],      # rear hall - front porch
 ]
 
 const UPPER_ROOMS: Array = [
@@ -448,6 +447,9 @@ func _spawn_door(parent: Node, root: Node, door_name: String, at: Vector3, yaw_d
 	if LOCKED_MESSAGES.has(kind):
 		# Stays unlocked while the gray-box is being explored; the message is ready for the story.
 		door.set("locked_message", LOCKED_MESSAGES[kind])
+	# Nobody gets out through the front door, ever.
+	if kind == "front":
+		door.set("locked", true)
 	door.position = at
 	door.rotation.y = deg_to_rad(yaw_degrees)
 	_add(parent, door, root)
