@@ -1,12 +1,4 @@
-[gd_resource type="Theme" format=3]
-
-[sub_resource type="SystemFont" id="Font_light"]
-font_names = PackedStringArray("Segoe UI Light", "Segoe UI", "Open Sans", "sans-serif")
-font_weight = 300
-
-[sub_resource type="FontVariation" id="Font_spaced"]
-base_font = SubResource("Font_light")
-spacing_glyph = 1
+[gd_resource type="Theme" format=3 uid="uid://be33t38xcuuop"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_plain"]
 content_margin_left = 28.0
@@ -19,6 +11,14 @@ content_margin_left = 28.0
 draw_center = false
 border_width_left = 2
 border_color = Color(0.93, 0.92, 0.88, 0.9)
+
+[sub_resource type="SystemFont" id="Font_light"]
+font_names = PackedStringArray("Segoe UI Light", "Segoe UI", "Open Sans", "sans-serif")
+font_weight = 300
+
+[sub_resource type="FontVariation" id="Font_spaced"]
+base_font = SubResource("Font_light")
+spacing_glyph = 1
 
 [resource]
 default_font = SubResource("Font_spaced")
