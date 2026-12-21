@@ -23,6 +23,9 @@ https://claude.ai/artifact/WS7MTeh4175KsdzY9fwfa1
 It holds the session rules, scope limits, design pillars, systems, Godot standards,
 milestones, decision log, open questions and session log.
 
+`docs/HANDOFF.md` says what is merged, what waits on which branch, and how to carry on with this game on another computer.
+The overseer keeps it current and updates it before the user switches computers.
+
 ## Kept apart from Hollow Crown
 
 - This project lives at `C:\horror-game`. Hollow Crown lives at `C:\Hollow Crown\Hoardguard` — never read from,
@@ -118,6 +121,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
   `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
+- Notes to read: `NotePage` on the player (`scenes/ui/note_page.tscn`); `open(title, text)` shows one, about 15 lines at most. The game keeps running behind it too.
+  A screen that does not pause the game joins the group `open_screen` and has `close()`, so Esc closes it before pausing.
 - `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
   only and removes itself from exported releases. Add a slider as one line in `SLIDERS` in `scripts/dev/dev_panel.gd`.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.

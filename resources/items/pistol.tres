@@ -10,3 +10,4 @@ title = "Pistol"
 description = "It holds thirteen rounds. Loud."
 icon = ExtResource("2_icon")
 is_weapon = true
+rounds = 13
