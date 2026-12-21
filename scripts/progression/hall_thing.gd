@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## limbs are in scenes/enemies/hall_enemy_body.tscn. It waits out of sight. On start() heavy footsteps come around the
 ## corner (the marker `corner`), and without stopping it charges at the player, screaming.
 ## It follows them into rooms and through doors, so it has to be shot, and fast.
-## Where it does not fit, such as the child's closet, it waits outside for a moment, goes back
+## Where it does not fit, such as the hole between the closets, it waits outside for a moment, goes back
 ## around the corner, and start() brings it out again.
 
 ## It sets off, still out of sight.

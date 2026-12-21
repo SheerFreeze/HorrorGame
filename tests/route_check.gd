@@ -175,7 +175,10 @@ func _check_closet() -> void:
 
 func _try_hanger() -> void:
 	await _walk([Vector3(5.85, 0, 2.6)])
-	_look_at(Vector3(6.2, 5.55, 3.56))
+	_look_at(Vector3(6.0, 6.5, 3.56))
+	await _frames(5)
+	_say(_player._prompt.text.contains("Try the latch"), "also with the eyes at the top of the door")
+	_look_at(Vector3(6.2, 5.75, 3.56))
 	await _frames(5)
 	_say(_player._prompt.text.contains("Try the latch"), "the hanger can be tried")
 	for i: int in 3:
@@ -191,11 +194,7 @@ func _leave_closet() -> void:
 	if latch.is_open and latch.is_ajar() or not latch.is_open:
 		latch.interact(_player)
 	await _frames(80)
-	Input.action_press("crouch")
-	await _frames(40)
-	_say(await _walk([Vector3(5.85, 0, 2.9), Vector3(5.85, 0, 5.2)], 30.0), "comes out in the child's room")
-	Input.action_release("crouch")
-	await _frames(40)
+	_say(await _walk([Vector3(5.85, 0, 2.9), Vector3(5.85, 0, 5.2)], 30.0), "walks out into the child's room")
 	_say((_level.get_node("Route/LeftHall/HangerOnPillow") as Node3D).visible, "the hanger lies on the pillow")
 
 
@@ -270,27 +269,37 @@ func _check_door_in_between() -> void:
 	_say(opened[0] and seen[-1] == "catches", "it opens a shut door and gets the player")
 
 
-## Under the bed it gets the player. Into the closet it does not fit: it goes away, and comes
-## again when the player is back in the hall.
+## Under the bed and in the child's closet it gets the player. It does not fit through the hole
+## to the other closet: it goes away, and comes again when the player is back in the hall.
 func _check_hiding() -> void:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	var caught: Array[bool] = [false]
 	thing.caught_player.connect(func() -> void: caught[0] = true)
-	await _crawl_to((_level.get_node("FurnitureToPlace/ChildsBed") as Node3D).global_position)
-	thing.start()
-	await _new_level()
-	Input.action_release("crawl")
-	_say(caught[0], "it gets a player under the child's bed")
-	await _frames(60)
-	for place: Vector3 in [Vector3(5.85, 4.8, 1.0), Vector3(7.31, 4.8, 1.83), Vector3(9.8, 4.8, 1.0)]:
+	var places: Dictionary[String, Vector3] = {
+		"under the child's bed": (_level.get_node("FurnitureToPlace/ChildsBed") as Node3D).global_position,
+		"in the child's closet": Vector3(5.85, 4.8, 1.0),
+		"in the corner of it": Vector3(4.8, 4.8, 0.5),
+		"in the hole behind it": Vector3(7.31, 4.8, 1.83),
+	}
+	for place: String in places:
 		thing = _level.get_node("Route/LeftHall/HallThing")
-		await _crawl_to(place)
+		caught[0] = false
+		if not thing.caught_player.has_connections():
+			thing.caught_player.connect(func() -> void: caught[0] = true)
+		await _crawl_to(places[place])
 		thing.start()
-		var left: int = 60 * 40
-		while (thing.state != HallThing.State.WAITING or thing.visible) and left > 0:
-			await _frames(1)
-			left -= 1
-		_say(left > 0, "it cannot get to %s, and goes away" % place)
+		await _new_level()
+		Input.action_release("crawl")
+		_say(caught[0], "it gets a player %s" % place)
+		await _frames(60)
+	thing = _level.get_node("Route/LeftHall/HallThing")
+	await _crawl_to(Vector3(9.8, 4.8, 1.0))
+	thing.start()
+	var left: int = 60 * 40
+	while (thing.state != HallThing.State.WAITING or thing.visible) and left > 0:
+		await _frames(1)
+		left -= 1
+	_say(left > 0, "it cannot get into your closet, and goes away")
 	thing.start()
 	while thing.state != HallThing.State.LEAVING:
 		await _frames(1)
