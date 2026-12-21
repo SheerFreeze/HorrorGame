@@ -78,12 +78,16 @@ func _run() -> void:
 	await _stand(Vector3(2.6, 4.85, 1.9), Vector3(1.3, 5.8, 0.95))
 	await _picture("13_hanger_on_pillow")
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
-	await _stand(Vector3(9.5, 4.85, 13.2), Vector3(16.2, 6.0, 13.2))
-	await _picture("14_thing_waits")
+	await _stand(Vector3(4.6, 4.85, 12.2), Vector3(18.6, 6.0, 12.7))
+	await _picture("14_empty_hall")
 	thing.start()
-	await _seconds(2.6)
+	await thing.screamed
+	await _seconds(0.4)
+	await _picture("15_thing_screams")
+	await thing.rushed
+	await _seconds(1.1)
 	_look_at(thing.global_position + Vector3.UP * 1.3)
-	await _picture("15_thing_comes")
+	await _picture("15_thing_runs")
 	while thing.state != HallThing.State.DEAD:
 		thing.take_shot(thing.global_position + Vector3.UP, Vector3.RIGHT)
 	await _seconds(1.0)

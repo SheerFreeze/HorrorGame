@@ -28,6 +28,8 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `doors/lock_turn/`, `doors/unlock_turn/` | [Bathroom Door Lock](https://freesound.org/people/swiftoid/sounds/184308/) | swiftoid | CC0 1.0 | One lock and one unlock, mono, 96 to 48 kHz, high-pass 120 Hz |
 | `doors/soft_latch/` (4 takes) | the `close_interior` recording | jedg | CC0 1.0 | As `close_interior`, plus low-pass 4 kHz |
 | `opening/floorboard/` | [Floorboard creak](https://freesound.org/people/kbnevel/sounds/119837/) | kbnevel | CC0 1.0 | The first two creaks, high-pass 100 Hz, low-pass 2.5 kHz |
+| `hall_enemy/big_step_01` to `03` | The wood footsteps (Phil25), played at about half speed, with a generated thud under them | Phil25 | CC0 1.0 | Stand-ins, made by `scripts/tools/audio/hall_enemy_sounds.py` |
+| `hall_enemy/scream_01.wav` | Made for this game from generated noise and tones, by the same script | - | Ours | Stand-in |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.

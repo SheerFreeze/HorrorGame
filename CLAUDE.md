@@ -111,12 +111,12 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
 - `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. So far it plays from waking up to the end of the phone call.
   Placeable pieces: `key_item.tscn`, `note.tscn` (opens the note page), `movable.tscn` (pushed aside once), `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door),
-  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is a stand-in for the first enemy.
+  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is a stand-in for the first enemy: out of sight until `start()`, then footsteps around the corner (`LeftHall/Corner`), a turn, a scream and a run; its numbers are on its root.
   The nodes under `Locks` lock doors of the house by name, so locks never go in the floor scenes.
   The autoload `Progress` (`scripts/autoload/progress.gd`) is one list of names of what has been taken, read or happened, plus the last
   checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between.
   Dying gives back what was carried at the checkpoint, ammo too, but what was done stays done (the user's rule). The level starts again and `Route` puts things back.
-  Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight` and `downstairs`
+  Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight`, `door` and `downstairs`
   can run side by side, `--tape-first` tries the other order. `tests/route_pictures.tscn` draws it.
 - `scenes/player/pistol.tscn` (`scripts/player/pistol.gd`): the pistol in the player's hand. It shoots on layers 1 and 4; anything with `take_shot(point, direction)` can be hit.
   Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; it reloads only when empty, so no round is lost. Bullets leave holes, also on the far side of a door.
