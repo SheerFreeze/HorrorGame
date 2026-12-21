@@ -164,6 +164,18 @@ Files the user still has to download for the clock (all CC0):
 The TV scare's hit is made by the user: 48 kHz, 24-bit, mono WAV, peak -3 dBFS, attack under 5 ms, about 0.5 s plus its tail. It goes in
 `Scare` on the top node of `scenes/audio/tv_sounds.tscn`. The user also makes the scare hits, drones and chase music; the sound session helps.
 
+For the path up to the phone call, suggested and not agreed. Nothing is made until the user has played it and agreed on each one:
+
+| Sound | Who makes it |
+|---|---|
+| Pistol: shot, dry click, reload, hit | Sound session, from CC0 recordings |
+| Picking the closet latch: three scrapes, then pulling away | Sound session |
+| Moving clothes, the blanket and the lid; picking up the gun | Sound session |
+| Phones: dead tone, a ring that cuts off, handset put down | Sound session |
+| Growling on the phone, about 9 s | The user |
+| The tape: the family, the screams, the slowdown | Both. Agree first whether the slowdown is in the file or done by the game, so it does not happen twice |
+| The hand on the door and the first enemy | Waits for their final versions |
+
 Nobody has listened to the footsteps in the hidden passage, or the rain in the broom, linen, Bedroom 3 and Bedroom 4 closets.
 
 ## Questions still open for the user
