@@ -2584,18 +2584,28 @@ func _check_copy_roaches(mimic: EntityMimic) -> void:
 
 ## Out of sanity by the hand: the hunt waits until it has let go. No copies in a hunt.
 func _check_copy_and_hunt(mimic: EntityMimic) -> void:
-	if not await _get_copy(Vector3(8, 0.05, 16), true, false):
-		_say(false, "furniture: no copy before the hunt")
-		return
-	_entity._mind.sanity = 0.12
-	_entity.can_hunt = true
-	# In light, which gives sanity back: that must not call the hunt off.
-	_player.flashlight._set_on(true)
-	_entity._state_time = 0.0
-	var ok: bool = await _walk_into_hand(mimic)
-	Input.action_release("move_forward")
+	var ok: bool = false
+	# The copy stands anywhere round the chair, and the way to it is not always free.
+	for turn: int in 3:
+		if not await _get_copy(Vector3(8, 0.05, 16), true, false):
+			_say(false, "furniture: no copy before the hunt")
+			return
+		_entity._mind.sanity = 0.12
+		_entity.can_hunt = true
+		# In light, which gives sanity back: that must not call the hunt off.
+		_player.flashlight._set_on(true)
+		_entity._state_time = 0.0
+		ok = await _walk_into_hand(mimic)
+		Input.action_release("move_forward")
+		if ok:
+			break
+		print("no hand: turn %d, player %s, copy %s, original %s" % [turn, _player.global_position,
+				mimic.copy.global_position if mimic.copy != null else Vector3.INF, mimic.original.global_position if mimic.original != null else Vector3.INF])
+		_entity.can_hunt = false
 	_say(ok and _entity.get_sanity() <= 0.0, "hand: can take the last of the sanity")
 	var early: bool = false
+	if not ok:
+		return
 	while not _log.has("hand_let_go"):
 		early = early or _entity.is_physical
 		await get_tree().physics_frame

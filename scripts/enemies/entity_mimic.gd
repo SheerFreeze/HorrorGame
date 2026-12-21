@@ -225,6 +225,10 @@ func _make_spare() -> void:
 		_spare.set_script(null)
 		for light: Node in _spare.find_children("*", "Light3D", true, false):
 			light.free()
+		# Its sounds belong to the real one, and need the script that is gone.
+		for sound: Node in _spare.get_children():
+			if sound.scene_file_path.begins_with("res://scenes/audio/"):
+				sound.free()
 
 
 ## Kept once it is loaded: loading it again from the disk costs a hitch.
