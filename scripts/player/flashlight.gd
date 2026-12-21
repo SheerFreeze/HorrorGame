@@ -7,6 +7,8 @@ extends Node3D
 
 signal toggled(is_on: bool)
 signal battery_emptied
+## A battery was put in.
+signal charged
 
 @export var starts_on: bool = false
 @export_group("Battery")
@@ -36,6 +38,7 @@ var full_energy: float = 0.0
 var _aim: Quaternion = Quaternion.IDENTITY
 var _flicker_time: float = 0.0
 var _flicker_strength: float = 1.0
+var _black_out_left: float = 0.0
 
 @onready var _beam: SpotLight3D = $Beam
 
@@ -55,6 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_aim = _aim.slerp(_view_rotation(), 1.0 - exp(-follow_speed * delta))
 	global_basis = Basis(_aim)
+	_black_out_left = maxf(_black_out_left - delta, 0.0)
 	if not is_on:
 		return
 	if charge > 0.0:
@@ -62,11 +66,27 @@ func _process(delta: float) -> void:
 		if charge == 0.0:
 			battery_emptied.emit()
 	_beam.light_energy = full_energy * _battery_strength() * _update_flicker(delta)
+	if is_blacked_out():
+		_beam.light_energy = 0.0
 
 
 ## Adds charge, for example from a found battery (1 = a full one).
 func add_charge(amount: float) -> void:
 	charge = clampf(charge + amount, 0.0, 1.0)
+	# The entity drains it with negative amounts.
+	if amount > 0.0:
+		charged.emit()
+
+
+## The beam fails for this many seconds, then shines again as before. The switch and
+## the battery work as usual meanwhile.
+func black_out(seconds: float) -> void:
+	_black_out_left = maxf(_black_out_left, seconds)
+	_beam.light_energy = 0.0
+
+
+func is_blacked_out() -> bool:
+	return _black_out_left > 0.0
 
 
 func _set_on(value: bool) -> void:

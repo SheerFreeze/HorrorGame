@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/wall_switch_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/clicks/wall_on_takes.tres" id="on"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/clicks/wall_off_takes.tres" id="off"]
+
+[node name="WallSwitchSounds" type="AudioStreamPlayer3D"]
+volume_db = -8.0
+unit_size = 3.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+script = ExtResource("script")
+on_takes = ExtResource("on")
+off_takes = ExtResource("off")

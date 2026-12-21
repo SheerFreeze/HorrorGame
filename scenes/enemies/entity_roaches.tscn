@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/entity_roaches.gd" id="1_roaches"]
+[ext_resource type="ArrayMesh" path="res://resources/enemies/roach.res" id="2_roach"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_roaches"]
+transform_format = 1
+mesh = ExtResource("2_roach")
+
+[node name="EntityRoaches" type="MultiMeshInstance3D"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_roaches")
+script = ExtResource("1_roaches")

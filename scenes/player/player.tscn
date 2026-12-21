@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/player/flashlight.tscn" id="2_flashlight"]
 [ext_resource type="PackedScene" path="res://scenes/audio/footsteps.tscn" id="3_footsteps"]
+[ext_resource type="PackedScene" path="res://scenes/ui/bag_screen.tscn" id="4_bag"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.2
@@ -61,3 +62,5 @@ offset_right = 300.0
 offset_bottom = 80.0
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="BagScreen" parent="." instance=ExtResource("4_bag")]

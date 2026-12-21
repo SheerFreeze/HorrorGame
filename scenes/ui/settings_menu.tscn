@@ -230,6 +230,11 @@ layout_mode = 2
 key = "flashlight"
 caption = "Flashlight"
 
+[node name="Bag" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "bag"
+caption = "Bag"
+
 [node name="Gap" type="Control" parent="Pages/Controls"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2

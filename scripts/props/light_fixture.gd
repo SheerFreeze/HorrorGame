@@ -10,9 +10,13 @@ extends Node3D
 signal lit_changed(is_lit: bool)
 ## The player used the switch, also when nothing came on.
 signal switch_used
+## Someone used the switch on the light itself, not one on the wall.
+signal used_by_hand
 signal flicker_started
 ## The bulb blew. It stays dead until repair().
 signal popped
+## Somebody put in a new bulb.
+signal repaired
 
 const GROUP: StringName = &"light_fixtures"
 ## Seconds a message stays up after a switch does nothing.
@@ -116,6 +120,7 @@ func interact(_user: Node3D) -> void:
 	if not can_switch or is_broken:
 		return
 	switch_used.emit()
+	used_by_hand.emit()
 	if is_out:
 		_message_left = MESSAGE_TIME
 		return
@@ -169,6 +174,7 @@ func repair() -> void:
 	is_broken = false
 	_flash_left = 0.0
 	_update_lit()
+	repaired.emit()
 
 
 func _update_lit() -> void:

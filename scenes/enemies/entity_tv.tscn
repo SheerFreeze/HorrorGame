@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/entity_tv.gd" id="1_tv"]
+[ext_resource type="Script" path="res://scripts/enemies/tv_image.gd" id="2_image"]
+[ext_resource type="Script" path="res://scripts/enemies/tv_image_hand.gd" id="3_hand"]
+[ext_resource type="Script" path="res://scripts/enemies/tv_image_roaches.gd" id="4_roaches"]
+[ext_resource type="Script" path="res://scripts/enemies/tv_image_room.gd" id="5_room"]
+[ext_resource type="Shader" path="res://resources/enemies/tv_face.gdshader" id="6_face"]
+[ext_resource type="Shader" path="res://resources/enemies/tv_face_flat.gdshader" id="7_flat"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/entity_hand.tscn" id="8_hand"]
+[ext_resource type="ArrayMesh" path="res://resources/enemies/roach.res" id="9_roach"]
+
+[sub_resource type="ShaderMaterial" id="Mat_face"]
+shader = ExtResource("6_face")
+
+[sub_resource type="Environment" id="Env_black"]
+background_mode = 1
+background_color = Color(0.004, 0.006, 0.01, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.65, 0.8, 1)
+ambient_light_energy = 0.06
+
+[sub_resource type="Environment" id="Env_pale"]
+background_mode = 1
+background_color = Color(0.5, 0.54, 0.42, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.75, 0.6, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="Environment" id="Env_room"]
+background_mode = 1
+background_color = Color(0.01, 0.014, 0.02, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.75, 0.9, 1)
+ambient_light_energy = 0.25
+tonemap_exposure = 1.4
+
+[sub_resource type="MultiMesh" id="MultiMesh_swarm"]
+transform_format = 1
+mesh = ExtResource("9_roach")
+
+[sub_resource type="StandardMaterial3D" id="Mat_player"]
+albedo_color = Color(0.022, 0.02, 0.02, 1)
+metallic_specular = 0.0
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_thing"]
+albedo_color = Color(0.006, 0.006, 0.006, 1)
+metallic_specular = 0.0
+roughness = 1.0
+
+[sub_resource type="ShaderMaterial" id="Mat_thing_face"]
+shader = ExtResource("7_flat")
+
+[sub_resource type="ShaderMaterial" id="Mat_behind"]
+shader = ExtResource("7_flat")
+shader_parameter/brightness = 0.16
+
+[sub_resource type="CapsuleMesh" id="Mesh_torso"]
+material = SubResource("Mat_player")
+radius = 0.22
+height = 1.35
+radial_segments = 16
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Mat_player")
+radius = 0.1
+height = 0.25
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="Mesh_thing"]
+material = SubResource("Mat_thing")
+radius = 0.17
+height = 1.75
+radial_segments = 16
+rings = 4
+
+[sub_resource type="QuadMesh" id="Mesh_face"]
+material = SubResource("Mat_thing_face")
+size = Vector2(0.52, 0.7)
+
+[node name="Tv" type="Node"]
+script = ExtResource("1_tv")
+
+[node name="Face" type="SubViewport" parent="."]
+own_world_3d = true
+size = Vector2i(480, 270)
+render_target_update_mode = 0
+script = ExtResource("2_image")
+zoom_from = 0.85
+zoom_to = 1.75
+
+[node name="Picture" type="ColorRect" parent="Face"]
+material = SubResource("Mat_face")
+offset_right = 480.0
+offset_bottom = 270.0
+
+[node name="Hand" type="SubViewport" parent="." node_paths=PackedStringArray("camera")]
+own_world_3d = true
+size = Vector2i(480, 270)
+render_target_update_mode = 0
+script = ExtResource("3_hand")
+camera_rush = 0.2
+camera = NodePath("Camera")
+
+[node name="Camera" type="Camera3D" parent="Hand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.75)
+environment = SubResource("Env_black")
+fov = 40.0
+near = 0.02
+
+[node name="Light" type="OmniLight3D" parent="Hand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.05, 0.4)
+light_color = Color(0.75, 0.88, 1, 1)
+light_energy = 1.2
+omni_range = 0.8
+
+[node name="Hand" parent="Hand" instance=ExtResource("8_hand")]
+transform = Transform3D(-0.98, 0, -0.2, 0.2, 0, -0.98, 0, -1, 0, 0.07, -0.13, 0)
+
+[node name="Behind" type="MeshInstance3D" parent="Hand"]
+transform = Transform3D(0.97, 0.24, 0, -0.24, 0.97, 0, 0, 0, 1, -0.17, 0.02, -0.3)
+material_override = SubResource("Mat_behind")
+mesh = SubResource("Mesh_face")
+
+[node name="Room" type="SubViewport" parent="." node_paths=PackedStringArray("camera")]
+size = Vector2i(480, 270)
+render_target_update_mode = 0
+script = ExtResource("5_room")
+camera = NodePath("Camera")
+
+[node name="Camera" type="Camera3D" parent="Room"]
+environment = SubResource("Env_room")
+fov = 50.0
+near = 0.03
+
+[node name="Figures" type="Node3D" parent="Room"]
+visible = false
+
+[node name="Torso" type="MeshInstance3D" parent="Room/Figures"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0.8, 0)
+mesh = SubResource("Mesh_torso")
+
+[node name="Head" type="MeshInstance3D" parent="Room/Figures"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="HandLeft" parent="Room/Figures" instance=ExtResource("8_hand")]
+transform = Transform3D(-1, 0, 0, 0, 0.6, 0.8, 0, 0.8, -0.6, -0.16, 1.46, 0.07)
+
+[node name="HandRight" parent="Room/Figures" instance=ExtResource("8_hand")]
+transform = Transform3D(-1, 0, 0, 0, 0.6, 0.8, 0, 0.8, -0.6, 0.17, 1.46, 0.07)
+
+[node name="Thing" type="Node3D" parent="Room/Figures"]
+
+[node name="Body" type="MeshInstance3D" parent="Room/Figures/Thing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.1)
+mesh = SubResource("Mesh_thing")
+
+[node name="Face" type="MeshInstance3D" parent="Room/Figures/Thing"]
+transform = Transform3D(0.985, -0.17, 0, 0.17, 0.985, 0, 0, 0, 1, 0, 1.86, 0.08)
+mesh = SubResource("Mesh_face")
+
+[node name="Light" type="OmniLight3D" parent="Room/Figures"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.3, 0.9)
+light_color = Color(0.62, 0.77, 1, 1)
+light_energy = 0.25
+light_cull_mask = 524288
+omni_range = 3.0
+
+[node name="Roaches" type="SubViewport" parent="." node_paths=PackedStringArray("camera")]
+own_world_3d = true
+size = Vector2i(480, 270)
+render_target_update_mode = 0
+script = ExtResource("4_roaches")
+camera_rush = 0.2
+camera = NodePath("Camera")
+
+[node name="Camera" type="Camera3D" parent="Roaches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+environment = SubResource("Env_pale")
+fov = 42.0
+near = 0.02
+
+[node name="Light" type="OmniLight3D" parent="Roaches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.12, 0.35)
+light_energy = 0.8
+omni_range = 1.0
+
+[node name="Swarm" type="MultiMeshInstance3D" parent="Roaches"]
+multimesh = SubResource("MultiMesh_swarm")
+custom_aabb = AABB(-1, -1, -1, 2, 2, 2)

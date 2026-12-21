@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/entity_hand.gd" id="1_hand"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.42, 0.36, 0.33, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_nail"]
+albedo_color = Color(0.12, 0.09, 0.08, 1)
+roughness = 0.3
+
+[sub_resource type="CapsuleMesh" id="Mesh_bone"]
+material = SubResource("Mat_skin")
+radius = 0.0105
+height = 0.062
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="Mesh_arm"]
+material = SubResource("Mat_skin")
+radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_palm"]
+material = SubResource("Mat_skin")
+radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereMesh" id="Mesh_nail"]
+material = SubResource("Mat_nail")
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[node name="EntityHand" type="Node3D"]
+script = ExtResource("1_hand")
+
+[node name="Arm" type="Node3D" parent="."]
+
+[node name="Bone" type="MeshInstance3D" parent="Arm"]
+transform = Transform3D(0.052, 0, 0, 0, 0, 0.044, 0, -1.05, 0, 0, 0, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="Wrist" type="Node3D" parent="."]
+
+[node name="Palm" type="MeshInstance3D" parent="Wrist"]
+transform = Transform3D(0.098, 0, 0, 0, 0.036, 0, 0, 0, 0.125, 0, 0, -0.035)
+mesh = SubResource("Mesh_palm")
+
+[node name="Fingers" type="Node3D" parent="Wrist"]
+
+[node name="Index" type="Node3D" parent="Wrist/Fingers"]
+transform = Transform3D(0.995, 0, 0.09983, 0, 1, 0, -0.09983, 0, 0.995, -0.034, 0.004, -0.082)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Index"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1.35, 0, 0, 0, -0.03375)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint2" type="Node3D" parent="Wrist/Fingers/Index"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0675)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Index/Joint2"]
+transform = Transform3D(0.88, 0, 0, 0, 0, 0.88, 0, -1.35, 0, 0, 0, -0.03375)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint3" type="Node3D" parent="Wrist/Fingers/Index/Joint2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0675)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Index/Joint2/Joint3"]
+transform = Transform3D(0.76, 0, 0, 0, 0, 0.76, 0, -1.35, 0, 0, 0, -0.03375)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint4" type="Node3D" parent="Wrist/Fingers/Index/Joint2/Joint3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0675)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Index/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.64, 0, 0, 0, 0, 0.64, 0, -1.35, 0, 0, 0, -0.03375)
+mesh = SubResource("Mesh_bone")
+
+[node name="Nail" type="MeshInstance3D" parent="Wrist/Fingers/Index/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.012, 0, 0, 0, 0.006, 0, 0, 0, 0.026, 0, 0.006, -0.0729)
+mesh = SubResource("Mesh_nail")
+
+[node name="Middle" type="Node3D" parent="Wrist/Fingers"]
+transform = Transform3D(0.99955, 0, 0.03, 0, 1, 0, -0.03, 0, 0.99955, -0.011, 0.004, -0.092)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Middle"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1.512, 0, 0, 0, -0.0378)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint2" type="Node3D" parent="Wrist/Fingers/Middle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0756)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Middle/Joint2"]
+transform = Transform3D(0.88, 0, 0, 0, 0, 0.88, 0, -1.512, 0, 0, 0, -0.0378)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint3" type="Node3D" parent="Wrist/Fingers/Middle/Joint2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0756)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Middle/Joint2/Joint3"]
+transform = Transform3D(0.76, 0, 0, 0, 0, 0.76, 0, -1.512, 0, 0, 0, -0.0378)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint4" type="Node3D" parent="Wrist/Fingers/Middle/Joint2/Joint3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0756)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Middle/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.64, 0, 0, 0, 0, 0.64, 0, -1.512, 0, 0, 0, -0.0378)
+mesh = SubResource("Mesh_bone")
+
+[node name="Nail" type="MeshInstance3D" parent="Wrist/Fingers/Middle/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.012, 0, 0, 0, 0.006, 0, 0, 0, 0.026, 0, 0.006, -0.081)
+mesh = SubResource("Mesh_nail")
+
+[node name="Ring" type="Node3D" parent="Wrist/Fingers"]
+transform = Transform3D(0.99875, 0, -0.04998, 0, 1, 0, 0.04998, 0, 0.99875, 0.013, 0.004, -0.088)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Ring"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1.431, 0, 0, 0, -0.03578)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint2" type="Node3D" parent="Wrist/Fingers/Ring"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07155)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Ring/Joint2"]
+transform = Transform3D(0.88, 0, 0, 0, 0, 0.88, 0, -1.431, 0, 0, 0, -0.03578)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint3" type="Node3D" parent="Wrist/Fingers/Ring/Joint2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07155)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Ring/Joint2/Joint3"]
+transform = Transform3D(0.76, 0, 0, 0, 0, 0.76, 0, -1.431, 0, 0, 0, -0.03578)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint4" type="Node3D" parent="Wrist/Fingers/Ring/Joint2/Joint3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07155)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Ring/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.64, 0, 0, 0, 0, 0.64, 0, -1.431, 0, 0, 0, -0.03578)
+mesh = SubResource("Mesh_bone")
+
+[node name="Nail" type="MeshInstance3D" parent="Wrist/Fingers/Ring/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.012, 0, 0, 0, 0.006, 0, 0, 0, 0.026, 0, 0.006, -0.07695)
+mesh = SubResource("Mesh_nail")
+
+[node name="Little" type="Node3D" parent="Wrist/Fingers"]
+transform = Transform3D(0.98723, 0, -0.15932, 0, 1, 0, 0.15932, 0, 0.98723, 0.034, 0.004, -0.074)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Little"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1.215, 0, 0, 0, -0.03037)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint2" type="Node3D" parent="Wrist/Fingers/Little"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.06075)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Little/Joint2"]
+transform = Transform3D(0.88, 0, 0, 0, 0, 0.88, 0, -1.215, 0, 0, 0, -0.03037)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint3" type="Node3D" parent="Wrist/Fingers/Little/Joint2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.06075)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Little/Joint2/Joint3"]
+transform = Transform3D(0.76, 0, 0, 0, 0, 0.76, 0, -1.215, 0, 0, 0, -0.03037)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint4" type="Node3D" parent="Wrist/Fingers/Little/Joint2/Joint3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.06075)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Little/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.64, 0, 0, 0, 0, 0.64, 0, -1.215, 0, 0, 0, -0.03037)
+mesh = SubResource("Mesh_bone")
+
+[node name="Nail" type="MeshInstance3D" parent="Wrist/Fingers/Little/Joint2/Joint3/Joint4"]
+transform = Transform3D(0.012, 0, 0, 0, 0.006, 0, 0, 0, 0.026, 0, 0.006, -0.06615)
+mesh = SubResource("Mesh_nail")
+
+[node name="Thumb" type="Node3D" parent="Wrist/Fingers"]
+transform = Transform3D(0.65998, 0, 0.75128, 0, 1, 0, -0.75128, 0, 0.65998, -0.046, 0.004, -0.02)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Thumb"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1.4175, 0, 0, 0, -0.03544)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint2" type="Node3D" parent="Wrist/Fingers/Thumb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07088)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Thumb/Joint2"]
+transform = Transform3D(0.88, 0, 0, 0, 0, 0.88, 0, -1.4175, 0, 0, 0, -0.03544)
+mesh = SubResource("Mesh_bone")
+
+[node name="Joint3" type="Node3D" parent="Wrist/Fingers/Thumb/Joint2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07088)
+
+[node name="Bone" type="MeshInstance3D" parent="Wrist/Fingers/Thumb/Joint2/Joint3"]
+transform = Transform3D(0.76, 0, 0, 0, 0, 0.76, 0, -1.4175, 0, 0, 0, -0.03544)
+mesh = SubResource("Mesh_bone")
+
+[node name="Nail" type="MeshInstance3D" parent="Wrist/Fingers/Thumb/Joint2/Joint3"]
+transform = Transform3D(0.012, 0, 0, 0, 0.006, 0, 0, 0, 0.026, 0, 0.006, -0.07628)
+mesh = SubResource("Mesh_nail")

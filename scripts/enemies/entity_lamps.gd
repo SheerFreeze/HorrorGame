@@ -6,8 +6,6 @@ extends Node
 
 signal lamp_blown(lamp: LightFixture)
 
-## Lamps on another floor are left alone.
-const FLOOR_GAP: float = 3.0
 ## How much further than the going-out distance it must be before a lamp comes back.
 const COME_BACK_EXTRA: float = 2.0
 
@@ -24,7 +22,7 @@ var _body: Node3D
 var _senses: EntitySenses
 ## Lamps it put out itself. Others that are out are none of its business.
 var _put_out: Array[LightFixture] = []
-## Seconds of holding each lamp has had. A lamp never gets them back.
+## Seconds of holding each bulb has had. It never gets them back; a new bulb starts fresh.
 var _strain: Dictionary[LightFixture, float] = {}
 ## Seconds until a lamp blows in this hunt; INF for the ones that are spared.
 var _fuses: Dictionary[LightFixture, float] = {}
@@ -81,7 +79,11 @@ func _hunt_near(lamp: LightFixture, distance: float, delta: float, can_be_held: 
 	if can_be_held and distance < minf(hold_distance, lamp.reach) \
 			and _senses.lamp_reaches(_light_position(lamp), _body.global_position):
 		holding = lamp
-		_strain[lamp] = _strain.get(lamp, 0.0) + delta
+		if not _strain.has(lamp):
+			_strain[lamp] = 0.0
+			if not lamp.repaired.is_connected(_on_repaired):
+				lamp.repaired.connect(_on_repaired.bind(lamp))
+		_strain[lamp] += delta
 		if _strain[lamp] >= hold_seconds:
 			holding = null
 			_blow(lamp)
@@ -98,6 +100,10 @@ func _blow(lamp: LightFixture) -> void:
 	lamp_blown.emit(lamp)
 
 
+func _on_repaired(lamp: LightFixture) -> void:
+	_strain.erase(lamp)
+
+
 func _let_back(lamp: LightFixture) -> void:
 	_put_out.erase(lamp)
 	lamp.come_back()
@@ -107,7 +113,7 @@ func _lamps() -> Array[LightFixture]:
 	var lamps: Array[LightFixture] = []
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
-		if lamp != null and absf(_light_position(lamp).y - _body.global_position.y - 1.0) < FLOOR_GAP:
+		if lamp != null and _senses.is_on_floor_with(_light_position(lamp), _body.global_position.y):
 			lamps.append(lamp)
 		elif lamp != null and _put_out.has(lamp):
 			# It went up or down the stairs.

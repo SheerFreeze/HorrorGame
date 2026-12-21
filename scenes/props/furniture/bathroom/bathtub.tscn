@@ -4,77 +4,77 @@
 
 [sub_resource type="BoxMesh" id="Mesh_Bottom"]
 material = ExtResource("porcelain")
-size = Vector3(1.7, 0.14, 0.78)
+size = Vector3(2.125, 0.175, 0.975)
 
 [sub_resource type="BoxShape3D" id="Shape_Bottom"]
-size = Vector3(1.7, 0.14, 0.78)
+size = Vector3(2.125, 0.175, 0.975)
 
 [sub_resource type="BoxMesh" id="Mesh_SideFront"]
 material = ExtResource("porcelain")
-size = Vector3(1.7, 0.44, 0.06)
+size = Vector3(2.125, 0.55, 0.075)
 
 [sub_resource type="BoxShape3D" id="Shape_SideFront"]
-size = Vector3(1.7, 0.44, 0.06)
+size = Vector3(2.125, 0.55, 0.075)
 
 [sub_resource type="BoxMesh" id="Mesh_SideBack"]
 material = ExtResource("porcelain")
-size = Vector3(1.7, 0.44, 0.06)
+size = Vector3(2.125, 0.55, 0.075)
 
 [sub_resource type="BoxShape3D" id="Shape_SideBack"]
-size = Vector3(1.7, 0.44, 0.06)
+size = Vector3(2.125, 0.55, 0.075)
 
 [sub_resource type="BoxMesh" id="Mesh_EndLeft"]
 material = ExtResource("porcelain")
-size = Vector3(0.06, 0.44, 0.66)
+size = Vector3(0.075, 0.55, 0.825)
 
 [sub_resource type="BoxShape3D" id="Shape_EndLeft"]
-size = Vector3(0.06, 0.44, 0.66)
+size = Vector3(0.075, 0.55, 0.825)
 
 [sub_resource type="BoxMesh" id="Mesh_EndRight"]
 material = ExtResource("porcelain")
-size = Vector3(0.06, 0.44, 0.66)
+size = Vector3(0.075, 0.55, 0.825)
 
 [sub_resource type="BoxShape3D" id="Shape_EndRight"]
-size = Vector3(0.06, 0.44, 0.66)
+size = Vector3(0.075, 0.55, 0.825)
 
 [node name="Bathtub" type="StaticBody3D"]
 
 [node name="Bottom" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0875, 0)
 mesh = SubResource("Mesh_Bottom")
 
 [node name="BottomCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0875, 0)
 shape = SubResource("Shape_Bottom")
 
 [node name="SideFront" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.45)
 mesh = SubResource("Mesh_SideFront")
 
 [node name="SideFrontCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.45)
 shape = SubResource("Shape_SideFront")
 
 [node name="SideBack" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.45)
 mesh = SubResource("Mesh_SideBack")
 
 [node name="SideBackCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.45)
 shape = SubResource("Shape_SideBack")
 
 [node name="EndLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.36, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.025, 0.45, 0)
 mesh = SubResource("Mesh_EndLeft")
 
 [node name="EndLeftCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.36, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.025, 0.45, 0)
 shape = SubResource("Shape_EndLeft")
 
 [node name="EndRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.36, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.025, 0.45, 0)
 mesh = SubResource("Mesh_EndRight")
 
 [node name="EndRightCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.36, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.025, 0.45, 0)
 shape = SubResource("Shape_EndRight")

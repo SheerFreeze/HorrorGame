@@ -5,8 +5,13 @@ extends Node
 
 ## Walls, floors, doors and furniture.
 const WORLD_LAYER: int = 1
+## It looks at the middle of the player and this far to both sides, in metres.
+const SEEN_HALF_WIDTH: float = 0.12
 const FURNITURE_FOLDER: String = "/props/furniture/"
 const LIGHTS_FOLDER: String = "/props/lights/"
+
+## How high its eyes are above its feet. Set by the entity.
+var eye_height: float = 1.1
 
 var _body: Node3D
 var _player: PlayerController
@@ -20,7 +25,7 @@ func setup(body: Node3D, player: PlayerController) -> void:
 
 
 func eyes() -> Vector3:
-	return _body.global_position + Vector3.UP * 1.1
+	return _body.global_position + Vector3.UP * eye_height
 
 
 func player_height() -> float:
@@ -50,8 +55,19 @@ func sees_player(reach: float, view_angle: float, close_sense: float) -> bool:
 		toward.y = 0.0
 		if rad_to_deg(forward.angle_to(toward)) > view_angle * 0.5:
 			return false
-	return _clear(eyes(), _head.global_position) \
-			or _clear(eyes(), _player.global_position + Vector3.UP * height * 0.5)
+	return _sees_enough_at(_head.global_position) \
+			or _sees_enough_at(_player.global_position + Vector3.UP * height * 0.5)
+
+
+## More than a sliver of the player: the gap between two wardrobe doors is not enough.
+func _sees_enough_at(point: Vector3) -> bool:
+	var toward: Vector3 = point - eyes()
+	var sideways: Vector3 = Vector3(-toward.z, 0.0, toward.x).normalized() * SEEN_HALF_WIDTH
+	var clear: int = 0
+	for side: float in [-1.0, 0.0, 1.0]:
+		if _clear(eyes(), point + sideways * side):
+			clear += 1
+	return clear >= 2
 
 
 ## Lying under a bed or another piece of furniture.
@@ -59,7 +75,7 @@ func is_under_furniture() -> bool:
 	if player_height() > 0.7:
 		return false
 	var hit: Dictionary = _ray(_head.global_position, _head.global_position + Vector3.UP * 0.8, [])
-	return not hit.is_empty() and _is_furniture(hit["collider"] as Node)
+	return not hit.is_empty() and is_furniture(hit["collider"] as Node)
 
 
 ## Whether it could reach in and take the player: furniture does not stop it, walls do.
@@ -72,7 +88,7 @@ func can_grab(reach: float) -> bool:
 		var hit: Dictionary = _ray(eyes(), _player.global_position + Vector3.UP * player_height() * 0.5, skipped)
 		if hit.is_empty():
 			return true
-		if not _is_furniture(hit["collider"] as Node):
+		if not is_furniture(hit["collider"] as Node):
 			return false
 		skipped.append(hit["rid"] as RID)
 	return false
@@ -89,7 +105,7 @@ func hears(point: Vector3, carries: float) -> bool:
 
 ## Is the flashlight beam on it? A dying flashlight does not count.
 func is_lit(reach: float, beam_angle: float, weakest_charge: float) -> bool:
-	for up: float in [0.3, 0.9, 1.3]:
+	for up: float in [0.3, 0.9, maxf(1.3, eye_height)]:
 		if is_light_on(_body.global_position + Vector3.UP * up, reach, beam_angle, weakest_charge):
 			return true
 	return false
@@ -98,7 +114,7 @@ func is_lit(reach: float, beam_angle: float, weakest_charge: float) -> bool:
 ## Is the flashlight beam on this point?
 func is_light_on(point: Vector3, reach: float, beam_angle: float, weakest_charge: float) -> bool:
 	var light: Flashlight = _player.flashlight
-	if not light.is_on or light.charge <= weakest_charge:
+	if not light.is_on or light.is_blacked_out() or light.charge <= weakest_charge:
 		return false
 	var toward: Vector3 = point - light.global_position
 	return toward.length() <= reach \
@@ -131,6 +147,32 @@ func player_has_light(weakest_charge: float) -> bool:
 	return false
 
 
+## Does the player really see one of these points: on screen, nothing in the way, and
+## the flashlight or a house light on it?
+func player_sees(points: PackedVector3Array, reach: float, beam_angle: float, weakest_charge: float) -> bool:
+	var camera: Camera3D = _player.get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	for point: Vector3 in points:
+		if not camera.is_position_in_frustum(point) or not is_clear_to_eyes(point):
+			continue
+		if is_light_on(point, reach, beam_angle, weakest_charge) or not lamps_on(point).is_empty():
+			return true
+	return false
+
+
+## The lit house lights that shine on this point.
+func lamps_on(point: Vector3) -> Array[LightFixture]:
+	var lamps: Array[LightFixture] = []
+	for node: Node in _player.get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		if lamp != null and lamp.is_lit() and lamp.light != null \
+				and lamp.light.global_position.distance_to(point) < lamp.reach * 0.85 \
+				and lamp_reaches(lamp.light.global_position, point + Vector3.DOWN * 0.9):
+			lamps.append(lamp)
+	return lamps
+
+
 ## Does the light of a lamp fall on this spot? Tables and the lamp itself do not count as in the way.
 func lamp_reaches(lamp_at: Vector3, spot: Vector3) -> bool:
 	var skipped: Array[RID] = []
@@ -138,7 +180,26 @@ func lamp_reaches(lamp_at: Vector3, spot: Vector3) -> bool:
 		var hit: Dictionary = _ray(lamp_at, spot + Vector3.UP * 0.9, skipped)
 		if hit.is_empty():
 			return true
-		if not _is_furniture(hit["collider"] as Node):
+		if not is_furniture(hit["collider"] as Node):
+			return false
+		skipped.append(hit["rid"] as RID)
+	return false
+
+
+## Is this light in a room on the same floor as someone whose feet are at `feet_height`?
+## It looks straight down (or up) from the light for a floor in between.
+func is_on_floor_with(light_at: Vector3, feet_height: float) -> bool:
+	if light_at.y < feet_height - 0.3:
+		return false
+	var low := Vector3(light_at.x, feet_height + 0.2, light_at.z)
+	if light_at.y <= low.y:
+		return true
+	var skipped: Array[RID] = []
+	for _try: int in 6:
+		var hit: Dictionary = _ray(light_at, low, skipped)
+		if hit.is_empty():
+			return true
+		if not is_furniture(hit["collider"] as Node):
 			return false
 		skipped.append(hit["rid"] as RID)
 	return false
@@ -156,11 +217,45 @@ func angle_from_view(point: Vector3) -> float:
 	return rad_to_deg((-_head.global_basis.z).angle_to(toward))
 
 
+## Metres from its feet to the lowest ceiling or lintel it is under or about to walk under.
+func lowest_ceiling_near(ahead: float) -> float:
+	var feet: Vector3 = _body.global_position
+	var forward: Vector3 = -_body.global_basis.z
+	var lowest: float = 10.0
+	for i: int in range(-4, 11):
+		var ceiling: float = ceiling_at(feet + forward * (ahead * i / 10.0))
+		if ceiling < INF:
+			lowest = minf(lowest, ceiling - feet.y)
+	return lowest
+
+
+## The height of the ceiling over a point near its feet, or INF. Stairs may rise or drop there.
+func ceiling_at(point: Vector3) -> float:
+	var low: Vector3 = point + Vector3.UP * 0.4
+	var floor_hit: Dictionary = _ray(point + Vector3.UP * 1.7, point + Vector3.DOWN * 1.5, [])
+	if not floor_hit.is_empty():
+		low = (floor_hit["position"] as Vector3) + Vector3.UP * 0.2
+	var hit: Dictionary = _ray(low, low + Vector3.UP * 6.0, [])
+	if hit.is_empty() or is_furniture(hit["collider"] as Node):
+		return INF
+	return (hit["position"] as Vector3).y
+
+
+## Standing at one place, can it see the other? Furniture counts as see-through.
+func is_open_between(place: Vector3, spot: Vector3) -> bool:
+	return lamp_reaches(place + Vector3.UP * 1.4, spot)
+
+
 ## How far the real floor is above (or below) its place on the path.
 func floor_offset() -> float:
 	var place: Vector3 = _body.global_position
 	var hit: Dictionary = _ray(place + Vector3.UP * 0.5, place + Vector3.DOWN * 0.6, [])
 	return 0.0 if hit.is_empty() else (hit["position"] as Vector3).y - place.y
+
+
+## The first solid thing between two points: walls, floors, doors and furniture.
+func first_hit(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
+	return _ray(from, to, skipped)
 
 
 ## Nothing solid in between. Lamps are thin, so they never count as in the way.
@@ -182,7 +277,7 @@ func _ray(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
 	return _body.get_world_3d().direct_space_state.intersect_ray(query)
 
 
-static func _is_furniture(node: Node) -> bool:
+static func is_furniture(node: Node) -> bool:
 	while node != null:
 		if node.scene_file_path.contains(FURNITURE_FOLDER) or node.scene_file_path.contains(LIGHTS_FOLDER):
 			return true

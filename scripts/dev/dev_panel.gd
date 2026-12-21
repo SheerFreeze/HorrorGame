@@ -22,6 +22,7 @@ const SLIDERS: Dictionary[String, Array] = {
 		["Softness", "RainSound", "softness_db", 0.0, 24.0, 0.5, "dB"],
 		["Softens above", "RainSound", "softness_above_hz", 1000.0, 10000.0, 50.0, "Hz"],
 		["Time to change", "RainSound", "blend_time", 0.05, 6.0, 0.05, "s"],
+		["Upstairs rain, heard downstairs", "RainSound/Zones/MainFloor", "blend", 0.0, 1.0, 0.01, ""],
 	],
 	# These belong to the rain zone the player stands in.
 	ZONE_GROUP: [
