@@ -79,6 +79,21 @@ func advance(delta: float, speed: float) -> Vector3:
 	return start.direction_to(here)
 
 
+## Points on the way it is going, every 0.2 m, up to this far ahead.
+func points_ahead(distance: float) -> PackedVector3Array:
+	var points: PackedVector3Array = []
+	var here: Vector3 = _body.global_position
+	var next: int = _next
+	while next < _path.size() and points.size() * 0.2 < distance:
+		if here.distance_to(_path[next]) < 0.2:
+			here = _path[next]
+			next += 1
+		else:
+			here = here.move_toward(_path[next], 0.2)
+		points.append(here)
+	return points
+
+
 ## Doors opened or closed by someone else since the last call.
 func doors_moved_by_others() -> Array[Door]:
 	var moved: Array[Door] = []

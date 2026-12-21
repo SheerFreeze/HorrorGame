@@ -22,6 +22,10 @@ extends Node
 @export_group("Sight")
 ## How far it sees a standing player. Crouching and crawling shorten this.
 @export var sight_distance: float = 14.0
+## How high its eyes are. High eyes see over furniture.
+@export var eye_height: float = 1.1
+## On: under a bed it only ever finds the player it saw going there, or by its own way of looking.
+@export var misses_hidden_player: bool = false
 
 @export_group("Hearing (how far each sound carries, metres)")
 @export var hear_sprint: float = 20.0
@@ -34,6 +38,10 @@ extends Node
 @export var light_reach: float = 11.0
 ## Extra battery used while the beam holds it, times the normal use.
 @export var light_extra_drain: float = 3.0
+## Off: the light does not keep it away, but only slows it down.
+@export var light_drives_back: bool = true
+## Its speed in the light if that does not drive it back, times the normal speed.
+@export_range(0.0, 1.0) var light_slowdown: float = 0.5
 
 @export_group("Doors, searching and catching")
 ## Seconds a closed door holds it.
@@ -47,6 +55,26 @@ extends Node
 ## It just took this form.
 func begin(_entity: Entity) -> void:
 	pass
+
+
+## Its hunt is over.
+func stop(_entity: Entity) -> void:
+	pass
+
+
+## True while it does something of its own that keeps it in place.
+func is_busy() -> bool:
+	return false
+
+
+## Something under a bed close by drew its attention. Only for forms that miss hidden players.
+func notice_hidden_player(_entity: Entity) -> void:
+	pass
+
+
+## Where it searches next, or Vector3.INF to try a spot near the place it lost the player.
+func next_search_spot(_entity: Entity) -> Vector3:
+	return Vector3.INF
 
 
 ## Every physics step while it has this form, before it moves.

@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_lamps.gd" id="7_lamps"]
 
 [ext_resource type="Script" path="res://scripts/enemies/entity_crawler.gd" id="10_crawler"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_tall_one.gd" id="11_tall"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_tall_body.gd" id="12_tall_body"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
@@ -51,6 +53,23 @@ radius = 0.5
 height = 1.0
 radial_segments = 12
 rings = 6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tall"]
+shader = ExtResource("6_shape")
+shader_parameter/crawl_height = 0.03
+shader_parameter/crawl_speed = 0.5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_bone"]
+material = SubResource("ShaderMaterial_tall")
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_skull"]
+material = SubResource("ShaderMaterial_tall")
+radius = 0.12
+height = 0.34
 
 [node name="Entity" type="Node3D"]
 script = ExtResource("1_entity")
@@ -94,6 +113,26 @@ body = NodePath("../../Body")
 chase_speed = 2.6
 door_seconds = 2.0
 search_seconds = 15.0
+
+[node name="TallOne" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
+script = ExtResource("11_tall")
+body = NodePath("../../TallBody")
+wander_speed = 1.5
+investigate_speed = 1.5
+chase_speed = 1.5
+retreat_speed = 1.5
+sight_distance = 20.0
+eye_height = 2.0
+misses_hidden_player = true
+hear_sprint = 10.0
+hear_walk = 3.5
+hear_crouch = 0.5
+hear_door = 7.5
+light_extra_drain = 2.0
+light_drives_back = false
+door_seconds = 1.0
+search_seconds = 40.0
+catch_distance = 1.8
 
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("5_body")
@@ -169,6 +208,58 @@ mesh = SubResource("CapsuleMesh_limb")
 
 [node name="Lower" type="MeshInstance3D" parent="Body/Limbs/Limb7"]
 mesh = SubResource("CapsuleMesh_limb")
+
+[node name="TallBody" type="Node3D" parent="."]
+script = ExtResource("12_tall_body")
+change_seconds = 2.0
+limb_thickness = 0.04
+
+[node name="Spine" type="MeshInstance3D" parent="TallBody"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="Neck" type="MeshInstance3D" parent="TallBody"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="Torso" type="Node3D" parent="TallBody"]
+
+[node name="Head" type="Node3D" parent="TallBody/Torso"]
+
+[node name="Skull" type="MeshInstance3D" parent="TallBody/Torso/Head"]
+mesh = SubResource("SphereMesh_skull")
+
+[node name="Limbs" type="Node3D" parent="TallBody"]
+
+[node name="LegLeft" type="Node3D" parent="TallBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="TallBody/Limbs/LegLeft"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="Lower" type="MeshInstance3D" parent="TallBody/Limbs/LegLeft"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="LegRight" type="Node3D" parent="TallBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="TallBody/Limbs/LegRight"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="Lower" type="MeshInstance3D" parent="TallBody/Limbs/LegRight"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="ArmLeft" type="Node3D" parent="TallBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="TallBody/Limbs/ArmLeft"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="Lower" type="MeshInstance3D" parent="TallBody/Limbs/ArmLeft"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="ArmRight" type="Node3D" parent="TallBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="TallBody/Limbs/ArmRight"]
+mesh = SubResource("CapsuleMesh_bone")
+
+[node name="Lower" type="MeshInstance3D" parent="TallBody/Limbs/ArmRight"]
+mesh = SubResource("CapsuleMesh_bone")
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 5

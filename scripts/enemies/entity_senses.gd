@@ -10,6 +10,9 @@ const SEEN_HALF_WIDTH: float = 0.12
 const FURNITURE_FOLDER: String = "/props/furniture/"
 const LIGHTS_FOLDER: String = "/props/lights/"
 
+## How high its eyes are above its feet. Set by the entity.
+var eye_height: float = 1.1
+
 var _body: Node3D
 var _player: PlayerController
 var _head: Node3D
@@ -22,7 +25,7 @@ func setup(body: Node3D, player: PlayerController) -> void:
 
 
 func eyes() -> Vector3:
-	return _body.global_position + Vector3.UP * 1.1
+	return _body.global_position + Vector3.UP * eye_height
 
 
 func player_height() -> float:
@@ -102,7 +105,7 @@ func hears(point: Vector3, carries: float) -> bool:
 
 ## Is the flashlight beam on it? A dying flashlight does not count.
 func is_lit(reach: float, beam_angle: float, weakest_charge: float) -> bool:
-	for up: float in [0.3, 0.9, 1.3]:
+	for up: float in [0.3, 0.9, maxf(1.3, eye_height)]:
 		if is_light_on(_body.global_position + Vector3.UP * up, reach, beam_angle, weakest_charge):
 			return true
 	return false
@@ -186,6 +189,35 @@ func player_could_see(spot: Vector3) -> bool:
 func angle_from_view(point: Vector3) -> float:
 	var toward: Vector3 = point + Vector3.UP * 0.8 - _head.global_position
 	return rad_to_deg((-_head.global_basis.z).angle_to(toward))
+
+
+## Metres from its feet to the lowest ceiling or lintel it is under or about to walk under.
+func lowest_ceiling_near(ahead: float) -> float:
+	var feet: Vector3 = _body.global_position
+	var forward: Vector3 = -_body.global_basis.z
+	var lowest: float = 10.0
+	for i: int in range(-4, 11):
+		var ceiling: float = ceiling_at(feet + forward * (ahead * i / 10.0))
+		if ceiling < INF:
+			lowest = minf(lowest, ceiling - feet.y)
+	return lowest
+
+
+## The height of the ceiling over a point near its feet, or INF. Stairs may rise or drop there.
+func ceiling_at(point: Vector3) -> float:
+	var low: Vector3 = point + Vector3.UP * 0.4
+	var floor_hit: Dictionary = _ray(point + Vector3.UP * 1.7, point + Vector3.DOWN * 1.5, [])
+	if not floor_hit.is_empty():
+		low = (floor_hit["position"] as Vector3) + Vector3.UP * 0.2
+	var hit: Dictionary = _ray(low, low + Vector3.UP * 6.0, [])
+	if hit.is_empty() or _is_furniture(hit["collider"] as Node):
+		return INF
+	return (hit["position"] as Vector3).y
+
+
+## Standing at one place, can it see the other? Furniture counts as see-through.
+func is_open_between(place: Vector3, spot: Vector3) -> bool:
+	return lamp_reaches(place + Vector3.UP * 1.4, spot)
 
 
 ## How far the real floor is above (or below) its place on the path.

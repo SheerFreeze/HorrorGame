@@ -57,6 +57,10 @@ func _run() -> void:
 	await _shot(entity, player, Vector3(8, 0.05, 18), Vector3(8, 0, 25), 0.0, "2_great_room")
 	await _shot(entity, player, Vector3(8, 0.05, 18), Vector3(8, 0, 23), 24.0, "3_edge_of_light")
 	await _shot(entity, player, Vector3(23.4, 4.85, 10.5), Vector3(23.4, 2.2, 17), 0.0, "4_on_the_stairs")
+	# The Tall One: standing straight, on the stairs and in a doorway.
+	entity._use_form(entity.get_node("Forms/TallOne"))
+	await _shot(entity, player, Vector3(8, 0.05, 18), Vector3(8, 0, 24), 0.0, "7_tall")
+	await _shot(entity, player, Vector3(23.4, 4.85, 10.5), Vector3(23.4, 2.2, 17), 0.0, "8_tall_stairs")
 	print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
 	get_tree().quit()
 

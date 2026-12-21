@@ -25,6 +25,8 @@ func _run() -> void:
 		_level.add_child(_entity)
 	_entity.restart_when_caught = false
 	_entity.first_form_seconds = 100000.0
+	# The checks below are written for the Crawler unless they say otherwise.
+	_entity.only_form = &"Crawler"
 	# A wardrobe against the back wall of the great room, doors toward the room.
 	var wardrobe: Node3D = (load("res://scenes/props/furniture/bedroom/wardrobe.tscn") as PackedScene).instantiate()
 	wardrobe.name = "Wardrobe"
@@ -45,6 +47,9 @@ func _run() -> void:
 	_entity.door_scratched.connect(func(_d: Door) -> void: _log.append("scratch"))
 	_entity.about_to_lunge.connect(func() -> void: _log.append("about_to_lunge"))
 	_entity.lunged.connect(func() -> void: _log.append("lunged"))
+	_entity.bent_down.connect(func() -> void: _log.append("bent_down"))
+	_entity.stood_up.connect(func() -> void: _log.append("stood_up"))
+	_entity.creaked.connect(func(_p: Vector3) -> void: _log.append("creaked"))
 	_entity.shuffled.connect(func(_p: Vector3) -> void: _log.append("shuffled"))
 	_entity.jumped.connect(func(_p: Vector3, _l: bool) -> void: _log.append("jumped"))
 	_entity.held_by_lamp.connect(func(_l: LightFixture) -> void: _log.append("held_by_lamp"))
@@ -54,7 +59,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, hide or haunt.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, hide or haunt.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -68,6 +73,14 @@ func _run() -> void:
 	if part in ["", "form"]:
 		await _check_lunges()
 		await _check_picking_a_form()
+	if part in ["", "tall"]:
+		_entity._use_form(_entity.get_node("Forms/TallOne"))
+		await _check_tall_hunt()
+		await _check_tall_beds()
+		await _check_tall_search()
+		await _check_tall_body()
+		_entity.fade_away()
+		_entity._use_form(_entity.get_node("Forms/Crawler"))
 	if part in ["", "hide"]:
 		await _check_hiding()
 		await _check_wardrobe()
@@ -566,6 +579,9 @@ func _check_lunges() -> void:
 
 func _check_picking_a_form() -> void:
 	# A second form, only for this check.
+	_entity.only_form = &""
+	var tall: EntityForm = _entity.get_node("Forms/TallOne")
+	tall.enabled = false
 	var other := EntityForm.new()
 	other.name = "Other"
 	other.body = _entity._body
@@ -588,8 +604,8 @@ func _check_picking_a_form() -> void:
 	_entity.take_form_now = true
 	_log.clear()
 	_say(await _wait_for("took_form", 5.0) >= 0.0 and _entity.form.name == &"Crawler", "Only Form and Take Form Now work")
-	_entity.only_form = &""
 	_entity.fade_away()
+	tall.enabled = true
 	other.queue_free()
 	await _frames(2)
 
@@ -606,3 +622,204 @@ func _check_light_floors() -> void:
 	var cellar: float = _entity._navigation.closest(Vector3(8, -3.0, 20)).y
 	_say(not senses.is_on_floor_with(Vector3(8, 0.6, 24), cellar), "a lamp on the ground floor does not count in the cellar (floor at %.1f)" % cellar)
 	_say(senses.is_on_floor_with(Vector3(8, -0.8, 20), cellar), "a hanging bulb in the cellar counts in the cellar")
+
+
+func _check_tall_hunt() -> void:
+	await _place(Vector3(8, 0.05, 15.5), Vector3(8, 0, 28.0), Entity.State.CHASE)
+	var fastest: float = 0.0
+	var travelled: float = 0.0
+	for _i: int in 60 * 6:
+		var before: Vector3 = _entity.global_position
+		await get_tree().physics_frame
+		travelled += before.distance_to(_entity.global_position)
+		fastest = maxf(fastest, before.distance_to(_entity.global_position) * 60.0)
+	_say(absf(travelled / 6.0 - 1.5) < 0.03 and fastest < 1.52, "tall: walks at %.2f m/s and never faster than %.2f" % [travelled / 6.0, fastest])
+	_say(absi(_log.count("creaked") - 9) <= 1, "tall: a creak for every step (%d in 6 s)" % _log.count("creaked"))
+	var caught: float = await _wait_for("caught", 10.0)
+	var gap: float = _entity._senses.distance_to_player()
+	_say(caught >= 0.0 and gap > 1.6 and gap < 1.85, "tall: reaches the player from %.2f m" % gap)
+	# The flashlight slows it down, but it keeps coming.
+	await _place(Vector3(8, 0.05, 16), Vector3(8, 0, 26.0), Entity.State.CHASE)
+	_player.flashlight._set_on(true)
+	for _i: int in 20:
+		_look_at(_entity.global_position + Vector3.UP * 1.5)
+		await get_tree().physics_frame
+	travelled = 0.0
+	for _i: int in 60 * 6:
+		_look_at(_entity.global_position + Vector3.UP * 1.5)
+		var before: Vector3 = _entity.global_position
+		await get_tree().physics_frame
+		travelled += before.distance_to(_entity.global_position)
+	_say(absf(travelled / 6.0 - 0.75) < 0.05 and not _log.has("driven_back"), "tall: %.2f m/s in the light, and never driven back" % (travelled / 6.0))
+	for _i: int in 60 * 12:
+		_look_at(_entity.global_position + Vector3.UP * 1.5)
+		await get_tree().physics_frame
+	_say(_log.has("caught"), "tall: catches a player who only holds the light on it")
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.CHASE)
+	var reached: float = await _wait_for("door_reached", 15.0)
+	var opened: float = await _wait_for("door_opened", 5.0)
+	_say(reached >= 0.0 and opened > 0.9 and opened < 1.1, "tall: a closed door holds it %.1f s" % opened)
+	_say(await _wait_for("caught", 15.0) >= 0.0, "tall: comes in and catches the player")
+	# A lamp still holds it for a moment, like every form.
+	_lamp.repair()
+	_lamp.set_on(true)
+	await _place(Vector3(8, 0.05, 19.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
+	_entity.lamp_pop_chance = 0.0
+	var held: float = await _wait_for("held_by_lamp", 10.0)
+	var blown: float = await _wait_for("lamp_blown", 10.0)
+	_say(held >= 0.0 and blown > 3.8 and blown < 4.3 and not _log.has("caught"), "tall: a lit lamp stops it until it blows (%.1f s)" % blown)
+	_entity.lamp_pop_chance = 0.3
+	_lamp.set_on(false)
+
+
+## The player is under the bed in bedroom 2 and it comes to search beside it.
+func _search_by_bed() -> void:
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(20, 4.8, 9), Entity.State.GONE)
+	await _crawl_under_bed()
+	_entity.global_position = _entity._navigation.closest(Vector3(11.0, 4.8, 6.5))
+	_log.clear()
+	_entity._last_seen = _entity._navigation.closest(Vector3(12.2, 4.8, 2.6))
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+
+
+func _wait_until_near(metres: float) -> bool:
+	for _i: int in 60 * 15:
+		if _entity._senses.distance_to_player() < metres:
+			return true
+		await get_tree().physics_frame
+	return false
+
+
+## Shifts a little under the bed.
+func _shift() -> void:
+	Input.action_press("move_forward")
+	await _frames(15)
+	Input.action_release("move_forward")
+
+
+func _check_tall_beds() -> void:
+	await _search_by_bed()
+	_say(_entity._senses.is_under_furniture(), "tall: the player is under the bed")
+	var near: bool = await _wait_until_near(2.5)
+	var nearest: float = INF
+	for _i: int in 60 * 55:
+		nearest = minf(nearest, _entity._senses.distance_to_player())
+		if _log.has("lost"):
+			break
+		await get_tree().physics_frame
+	_say(near and _log.has("lost") and not _log.has("bent_down") and not _log.has("caught"), "tall: walks past a still player under the bed without bending down (nearest %.1f m)" % nearest)
+	# Moves once, then lies still.
+	await _search_by_bed()
+	await _wait_until_near(2.7)
+	await _shift()
+	_say(_log.has("bent_down"), "tall: bends down when the player moves close by")
+	var rose: float = await _wait_for("stood_up", 8.0)
+	await _frames(60 * 4)
+	_say(rose > 4.0 and rose < 5.0 and not _log.has("caught") and not _log.has("chasing"), "tall: looks at a still player for %.1f s and goes on" % rose)
+	# Moves again while it looks.
+	await _search_by_bed()
+	await _wait_until_near(2.7)
+	await _shift()
+	await _frames(100)
+	var alive: bool = not _log.has("caught")
+	await _shift()
+	_say(alive and await _wait_for("caught", 5.0) >= 0.0, "tall: finds a player who moves again while it looks")
+	# The flashlight on, lying still.
+	await _search_by_bed()
+	_player.flashlight._set_on(true)
+	var took: float = await _wait_for("caught", 20.0)
+	_say(took >= 0.0 and _log.find("bent_down") >= 0 and _log.find("bent_down") < _log.find("caught"), "tall: bends down and finds a player with the flashlight on")
+	# Switched off before it is down there.
+	await _search_by_bed()
+	await _wait_until_near(2.7)
+	_player.flashlight._set_on(true)
+	await _wait_for("bent_down", 5.0)
+	await _frames(20)
+	_player.flashlight._set_on(false)
+	_say(await _wait_for("stood_up", 8.0) >= 0.0 and not _log.has("caught"), "tall: does not find a player who switches it off in time")
+	# Moving while it is far away.
+	await _search_by_bed()
+	_entity.global_position = _entity._navigation.closest(Vector3(11.0, 4.8, 8.5))
+	_entity._mover.stop()
+	var far: float = _entity._senses.distance_to_player()
+	await _shift()
+	_say(far > 4.0 and not _log.has("bent_down"), "tall: does not look when the player moves %.1f m away" % far)
+	# A sound from under the bed.
+	await _search_by_bed()
+	await _wait_until_near(2.7)
+	_entity.hear(_player.global_position, 10.0)
+	await _frames(5)
+	_say(_log.has("bent_down") and not _log.has("chasing"), "tall: a sound from under the bed makes it look, not chase")
+	# It watched the player go under.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(11.5, 4.8, 5.5), Entity.State.GONE)
+	await _crawl_under_bed()
+	_entity._start_chase()
+	_say(await _wait_for("caught", 10.0) >= 0.0 and not _log.has("bent_down"), "tall: takes a player it saw go under the bed")
+	Input.action_release("crawl")
+	await _frames(5)
+
+
+func _check_tall_search() -> void:
+	var inside := Vector3(8, 0.08, 14)
+	await _place(inside, Vector3(20, 0, 26), Entity.State.GONE)
+	await _frames(30)
+	_check_wardrobe_gaps()
+	var from: Vector3 = _entity._navigation.closest(Vector3(8, 0, 18))
+	_entity._last_seen = from
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+	var farthest: float = 0.0
+	var searching: float = 0.0
+	for _i: int in 60 * 80:
+		await get_tree().physics_frame
+		if _entity.state == Entity.State.SEARCH:
+			searching += 1.0 / 60.0
+			farthest = maxf(farthest, _entity.global_position.distance_to(from))
+		if _log.has("lost") or _log.has("caught"):
+			break
+	_say(_log.has("lost") and not _log.has("caught"), "tall: does not find a player shut in the wardrobe")
+	_say(absf(searching - 40.0) < 0.5 and farthest > 9.0, "tall: searches for %.0f s and goes on to other rooms (%.0f m away)" % [searching, farthest])
+	await _place(inside, Vector3(8, 0, 19), Entity.State.GONE)
+	await _frames(30)
+	_entity._start_chase()
+	_say(await _wait_for("caught", 10.0) >= 0.0, "tall: takes a player it saw get into the wardrobe")
+
+
+## Walks through doors, over the stairs and into the cellar, and measures how far its
+## hips, shoulders and head go into a ceiling or lintel.
+func _check_tall_body() -> void:
+	var walks: Array[PackedVector3Array] = [
+		[Vector3(29, 0, 28), Vector3(12.4, 4.8, 6)], [Vector3(40, 0, 20), Vector3(28, -2.7, 24)], [Vector3(20, 0, 26), Vector3(30, 0, 5)]]
+	var tall: EntityTallBody = _entity._body as EntityTallBody
+	for walk: PackedVector3Array in walks:
+		await _place(Vector3(60, 0.05, 27), walk[0], Entity.State.GONE)
+		_entity._last_seen = _entity._navigation.closest(walk[1])
+		_entity._change_state(Entity.State.INVESTIGATE)
+		var deepest: float = -INF
+		var inside: int = 0
+		var steps: int = 0
+		var lowest: float = INF
+		var highest: float = 0.0
+		var worst: Vector3 = Vector3.ZERO
+		for _i: int in 60 * 70:
+			await get_tree().physics_frame
+			if _entity.state != Entity.State.INVESTIGATE:
+				break
+			steps += 1
+			lowest = minf(lowest, tall._height)
+			highest = maxf(highest, tall._height)
+			var points: PackedVector3Array = tall.key_points()
+			var step_in: float = -INF
+			for i: int in 3:
+				var ceiling: float = _entity._senses.ceiling_at(Vector3(points[i].x, _entity.global_position.y, points[i].z))
+				if ceiling < INF:
+					var over: float = points[i].y + (0.17 if i == 2 else 0.08) - ceiling
+					step_in = maxf(step_in, over)
+					if over > deepest:
+						deepest = over
+						worst = points[i]
+			if step_in > 0.05:
+				inside += 1
+		var arrived: float = _entity.global_position.distance_to(_entity._navigation.closest(walk[1]))
+		_say(arrived < 1.0 and deepest < 0.3 and inside < steps * 0.05, "tall: walks to %s without going far into a ceiling (at most %.2f m at %s, %d of %d steps; %.1f to %.1f m tall)" % [walk[1], deepest, worst, inside, steps, lowest, highest])
