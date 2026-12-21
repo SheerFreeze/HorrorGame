@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/route.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/progression/door_lock.gd" id="2_lock"]
+[ext_resource type="PackedScene" path="res://scenes/progression/opening.tscn" id="3_opening"]
+[ext_resource type="PackedScene" path="res://scenes/progression/story_trigger.tscn" id="4_trigger"]
+[ext_resource type="PackedScene" path="res://scenes/progression/checkpoint.tscn" id="5_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/progression/key_item.tscn" id="6_key"]
+[ext_resource type="PackedScene" path="res://scenes/progression/note.tscn" id="7_note"]
+[ext_resource type="PackedScene" path="res://scenes/progression/story_screen.tscn" id="8_screen"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/living/coffee_table.tscn" id="9_table"]
+
+[sub_resource type="BoxShape3D" id="Shape_closet"]
+size = Vector3(2.7, 2, 3.4)
+
+[sub_resource type="BoxShape3D" id="Shape_landing"]
+size = Vector3(1.8, 2, 4.2)
+
+[node name="Route" type="Node3D"]
+script = ExtResource("1_route")
+
+[node name="Locks" type="Node" parent="."]
+
+[node name="BedroomDoor" type="Node" parent="Locks"]
+script = ExtResource("2_lock")
+door_name = "Door_Bedroom2_to_Outside"
+locked_message = "Locked from the outside"
+free_side = 1
+
+[node name="ChildsClosetDoor" type="Node" parent="Locks"]
+script = ExtResource("2_lock")
+door_name = "Door_ChildsCloset_to_ChildsRoom"
+locked_message = "Latched on the other side"
+
+[node name="CellarDoor" type="Node" parent="Locks"]
+script = ExtResource("2_lock")
+door_name = "Door_RearHall_to_CellarStair"
+locked_message = "Locked. The deadbolt needs the owner's key"
+key_id = &"cellar_key"
+
+[node name="StudyDoor" type="Node" parent="Locks"]
+script = ExtResource("2_lock")
+door_name = "Door_Study_to_GreatRoom"
+locked_message = "The owner's study. Locked"
+key_id = &"study_key"
+
+[node name="Opening" parent="." instance=ExtResource("3_opening")]
+
+[node name="ClosetLatchLifts" parent="." instance=ExtResource("4_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 4.8, 1.83)
+id = &"closet_latch_lifted"
+stay_seconds = 4.0
+door_name = "Door_ChildsCloset_to_ChildsRoom"
+door_action = 2
+door_speed = 12.0
+
+[node name="Zone" parent="ClosetLatchLifts" index="0"]
+shape = SubResource("Shape_closet")
+
+[node name="LandingCheckpoint" parent="." instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.7, 4.8, 13.17)
+id = &"landing"
+
+[node name="Zone" parent="LandingCheckpoint" index="0"]
+shape = SubResource("Shape_landing")
+
+[node name="ReturnPoint" parent="LandingCheckpoint" index="1"]
+transform = Transform3D(0.9455186, 0, 0.32556814, 0, 1, 0, -0.32556814, 0, 0.9455186, 0.3, 0.05, -0.6)
+
+[node name="GreatRoomTable" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 25)
+
+[node name="CoffeeTable" parent="GreatRoomTable" instance=ExtResource("9_table")]
+
+[node name="WelcomeNote" parent="GreatRoomTable" instance=ExtResource("7_note")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 0.16, 0.473, 0)
+id = &"welcome_note"
+prompt = "Read the note"
+title = "Welcome"
+text = "Thank you for choosing our home for your weekend.
+
+Extra blankets are in the linen closet. The front door sticks, so please use the side door.
+
+The cellar is not part of the rental. The key is only here because it has to be. Please keep that door closed, and if you hear it at night, it is the house settling.
+
+Please."
+
+[node name="CellarKey" parent="GreatRoomTable" instance=ExtResource("6_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.473, 0.06)
+id = &"cellar_key"
+prompt = "Take the cellar key"
+taken_message = "The cellar key"
+
+[node name="CellarReached" parent="." instance=ExtResource("4_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.26, -2.7, 27.4)
+id = &"cellar_reached"
+message = "This is as far as the first route goes."
+
+[node name="StoryScreen" parent="." instance=ExtResource("8_screen")]
+
+[editable path="ClosetLatchLifts"]
+[editable path="LandingCheckpoint"]

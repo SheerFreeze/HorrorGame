@@ -100,6 +100,12 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.
   It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
+- `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. Placeable pieces: `key_item.tscn`,
+  `note.tscn`, `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door) and `opening.tscn`.
+  The nodes under `Locks` lock doors of the house by name, so locks never go in the floor scenes.
+  The autoload `Progress` (`scripts/autoload/progress.gd`) is one list of names of what has been taken, read or happened, plus the last
+  checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between. When the level starts again, `Route` brings the checkpoint back.
+  Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors.
 - `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
 - `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
