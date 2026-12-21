@@ -1,0 +1,40 @@
+// Cuts door, lock, floorboard, flashlight and switch recordings into single takes, and levels them.
+// Run: node cut_takes.js <folder with the downloads> <output folder> [only names that start with this, e.g. switches/]
+const l=require('./lib.js'),fs=require('fs');const [,,d,out,only]=process.argv;
+const bq=(x,b0,b1,b2,a1,a2)=>{let x1=0,x2=0,y1=0,y2=0;return x.map(v=>{const y=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=y;return y})};
+const hs=(x,sr,f0,g)=>{const A=10**(g/40),w=2*Math.PI*f0/sr,c=Math.cos(w),q=2*Math.sqrt(A)*Math.sin(w)/2*Math.SQRT2,a0=(A+1)-(A-1)*c+q;return bq(x,A*((A+1)+(A-1)*c+q)/a0,-2*A*((A-1)+(A+1)*c)/a0,A*((A+1)+(A-1)*c-q)/a0,2*((A-1)-(A+1)*c)/a0,((A+1)-(A-1)*c-q)/a0)};
+// low shelf = gain times the opposite high shelf
+const ls=(x,sr,f0,g)=>hs(x,sr,f0,-g).map(v=>v*10**(g/20));
+const lp=(x,sr,f)=>{for(const Q of [.541,1.307]){const w=2*Math.PI*f/sr,c=Math.cos(w),a=Math.sin(w)/2/Q,a0=1+a;x=bq(x,(1-c)/2/a0,(1-c)/a0,(1-c)/2/a0,-2*c/a0,(1-a)/a0)}return x};
+const kw=(x,sr)=>l.hp(hs(x,sr,1682,4),sr,38);
+const LP=f=>(x,s)=>lp(x,s,f);
+// One line per sound: folder/name, Freesound number, high-pass Hz, [start, end] of each take in seconds,
+// loudness window ms, EQ or null, fade out ms. Every take ends up equally loud: -18 dB K-weighted in its loudest window.
+const J=[
+['doors/creak','345311',250,[[1.30,1.88],[2.24,2.70],[5.30,6.00],[6.40,7.72],[9.20,9.56],[11.80,12.72],[15.26,15.52],[29.44,30.90]],300,(x,s)=>hs(x,s,4000,-4),60],
+['doors/knob','218324',80,[[.24,.56],[4.0,4.32],[5.76,6.08],[8.19,8.48],[9.73,10.03],[12.68,12.90],[13.31,13.56]],80,null,60],
+['doors/close_interior','505957',60,[[6.70,7.22],[10.42,10.98],[15.17,15.80],[18.69,19.16]],80,(x,s)=>ls(x,s,200,-6),120],
+['doors/close_exterior','505957',60,[[6.70,7.22],[10.42,10.98],[15.17,15.80],[18.69,19.16]],80,null,120],
+['doors/locked','768656',80,[[.03,.62],[1.39,2.20],[2.98,3.80],[4.40,5.06],[5.69,6.45],[7.02,7.72],[8.33,9.22],[9.87,10.68]],80,null,60],
+['doors/slow_creak','393801',100,[[0,6.02]],300,(x,s)=>hs(x,s,5000,-3),40],
+['doors/lock_turn','184308',120,[[.98,1.75]],80,null,150],
+['doors/unlock_turn','184308',120,[[3.72,4.35]],80,null,120],
+['doors/soft_latch','505957',60,[[6.70,7.22],[10.42,10.98],[15.17,15.80],[18.69,19.16]],80,(x,s)=>lp(ls(x,s,200,-6),s,4000),120],
+['opening/floorboard','119837',100,[[.12,.95]],80,LP(2500),80],
+['flashlight/button','652995',150,[[0,.2],[.96,1.16],[2.15,2.32],[3.24,3.40]],20,null,40],
+['flashlight/battery_in','472477',150,[[0,.42]],80,null,300],
+['switches/wall_on','830499',150,[[.58,.68],[2.98,3.08],[5.92,6.02],[9.24,9.34]],20,null,30],
+['switches/wall_off','830499',150,[[1.47,1.57],[4.42,4.52],[7.44,7.54],[11.27,11.37]],20,null,30],
+['switches/lamp_on','66793',150,[[.24,.42],[3.24,3.50],[5.09,5.52]],20,null,60],
+['switches/lamp_off','66793',150,[[2.10,2.28],[4.04,4.20],[7.24,7.66]],20,null,60]];
+for(const[n,id,hp,T,W0,eq,fo0]of J){if(only&&!n.startsWith(only))continue;const w=l.read(d+'/'+fs.readdirSync(d).find(f=>f.startsWith(id+'_')));let sr=w.sr,m=w.c.length>1?w.c[0].map((v,i)=>(v+w.c[1][i])/2):w.c[0];
+ if(sr==96000){m=lp(lp(m,sr,20000),sr,21000).filter((_,i)=>i%2==0);sr=48000}
+ m=l.hp(m,sr,hp);if(eq)m=eq(m,sr);const dir=out+'/'+n;fs.mkdirSync(dir,{recursive:true});const o=[];let all=[];
+ T.forEach(([a,b],i)=>{let c=m.slice(Math.round(a*sr),Math.round(b*sr));
+  // start 4 ms before the sound passes -30 dB of its peak
+  const p0=c.reduce((q,v)=>Math.max(q,Math.abs(v)),0);let s=c.findIndex(v=>Math.abs(v)>p0*.0316);c=c.slice(Math.max(0,s-Math.round(.004*sr)));
+  const fi=Math.round(.003*sr),fo=Math.round(fo0/1000*sr);for(let k=0;k<fi;k++)c[k]*=k/fi;for(let k=0;k<fo;k++)c[c.length-1-k]*=.5-.5*Math.cos(Math.PI*k/fo);
+  const W=Math.min(c.length,Math.round(W0/1000*sr)),q=kw(c,sr);let e=0,B=0;for(let k=0;k<c.length;k++){e+=q[k]**2;if(k>=W)e-=q[k-W]**2;B=Math.max(B,e)}const g=10**(-18/20)/Math.sqrt(B/W);let pk=0,pk2=0;
+  c=c.map(v=>{v*=g;const q=Math.abs(v);pk=Math.max(pk,q);if(q>.5)v=Math.sign(v)*(.5+.39*Math.tanh((q-.5)/.39));pk2=Math.max(pk2,Math.abs(v));return v});
+  l.write(`${dir}/${n.split('/')[1]}_${String(i+1).padStart(2,'0')}.wav`,[c],sr);for(const v of c)all.push(v);o.push(`${(c.length/sr*1000).toFixed(0)}ms g${(20*Math.log10(g)).toFixed(0)} pk${(20*Math.log10(pk)).toFixed(0)}>${(20*Math.log10(pk2)).toFixed(1)}`)});
+ const x=new Float64Array(Math.max(all.length,32768));x.set(all);console.log(n,o.join(' | '),'\n   bands',l.bands(x,sr).join(' | '))}

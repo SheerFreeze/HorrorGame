@@ -1,0 +1,11 @@
+// Draws a spectrogram (60 Hz to 18 kHz, a tick every 0.2 s) as a PNG.
+// Run: node spectrogram.js <folder with the downloads> <Freesound number> <from s> <to s> <rows> <output.png>
+const l=require('./lib.js'),fs=require('fs'),z=require('zlib');const [,,d,id,t0,t1,rows,out]=process.argv;
+const w=l.read(d+'/'+fs.readdirSync(d).find(f=>f.startsWith(id+'_'))),sr=w.sr,m=w.c[0];const R=+rows,Wd=1500,Hh=230,N=2048;const img=Buffer.alloc(Wd*(Hh+14)*R*3);const T=(t1-t0)/R;
+const put=(x,y,r,g,b)=>{const o=(y*Wd+x)*3;img[o]=r;img[o+1]=g;img[o+2]=b};
+for(let r=0;r<R;r++)for(let x=0;x<Wd;x++){const t=+t0+r*T+x/Wd*T,s=Math.round(t*sr)-N/2;const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=(m[s+i]||0)*(.5-.5*Math.cos(2*Math.PI*i/N));
+ for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const q=re[i];re[i]=re[j];re[j]=q}}for(let M=2;M<=N;M<<=1){const a=-2*Math.PI/M;for(let k=0;k<M/2;k++){const c=Math.cos(a*k),q=Math.sin(a*k);for(let i=k;i<N;i+=M){const j=i+M/2,tr=re[j]*c-im[j]*q,ti=re[j]*q+im[j]*c;re[j]=re[i]-tr;im[j]=im[i]-ti;re[i]+=tr;im[i]+=ti}}}
+ for(let y=0;y<Hh;y++){const f=60*(300)**((Hh-1-y)/Hh),k=f*N/sr,k0=Math.floor(k);let p=0,c=0;const k1=Math.max(k0,Math.floor(f*1.025*N/sr));for(let q=k0;q<=k1;q++){p+=re[q]**2+im[q]**2;c++}const v=Math.max(0,Math.min(1,(l.db(p/c)-0+28)/70));put(x,r*(Hh+14)+y,255*Math.min(1,v*1.6),255*Math.max(0,v*1.8-.7),255*Math.max(0,Math.min(1,v<.4?v*1.8:1.1-v)))}
+ const tick=Math.floor((t)*5)!=Math.floor((t-T/Wd)*5),big=Math.floor(t)!=Math.floor(t-T/Wd);if(tick)for(let y=0;y<(big?14:5);y++)put(x,r*(Hh+14)+Hh+y,255,255,255)}
+const crcT=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});const crc=b=>{let c=~0;for(const v of b)c=crcT[(c^v)&255]^(c>>>8);return(~c)>>>0};const ch=(t,b)=>{const a=Buffer.concat([Buffer.from(t),b]),o=Buffer.alloc(8);o.writeUInt32BE(b.length);const c=Buffer.alloc(4);c.writeUInt32BE(crc(a));return Buffer.concat([o.subarray(0,4),a,c])};
+const H=(Hh+14)*R,raw=Buffer.alloc(H*(Wd*3+1));for(let y=0;y<H;y++)img.copy(raw,y*(Wd*3+1)+1,y*Wd*3,(y+1)*Wd*3);const hd=Buffer.alloc(13);hd.writeUInt32BE(Wd,0);hd.writeUInt32BE(H,4);hd[8]=8;hd[9]=2;fs.writeFileSync(out,Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',hd),ch('IDAT',z.deflateSync(raw)),ch('IEND',Buffer.alloc(0))]));
