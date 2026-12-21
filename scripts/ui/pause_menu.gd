@@ -5,6 +5,7 @@ extends CanvasLayer
 
 ## How much of the game shows behind the settings. The pause words let more through.
 @export_range(0.0, 1.0) var settings_brightness: float = 0.25
+@export_file("*.tscn") var main_menu: String = "res://scenes/ui/main_menu.tscn"
 
 var _pause_brightness: float = 1.0
 var _fade: Tween
@@ -12,6 +13,7 @@ var _fade: Tween
 @onready var _choices: VBoxContainer = $Choices
 @onready var _resume_button: Button = $Choices/Resume
 @onready var _settings_button: Button = $Choices/Settings
+@onready var _main_menu_button: Button = $Choices/MainMenu
 @onready var _quit_button: Button = $Choices/Quit
 @onready var _settings_menu: SettingsMenu = $SettingsMenu
 @onready var _backdrop: ColorRect = $Backdrop
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_resume_button.pressed.connect(resume)
 	_settings_button.pressed.connect(_open_settings)
 	_settings_menu.closed.connect(_close_settings)
+	_main_menu_button.pressed.connect(_leave)
 	_quit_button.pressed.connect(_quit)
 	# Brightness can only be judged on the game itself, so show it clearly meanwhile.
 	_brightness_slider.focus_entered.connect(_fade_backdrop.bind(0.0))
@@ -83,6 +86,11 @@ func _fade_backdrop(alpha: float) -> void:
 		_fade.kill()
 	_fade = create_tween()
 	_fade.tween_property(_backdrop, "modulate:a", alpha, 0.2)
+
+
+func _leave() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(main_menu)
 
 
 func _quit() -> void:

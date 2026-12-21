@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d17bgmbl75as8"
-path="res://.godot/imported/rounds.svg-bebda4e8a3cdcd65eb71f6044e6184fd.ctex"
+uid="uid://d1qmbiwaydaci"
+path="res://.godot/imported/pistol.svg-e184303cd14af134ba4a216b31494ec7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/items/rounds.svg"
-dest_files=["res://.godot/imported/rounds.svg-bebda4e8a3cdcd65eb71f6044e6184fd.ctex"]
+source_file="res://resources/items/pistol.svg"
+dest_files=["res://.godot/imported/pistol.svg-e184303cd14af134ba4a216b31494ec7.ctex"]
 
 [params]
 
