@@ -13,6 +13,8 @@ extends Node3D
 @export var shortest_reach: float = 0.6
 @export var longest_reach: float = 1.05
 @export var limb_thickness: float = 0.055
+## How often a twitch pulls a limb out of joint and sets it down somewhere else.
+@export_range(0.0, 1.0) var joint_slip: float = 0.12
 ## Seconds to gather into a shape, or to come apart.
 @export var change_seconds: float = 1.2
 @export_group("Twitching")
@@ -30,6 +32,10 @@ extends Node3D
 
 ## 0 calm, 1 hunting. Set by the entity.
 var frenzy: float = 0.0
+## 1 while it freezes and shakes before a lunge. Set by the form.
+var shake: float = 0.0
+## 1 while it rushes: low and drawn out forward. Set by the form.
+var stretch: float = 0.0
 
 var _limbs: Array[Node3D] = []
 var _meshes: Array[GeometryInstance3D] = []
@@ -48,6 +54,8 @@ var _twitch_left: float = 0.0
 var _twitch: Vector3 = Vector3.ZERO
 var _tilt: Vector3 = Vector3.ZERO
 var _head_turn: Vector3 = Vector3.ZERO
+var _torso_scale: Vector3 = Vector3.ONE
+var _stretched: float = 0.0
 var _last_position: Vector3 = Vector3.ZERO
 
 @onready var _torso: Node3D = $Torso
@@ -69,10 +77,16 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_update_twitch(delta)
-	_torso.position = Vector3(0.0, _back, 0.0) + _twitch
-	_torso.rotation = _tilt
-	# The head snaps round in one go, never smoothly.
-	_head.rotation = _head_turn
+	_stretched = move_toward(_stretched, stretch, delta * 8.0)
+	_torso.position = Vector3(0.0, _back * (1.0 - _stretched * 0.4), 0.0) + _twitch
+	_torso.rotation = _tilt * (1.0 - _stretched * 0.6)
+	_torso.scale = _torso_scale * Vector3(1.0 - _stretched * 0.25, 1.0 - _stretched * 0.2, 1.0 + _stretched * 0.5)
+	# The head snaps round in one go, never smoothly. In a rush it points at the player.
+	_head.rotation = _head_turn * (1.0 - _stretched)
+	if shake > 0.0:
+		_torso.position += Vector3(randf_range(-1.0, 1.0), randf_range(-0.5, 1.0), randf_range(-1.0, 1.0)) * 0.1 * shake
+		_torso.rotation += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.3 * shake
+		_head.rotation += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.8 * shake
 	_update_limbs(delta)
 
 
@@ -82,13 +96,23 @@ func gather() -> void:
 	_wanted_solid = 1.0
 
 
+## A hand claws at whatever is in front of it.
+func scrabble() -> void:
+	if _limbs.is_empty():
+		return
+	var limb: int = randi() % _limbs.size()
+	_start_step(limb, -global_basis.z * 0.5 + Vector3(randf_range(-0.2, 0.2), randf_range(0.5, 1.4), randf_range(-0.2, 0.2)))
+
+
 func come_apart() -> void:
 	_wanted_solid = 0.0
 
 
 func _build() -> void:
 	_back = randf_range(lowest_back, highest_back)
-	_torso.scale = Vector3(randf_range(0.8, 1.2), randf_range(0.75, 1.15), randf_range(0.85, 1.35))
+	shake = 0.0
+	stretch = 0.0
+	_torso_scale = Vector3(randf_range(0.7, 1.15), randf_range(0.65, 1.1), randf_range(0.95, 1.6))
 	_homes.clear()
 	_hands.clear()
 	_step_from.clear()
@@ -106,7 +130,7 @@ func _build() -> void:
 		_step_from.append(hand)
 		_step_to.append(hand)
 		_step_left.append(0.0)
-		_elbows.append(randf_range(0.15, 0.95))
+		_elbows.append(randf_range(0.1, 1.35))
 		_widths.append(randf_range(0.6, 1.5))
 	_last_position = global_position
 
@@ -123,6 +147,11 @@ func _update_twitch(delta: float) -> void:
 	if randf() < 0.4:
 		var snap: float = deg_to_rad(head_snap) * strength
 		_head_turn = Vector3(randf_range(-0.6, 0.6) * snap, randf_range(-1.0, 1.0) * snap, randf_range(-1.0, 1.0) * snap)
+	if randf() < joint_slip * frenzy and not _limbs.is_empty():
+		var limb: int = randi() % _limbs.size()
+		_elbows[limb] = randf_range(-0.2, 1.6)
+		_homes[limb] = _homes[limb].rotated(Vector3.UP, randf_range(-0.7, 0.7))
+		_start_step(limb, Vector3.ZERO)
 	# Now and then a hand scrabbles for no reason.
 	if randf() < 0.35 and not _limbs.is_empty():
 		_start_step(randi() % _limbs.size(), Vector3(randf_range(-0.2, 0.2), 0.0, randf_range(-0.2, 0.2)))

@@ -15,6 +15,8 @@ const REPATH_TIME: float = 0.25
 ## Seconds a closed door holds it. Set by the entity.
 var door_seconds: float = 3.0
 var is_at_door: bool = false
+## The closed door it is waiting at, or null.
+var door_ahead: Door
 
 var _body: Node3D
 var _navigation: EntityNavigation
@@ -22,7 +24,6 @@ var _path: PackedVector3Array = []
 var _next: int = 0
 var _destination: Vector3 = Vector3.INF
 var _repath_left: float = 0.0
-var _door: Door
 var _door_left: float = 0.0
 var _swing_left: float = 0.0
 var _door_states: Dictionary[Door, bool] = {}
@@ -37,7 +38,7 @@ func stop() -> void:
 	_path = []
 	_next = 0
 	_destination = Vector3.INF
-	_door = null
+	door_ahead = null
 	is_at_door = false
 
 
@@ -93,11 +94,11 @@ func doors_moved_by_others() -> Array[Door]:
 func _wait_at_door(delta: float) -> bool:
 	var ahead: Door = _closed_door_ahead()
 	if ahead == null:
-		_door = null
+		door_ahead = null
 		is_at_door = false
 		return false
-	if ahead != _door:
-		_door = ahead
+	if ahead != door_ahead:
+		door_ahead = ahead
 		_door_left = door_seconds
 		is_at_door = true
 		door_reached.emit(ahead)

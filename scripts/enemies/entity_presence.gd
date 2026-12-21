@@ -196,7 +196,7 @@ func _face_player() -> void:
 
 
 func _is_lit_there(point: Vector3) -> bool:
-	if _senses.is_light_on(point, _entity.light_reach, _entity.light_angle, _entity.light_weakest_charge):
+	if _senses.is_light_on(point, _entity.form.light_reach, _entity.light_angle, _entity.light_weakest_charge):
 		return true
 	for lamp: LightFixture in _lamps_near_player():
 		if _light_position(lamp).distance_to(point) < lamp.reach * 0.7:

@@ -9,6 +9,7 @@
 
 [ext_resource type="Script" path="res://scripts/enemies/entity_lamps.gd" id="7_lamps"]
 
+[ext_resource type="Script" path="res://scripts/enemies/entity_crawler.gd" id="10_crawler"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
@@ -84,6 +85,15 @@ mesh = SubResource("SphereMesh_eye")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.056, 0.008, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_eye")
+
+[node name="Forms" type="Node" parent="."]
+
+[node name="Crawler" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
+script = ExtResource("10_crawler")
+body = NodePath("../../Body")
+chase_speed = 2.6
+door_seconds = 2.0
+search_seconds = 15.0
 
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("5_body")

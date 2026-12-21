@@ -42,6 +42,9 @@ func _run() -> void:
 	for name: String in ["took_form", "noticed", "chasing", "lost", "faded", "caught", "driven_back"]:
 		_entity.connect(name, func() -> void: _log.append(name))
 	_entity.door_reached.connect(func(_d: Door) -> void: _log.append("door_reached"))
+	_entity.door_scratched.connect(func(_d: Door) -> void: _log.append("scratch"))
+	_entity.about_to_lunge.connect(func() -> void: _log.append("about_to_lunge"))
+	_entity.lunged.connect(func() -> void: _log.append("lunged"))
 	_entity.shuffled.connect(func(_p: Vector3) -> void: _log.append("shuffled"))
 	_entity.jumped.connect(func(_p: Vector3, _l: bool) -> void: _log.append("jumped"))
 	_entity.held_by_lamp.connect(func(_l: LightFixture) -> void: _log.append("held_by_lamp"))
@@ -51,7 +54,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, hide or haunt.
+	# Parts can run on their own, side by side: -- --part=hunt, form, hide or haunt.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -62,6 +65,9 @@ func _run() -> void:
 		await _check_door_and_catch()
 		await _check_stairs()
 		await _check_light()
+	if part in ["", "form"]:
+		await _check_lunges()
+		await _check_picking_a_form()
 	if part in ["", "hide"]:
 		await _check_hiding()
 		await _check_wardrobe()
@@ -174,7 +180,7 @@ func _check_door_and_catch() -> void:
 	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.CHASE)
 	var reached: float = await _wait_for("door_reached", 10.0)
 	var opened: float = await _wait_for("door_opened", 10.0)
-	_say(reached >= 0.0 and opened >= 2.8, "a closed bedroom door holds it (reached after %.1f s, held %.1f s)" % [reached, opened])
+	_say(reached >= 0.0 and opened >= 1.9 and opened < 2.2 and _log.count("scratch") >= 3, "a closed bedroom door holds it (reached after %.1f s, held %.1f s, %d scratches)" % [reached, opened, _log.count("scratch")])
 	var caught: float = await _wait_for("caught", 15.0)
 	_say(caught >= 0.0, "comes in and catches the player %.1f s later" % caught)
 
@@ -428,3 +434,130 @@ func _check_television() -> void:
 	_entity.lamp_pop_chance = 0.3
 	tv.queue_free()
 	await _frames(3)
+
+
+## Along the floor, how fast it went over these steps.
+func _measure_speed(steps: int) -> float:
+	var length: float = 0.0
+	for _i: int in steps:
+		var before: Vector3 = _entity.global_position
+		await get_tree().physics_frame
+		length += before.distance_to(_entity.global_position)
+	return length * 60.0 / steps
+
+
+func _check_lunges() -> void:
+	# The player stands far off down the great room; the crawler is put back whenever it gets near.
+	var player_at := Vector3(8, 0.05, 15.5)
+	var start := Vector3(8, 0, 28.0)
+	await _place(player_at, start, Entity.State.CHASE)
+	var crawler: EntityCrawler = _entity.form as EntityCrawler
+	var waits: Array[float] = []
+	var warnings: Array[float] = []
+	var rushes: Array[float] = []
+	var chase: Array[float] = []
+	var fast: Array[float] = []
+	var frozen: float = 0.0
+	var phase: EntityCrawler.Lunge = crawler.lunge
+	var phase_time: float = 0.0
+	var travelled: float = 0.0
+	for _i: int in 60 * 60:
+		var before: Vector3 = _entity.global_position
+		await get_tree().physics_frame
+		var step: float = before.distance_to(_entity.global_position) * 60.0
+		travelled += step / 60.0
+		if crawler.lunge != phase:
+			[waits, warnings, rushes][phase].append(phase_time)
+			phase = crawler.lunge
+			phase_time = 0.0
+		phase_time += 1.0 / 60.0
+		if phase == EntityCrawler.Lunge.WARNING and phase_time > 0.05:
+			frozen = maxf(frozen, step)
+		elif phase == EntityCrawler.Lunge.RUSH and phase_time > 0.05:
+			fast.append(step)
+		elif phase == EntityCrawler.Lunge.NONE and phase_time > 0.05:
+			chase.append(step)
+		if _entity._senses.distance_to_player() < 4.0:
+			_entity.global_position = _entity._navigation.closest(start)
+			_entity._mover.stop()
+	_say(waits.size() >= 9 and waits.min() > 2.9 and waits.max() < 5.1, "lunges every 3 to 5 s (%.1f to %.1f s, %d times in a minute)" % [waits.min(), waits.max(), rushes.size()])
+	_say(absf(warnings.min() - 0.4) < 0.05 and absf(warnings.max() - 0.4) < 0.05 and frozen < 0.01, "freezes for %.2f s before each lunge" % warnings.max())
+	_say(absf(rushes.min() - 0.8) < 0.05 and absf(rushes.max() - 0.8) < 0.05, "rushes for %.2f s" % rushes.max())
+	chase.sort()
+	fast.sort()
+	_say(absf(chase[chase.size() / 2] - 2.6) < 0.05 and absf(fast[fast.size() / 2] - 4.2) < 0.05, "chases at %.2f m/s and rushes at %.2f m/s" % [chase[chase.size() / 2], fast[fast.size() / 2]])
+	_say(travelled / 60.0 < 3.0, "a sprinting player outruns it: it averages %.2f m/s against 3.2" % (travelled / 60.0))
+	# Light in the middle of a rush. The player already looks its way with the light off.
+	crawler.lunge_wait_shortest = 1.0
+	crawler.lunge_wait_longest = 1.0
+	crawler.begin(_entity)
+	await _place(player_at, start, Entity.State.CHASE)
+	for _i: int in 60 * 8:
+		_look_at(_entity.global_position + Vector3.UP * 0.8)
+		if _log.has("lunged"):
+			break
+		await get_tree().physics_frame
+	await _frames(10)
+	_say(crawler.lunge == EntityCrawler.Lunge.RUSH, "lunges again in a new chase")
+	_player.global_position = _entity.global_position + Vector3(0, 0.05, -8)
+	_look_at(_entity.global_position + Vector3.UP * 0.8)
+	_player.flashlight._set_on(true)
+	await _frames(3)
+	_say(_entity.is_lit and crawler.lunge == EntityCrawler.Lunge.NONE, "light on it breaks off the lunge")
+	_log.clear()
+	for _i: int in 60 * 8:
+		_look_at(_entity.global_position + Vector3.UP * 0.8)
+		await get_tree().physics_frame
+	_say(not _log.has("lunged") and not _log.has("caught"), "does not lunge while the light is kept on it for 8 s")
+	# At a closed door it works itself up again instead of lunging through it.
+	crawler.lunge_wait_shortest = 0.1
+	crawler.lunge_wait_longest = 0.1
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.CHASE)
+	await _wait_for("door_reached", 10.0)
+	_log.clear()
+	await _wait_for("door_opened", 5.0)
+	_say(not _log.has("about_to_lunge") and not _log.has("lunged"), "does not lunge at a closed door")
+	# A lamp holds it: no lunge either.
+	_lamp.repair()
+	_lamp.set_on(true)
+	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
+	_entity.lamp_pop_chance = 0.0
+	await _wait_for("held_by_lamp", 10.0)
+	_log.clear()
+	await _frames(3)
+	var speed: float = await _measure_speed(150)
+	_say(speed < 0.01 and not _log.has("lunged"), "a lamp that holds it stops the lunges too")
+	_entity.lamp_pop_chance = 0.3
+	_lamp.set_on(false)
+	crawler.lunge_wait_shortest = 3.0
+	crawler.lunge_wait_longest = 5.0
+
+
+func _check_picking_a_form() -> void:
+	# A second form, only for this check.
+	var other := EntityForm.new()
+	other.name = "Other"
+	other.body = _entity._body
+	_entity.get_node("Forms").add_child(other)
+	var picked: Dictionary[StringName, int] = {&"Crawler": 0, &"Other": 0}
+	for _i: int in 200:
+		picked[_entity._pick_form().name] += 1
+	_say(picked[&"Crawler"] > 60 and picked[&"Other"] > 60, "picks between its forms (%d and %d of 200)" % [picked[&"Crawler"], picked[&"Other"]])
+	other.enabled = false
+	picked[&"Other"] = 0
+	for _i: int in 50:
+		picked[_entity._pick_form().name] += 1
+	_say(picked[&"Other"] == 0, "never picks a form that is off")
+	await _place(Vector3(28.5, 0.05, 25), Vector3(8, 0, 20), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity.take_form(&"Other")
+	_say(await _wait_for("took_form", 5.0) >= 0.0 and _entity.form == other, "takes a form on demand, by name")
+	_entity.fade_away()
+	_entity.only_form = &"Crawler"
+	_entity.take_form_now = true
+	_log.clear()
+	_say(await _wait_for("took_form", 5.0) >= 0.0 and _entity.form.name == &"Crawler", "Only Form and Take Form Now work")
+	_entity.only_form = &""
+	_entity.fade_away()
+	other.queue_free()
+	await _frames(2)
