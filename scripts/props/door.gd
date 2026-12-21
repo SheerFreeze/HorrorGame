@@ -13,8 +13,11 @@ signal swing_started(from_shut: bool)
 signal swing_ended(is_shut: bool)
 ## Someone tried it while it was locked.
 signal rattled
-## The lock turned, by a key or by the story.
-signal lock_turned(is_locked: bool)
+## The story moves it slowly. Comes instead of swing_started; swing_ended follows as usual.
+signal creaking(degrees_per_second: float)
+## The lock turned, by the story or by a key.
+signal locked_shut
+signal unlocked
 
 @export var width: float = 0.9:
 	set(value):
@@ -50,6 +53,8 @@ var _target_angle: float = 0.0
 var _is_swinging: bool = false
 ## Degrees per second for this swing only. 0 uses swing_speed.
 var _story_speed: float = 0.0
+## Asked to lock while it was still open: it locks when it meets its frame.
+var _lock_when_shut: bool = false
 
 @onready var _hinge: AnimatableBody3D = $Hinge
 
@@ -68,37 +73,56 @@ func _physics_process(delta: float) -> void:
 		_is_swinging = false
 		_story_speed = 0.0
 		swing_ended.emit(not is_open)
+		if _lock_when_shut and not is_open:
+			lock_door()
 
 
 func get_prompt() -> String:
 	if locked:
 		return "Unlock" if _can_unlock() else locked_message
-	return "Close" if is_open else "Open"
+	return "Close" if is_open and not is_ajar() else "Open"
 
 
 func interact(user: Node3D) -> void:
 	if locked and _can_unlock(user):
-		set_locked(false)
+		unlock_door()
 		return
 	if locked:
 		# A short rattle against the frame.
 		_angle = 2.0
 		rattled.emit()
 		return
+	if is_ajar():
+		open_wide(user)
+		return
 	_story_speed = 0.0
+	_lock_when_shut = false
 	var from_shut: bool = is_zero_approx(_angle)
 	if is_open:
 		_target_angle = 0.0
 		is_open = false
 	else:
-		# Positive angles swing the latch side toward local -Z, so open away from the user.
-		var side: float = float(swing_direction)
-		if swing_direction == 0:
-			side = 1.0 if to_local(user.global_position).z > 0.0 else -1.0
-		_target_angle = open_angle * side
+		_target_angle = open_angle * _side_for(user)
 		is_open = true
 	_is_swinging = true
 	swing_started.emit(from_shut)
+
+
+## Pushes a door that is open a crack all the way open. Anyone can: the player or the entity.
+func open_wide(user: Node3D) -> void:
+	if locked or not is_ajar():
+		return
+	_story_speed = 0.0
+	# It goes on the way it already stands.
+	var side: float = _side_for(user) if is_zero_approx(_angle) else signf(_angle)
+	_target_angle = open_angle * side
+	_is_swinging = true
+	swing_started.emit(false)
+
+
+## Open, but only a crack.
+func is_ajar() -> bool:
+	return is_open and absf(_target_angle) < open_angle - 1.0
 
 
 ## The story closes it, at its own pace. Does nothing to a door that is shut.
@@ -109,17 +133,17 @@ func shut(degrees_per_second: float) -> void:
 	_target_angle = 0.0
 	is_open = false
 	_is_swinging = true
-	swing_started.emit(false)
+	creaking.emit(degrees_per_second)
 
 
 ## The story opens it, all the way or just a crack, at its own pace.
 func open_to(degrees: float, degrees_per_second: float) -> void:
-	var from_shut: bool = is_zero_approx(_angle)
 	_story_speed = degrees_per_second
+	_lock_when_shut = false
 	_target_angle = degrees * _story_side()
 	is_open = true
 	_is_swinging = true
-	swing_started.emit(from_shut)
+	creaking.emit(degrees_per_second)
 
 
 ## Puts it somewhere at once, without a sound: how a scene starts, or a checkpoint.
@@ -128,20 +152,40 @@ func place(degrees: float, is_locked: bool) -> void:
 	_target_angle = degrees
 	_is_swinging = false
 	_story_speed = 0.0
+	_lock_when_shut = false
 	is_open = not is_zero_approx(degrees)
 	locked = is_locked
 
 
-func set_locked(value: bool) -> void:
-	if locked == value:
+## Locks at once when it is shut, or as soon as it meets its frame.
+func lock_door() -> void:
+	if locked:
 		return
-	locked = value
-	lock_turned.emit(value)
+	_lock_when_shut = is_open or not is_zero_approx(_angle)
+	if _lock_when_shut:
+		return
+	locked = true
+	locked_shut.emit()
+
+
+func unlock_door() -> void:
+	_lock_when_shut = false
+	if not locked:
+		return
+	locked = false
+	unlocked.emit()
 
 
 ## Where it stands or is going, in degrees.
 func target_degrees() -> float:
 	return _target_angle
+
+
+## Positive angles swing the latch side toward local -Z, so doors open away from the user.
+func _side_for(user: Node3D) -> float:
+	if swing_direction != 0:
+		return float(swing_direction)
+	return 1.0 if to_local(user.global_position).z > 0.0 else -1.0
 
 
 func _story_side() -> float:

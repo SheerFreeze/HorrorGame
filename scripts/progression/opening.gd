@@ -80,7 +80,7 @@ func _play() -> void:
 	door_shut.emit()
 	_hall_light.hide()
 	await _wait(lock_delay)
-	door.set_locked(true)
+	door.lock_door()
 	door_locked.emit()
 
 	await _wait(get_up_delay)

@@ -53,15 +53,12 @@ func _use_door() -> void:
 		return
 	match door_action:
 		1:
-			door.set_locked(false)
+			door.unlock_door()
 		2:
-			door.set_locked(false)
+			door.unlock_door()
 			door.open_to(crack_degrees, door_speed)
 		3:
 			door.shut(door_speed)
 		4:
-			var was_open: bool = door.is_open
 			door.shut(door_speed)
-			if was_open:
-				await door.swing_ended
-			door.set_locked(true)
+			door.lock_door()
