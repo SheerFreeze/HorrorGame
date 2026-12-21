@@ -1222,6 +1222,14 @@ func _is_any_part_on_screen(piece: Node3D) -> bool:
 	return false
 
 
+## Does in one go what it does bit by bit in the game.
+func _appear(mimic: EntityMimic) -> bool:
+	for _i: int in 40:
+		if mimic.appear():
+			return true
+	return false
+
+
 func _watch_copies() -> void:
 	if not _entity.copy_appeared.is_connected(_copy_came_or_went):
 		_entity.copy_appeared.connect(_copy_came_or_went.bind("appeared"))
@@ -1238,7 +1246,7 @@ func _count_copies(mimic: EntityMimic, spots: PackedVector3Array, tries: int) ->
 			_player.rotation.y = randf() * TAU
 			_player.get_node("Head").rotation.x = randf_range(-0.5, 0.1)
 			await _frames(1)
-			if not mimic.appear():
+			if not _appear(mimic):
 				continue
 			count += 1
 			var place: Vector3 = mimic.copy.global_position
@@ -1379,7 +1387,7 @@ func _check_copy_places(mimic: EntityMimic) -> void:
 		for i: int in spot[1]:
 			_player.rotation.y = TAU * i / 7.0
 			await _frames(1)
-			if not mimic.appear():
+			if not _appear(mimic):
 				continue
 			await _frames(1)
 			count += 1

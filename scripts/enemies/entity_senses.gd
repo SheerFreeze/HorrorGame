@@ -258,6 +258,13 @@ func first_hit(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
 	return _ray(from, to, skipped)
 
 
+## To look from the player's eyes at many points: set `to` and use it again and again.
+func sight_query(skipped: Array[RID]) -> PhysicsRayQueryParameters3D:
+	var query := PhysicsRayQueryParameters3D.create(player_eyes(), player_eyes(), WORLD_LAYER)
+	query.exclude = skipped + [_player.get_rid()]
+	return query
+
+
 ## Nothing solid in between. Lamps are thin, so they never count as in the way.
 func _clear(from: Vector3, to: Vector3) -> bool:
 	var skipped: Array[RID] = []
