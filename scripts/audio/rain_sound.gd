@@ -11,8 +11,8 @@ extends Node3D
 ## Loudness of the outdoor rain when the player is in no zone.
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var open_air_db: float = 0.0
 @export_group("Tone")
-## How much of the harsh, hissy top is taken away. 0 dB leaves the recording as it is.
-@export_range(0.0, 24.0, 0.5, "suffix:dB") var softness_db: float = 4.0
+## Takes away more of the hissy top. 0 leaves the recordings as they are (already softened a little).
+@export_range(0.0, 24.0, 0.5, "suffix:dB") var softness_db: float = 0.0
 ## Softness works on everything above this pitch.
 @export_range(1000.0, 10000.0, 50.0, "suffix:Hz") var softness_above_hz: float = 3000.0
 @export_group("Change")
