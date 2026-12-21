@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/props/blood/smear_curved.png" id="1_120rp"]
+[ext_resource type="Texture2D" path="res://resources/props/blood/wet.png" id="2_tjg3x"]
+
+[node name="BloodSmearCurved" type="Node3D" unique_id=776371551]
+
+[node name="Decal" type="Decal" parent="." unique_id=1757828312]
+size = Vector3(1.7, 0.12, 1.7)
+texture_albedo = ExtResource("1_120rp")
+texture_orm = ExtResource("2_tjg3x")
+normal_fade = 0.4
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 8.0

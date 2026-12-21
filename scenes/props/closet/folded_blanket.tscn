@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/folded_blanket_blanket.res" id="1_tiwm1"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/folded_blanket_stripes.res" id="2_sqbx4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pxai5"]
+albedo_color = Color(0.23, 0.29, 0.34, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y8f33"]
+albedo_color = Color(0.5, 0.46, 0.38, 1)
+
+[node name="FoldedBlanket" type="Node3D" unique_id=727643621]
+
+[node name="Blanket" type="MeshInstance3D" parent="." unique_id=1954904485]
+mesh = ExtResource("1_tiwm1")
+surface_material_override/0 = SubResource("StandardMaterial3D_pxai5")
+
+[node name="Stripes" type="MeshInstance3D" parent="." unique_id=1356505600]
+mesh = ExtResource("2_sqbx4")
+surface_material_override/0 = SubResource("StandardMaterial3D_y8f33")

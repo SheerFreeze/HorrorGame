@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/travel_bag_shell.res" id="1_gnnyo"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/travel_bag_lining.res" id="2_6cgxh"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/travel_bag_zip.res" id="3_26fgn"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/travel_bag_straps.res" id="4_ufrl0"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/travel_bag_clothes_1.res" id="5_1l2wo"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/travel_bag_clothes_2.res" id="6_n67ol"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/travel_bag_clothes_3.res" id="7_trhwm"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pbagl"]
+cull_mode = 2
+albedo_color = Color(0.12, 0.14, 0.1, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ksi6"]
+cull_mode = 2
+albedo_color = Color(0.05, 0.05, 0.045, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3cc8c"]
+albedo_color = Color(0.24, 0.22, 0.17, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0ovtu"]
+albedo_color = Color(0.22, 0.17, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1e3h2"]
+albedo_color = Color(0.32, 0.33, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tp6s3"]
+albedo_color = Color(0.28, 0.12, 0.09, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2ar3y"]
+albedo_color = Color(0.42, 0.38, 0.3, 1)
+
+[node name="TravelBag" type="Node3D" unique_id=91774656]
+
+[node name="Shell" type="MeshInstance3D" parent="." unique_id=1622526392]
+mesh = ExtResource("1_gnnyo")
+surface_material_override/0 = SubResource("StandardMaterial3D_pbagl")
+
+[node name="Lining" type="MeshInstance3D" parent="." unique_id=2088413681]
+mesh = ExtResource("2_6cgxh")
+surface_material_override/0 = SubResource("StandardMaterial3D_1ksi6")
+
+[node name="Zip" type="MeshInstance3D" parent="." unique_id=196226250]
+mesh = ExtResource("3_26fgn")
+surface_material_override/0 = SubResource("StandardMaterial3D_3cc8c")
+
+[node name="Straps" type="MeshInstance3D" parent="." unique_id=1367293442]
+mesh = ExtResource("4_ufrl0")
+surface_material_override/0 = SubResource("StandardMaterial3D_0ovtu")
+
+[node name="Clothes1" type="MeshInstance3D" parent="." unique_id=1962460663]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -0.14, 0, 0.02)
+mesh = ExtResource("5_1l2wo")
+surface_material_override/0 = SubResource("StandardMaterial3D_1e3h2")
+
+[node name="Clothes2" type="MeshInstance3D" parent="." unique_id=2119710771]
+transform = Transform3D(0.9563048, 0, 0.2923717, 0, 1, 0, -0.2923717, 0, 0.9563048, 0.12, 0.004, -0.02)
+mesh = ExtResource("6_n67ol")
+surface_material_override/0 = SubResource("StandardMaterial3D_tp6s3")
+
+[node name="Clothes3" type="MeshInstance3D" parent="." unique_id=1476943071]
+transform = Transform3D(0.5877853, 0, 0.809017, 0, 1, 0, -0.809017, 0, 0.5877853, 0, 0.008, 0.03)
+mesh = ExtResource("7_trhwm")
+surface_material_override/0 = SubResource("StandardMaterial3D_2ar3y")

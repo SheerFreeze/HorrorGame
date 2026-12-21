@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_va5vx"]
+albedo_color = Color(0.45, 0.45, 0.44, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_k6cqm"]
+material = SubResource("StandardMaterial3D_va5vx")
+top_radius = 0.016
+bottom_radius = 0.016
+radial_segments = 14
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d44wo"]
+albedo_color = Color(0.3, 0.22, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_nd5kh"]
+material = SubResource("StandardMaterial3D_d44wo")
+size = Vector3(0.02, 0.03, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uj7wp"]
+material = SubResource("StandardMaterial3D_d44wo")
+size = Vector3(0.04, 0.12, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r0oko"]
+material = SubResource("StandardMaterial3D_d44wo")
+size = Vector3(0.02, 0.03, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ij6uq"]
+material = SubResource("StandardMaterial3D_d44wo")
+size = Vector3(0.04, 0.12, 0.012)
+
+[node name="ClosetRail" type="Node3D" unique_id=194958032]
+
+[node name="Rail" type="MeshInstance3D" parent="." unique_id=1476079355]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 1.75, 0.42)
+mesh = SubResource("CylinderMesh_k6cqm")
+
+[node name="Bracket" type="MeshInstance3D" parent="." unique_id=539446250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 1.73, 0.21)
+mesh = SubResource("BoxMesh_nd5kh")
+
+[node name="BracketPlate" type="MeshInstance3D" parent="." unique_id=368056631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 1.72, 0.006)
+mesh = SubResource("BoxMesh_uj7wp")
+
+[node name="Bracket2" type="MeshInstance3D" parent="." unique_id=1016497580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 1.73, 0.21)
+mesh = SubResource("BoxMesh_r0oko")
+
+[node name="BracketPlate2" type="MeshInstance3D" parent="." unique_id=594618415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 1.72, 0.006)
+mesh = SubResource("BoxMesh_ij6uq")

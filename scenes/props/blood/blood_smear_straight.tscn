@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/props/blood/smear_straight.png" id="1_d80xk"]
+[ext_resource type="Texture2D" path="res://resources/props/blood/wet.png" id="2_4r6yt"]
+
+[node name="BloodSmearStraight" type="Node3D" unique_id=1245097430]
+
+[node name="Decal" type="Decal" parent="." unique_id=436037135]
+size = Vector3(0.62, 0.12, 2)
+texture_albedo = ExtResource("1_d80xk")
+texture_orm = ExtResource("2_4r6yt")
+normal_fade = 0.4
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 8.0
