@@ -92,6 +92,7 @@ func _run() -> void:
 		_check_routes()
 		await _check_forming()
 		await _check_door_and_catch()
+		await _check_childs_closet()
 		await _check_stairs()
 		await _check_light()
 	if part in ["", "form"]:
@@ -224,6 +225,7 @@ func _check_routes() -> void:
 		"cellar": Vector3(28, -2.7, 24), "storage": Vector3(6, -2.7, 5), "mechanical room": Vector3(47, -2.7, 4),
 		"bedroom 2": Vector3(12.4, 4.8, 6), "child's room": Vector3(4, 4.8, 7), "bedroom 1": Vector3(8, 4.8, 22),
 		"bedroom 3": Vector3(48, 4.8, 5), "bedroom 4": Vector3(50, 4.8, 24), "hall bath": Vector3(20.5, 4.8, 3),
+		"child's closet": Vector3(5.8, 4.8, 1.8), "your closet": Vector3(8.8, 4.8, 1.8),
 	}
 	for room: String in rooms:
 		var goal: Vector3 = _entity._navigation.closest(rooms[room])
@@ -263,6 +265,18 @@ func _check_door_and_catch() -> void:
 	_say(reached >= 0.0 and opened >= 1.9 and opened < 2.2 and _log.count("scratch") >= 3, "a closed bedroom door holds it (reached after %.1f s, held %.1f s, %d scratches)" % [reached, opened, _log.count("scratch")])
 	var caught: float = await _wait_for("caught", 15.0)
 	_say(caught >= 0.0, "comes in and catches the player %.1f s later" % caught)
+
+
+## No form has to stop at the closet the player crawls into from their own.
+func _check_childs_closet() -> void:
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		_become(form_name)
+		await _place(Vector3(5.8, 4.85, 1.2), Vector3(3.6, 4.8, 9.0), Entity.State.CHASE)
+		# Away from the door, or the Still One stands still.
+		_look_at(Vector3(5.8, 5.5, 0.0))
+		var caught: float = await _wait_for("caught", 25.0)
+		_say(caught >= 0.0, "%s: comes into the child's closet and catches the player (%.1f s)" % [form_name, caught])
+	_become("Crawler")
 
 
 func _check_stairs() -> void:

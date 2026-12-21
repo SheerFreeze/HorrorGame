@@ -85,5 +85,3 @@ in the Inspector, where the Testing group makes each scare come at once.
 3. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
 4. Which events happen outside?
 5. Are the looks of the figure, the follower's face and the door hand right?
-6. The child's closet: its door is 1.3 m high, so the entity cannot get in (measured: its path ends 1.8 m short, in the
-   child's room). Your closet and Bedroom 2 it can reach. Stay safe there, or may the Crawler come in (suggested)?
