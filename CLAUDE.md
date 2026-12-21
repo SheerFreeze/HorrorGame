@@ -43,6 +43,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
   (turn it to move the moon in the sky too) and `Mist` (one `FogVolume` per area; move or resize them).
   Its two shaders are in `resources/environment/`; their settings show in the Inspector.
+  It is overcast and raining: cloud settings are on the sky material (Sky > Cloud Cover and Cloud Thickness),
+  `Rain` is `scenes/effects/rain.tscn`, and `RainShelter` is what stops drops at roofs and trees.
+  `Player/RainFollow` in `main.tscn` keeps the rain around the player.
 - `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn` and `upper_floor.tscn`.
   In each: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with

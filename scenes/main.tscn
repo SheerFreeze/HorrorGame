@@ -15,3 +15,8 @@
 
 [node name="Player" parent="." unique_id=548707043 instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.85, 5.12)
+
+[node name="RainFollow" type="RemoteTransform3D" parent="Player"]
+remote_path = NodePath("../../Night/Rain")
+update_rotation = false
+update_scale = false

@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" path="res://resources/environment/night_sky.gdshader" id="1_sky"]
 [ext_resource type="Shader" path="res://resources/environment/drifting_mist.gdshader" id="2_mist"]
+[ext_resource type="PackedScene" path="res://scenes/effects/rain.tscn" id="3_rain"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_clouds"]
 noise_type = 3
@@ -16,19 +17,28 @@ noise = SubResource("FastNoiseLite_clouds")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("1_sky")
+shader_parameter/zenith_color = Color(0.04, 0.048, 0.065, 1)
+shader_parameter/horizon_color = Color(0.13, 0.15, 0.19, 1)
+shader_parameter/star_brightness = 0.0
 shader_parameter/cloud_noise = SubResource("NoiseTexture2D_clouds")
+shader_parameter/cloud_cover = 1.0
+shader_parameter/cloud_thickness = 0.97
+shader_parameter/cloud_color = Color(0.17, 0.19, 0.235, 1)
+shader_parameter/cloud_dark_color = Color(0.055, 0.065, 0.085, 1)
 
 [sub_resource type="Sky" id="Sky_night"]
 sky_material = SubResource("ShaderMaterial_sky")
+process_mode = 3
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 2
 sky = SubResource("Sky_night")
 ambient_light_source = 2
 ambient_light_color = Color(0.52, 0.6, 0.78, 1)
-ambient_light_energy = 0.18
+ambient_light_energy = 0.23
 reflected_light_source = 2
 tonemap_mode = 4
+tonemap_exposure = 1.2
 glow_enabled = true
 glow_intensity = 0.5
 glow_bloom = 0.03
@@ -36,7 +46,7 @@ ssao_enabled = true
 ssao_radius = 1.5
 fog_enabled = true
 fog_light_color = Color(0.1, 0.12, 0.16, 1)
-fog_density = 0.0035
+fog_density = 0.007
 fog_sky_affect = 0.0
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.0
@@ -83,15 +93,25 @@ environment = SubResource("Environment_night")
 [node name="Moon" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.882948, 0.234736, -0.406574, 0, 0.866025, 0.5, 0.469472, 0.441474, -0.764655, 0, 60, 0)
 light_color = Color(0.76, 0.85, 1, 1)
-light_energy = 0.55
-light_volumetric_fog_energy = 1.5
-light_angular_distance = 0.5
+light_energy = 0.2
+light_specular = 0.3
+light_volumetric_fog_energy = 2.0
+light_angular_distance = 6.0
 shadow_enabled = true
 directional_shadow_split_1 = 0.05
 directional_shadow_split_2 = 0.15
 directional_shadow_split_3 = 0.4
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 220.0
+
+[node name="Rain" parent="." instance=ExtResource("3_rain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.85, 5.12)
+
+[node name="RainShelter" type="GPUParticlesCollisionHeightField3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+size = Vector3(64, 50, 64)
+resolution = 2
+follow_camera_enabled = true
 
 [node name="Mist" type="Node3D" parent="."]
 
