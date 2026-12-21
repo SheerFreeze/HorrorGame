@@ -37,7 +37,7 @@ milestones, decision log, open questions and session log.
 
 Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
 rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd`,
-`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd`, `scripts/props/light_fixture.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd`, `scripts/props/light_fixture.gd`, `scripts/props/ceiling_fan.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
 - `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
@@ -73,6 +73,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/lights/`: house lights with their light built in (so far `table_lamp.tscn`; `floor_lamp.tscn` is in `furniture/living/`). All use `scripts/props/light_fixture.gd`:
   E switches them, and brightness, reach, color and Starts On are on the root. They are in the group `light_fixtures`; anything that
   disturbs them calls `flicker()`, `go_out()`, `come_back()`, `pop()` or `repair()`. Make new lights with the same script.
+  `ceiling_fan.tscn` hangs from its origin (Y 4.5 downstairs, 8.4 upstairs; Rod Length 1.25 or 0.35). Its script
+  `scripts/props/ceiling_fan.gd` builds on the light one and adds `disturb_fan()` and `calm_fan()`.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester that only hunts. Drop it anywhere in a level that has a Player.
