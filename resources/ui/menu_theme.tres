@@ -1,5 +1,9 @@
 [gd_resource type="Theme" format=3 uid="uid://be33t38xcuuop"]
 
+[sub_resource type="StyleBoxEmpty" id="Style_arrow"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+
 [sub_resource type="StyleBoxEmpty" id="Style_plain"]
 content_margin_left = 28.0
 content_margin_top = 8.0
@@ -15,30 +19,6 @@ draw_center = false
 border_width_left = 2
 border_color = Color(0.93, 0.92, 0.88, 0.9)
 
-[sub_resource type="StyleBoxEmpty" id="Style_arrow"]
-content_margin_left = 16.0
-content_margin_right = 16.0
-
-[sub_resource type="StyleBoxEmpty" id="Style_small"]
-content_margin_top = 6.0
-content_margin_right = 28.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="Style_small_chosen"]
-draw_center = false
-border_width_left = 2
-border_color = Color(0.93, 0.92, 0.88, 0.9)
-expand_margin_left = 28.0
-
-[sub_resource type="StyleBoxFlat" id="Style_slider_line"]
-content_margin_top = 1.0
-bg_color = Color(0.88, 0.87, 0.83, 0.45)
-
-[sub_resource type="StyleBoxFlat" id="Style_slider_filled"]
-bg_color = Color(0.96, 0.95, 0.91, 1)
-expand_margin_top = 1.0
-expand_margin_bottom = 1.0
-
 [sub_resource type="Gradient" id="Gradient_knob"]
 offsets = PackedFloat32Array(0)
 colors = PackedColorArray(0.96, 0.95, 0.91, 1)
@@ -47,6 +27,26 @@ colors = PackedColorArray(0.96, 0.95, 0.91, 1)
 gradient = SubResource("Gradient_knob")
 width = 4
 height = 21
+
+[sub_resource type="StyleBoxFlat" id="Style_slider_filled"]
+bg_color = Color(0.96, 0.95, 0.91, 1)
+expand_margin_top = 1.0
+expand_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="Style_slider_line"]
+content_margin_top = 1.0
+bg_color = Color(0.88, 0.87, 0.83, 0.45)
+
+[sub_resource type="StyleBoxFlat" id="Style_small_chosen"]
+draw_center = false
+border_width_left = 2
+border_color = Color(0.93, 0.92, 0.88, 0.9)
+expand_margin_left = 28.0
+
+[sub_resource type="StyleBoxEmpty" id="Style_small"]
+content_margin_top = 6.0
+content_margin_right = 28.0
+content_margin_bottom = 6.0
 
 [sub_resource type="SystemFont" id="Font_light"]
 font_names = PackedStringArray("Segoe UI Light", "Segoe UI", "Open Sans", "sans-serif")
