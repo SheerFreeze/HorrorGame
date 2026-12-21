@@ -12,5 +12,7 @@ extends Resource
 @export_range(1, 99) var stack_size: int = 1
 ## Goes in the hand instead of a slot.
 @export var is_weapon: bool = false
+## A gun: how many rounds it holds when full. 0 is not a gun.
+@export_range(0, 99) var rounds: int = 0
 ## Batteries: how much one fills the flashlight. 1 fills it completely, 0 is not a battery.
 @export_range(0.0, 1.0, 0.05) var charge: float = 0.0

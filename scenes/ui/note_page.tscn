@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/note_page.gd" id="1_script"]
+[ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="2_theme"]
+
+[sub_resource type="Gradient" id="Gradient_paper"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.6, 0.565, 0.47, 1, 0.52, 0.485, 0.395, 1, 0.27, 0.24, 0.185, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_paper"]
+gradient = SubResource("Gradient_paper")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.4, 0.4)
+fill_to = Vector2(1.1, 1.1)
+
+[sub_resource type="StyleBoxTexture" id="Style_paper"]
+content_margin_left = 64.0
+content_margin_top = 56.0
+content_margin_right = 64.0
+content_margin_bottom = 64.0
+texture = SubResource("Texture_paper")
+
+[sub_resource type="SystemFont" id="Font_note"]
+font_names = PackedStringArray("Segoe UI", "Open Sans", "sans-serif")
+
+[node name="NotePage" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_script")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Side" type="VBoxContainer" parent="Screen"]
+layout_mode = 1
+anchor_left = 0.7
+anchor_right = 0.7
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_right = 340.0
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Paper" type="PanelContainer" parent="Screen/Side"]
+custom_minimum_size = Vector2(680, 420)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_paper")
+
+[node name="Lines" type="VBoxContainer" parent="Screen/Side/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Screen/Side/Paper/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.07, 0.06, 0.05, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = SubResource("Font_note")
+theme_override_font_sizes/font_size = 38
+autowrap_mode = 3
+
+[node name="Text" type="Label" parent="Screen/Side/Paper/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.07, 0.06, 0.05, 1)
+theme_override_constants/line_spacing = 8
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = SubResource("Font_note")
+theme_override_font_sizes/font_size = 30
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Screen/Side"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
