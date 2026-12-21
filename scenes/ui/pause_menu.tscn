@@ -2,12 +2,15 @@
 
 [ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="1_theme"]
 [ext_resource type="Shader" path="res://resources/ui/menu_backdrop.gdshader" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="3_script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
 shader = ExtResource("2_backdrop")
 
 [node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
 layer = 10
+script = ExtResource("3_script")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 material = SubResource("ShaderMaterial_backdrop")
@@ -37,12 +40,16 @@ alignment = 0
 [node name="Settings" type="Button" parent="Choices"]
 layout_mode = 2
 size_flags_horizontal = 0
+focus_mode = 0
+disabled = true
 text = "Settings"
 alignment = 0
 
 [node name="MainMenu" type="Button" parent="Choices"]
 layout_mode = 2
 size_flags_horizontal = 0
+focus_mode = 0
+disabled = true
 text = "Main menu"
 alignment = 0
 
