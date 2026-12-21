@@ -771,10 +771,10 @@ font_size = 48
 [node name="Doors" type="Node3D" parent="." unique_id=1335081223]
 
 [node name="Door_Bedroom2_to_Outside" parent="Doors" unique_id=1507427359 instance=ExtResource("3_4sldq")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.55648, 4.8, 7.72668)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.55648, 4.8, 9.09828)
 width = 1.3716000000000002
 height = 2.5
-swing_direction = -1
+swing_direction = 1
 
 [node name="Door_HallBath_to_Outside" parent="Doors" unique_id=1367591421 instance=ExtResource("3_4sldq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.79676, 4.8, 5.85216)
