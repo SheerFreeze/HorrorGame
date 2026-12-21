@@ -102,6 +102,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   modelling the real house in Blender.
 - Blueprints in `docs/blueprints/` are drawn by `scripts/tools/blueprint_svg.ps1` and `site_svg.ps1`.
   They are drawings only: if you move something in a scene, update the drawing's numbers too.
+  `placement.html` holds copies of the floor plans with a grid in Godot metres (point to read X and Z): redo it when the plans change.
 
 ## Link between Claude and the Godot editor
 
