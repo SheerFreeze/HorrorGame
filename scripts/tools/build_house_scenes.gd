@@ -47,7 +47,7 @@ const LOCKED_MESSAGES: Dictionary = {
 ## Rooms: [name, part, x, y, width, depth] in feet.
 const CELLAR_ROOMS: Array = [
 	["Cellar", "main", 0.0, 0.0, 78.0, 44.0],
-	["Storage", "main", 0.0, 0.0, 16.0, 14.0],
+	["Storage", "main", 0.0, 0.0, 16.4, 14.0],
 	["Workshop", "main", 0.0, 28.0, 18.0, 16.0],
 	["Root cellar", "main", 18.0, 10.0, 32.0, 24.0],
 	["Mechanical room", "main", 58.0, 0.0, 14.0, 12.0],
@@ -59,15 +59,17 @@ const CELLAR_ROOMS: Array = [
 ## Doors: [x, y, axis, width, part, height (m), kind]. Axis "v": the wall runs along
 ## plan y; "h": along plan x. Kinds: door, double, hatch, open, or a LOCKED_MESSAGES key.
 const CELLAR_DOORS: Array = [
-	[16.0, 7.0, "v", 3.0, "main", 2.3, "door"],       # cellar - storage
+	[16.4, 7.0, "v", 3.0, "main", 2.3, "door"],       # cellar - storage
 	[18.0, 36.0, "v", 3.0, "main", 2.3, "door"],      # cellar - workshop
 	[34.0, 10.0, "h", 8.0, "main", 2.4, "open"],      # root cellar, back
 	[34.0, 34.0, "h", 8.0, "main", 2.4, "open"],      # root cellar, front
 	[18.0, 20.0, "v", 6.0, "main", 2.4, "open"],      # root cellar, left
-	[50.0, 22.0, "v", 6.0, "main", 2.4, "open"],      # root cellar, right
 	[65.0, 12.0, "h", 3.0, "main", 2.3, "door"],      # cellar - mechanical room
 	[60.5, 36.0, "h", 3.0, "main", 2.4, "open"],      # foot of the cellar stair
 	[78.0, 30.5, "v", 3.0, "tunnel", 1.0, "open"],    # the hidden passage
+	# The root cellar is closed on its east side.
+	# Between the storage room and the root cellar a squeeze space 0.58 m wide between the walls
+	# is left on purpose: storage x 0-16.4 ft, root cellar from x 18 ft.
 	# The bricked-up room has no way in yet.
 ]
 

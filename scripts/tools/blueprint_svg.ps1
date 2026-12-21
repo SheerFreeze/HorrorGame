@@ -13,6 +13,7 @@ $SUB = "#a9c3ea"
 $AMBER = "#f2b544"  # cellar door, the hole, hidden passage
 
 function Round-Px($v) { [math]::Round($v, 2) }
+function Format-Feet($v) { $ft = [math]::Floor($v); $in = [math]::Round(($v - $ft) * 12); "$ft'-$in&quot;" }
 
 function Room($name, $x, $y, $w, $d, [switch]$NoDims, [double]$Size = 14) {
     $o = "<rect x='$(Round-Px ($x*$S))' y='$(Round-Px ($y*$S))' width='$(Round-Px ($w*$S))' height='$(Round-Px ($d*$S))' fill='none' stroke='$WALL' stroke-width='3'/>"
@@ -20,7 +21,7 @@ function Room($name, $x, $y, $w, $d, [switch]$NoDims, [double]$Size = 14) {
         $cx = Round-Px (($x + $w / 2) * $S); $cy = Round-Px (($y + $d / 2) * $S)
         $o += "<text x='$cx' y='$cy' text-anchor='middle' font-family='Barlow Condensed, sans-serif' font-weight='600' font-size='$Size' letter-spacing='1' fill='$TEXT'>$name</text>"
         if (-not $NoDims) {
-            $o += "<text x='$cx' y='$(Round-Px ($cy + 16))' text-anchor='middle' font-family='IBM Plex Mono, monospace' font-size='11' fill='$SUB'>$($w)'-0&quot; x $($d)'-0&quot;</text>"
+            $o += "<text x='$cx' y='$(Round-Px ($cy + 16))' text-anchor='middle' font-family='IBM Plex Mono, monospace' font-size='11' fill='$SUB'>$(Format-Feet $w) x $(Format-Feet $d)</text>"
         }
     }
     $o
@@ -163,7 +164,7 @@ Svg (-8) (-7) 90 53 "Upper floor plan" $u | Out-File -Encoding utf8 (Join-Path $
 # --- Cellar ------------------------------------------------------------------
 $c = "<rect x='0' y='0' width='780' height='440' fill='$BG'/>"
 $c += Room "" 0 0 78 44
-$c += Room "STORAGE" 0 0 16 14
+$c += Room "STORAGE" 0 0 16.4 14
 $c += Room "WORKSHOP" 0 28 18 16
 $c += Room "ROOT CELLAR" 18 10 32 24 -Size 16
 $c += Room "MECHANICAL" 58 0 14 12
@@ -174,10 +175,11 @@ $c += Note 60.5 19.6 "UP" 10 $TEXT
 $c += "<rect x='780' y='290' width='320' height='30' fill='none' stroke='$AMBER' stroke-width='2' stroke-dasharray='8 5'/>"
 $c += Note 94 27.6 "HIDDEN PASSAGE ?" 12 $AMBER
 $c += Note 94 34.5 "TO BE DISCOVERED" 10 $AMBER
-foreach ($d in @(@(16,7,"v",3), @(18,36,"v",3), @(65,12,"h",3))) { $c += Door $d[0] $d[1] $d[2] $d[3] }
-foreach ($d in @(@(34,10,"h",8), @(34,34,"h",8), @(18,20,"v",6), @(50,22,"v",6), @(60.5,36,"h",3))) { $c += Door $d[0] $d[1] $d[2] $d[3] "open" }
+foreach ($d in @(@(16.4,7,"v",3), @(18,36,"v",3), @(65,12,"h",3))) { $c += Door $d[0] $d[1] $d[2] $d[3] }
+foreach ($d in @(@(34,10,"h",8), @(34,34,"h",8), @(18,20,"v",6), @(60.5,36,"h",3))) { $c += Door $d[0] $d[1] $d[2] $d[3] "open" }
 $c += Mark 78 30.5 "v" 3
 $c += Note 39 40.5 "OPEN CELLAR, PACKED DIRT FLOOR" 11
+$c += "<text x='172' y='120' text-anchor='middle' transform='rotate(-90 172 120)' font-family='IBM Plex Mono, monospace' font-size='9' fill='$AMBER'>SQUEEZE</text>"
 $c += DimH 0 78 (-4) "78'-0&quot;"
 $c += DimV 0 44 (-6) "44'-0&quot;"
 Svg (-8) (-7) 120 53 "Cellar plan" $c | Out-File -Encoding utf8 (Join-Path $OutDir "cellar.svg")
