@@ -68,6 +68,13 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - Blueprints in `docs/blueprints/` are drawn by `scripts/tools/blueprint_svg.ps1` and `site_svg.ps1`.
   They are drawings only: if you move something in a scene, update the drawing's numbers too.
 
+## Link between Claude and the Godot editor
+
+- This project has its own link, apart from Hollow Crown's: `.mcp.json` runs the godot-ai helper on ports 8020 and 9520,
+  and `[editor_overrides]` in `project.godot` puts the editor add-on on the same ports.
+- The helper version in `.mcp.json` must match `addons/godot_ai/plugin.cfg` (now 4.6.2). Update both together.
+- Before using the godot-ai tools, list the sessions and check that the project path is this folder.
+
 ## Quick standards
 
 - GDScript with static typing everywhere. snake_case files, PascalCase nodes and classes.
