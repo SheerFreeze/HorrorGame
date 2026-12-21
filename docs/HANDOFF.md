@@ -82,7 +82,7 @@ Run the whole entity check in one go as well as in parts: some faults only show 
 - Doors, footsteps, rain, TV static, and flashlight, switch and lamp clicks.
 - Main menu, pause menu, settings with brightness and key bindings, bag, storage chest, pistol and clips as items.
 - The note page and the keys to shoot, aim and reload. They get used once the progression branch is merged.
-- Story props in `scenes/props/clutter`, `closet`, `items` and `blood`. Built, not placed, and their look is not approved yet.
+- Story props in `scenes/props/clutter`, `closet`, `items` and `blood`. Placed in the route on the progression branch, not in `main.tscn`. Their look is not approved yet.
 
 ## On branches, not merged
 
@@ -90,7 +90,7 @@ Each waits for the user to try it and say it is ready.
 
 | Branch | Holds | Before merging |
 |---|---|---|
-| `claude/progression-690869` | The path from waking up to the end of the phone call, with the real props, the note page and the entity's door hand; the pistol that shoots, checkpoints, and the opening's sounds. Play it in `res://scenes/test/route_test.tscn` | Merges cleanly. Start in the main menu must also clear `Progress` |
+| `claude/progression-690869` | The path from waking up to the end of the phone call, with the real props, the note page and the entity's door hand; the pistol that shoots, checkpoints, and the opening's sounds. Play it in `res://scenes/test/route_test.tscn` | Merges cleanly. The user plays it first |
 | `claude/entity-049148` | The figure in the hall, the footsteps that follow you, the hand that closes the bedroom door, `can_haunt` (switches off everything without a body), a cheaper furniture copy, and `docs/entity_plan.md`: what is decided, suggested and open for the entity | Fits `main`. The user looks at the figure, the follower's face and the door hand first |
 | `claude/ui-settings-776d3c` | Nine checks for the menus, settings, bag and notes, in `tests/ui/` | Merges cleanly |
 | `claude/sound-clock` | The scripts that cut the sounds, in `scripts/tools/audio/` (they need Node.js). The clock's sounds are next | Merges cleanly |
@@ -105,6 +105,15 @@ or 2 head hits. The entity session builds the real one. It must keep:
 - `start()`, `take_shot(point, direction)`, `died`, `caught_player` and `state`, on physics layer 4 (value 8).
 - On dying: `Progress.remember_place(&"hall_thing_dead", global_transform)` and `Progress.add(&"hall_thing_dead")`. If `Progress` already has that
   name, it lies there dead from the start.
+
+**The progression branch, after it is merged:**
+- Place in `main.tscn`, asking before saving: `route.tscn` at the root, the child's bed and pillow, and a nightstand in Bedroom 1.
+  `route_test.tscn` shows where, under `FurnitureToPlace`.
+- Bedroom 2's door hinges must be flipped in the real house as in `route_test.tscn`. That is a floor scene, so ask the user first.
+- Still without sound: the gun, hanger, tape, phones and first enemy. Texts in brackets show where the tape, dead tone and growl belong.
+- `can_haunt` does nothing until the entity branch is merged too, so the entity may show small things too early.
+- Checkpoints are kept in memory only.
+- `docs/progression/path_plan.html` is out of date. The build doc's decision log is right.
 
 A new entity session reads `docs/entity_plan.md` on its branch first.
 
@@ -165,13 +174,16 @@ Check the build doc first: some may have been answered since.
 - What does a hit do to the entity while it hunts? Suggested: it buys a few seconds.
 - Which events happen outside?
 - Do the figure, the follower's face and the door hand look right?
+- Does the stretch from waking up to the phone call play right?
+- What happened to the family on the tape, and how is that recording made?
+- May Bedroom 2's door hinges be flipped?
+- The gun reloads only when it is empty, so no rounds are lost. Is that right?
 - What happens if the stalker outside reaches the player unnoticed? Suggested: a chase with a second's head start.
 - Does the player see the rounds left only in the bag, or on the screen? Suggested: only in the bag.
 - Which bell for the clock, deep or off-key?
 - Does the user make the TV scare's hit, or is a stand-in wanted for now?
-- Is the look of the story props right?
+- Is the look of the story props and the note page right?
 - Which rooms get a storage chest?
 - Who builds saving to disk, and is it next? Suggested: progression.
-- Not asked yet: door handles and keyholes, the dark lining in the wall hole, whether an early reload loses the rounds left in the old clip,
-  a battery meter on screen, a reduced-gore option, and whether the finished game starts fullscreen.
+- Not asked yet: door handles and keyholes, the dark lining in the wall hole, a battery meter on screen, a reduced-gore option, and whether the finished game starts fullscreen.
 - Offered, not chosen: breaker box, music box, rocking chair, readable binder and guest book, a working mirror, rotted versions of props.
