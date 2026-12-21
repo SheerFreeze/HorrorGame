@@ -46,14 +46,14 @@ in the Inspector, where the Testing group makes each scare come at once.
 ### The first enemy (upstairs left hall)
 - **Decided:** humanoid; its hand is the one that closed the bedroom door and is clearly wrong. It must be shot or it
   kills. The body stays, and is found gone later. Sanity does not drop before that.
-- **Decided:** it never stands waiting in the hall. Big footsteps come around the corner for a moment, then it turns,
-  screams and runs at the player, much faster than they can sprint. They have to shoot it fast. (This replaces an
+- **Decided:** it never stands waiting in the hall. Big footsteps come around the corner, and it charges at once without
+  stopping, screaming as it runs, much faster than they can sprint. They have to shoot it fast. (This replaces an
   earlier idea in which it walked slowly and then rushed.)
 - Its behaviour and sounds are built by the progression session, on `claude/progression-690869`:
   `scenes/progression/hall_thing.tscn` and `scripts/progression/hall_thing.gd`. Do not build a second one here.
 - Its body is built here, waiting for the user to approve the look: `scenes/enemies/hall_enemy_body.tscn`. Too thin, its
   fingers below its knees, the hands of `entity_hand.tscn`, hair over its face, a jaw that opens too far. It walks,
-  screams, runs and falls by itself; the progression session puts it under `Body` of its scene.
+  runs screaming and falls by itself; the progression session puts it under `Body` of its scene.
 - Suggested numbers, in use there: 5 hits in the body or 2 in the head, runs at 7 m/s, a hit halves its speed.
 
 ### Outside

@@ -9,11 +9,11 @@ extends Node3D
 ## 1.65 m in every pose but the fall. Leave its own transform alone: it leans, sways and
 ## falls by itself, and its feet keep to the floor as its parent moves.
 ##
-## Call walk(), scream(), run() and fall(). lie_down() is the end of the fall at once, for a
+## Call walk(), run() and fall(). It screams as it runs. lie_down() is the end of the fall at once, for a
 ## body that is already dead. foot_down() at every footstep sound keeps the feet in time
 ## with it, and flinch() is for a hit.
 
-enum Act { STAND, WALK, SCREAM, RUN, FALL }
+enum Act { STAND, WALK, RUN, FALL }
 
 const THIGH: float = 0.49
 const SHIN: float = 0.47
@@ -32,7 +32,7 @@ const HEAD_HEIGHT: float = 1.79
 @export_group("Scream")
 ## How far the jaw drops.
 @export_range(0.0, 90.0, 1.0, "suffix:°") var jaw_open: float = 52.0
-## How hard it shakes while it screams.
+## How hard its head and chest shake while it screams.
 @export_range(0.0, 1.0, 0.05) var shaking: float = 0.5
 @export_group("Changing")
 ## Seconds to go from one way of moving to the next.
@@ -90,9 +90,8 @@ var _time: float = 0.0
 var _cycle: float = 0.0
 var _cycle_error: float = 0.0
 var _last_position: Vector3 = Vector3.INF
-## 0 to 1, how much it runs, screams and moves at all.
+## 0 to 1, how much it runs, and moves at all.
 var _running: float = 0.0
-var _screaming: float = 0.0
 var _moving: float = 0.0
 var _flinch: float = 0.0
 var _flinch_side: float = 1.0
@@ -136,10 +135,7 @@ func walk() -> void:
 	act = Act.WALK
 
 
-func scream() -> void:
-	act = Act.SCREAM
-
-
+## Rushing, screaming all the way.
 func run() -> void:
 	act = Act.RUN
 
@@ -175,7 +171,6 @@ func _process(delta: float) -> void:
 	_count_steps(delta)
 	var change: float = delta / maxf(change_seconds, 0.01)
 	_running = move_toward(_running, 1.0 if act == Act.RUN else 0.0, change)
-	_screaming = move_toward(_screaming, 1.0 if act == Act.SCREAM else 0.0, change)
 	_flinch = move_toward(_flinch, 0.0, delta * 4.0)
 	_pose = _wanted()
 	_apply()
@@ -223,12 +218,12 @@ func _above_floor(pose: Pose) -> Pose:
 	return pose
 
 
-## Standing, walking, screaming and running, and everything between them.
+## Standing, walking and running, and everything between them.
 func _upright() -> Pose:
 	var pose := Pose.new()
 	var beat: float = _cycle * TAU
 	var breath: float = sin(_time * 1.7) * 0.006
-	var shake: Vector3 = Vector3(sin(_time * 71.0), sin(_time * 83.0 + 1.0), sin(_time * 67.0 + 2.0)) * shaking * _screaming
+	var shake: Vector3 = Vector3(sin(_time * 71.0), sin(_time * 83.0 + 1.0), sin(_time * 67.0 + 2.0)) * shaking * _running
 	# Lowest just after a foot comes down.
 	var bob: float = -cos(beat * 2.0 - 0.6) * lerpf(0.018, 0.05, _running) * _moving
 	var sway: float = sin(beat) * lerpf(0.03, 0.015, _running) * _moving
@@ -236,19 +231,19 @@ func _upright() -> Pose:
 	var twist: float = -cos(beat) * lerpf(0.1, 0.3, _running) * _moving
 	pose.pelvis = Transform3D(Basis.from_euler(Vector3(lerpf(-0.12, -0.3, _running), -twist * 0.7, sin(beat) * 0.05 * _moving)), hips)
 
-	var lean: float = lerpf(lerpf(-0.3, -0.6, _running), 0.2, _screaming)
+	var lean: float = lerpf(-0.3, -0.6, _running)
 	lean += deg_to_rad(flinch_degrees) * _flinch
 	var spine: Basis = Basis.from_euler(Vector3(lean, twist + _flinch * _flinch_side * 0.35, -sway * 1.5 + 0.05))
 	pose.chest = Transform3D(spine * Basis.from_euler(shake * 0.03), hips + spine * Vector3(0.0, SPINE + breath, 0.0))
 
 	# The head stays level, a little crooked, and pushes forward when it runs.
 	var tilt: float = 0.22 + sin(_time * 0.9) * 0.05
-	var look := Vector3(lerpf(lerpf(0.06, 0.1, _running), 0.3, _screaming), sin(_time * 0.6) * 0.06, lerpf(tilt, 0.08, _running))
+	var look := Vector3(lerpf(0.06, 0.24, _running), sin(_time * 0.6) * 0.06, lerpf(tilt, 0.08, _running))
 	look += shake * 0.12
-	var forward: float = lerpf(lerpf(-0.2, -0.33, _running), -0.02, _screaming)
+	var forward: float = lerpf(-0.2, -0.33, _running)
 	pose.head = Transform3D(Basis.from_euler(look), Vector3(sway * 0.5, HEAD_HEIGHT + bob * 0.3, forward) + shake * 0.006)
-	pose.jaw = maxf(_screaming, _running * (0.55 + 0.1 * sin(_time * 19.0)))
-	pose.curl = lerpf(lerpf(0.35, 0.55, _running), 0.3 + shake.x * 0.1, _screaming)
+	pose.jaw = _running * (0.92 + 0.08 * sin(_time * 19.0))
+	pose.curl = lerpf(0.35, 0.55, _running) + shake.x * 0.1
 
 	for side: int in 2:
 		var out: float = -1.0 if side == 0 else 1.0
@@ -258,15 +253,13 @@ func _upright() -> Pose:
 		var swing: float = cos(beat + PI * float(side)) * _moving
 		var hanging: Vector3 = shoulder + Vector3(out * 0.05, -0.8, -0.04 + swing * 0.16)
 		var reaching: Vector3 = shoulder + Vector3(out * (0.05 + 0.05 * swing), -0.1 + swing * 0.14, -0.66 + swing * 0.16)
-		var spread: Vector3 = shoulder + Vector3(out * 0.44, -0.52, -0.22) + shake * 0.02
-		var place: Vector3 = hanging.lerp(reaching, _running).lerp(spread, _screaming)
+		var place: Vector3 = hanging.lerp(reaching, _running)
 		# Palms in when they hang, down and out when they reach.
 		var down: Basis = _hand_basis(Vector3(0.0, -1.0, -0.12), Vector3(-out, 0.0, 0.15))
 		var ahead: Basis = _hand_basis(Vector3(-out * 0.1, 0.12, -1.0), Vector3(0.0, -1.0, -0.35))
-		var apart: Basis = _hand_basis(Vector3(out * 0.55, -0.6, -0.55), Vector3(-out * 0.35, -0.3, -1.0))
 		var turn: Quaternion = down.get_rotation_quaternion().slerp(ahead.get_rotation_quaternion(), _running)
-		pose.hands[side] = Transform3D(Basis(turn.slerp(apart.get_rotation_quaternion(), _screaming)), place)
-		pose.elbows[side] = Vector3(out * 0.35, 0.0, 1.0).lerp(Vector3(out * 0.9, -0.6, 0.3), _running).lerp(Vector3(out, 0.2, 0.9), _screaming)
+		pose.hands[side] = Transform3D(Basis(turn), place)
+		pose.elbows[side] = Vector3(out * 0.35, 0.0, 1.0).lerp(Vector3(out * 0.9, -0.6, 0.3), _running)
 	return pose
 
 

@@ -1,6 +1,6 @@
 extends Node
 ## Checks the look of the first enemy (scenes/enemies/hall_enemy_body.tscn) by itself:
-## walks it, lets it scream, runs it at 7 m/s and lets it fall.
+## walks it, runs it screaming at 7 m/s and lets it fall.
 ## Run: godot --headless --fixed-fps 60 --path . res://tests/hall_enemy_body_check.tscn
 ## With a window and -- --out=<folder> it saves pictures instead.
 ## It stops by itself after 55 seconds.
@@ -39,12 +39,9 @@ func _run() -> void:
 	_say(_highest() > 1.88 and _highest() < 2.02, "it is %.2f m tall" % _highest())
 	_body.walk()
 	await _go(1.7, 3.0, "walking")
-	_body.scream()
-	await _frames(30)
-	_say((_body.get_node("Head/Jaw") as Node3D).rotation_degrees.x < -45.0, "screaming: its jaw drops")
-	_say(_head_bottom() > 1.63, "screaming: its head stays up, from %.2f m" % _head_bottom())
 	_body.run()
 	await _go(7.0, 3.0, "running")
+	_say((_body.get_node("Head/Jaw") as Node3D).rotation_degrees.x < -40.0, "running: it screams, its jaw wide open")
 	_body.flinch()
 	await _frames(3)
 	_say(_joined() < 0.002, "hit: it stays in one piece")
@@ -208,13 +205,10 @@ func _take_pictures(folder: String) -> void:
 	_body.walk()
 	await _move(1.7, 1.2)
 	await _shot(camera, folder, "04_walk_side", Vector3(-3.3, 1.4, -0.6), Vector3(0.0, 0.95, 0.0))
-	_body.scream()
-	await get_tree().create_timer(0.6).timeout
-	await _shot(camera, folder, "05_scream", front, Vector3(0.0, 1.0, 0.0))
-	await _shot(camera, folder, "06_scream_face", face, Vector3(0.0, 1.76, 0.0))
 	_body.run()
 	await _move(7.0, 1.0)
 	await _shot(camera, folder, "07_run_front", front, Vector3(0.0, 1.0, 0.0))
+	await _shot(camera, folder, "06_run_face", Vector3(0.12, 1.7, -1.35), Vector3(0.0, 1.72, -0.3))
 	for i: int in 4:
 		await _move(7.0, 0.07)
 		await _shot(camera, folder, "08_run_side_%d" % i, Vector3(-3.6, 1.3, -0.4), Vector3(0.0, 0.95, 0.0))
