@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://bt4lamp7k2wq5"]
+
+[ext_resource type="Script" path="res://scripts/props/light_fixture.gd" id="script"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+
+[sub_resource type="CylinderShape3D" id="Shape_reach"]
+height = 0.66
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="Mesh_foot"]
+material = ExtResource("dark")
+top_radius = 0.1
+bottom_radius = 0.115
+height = 0.035
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="Mesh_body"]
+material = ExtResource("dark")
+top_radius = 0.035
+bottom_radius = 0.075
+height = 0.26
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="Mesh_neck"]
+material = ExtResource("dark")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.12
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_shade"]
+top_radius = 0.13
+bottom_radius = 0.2
+height = 0.27
+radial_segments = 32
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="SphereMesh" id="Mesh_bulb"]
+radius = 0.035
+height = 0.08
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_shade"]
+resource_local_to_scene = true
+cull_mode = 2
+albedo_color = Color(0.62, 0.56, 0.46, 1)
+roughness = 0.95
+emission_enabled = true
+emission = Color(0.8, 0.47, 0.2, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_bulb"]
+resource_local_to_scene = true
+albedo_color = Color(0.5, 0.5, 0.48, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.86, 0.62, 1)
+emission_energy_multiplier = 0.0
+
+[node name="TableLamp" type="StaticBody3D" node_paths=PackedStringArray("light", "glow_meshes")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("script")
+light = NodePath("Light")
+glow_meshes = [NodePath("Shade"), NodePath("Bulb")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+shape = SubResource("Shape_reach")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0175, 0)
+mesh = SubResource("Mesh_foot")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.355, 0)
+mesh = SubResource("Mesh_neck")
+
+[node name="Shade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_shade")
+surface_material_override/0 = SubResource("Mat_shade")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_bulb")
+surface_material_override/0 = SubResource("Mat_bulb")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+visible = false
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 2.0
+light_size = 0.05
+shadow_enabled = true
+shadow_blur = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 25.0
+omni_range = 7.0
