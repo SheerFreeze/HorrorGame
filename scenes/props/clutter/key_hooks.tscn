@@ -1,0 +1,124 @@
+[gd_scene format=3 uid="uid://cytfrgjixdnd8"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+
+[sub_resource type="BoxMesh" id="Mesh_Board"]
+material = ExtResource("wood")
+size = Vector3(0.55, 0.12, 0.02)
+
+[sub_resource type="CylinderMesh" id="Mesh_Peg"]
+material = ExtResource("metal")
+top_radius = 0.007
+bottom_radius = 0.007
+height = 0.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="Mesh_Knob"]
+material = ExtResource("metal")
+radius = 0.011
+height = 0.022
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderMesh" id="Mesh_Peg2"]
+material = ExtResource("metal")
+top_radius = 0.007
+bottom_radius = 0.007
+height = 0.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="Mesh_Knob2"]
+material = ExtResource("metal")
+radius = 0.011
+height = 0.022
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderMesh" id="Mesh_Peg3"]
+material = ExtResource("metal")
+top_radius = 0.007
+bottom_radius = 0.007
+height = 0.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="Mesh_Knob3"]
+material = ExtResource("metal")
+radius = 0.011
+height = 0.022
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderMesh" id="Mesh_Peg4"]
+material = ExtResource("metal")
+top_radius = 0.007
+bottom_radius = 0.007
+height = 0.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="Mesh_Knob4"]
+material = ExtResource("metal")
+radius = 0.011
+height = 0.022
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderMesh" id="Mesh_Peg5"]
+material = ExtResource("metal")
+top_radius = 0.007
+bottom_radius = 0.007
+height = 0.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="Mesh_Knob5"]
+material = ExtResource("metal")
+radius = 0.011
+height = 0.022
+radial_segments = 14
+rings = 7
+
+[node name="KeyHooks" type="Node3D"]
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+mesh = SubResource("Mesh_Board")
+
+[node name="Peg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.2, -0.02, 0.043)
+mesh = SubResource("Mesh_Peg")
+
+[node name="Knob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.02, 0.068)
+mesh = SubResource("Mesh_Knob")
+
+[node name="Peg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.1, -0.02, 0.043)
+mesh = SubResource("Mesh_Peg2")
+
+[node name="Knob2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.02, 0.068)
+mesh = SubResource("Mesh_Knob2")
+
+[node name="Peg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.02, 0.043)
+mesh = SubResource("Mesh_Peg3")
+
+[node name="Knob3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.068)
+mesh = SubResource("Mesh_Knob3")
+
+[node name="Peg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, -0.02, 0.043)
+mesh = SubResource("Mesh_Peg4")
+
+[node name="Knob4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.02, 0.068)
+mesh = SubResource("Mesh_Knob4")
+
+[node name="Peg5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.2, -0.02, 0.043)
+mesh = SubResource("Mesh_Peg5")
+
+[node name="Knob5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.02, 0.068)
+mesh = SubResource("Mesh_Knob5")

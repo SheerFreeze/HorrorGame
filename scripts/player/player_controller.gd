@@ -49,7 +49,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var target: Node = _interact_target()
-	_prompt.text = ("E   " + String(target.call("get_prompt"))) if target != null else ""
+	_prompt.text = (Settings.key_name("interact") + "   " + String(target.call("get_prompt"))) if target != null else ""
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -14,6 +14,11 @@ const DEFAULTS: Dictionary[String, Dictionary] = {
 	"display": {"fullscreen": false, "resolution": Vector2i(1920, 1080), "quality": Quality.HIGH, "brightness": 50.0},
 	"controls": {"mouse_sensitivity": 50.0},
 }
+## Actions the player can give another key. Their normal keys are in the project's Input Map.
+## Pause is left out on purpose, so the menu can always be reached.
+const ACTIONS: Array[String] = [
+	"move_forward", "move_back", "move_left", "move_right", "sprint", "crouch", "crawl", "interact", "flashlight",
+]
 const BUSES: Dictionary[String, StringName] = {
 	"master": &"Master", "music": &"Music", "ambience": &"Ambience", "effects": &"Effects",
 }
@@ -27,7 +32,11 @@ const RESOLUTIONS: Array[Vector2i] = [
 ## Multiplies the player's own mouse sensitivity. The middle of the slider is 1.
 var mouse_scale: float = 1.0
 
-var _values: Dictionary[String, Dictionary] = DEFAULTS.duplicate(true)
+## DEFAULTS plus the normal key of each action, under "controls".
+var _defaults: Dictionary[String, Dictionary] = DEFAULTS.duplicate(true)
+var _values: Dictionary[String, Dictionary] = {}
+## Every normal key of an action: some have a second one (Ctrl also crouches).
+var _normal_keys: Dictionary[String, Array] = {}
 ## Volumes set in the bus layout. The sliders work on top of that mix.
 var _mix_db: Dictionary[StringName, float] = {}
 var _unsaved: bool = false
@@ -36,6 +45,10 @@ var _save_timer: Timer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for action: String in ACTIONS:
+		_normal_keys[action] = InputMap.action_get_events(action).map(key_code)
+		_defaults["controls"][action] = _normal_keys[action][0]
+	_values = _defaults.duplicate(true)
 	get_tree().node_added.connect(_on_node_added)
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
@@ -72,8 +85,36 @@ func set_value(group: String, key: String, value: Variant) -> void:
 
 
 func reset(group: String) -> void:
-	for key: String in DEFAULTS[group]:
-		set_value(group, key, DEFAULTS[group][key])
+	for key: String in _defaults[group]:
+		set_value(group, key, _defaults[group][key])
+
+
+## Gives an action another key. If another action has that key, the two swap.
+func rebind(action: String, code: int) -> void:
+	var old: int = _values["controls"][action]
+	for other: String in ACTIONS:
+		if other != action and _values["controls"][other] == code:
+			set_value("controls", other, old)
+	set_value("controls", action, code)
+
+
+## A key or mouse button as one number: mouse buttons are negative, 0 is neither.
+func key_code(event: InputEvent) -> int:
+	if event is InputEventKey:
+		return (event as InputEventKey).physical_keycode
+	if event is InputEventMouseButton:
+		return -(event as InputEventMouseButton).button_index
+	return 0
+
+
+## The name of an action's key, for hints on screen such as "E   Open".
+func key_name(action: String) -> String:
+	return _code_name(_values["controls"][action])
+
+
+## Like key_name, with the second key too if there is one: "C or Ctrl".
+func key_names(action: String) -> String:
+	return " or ".join(InputMap.action_get_events(action).map(func(event: InputEvent) -> String: return _code_name(key_code(event))))
 
 
 func screen_size() -> Vector2i:
@@ -104,7 +145,48 @@ func _apply(group: String, key: String) -> void:
 			else:
 				_apply_display()
 		"controls":
-			mouse_scale = _values[group][key] / 50.0
+			if key == "mouse_sensitivity":
+				mouse_scale = _values[group][key] / 50.0
+			else:
+				_apply_keys()
+
+
+## A second key only counts while the action has its normal key and nothing else took it.
+func _apply_keys() -> void:
+	var taken: Array = ACTIONS.map(func(action: String) -> int: return _values["controls"][action])
+	for action: String in ACTIONS:
+		var code: int = _values["controls"][action]
+		var codes: Array = [code]
+		if code == _normal_keys[action][0]:
+			codes.append_array(_normal_keys[action].slice(1).filter(func(extra: int) -> bool: return extra not in taken))
+		InputMap.action_erase_events(action)
+		for each: int in codes:
+			InputMap.action_add_event(action, _event_for(each))
+
+
+func _event_for(code: int) -> InputEvent:
+	if code < 0:
+		var button := InputEventMouseButton.new()
+		button.button_index = -code as MouseButton
+		return button
+	var key := InputEventKey.new()
+	key.physical_keycode = code as Key
+	return key
+
+
+func _code_name(code: int) -> String:
+	match code:
+		-MOUSE_BUTTON_LEFT:
+			return "Left mouse"
+		-MOUSE_BUTTON_RIGHT:
+			return "Right mouse"
+		-MOUSE_BUTTON_MIDDLE:
+			return "Middle mouse"
+	if code < 0:
+		# The side buttons come after the four wheel directions.
+		return "Mouse %d" % (-code - 4)
+	# What is printed on that key on this keyboard.
+	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(code as Key))
 
 
 ## A bus that does not exist (yet) is skipped.
@@ -190,14 +272,17 @@ func _load() -> void:
 	var file := ConfigFile.new()
 	if file.load(FILE) != OK:
 		return
-	for group: String in DEFAULTS:
-		for key: String in DEFAULTS[group]:
-			var value: Variant = file.get_value(group, key, DEFAULTS[group][key])
+	for group: String in _defaults:
+		for key: String in _defaults[group]:
+			var value: Variant = file.get_value(group, key, _defaults[group][key])
 			# A damaged or hand-edited file must not break the game.
-			if typeof(value) == typeof(DEFAULTS[group][key]):
+			if typeof(value) == typeof(_defaults[group][key]):
 				_values[group][key] = value
 	_values["display"]["quality"] = clampi(_values["display"]["quality"], Quality.LOW, Quality.HIGH)
 	_values["display"]["brightness"] = clampf(_values["display"]["brightness"], 0.0, 100.0)
+	for action: String in ACTIONS:
+		if _values["controls"][action] == 0:
+			_values["controls"][action] = _defaults["controls"][action]
 
 
 func _save() -> void:

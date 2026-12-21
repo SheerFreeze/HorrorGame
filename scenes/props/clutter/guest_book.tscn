@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://crb6lm7ylvuhf"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.3, 0.08, 0.07, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cover"]
+material = SubResource("Mat_1")
+size = Vector3(0.52, 0.01, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.72, 0.69, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_PageLeft"]
+material = SubResource("Mat_2")
+size = Vector3(0.24, 0.018, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_PageRight"]
+material = SubResource("Mat_2")
+size = Vector3(0.24, 0.018, 0.32)
+
+[sub_resource type="CylinderMesh" id="Mesh_Pen"]
+material = ExtResource("dark")
+top_radius = 0.005
+bottom_radius = 0.005
+height = 0.17
+radial_segments = 10
+
+[node name="GuestBook" type="Node3D"]
+
+[node name="Cover" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+mesh = SubResource("Mesh_Cover")
+
+[node name="PageLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99863, 0.05234, 0, -0.05234, 0.99863, 0, 0, 0, 1, -0.122, 0.02, 0)
+mesh = SubResource("Mesh_PageLeft")
+
+[node name="PageRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0.122, 0.02, 0)
+mesh = SubResource("Mesh_PageRight")
+
+[node name="Pen" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.90631, 0.42262, 0, 0, 0, -1, -0.42262, 0.90631, 0, 0.14, 0.037, 0.02)
+mesh = SubResource("Mesh_Pen")

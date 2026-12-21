@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://cpf4hy5gipqnf"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.3, 0.08, 0.07, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cover"]
+material = SubResource("Mat_1")
+size = Vector3(0.3, 0.05, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.72, 0.69, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Pages"]
+material = SubResource("Mat_2")
+size = Vector3(0.28, 0.036, 0.222)
+
+[sub_resource type="StandardMaterial3D" id="Mat_3"]
+albedo_color = Color(0.08, 0.12, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cover2"]
+material = SubResource("Mat_3")
+size = Vector3(0.27, 0.04, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Pages2"]
+material = SubResource("Mat_2")
+size = Vector3(0.25, 0.026, 0.202)
+
+[sub_resource type="StandardMaterial3D" id="Mat_4"]
+albedo_color = Color(0.1, 0.19, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cover3"]
+material = SubResource("Mat_4")
+size = Vector3(0.28, 0.055, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_Pages3"]
+material = SubResource("Mat_2")
+size = Vector3(0.26, 0.041, 0.192)
+
+[sub_resource type="StandardMaterial3D" id="Mat_5"]
+albedo_color = Color(0.42, 0.3, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cover4"]
+material = SubResource("Mat_5")
+size = Vector3(0.22, 0.03, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_Pages4"]
+material = SubResource("Mat_2")
+size = Vector3(0.2, 0.016, 0.162)
+
+[node name="BookStack" type="Node3D"]
+
+[node name="Cover" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("Mesh_Cover")
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0115, 0.025, 0)
+mesh = SubResource("Mesh_Pages")
+
+[node name="Cover2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98769, 0, 0.15643, 0, 1, 0, -0.15643, 0, 0.98769, 0, 0.07, 0)
+mesh = SubResource("Mesh_Cover2")
+
+[node name="Pages2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98769, 0, 0.15643, 0, 1, 0, -0.15643, 0, 0.98769, 0.0115, 0.07, 0)
+mesh = SubResource("Mesh_Pages2")
+
+[node name="Cover3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, 0, 0.1175, 0)
+mesh = SubResource("Mesh_Cover3")
+
+[node name="Pages3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, 0.0115, 0.1175, 0)
+mesh = SubResource("Mesh_Pages3")
+
+[node name="Cover4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 0, 0.16, 0)
+mesh = SubResource("Mesh_Cover4")
+
+[node name="Pages4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 0.0115, 0.16, 0)
+mesh = SubResource("Mesh_Pages4")

@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://c08po50iyacd6"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_Backing"]
+material = ExtResource("dark")
+size = Vector3(0.5, 0.68, 0.012)
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.72, 0.69, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Mat"]
+material = SubResource("Mat_1")
+size = Vector3(0.42, 0.6, 0.004)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameTop"]
+material = ExtResource("wood")
+size = Vector3(0.5, 0.04, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameBottom"]
+material = ExtResource("wood")
+size = Vector3(0.5, 0.04, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameLeft"]
+material = ExtResource("wood")
+size = Vector3(0.04, 0.68, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_FrameRight"]
+material = ExtResource("wood")
+size = Vector3(0.04, 0.68, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.2, 0.18, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Background"]
+material = SubResource("Mat_2")
+size = Vector3(0.28, 0.46, 0.002)
+
+[sub_resource type="StandardMaterial3D" id="Mat_3"]
+albedo_color = Color(0.07, 0.07, 0.08, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Shoulders"]
+material = SubResource("Mat_3")
+size = Vector3(0.22, 0.16, 0.002)
+
+[sub_resource type="StandardMaterial3D" id="Mat_4"]
+albedo_color = Color(0.4, 0.32, 0.26, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Neck"]
+material = SubResource("Mat_4")
+size = Vector3(0.05, 0.06, 0.002)
+
+[sub_resource type="StandardMaterial3D" id="Mat_5"]
+albedo_color = Color(0.45, 0.36, 0.29, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Face"]
+material = SubResource("Mat_5")
+size = Vector3(0.1, 0.14, 0.002)
+
+[node name="PicturePortrait" type="Node3D"]
+
+[node name="Backing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+mesh = SubResource("Mesh_Backing")
+
+[node name="Mat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.014)
+mesh = SubResource("Mesh_Mat")
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0.015)
+mesh = SubResource("Mesh_FrameTop")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0.015)
+mesh = SubResource("Mesh_FrameBottom")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 0, 0.015)
+mesh = SubResource("Mesh_FrameLeft")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0, 0.015)
+mesh = SubResource("Mesh_FrameRight")
+
+[node name="Background" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.017)
+cast_shadow = 0
+mesh = SubResource("Mesh_Background")
+
+[node name="Shoulders" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0.0185)
+cast_shadow = 0
+mesh = SubResource("Mesh_Shoulders")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.02)
+cast_shadow = 0
+mesh = SubResource("Mesh_Neck")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.0215)
+cast_shadow = 0
+mesh = SubResource("Mesh_Face")
