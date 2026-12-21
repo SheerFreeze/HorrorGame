@@ -24,6 +24,10 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `switches/wall_on/`, `switches/wall_off/` (4 takes each) | [Light Switch On And Off](https://freesound.org/people/shaunhillyard/sounds/830499/) | shaunhillyard | CC0 1.0 | Cut to single clicks, mono, high-pass 150 Hz |
 | `switches/lamp_on/`, `switches/lamp_off/` (3 lamps) | [LampClicks](https://freesound.org/people/ViaTorci/sounds/66793/) | ViaTorci | CC0 1.0 | Cut to single clicks, mono, high-pass 150 Hz |
 | `switches/bulb_pop/` (3 takes) | Made for this game from generated noise and tones | - | Ours | None |
+| `doors/slow_creak/` | [DOOR LONG CREAK 5](https://freesound.org/people/HowardV/sounds/393801/) | HowardV | CC0 1.0 | The first 6 s, mono, high-pass 100 Hz, highs down 3 dB above 5 kHz |
+| `doors/lock_turn/`, `doors/unlock_turn/` | [Bathroom Door Lock](https://freesound.org/people/swiftoid/sounds/184308/) | swiftoid | CC0 1.0 | One lock and one unlock, mono, 96 to 48 kHz, high-pass 120 Hz |
+| `doors/soft_latch/` (4 takes) | the `close_interior` recording | jedg | CC0 1.0 | As `close_interior`, plus low-pass 4 kHz |
+| `opening/floorboard/` | [Floorboard creak](https://freesound.org/people/kbnevel/sounds/119837/) | kbnevel | CC0 1.0 | The first two creaks, high-pass 100 Hz, low-pass 2.5 kHz |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.
