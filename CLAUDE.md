@@ -98,6 +98,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.
+  It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.

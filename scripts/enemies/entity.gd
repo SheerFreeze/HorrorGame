@@ -29,6 +29,14 @@ signal hand_grabbed
 signal hand_let_go
 signal roaches_started(place: Vector3)
 signal copy_gone(place: Vector3)
+## It switched on a TV, out of the player's sight.
+signal tv_came_on(tv: Television)
+## The static settles, about 0.33 s before the scare.
+signal tv_calming(tv: Television)
+## The image is on the screen: Face, Hand, Room or Roaches.
+signal tv_scared(tv: Television, image: StringName)
+## The TV went dead: after a scare, when nobody came, or because a hunt starts.
+signal tv_died(tv: Television)
 ## It saw or heard something and is on its way.
 signal noticed
 signal chasing
@@ -101,6 +109,34 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export var roach_look_seconds: float = 6.0
 ## The most that are out at once.
 @export var roach_most: int = 70
+
+@export_group("TV")
+@export var uses_tv: bool = true
+## Only while the player has less sanity than this.
+@export_range(0.0, 1.0) var tv_sanity_below: float = 0.6
+## Shortest and longest time from one TV coming on to the next, in seconds.
+@export var tv_shortest: float = 600.0
+@export var tv_longest: float = 720.0
+## A TV on the player's floor is used up to this far away, in metres.
+@export var tv_farthest: float = 35.0
+## On another floor only when it is this close, so the player can hear it.
+@export var tv_hear_distance: float = 9.0
+## Chance that the TV scares. Decided once, when it comes on.
+@export_range(0.0, 1.0) var tv_scare_chance: float = 0.1
+## Added each time the player came to the TV and nothing happened. A scare sets it
+## back. 0 keeps the chance the same.
+@export_range(0.0, 1.0) var tv_chance_step: float = 0.1
+## The scare comes when the player is this close to the screen and faces it, in metres,
+## or when they press the switch.
+@export var tv_scare_distance: float = 1.0
+## The static calms for this long, then the image shows for this long, in seconds.
+@export var tv_calm_seconds: float = 0.33
+@export var tv_image_seconds: float = 0.5
+## It goes off by itself after this many seconds, once the player does not see it.
+@export var tv_stay_seconds: float = 90.0
+## Lost each second in the light of a TV it switched on.
+@export var sanity_lost_by_tv: float = 0.005
+@export_range(0.0, 1.0) var sanity_lost_by_tv_scare: float = 0.15
 
 @export_group("Sanity (1 is steady, 0 is gone)")
 ## Lost each second while looking straight at it.
@@ -196,6 +232,12 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			copy_furniture()
+## Tick it while the game runs to make a TV come on as soon as the player looks away from
+## it, with the scare certain.
+@export var tv_scare_now: bool = false:
+	set(value):
+		if value:
+			scare_with_tv()
 
 var state: State = State.WAITING
 ## The form it hunts in, or hunted in last.
@@ -227,6 +269,7 @@ var _retreat_point: Vector3 = Vector3.ZERO
 @onready var _lamps: EntityLamps = $Lamps
 @onready var _mind: EntityMind = $Mind
 @onready var _presence: EntityPresence = $Presence
+@onready var _tv: EntityTv = $Tv
 @onready var _forms: Node = $Forms
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -256,6 +299,10 @@ func _ready() -> void:
 	_presence.mimic.hand_let_go.connect(hand_let_go.emit)
 	_presence.mimic.roaches_started.connect(roaches_started.emit)
 	_presence.mimic.gone.connect(copy_gone.emit)
+	_tv.came_on.connect(tv_came_on.emit)
+	_tv.calming.connect(tv_calming.emit)
+	_tv.scared.connect(tv_scared.emit)
+	_tv.died.connect(tv_died.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -266,8 +313,9 @@ func _physics_process(delta: float) -> void:
 	if state == State.GONE:
 		_mover.doors_moved_by_others()
 		_haunt(delta)
-		# A hunt waits until the hand under the furniture has let go.
-		if not _presence.is_grabbing() and (_must_form or (can_hunt and _state_time >= 0.0 and _mind.is_gone())):
+		# A hunt waits until the hand under the furniture has let go, and until a scare
+		# on a TV is over.
+		if not _presence.is_grabbing() and not _tv.is_scaring() and (_must_form or (can_hunt and _state_time >= 0.0 and _mind.is_gone())):
 			_try_to_form()
 		return
 	_listen()
@@ -317,6 +365,7 @@ func _process(_delta: float) -> void:
 		parts = [["nowhere", "hiding in a lamp", "eyes in the dark", _presence.mimic.describe()][_presence.place]]
 		if _presence.gaze > 0.0 and _presence.place != EntityPresence.Place.FURNITURE:
 			parts.append("looked at for %.1f s" % _presence.looked)
+		parts.append(_tv.describe())
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
 	_state_label.text = "Entity: " + ", ".join(parts)
 
@@ -357,6 +406,18 @@ func take_form(form_name: StringName = &"") -> void:
 func copy_furniture() -> void:
 	if state == State.GONE:
 		_presence.copy_furniture()
+
+
+## Makes the nearest TV come on as soon as the player is not looking at it, whatever
+## their sanity, with the scare certain. For story moments and testing.
+func scare_with_tv() -> void:
+	if state == State.GONE:
+		_tv.scare_soon()
+
+
+## The hand under the furniture has the player, or is on its way.
+func is_player_grabbed() -> bool:
+	return _presence.is_grabbing()
 
 
 func player() -> PlayerController:
@@ -492,6 +553,7 @@ func _on_ready_to_walk() -> void:
 	_senses.setup(self, _player)
 	_lamps.setup(self, _senses)
 	_presence.setup(self, _senses, _navigation)
+	_tv.setup(self, _senses)
 	_mover.doors_moved_by_others()
 	_change_state(State.GONE)
 	_state_time = -first_form_seconds
@@ -506,7 +568,13 @@ func _change_state(new_state: State) -> void:
 ## Without a body: hides here and there, and works on the player's mind.
 func _haunt(delta: float) -> void:
 	_presence.update(delta)
-	_mind.update(delta, _presence.gaze, _senses.player_has_light(light_weakest_charge), self)
+	_tv.update(delta)
+	var in_tv_light: bool = _tv.shines_on_player()
+	if in_tv_light:
+		# No light helps against this one.
+		lose_sanity(sanity_lost_by_tv * delta)
+	if not in_tv_light or _presence.gaze > 0.0:
+		_mind.update(delta, _presence.gaze, _senses.player_has_light(light_weakest_charge), self)
 
 
 ## The form for the next hunt, or null when all of them are off.
@@ -601,6 +669,7 @@ func _try_to_form() -> void:
 		global_position = spot
 		rotation.y = randf_range(-PI, PI)
 		_presence.leave()
+		_tv.turn_off()
 		is_physical = true
 		_awareness = 0.0
 		_fear_left = 0.0
