@@ -35,8 +35,7 @@ func _run() -> void:
 	await opening.door_started_closing
 	await _seconds(1.6)
 	await _picture("03_hand_pulls")
-	await opening.door_locked
-	await _seconds(1.5)
+	await opening.gun_taken
 	await _picture("04_bag")
 	await opening.finished
 	await _picture("05_gun_out")

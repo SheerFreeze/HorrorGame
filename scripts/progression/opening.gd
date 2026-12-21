@@ -46,6 +46,13 @@ signal finished
 ## How close to the middle of the view the door has to be.
 @export_range(1.0, 60.0, 1.0, "suffix:°") var look_angle: float = 22.0
 ## The eyes narrow on the door while the hand is there. Smaller is closer.
+@export var hand_scene: PackedScene
+## Where on the edge of the door it takes hold.
+@export_range(0.5, 1.8, 0.05, "suffix:m") var hand_height: float = 1.3
+@export_range(0.2, 6.0, 0.1, "suffix:s") var hand_reach_seconds: float = 1.8
+## It lets go when the door is open less than this.
+@export_range(12.0, 45.0, 0.5, "suffix:°") var hand_lets_go_at: float = 14.0
+@export_range(0.1, 2.0, 0.05, "suffix:s") var hand_leaves_seconds: float = 0.5
 @export_range(20.0, 75.0, 1.0, "suffix:°") var stare_fov: float = 20.0
 
 const CHECKPOINT: StringName = &"start"
@@ -56,7 +63,6 @@ var is_playing: bool = false
 @onready var _stand_point: Marker3D = $StandPoint
 @onready var _hall_light: Light3D = $HallLight
 @onready var _hand_light: Light3D = $HandLight
-@onready var _hand: DoorHand = $DoorHand
 @onready var _bag: Node3D = $Bag
 @onready var _black: ColorRect = $Screen/Black
 
@@ -98,13 +104,20 @@ func _play() -> void:
 	var camera: Camera3D = player.get_node("Head/Camera")
 	var fov: float = camera.fov
 	create_tween().tween_property(camera, "fov", stare_fov, 1.8).set_trans(Tween.TRANS_SINE)
-	_hand.let_go.connect(func() -> void: hand_let_go.emit(), CONNECT_ONE_SHOT)
-	await _hand.reach_in(door)
+	var hand: DoorHand = hand_scene.instantiate()
+	hand.position = Vector3(door.width - 0.01, hand_height, 0.0)
+	door.get_node("Hinge").add_child(hand)
+	hand.reach_in(hand_reach_seconds)
+	await hand.reached_in
+	hand.grip()
+	await hand.gripped
 	hand_touched_door.emit()
 	await _wait(0.5)
 	door_started_closing.emit()
 	door.shut(closing_speed)
+	_let_go(hand, door)
 	await door.swing_ended
+	hand.queue_free()
 	door_shut.emit()
 	_hall_light.hide()
 	_hand_light.hide()
@@ -128,6 +141,14 @@ func _play() -> void:
 	_stand_point.global_rotation.y = player.rotation.y
 	Progress.save_checkpoint(CHECKPOINT, _stand_point.global_transform, level)
 	_give_back(player)
+
+
+## Before the door is shut on its fingers.
+func _let_go(hand: DoorHand, door: Door) -> void:
+	while door.degrees_left() > hand_lets_go_at:
+		await get_tree().physics_frame
+	hand.pull_back(hand_leaves_seconds)
+	hand_let_go.emit()
 
 
 ## After dying: the same bed, but the door is shut and the gun is already there.

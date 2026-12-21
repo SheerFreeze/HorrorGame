@@ -12,12 +12,26 @@
 [ext_resource type="PackedScene" path="res://scenes/progression/key_item.tscn" id="key_item"]
 [ext_resource type="PackedScene" path="res://scenes/progression/latch_pick.tscn" id="latch_pick"]
 [ext_resource type="PackedScene" path="res://scenes/progression/tape_player.tscn" id="tape_player"]
-[ext_resource type="PackedScene" path="res://scenes/progression/hanger_look.tscn" id="hanger_look"]
-[ext_resource type="PackedScene" path="res://scenes/progression/door_key_look.tscn" id="door_key_look"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/wire_hanger.tscn" id="hanger_look"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/door_key.tscn" id="door_key_look"]
 [ext_resource type="PackedScene" path="res://scenes/progression/hall_thing.tscn" id="hall_thing"]
 [ext_resource type="PackedScene" path="res://scenes/progression/missing_body.tscn" id="missing_body"]
 [ext_resource type="PackedScene" path="res://scenes/progression/phone_table.tscn" id="phone_table"]
 [ext_resource type="PackedScene" path="res://scenes/progression/phone_wall.tscn" id="phone_wall"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/wire_hanger_bent.tscn" id="wire_hanger_bent"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/closet_rail.tscn" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/adult_clothes_a.tscn" id="clothes_a"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/adult_clothes_b.tscn" id="clothes_b"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/adult_clothes_c.tscn" id="clothes_c"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/broken_wall_edge.tscn" id="wall_edge"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/child_clothes_rail.tscn" id="kid_rail"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/folded_blanket.tscn" id="blanket"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/shoebox.tscn" id="shoebox"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/toy_blocks.tscn" id="blocks"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/toy_car.tscn" id="car"]
+[ext_resource type="PackedScene" path="res://scenes/props/closet/toy_rabbit.tscn" id="rabbit"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/child_clothes_rail_dress_cloth.res" id="mesh_dress"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/child_clothes_rail_shirt_cloth.res" id="mesh_shirt"]
 
 [sub_resource type="BoxShape3D" id="Shape_closet"]
 size = Vector3(2.7, 2, 3.4)
@@ -29,7 +43,7 @@ size = Vector3(1.8, 2, 4.2)
 size = Vector3(3, 2, 1.8)
 
 [sub_resource type="BoxShape3D" id="Shape_clothes"]
-size = Vector3(0.3, 1.6, 1.1)
+size = Vector3(0.7, 1.6, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_pile"]
 size = Vector3(0.6, 0.25, 0.5)
@@ -43,10 +57,6 @@ size = Vector3(0.42, 0.08, 0.32)
 [sub_resource type="BoxShape3D" id="Shape_hanger"]
 size = Vector3(0.45, 0.12, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="Mat_coat"]
-albedo_color = Color(0.12, 0.13, 0.17, 1)
-roughness = 0.95
-
 [sub_resource type="StandardMaterial3D" id="Mat_shirt"]
 albedo_color = Color(0.32, 0.3, 0.27, 1)
 roughness = 0.95
@@ -54,66 +64,6 @@ roughness = 0.95
 [sub_resource type="StandardMaterial3D" id="Mat_dress"]
 albedo_color = Color(0.24, 0.1, 0.1, 1)
 roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="Mat_card"]
-albedo_color = Color(0.4, 0.31, 0.21, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="Mat_blanket"]
-albedo_color = Color(0.28, 0.33, 0.36, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="Mat_toy"]
-albedo_color = Color(0.45, 0.36, 0.14, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="Mesh_coat"]
-material = SubResource("Mat_coat")
-size = Vector3(0.1, 1.45, 0.42)
-
-[sub_resource type="BoxMesh" id="Mesh_shirt"]
-material = SubResource("Mat_shirt")
-size = Vector3(0.08, 1.4, 0.38)
-
-[sub_resource type="BoxMesh" id="Mesh_dress"]
-material = SubResource("Mat_dress")
-size = Vector3(0.09, 1.45, 0.4)
-
-[sub_resource type="BoxMesh" id="Mesh_pile1"]
-material = SubResource("Mat_dress")
-size = Vector3(0.5, 0.09, 0.4)
-
-[sub_resource type="BoxMesh" id="Mesh_pile2"]
-material = SubResource("Mat_shirt")
-size = Vector3(0.42, 0.08, 0.36)
-
-[sub_resource type="BoxMesh" id="Mesh_blanket"]
-material = SubResource("Mat_blanket")
-size = Vector3(0.56, 0.3, 0.46)
-
-[sub_resource type="BoxMesh" id="Mesh_lid"]
-material = SubResource("Mat_card")
-size = Vector3(0.38, 0.03, 0.27)
-
-[sub_resource type="BoxMesh" id="Mesh_floor"]
-material = SubResource("Mat_card")
-size = Vector3(0.36, 0.008, 0.25)
-
-[sub_resource type="BoxMesh" id="Mesh_long"]
-material = SubResource("Mat_card")
-size = Vector3(0.36, 0.13, 0.008)
-
-[sub_resource type="BoxMesh" id="Mesh_short"]
-material = SubResource("Mat_card")
-size = Vector3(0.008, 0.13, 0.25)
-
-[sub_resource type="BoxMesh" id="Mesh_block"]
-material = SubResource("Mat_toy")
-size = Vector3(0.09, 0.09, 0.09)
-
-[sub_resource type="BoxMesh" id="Mesh_kid"]
-material = SubResource("Mat_toy")
-size = Vector3(0.07, 0.6, 0.3)
 
 [node name="Route" type="Node3D"]
 script = ExtResource("route")
@@ -185,26 +135,29 @@ crack_degrees = 22.0
 door_speed = 9.0
 
 [node name="ClothesOverHole" parent="LockedRoom" instance=ExtResource("movable")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.62, 5.65, 1.83)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.81, 6.55, 1.83)
 id = &"clothes_moved"
 prompt = "Push the clothes aside"
-moves_by = Vector3(0, 0, 1.2)
+moves_by = Vector3(0, 0, 0.85)
 
 [node name="Reach" parent="LockedRoom/ClothesOverHole" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0)
 shape = SubResource("Shape_clothes")
 
-[node name="Coat" type="MeshInstance3D" parent="LockedRoom/ClothesOverHole"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.32)
-mesh = SubResource("Mesh_coat")
+[node name="ClothesA" parent="LockedRoom/ClothesOverHole" instance=ExtResource("clothes_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -0.32)
 
-[node name="Shirt" type="MeshInstance3D" parent="LockedRoom/ClothesOverHole"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.02, 0)
-mesh = SubResource("Mesh_shirt")
+[node name="ClothesB" parent="LockedRoom/ClothesOverHole" instance=ExtResource("clothes_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
 
-[node name="Dress" type="MeshInstance3D" parent="LockedRoom/ClothesOverHole"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 0, 0.32)
-mesh = SubResource("Mesh_dress")
+[node name="ClothesC" parent="LockedRoom/ClothesOverHole" instance=ExtResource("clothes_c")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0.32)
+
+[node name="Rail" parent="LockedRoom" instance=ExtResource("rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.39, 4.8, 2.1)
+
+[node name="HoleEdge" parent="LockedRoom" instance=ExtResource("wall_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3152, 4.8, 1.8288)
 
 [node name="ChildsCloset" type="Node3D" parent="."]
 
@@ -222,12 +175,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
 shape = SubResource("Shape_pile")
 
 [node name="Dress" type="MeshInstance3D" parent="ChildsCloset/ClothesPile"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
-mesh = SubResource("Mesh_pile1")
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.3, 0.05, 0)
+mesh = ExtResource("mesh_dress")
+surface_material_override/0 = SubResource("Mat_dress")
 
 [node name="Shirt" type="MeshInstance3D" parent="ChildsCloset/ClothesPile"]
-transform = Transform3D(0.94, 0, 0.34, 0, 1, 0, -0.34, 0, 0.94, 0, 0.15, 0)
-mesh = SubResource("Mesh_pile2")
+transform = Transform3D(0, 0.94, 0.34, -1, 0, 0, 0, -0.34, 0.94, 0.25, 0.12, -0.05)
+mesh = ExtResource("mesh_shirt")
+surface_material_override/0 = SubResource("Mat_shirt")
 
 [node name="Hanger" parent="ChildsCloset" instance=ExtResource("key_item")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 4.802, 0.75)
@@ -248,35 +203,21 @@ visible = false
 visible = false
 
 [node name="Look" parent="ChildsCloset/Hanger" instance=ExtResource("hanger_look")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.006, -0.08)
 
 [node name="Shoebox" type="Node3D" parent="ChildsCloset"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.8, 0.45)
 
-[node name="Floor" type="MeshInstance3D" parent="ChildsCloset/Shoebox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
-mesh = SubResource("Mesh_floor")
+[node name="Box" parent="ChildsCloset/Shoebox" instance=ExtResource("shoebox")]
 
-[node name="Front" type="MeshInstance3D" parent="ChildsCloset/Shoebox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0.125)
-mesh = SubResource("Mesh_long")
-
-[node name="Back" type="MeshInstance3D" parent="ChildsCloset/Shoebox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, -0.125)
-mesh = SubResource("Mesh_long")
-
-[node name="Left" type="MeshInstance3D" parent="ChildsCloset/Shoebox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.065, 0)
-mesh = SubResource("Mesh_short")
-
-[node name="Right" type="MeshInstance3D" parent="ChildsCloset/Shoebox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.065, 0)
-mesh = SubResource("Mesh_short")
+[node name="Lid" parent="ChildsCloset/Shoebox/Box" index="1"]
+visible = false
 
 [node name="TapePlayer" parent="ChildsCloset/Shoebox" instance=ExtResource("tape_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
 
 [node name="Lid" parent="ChildsCloset/Shoebox" instance=ExtResource("movable")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132, 0)
 prompt = "Open the box"
 moves_by = Vector3(0.42, -0.11, 0.1)
 turns_by = Vector3(0, 24, 0)
@@ -285,47 +226,35 @@ turns_by = Vector3(0, 24, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 shape = SubResource("Shape_lid")
 
-[node name="Card" type="MeshInstance3D" parent="ChildsCloset/Shoebox/Lid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
-mesh = SubResource("Mesh_lid")
+[node name="Look" parent="ChildsCloset/Shoebox/Lid" instance=ExtResource("shoebox")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.132, 0)
+
+[node name="Box" parent="ChildsCloset/Shoebox/Lid/Look" index="0"]
+visible = false
 
 [node name="Blanket" parent="ChildsCloset" instance=ExtResource("movable")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.8, 0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.938, 0.45)
 prompt = "Lift the blanket"
-moves_by = Vector3(-0.05, -0.12, 0.85)
+moves_by = Vector3(-0.05, -0.136, 0.85)
 turns_by = Vector3(0, -20, 0)
 
 [node name="Reach" parent="ChildsCloset/Blanket" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 shape = SubResource("Shape_blanket")
 
-[node name="Cloth" type="MeshInstance3D" parent="ChildsCloset/Blanket"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.155, 0)
-mesh = SubResource("Mesh_blanket")
+[node name="Look" parent="ChildsCloset/Blanket" instance=ExtResource("blanket")]
 
-[node name="Block1" type="MeshInstance3D" parent="ChildsCloset"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 4.845, 0.3)
-mesh = SubResource("Mesh_block")
+[node name="Blocks" parent="ChildsCloset" instance=ExtResource("blocks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 4.8, 0.95)
 
-[node name="Block2" type="MeshInstance3D" parent="ChildsCloset"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4.845, 0.42)
-mesh = SubResource("Mesh_block")
+[node name="Car" parent="ChildsCloset" instance=ExtResource("car")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 6.95, 4.8, 2.6)
 
-[node name="Block3" type="MeshInstance3D" parent="ChildsCloset"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.42, 4.845, 0.55)
-mesh = SubResource("Mesh_block")
+[node name="Rabbit" parent="ChildsCloset" instance=ExtResource("rabbit")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 5.35, 4.8, 0.25)
 
-[node name="HangingClothes1" type="MeshInstance3D" parent="ChildsCloset"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 6.1, 0.45)
-mesh = SubResource("Mesh_kid")
-
-[node name="HangingClothes2" type="MeshInstance3D" parent="ChildsCloset"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 6.1, 0.45)
-mesh = SubResource("Mesh_kid")
-
-[node name="HangingClothes3" type="MeshInstance3D" parent="ChildsCloset"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 6.1, 0.45)
-mesh = SubResource("Mesh_kid")
+[node name="KidsClothes" parent="ChildsCloset" instance=ExtResource("kid_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 4.8, 0.075)
 
 [node name="Hints" type="Area3D" parent="ChildsCloset" node_paths=PackedStringArray("tape_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 4.8, 1.83)
@@ -355,7 +284,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 5.86, 0.95)
 script = ExtResource("shown")
 needs = &"hanger_lost"
 
-[node name="Look" parent="LeftHall/HangerOnPillow" instance=ExtResource("hanger_look")]
+[node name="Look" parent="LeftHall/HangerOnPillow" instance=ExtResource("wire_hanger_bent")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.19, 0.01, 0)
 
 [node name="Doorway" type="Marker3D" parent="LeftHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.66, 4.8, 10.7)
@@ -416,7 +346,9 @@ message = "[test: this is as far as it goes for now]"
 [editable path="LockedRoom/ClothesOverHole"]
 [editable path="ChildsCloset/ClothesPile"]
 [editable path="ChildsCloset/Hanger"]
+[editable path="ChildsCloset/Shoebox/Box"]
 [editable path="ChildsCloset/Shoebox/Lid"]
+[editable path="ChildsCloset/Shoebox/Lid/Look"]
 [editable path="ChildsCloset/Blanket"]
 [editable path="LeftHall/PlayerComesOut"]
 [editable path="LandingCheckpoint"]

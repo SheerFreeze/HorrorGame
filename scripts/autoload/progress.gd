@@ -10,8 +10,6 @@ signal added(id: StringName)
 signal checkpoint_reached(id: StringName)
 ## The level was put back to the last checkpoint.
 signal checkpoint_restored(id: StringName)
-## A note is being read. The note page shows it.
-signal note_opened(title: String, text: String)
 ## A short line for the player, such as what they picked up.
 signal message_shown(text: String)
 

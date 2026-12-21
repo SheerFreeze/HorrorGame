@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uukw3"]
+albedo_color = Color(0.52, 0.42, 0.28, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_08njn"]
+material = SubResource("StandardMaterial3D_uukw3")
+size = Vector3(0.06, 0.06, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wc1c6"]
+albedo_color = Color(0.44, 0.3, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_v157m"]
+material = SubResource("StandardMaterial3D_wc1c6")
+size = Vector3(0.0612, 0.046, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_csi6m"]
+material = SubResource("StandardMaterial3D_wc1c6")
+size = Vector3(0.046, 0.0612, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lciy1"]
+material = SubResource("StandardMaterial3D_wc1c6")
+size = Vector3(0.046, 0.046, 0.0612)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g84k7"]
+material = SubResource("StandardMaterial3D_uukw3")
+size = Vector3(0.06, 0.06, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xbtng"]
+albedo_color = Color(0.12, 0.22, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_1e66f"]
+material = SubResource("StandardMaterial3D_xbtng")
+size = Vector3(0.0612, 0.046, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_34s14"]
+material = SubResource("StandardMaterial3D_xbtng")
+size = Vector3(0.046, 0.0612, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1h6ct"]
+material = SubResource("StandardMaterial3D_xbtng")
+size = Vector3(0.046, 0.046, 0.0612)
+
+[sub_resource type="BoxMesh" id="BoxMesh_770oe"]
+material = SubResource("StandardMaterial3D_uukw3")
+size = Vector3(0.06, 0.06, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uw14t"]
+albedo_color = Color(0.36, 0.1, 0.08, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_fma8f"]
+material = SubResource("StandardMaterial3D_uw14t")
+size = Vector3(0.0612, 0.046, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wkqkq"]
+material = SubResource("StandardMaterial3D_uw14t")
+size = Vector3(0.046, 0.0612, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_olkcr"]
+material = SubResource("StandardMaterial3D_uw14t")
+size = Vector3(0.046, 0.046, 0.0612)
+
+[sub_resource type="BoxMesh" id="BoxMesh_atqd1"]
+material = SubResource("StandardMaterial3D_uukw3")
+size = Vector3(0.06, 0.06, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vq1g1"]
+albedo_color = Color(0.17, 0.27, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_88o4k"]
+material = SubResource("StandardMaterial3D_vq1g1")
+size = Vector3(0.0612, 0.046, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tiflx"]
+material = SubResource("StandardMaterial3D_vq1g1")
+size = Vector3(0.046, 0.0612, 0.046)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ctl1"]
+material = SubResource("StandardMaterial3D_vq1g1")
+size = Vector3(0.046, 0.046, 0.0612)
+
+[node name="ToyBlocks" type="Node3D" unique_id=1689903557]
+
+[node name="Block1" type="Node3D" parent="." unique_id=1159272908]
+transform = Transform3D(0.9945219, 0, 0.104528464, 0, 1, 0, -0.104528464, 0, 0.9945219, -0.045, 0.03, 0)
+
+[node name="Wood" type="MeshInstance3D" parent="Block1" unique_id=349743815]
+mesh = SubResource("BoxMesh_08njn")
+
+[node name="FaceX" type="MeshInstance3D" parent="Block1" unique_id=687172258]
+mesh = SubResource("BoxMesh_v157m")
+
+[node name="FaceY" type="MeshInstance3D" parent="Block1" unique_id=231560782]
+mesh = SubResource("BoxMesh_csi6m")
+
+[node name="FaceZ" type="MeshInstance3D" parent="Block1" unique_id=480707461]
+mesh = SubResource("BoxMesh_lciy1")
+
+[node name="Letter1" type="Label3D" parent="Block1" unique_id=677113135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0312)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "E"
+font_size = 64
+outline_size = 0
+
+[node name="Letter2" type="Label3D" parent="Block1" unique_id=1499305894]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.0312, 0)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "E"
+font_size = 64
+outline_size = 0
+
+[node name="Block2" type="Node3D" parent="." unique_id=394235132]
+transform = Transform3D(0.98162717, 0, -0.190809, 0, 1, 0, 0.190809, 0, 0.98162717, 0.03, 0.03, 0.012)
+
+[node name="Wood" type="MeshInstance3D" parent="Block2" unique_id=630891024]
+mesh = SubResource("BoxMesh_g84k7")
+
+[node name="FaceX" type="MeshInstance3D" parent="Block2" unique_id=2009942293]
+mesh = SubResource("BoxMesh_1e66f")
+
+[node name="FaceY" type="MeshInstance3D" parent="Block2" unique_id=332840908]
+mesh = SubResource("BoxMesh_34s14")
+
+[node name="FaceZ" type="MeshInstance3D" parent="Block2" unique_id=909773291]
+mesh = SubResource("BoxMesh_1h6ct")
+
+[node name="Letter1" type="Label3D" parent="Block2" unique_id=1718607301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0312)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "M"
+font_size = 64
+outline_size = 0
+
+[node name="Letter2" type="Label3D" parent="Block2" unique_id=1930956405]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.0312, 0)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "M"
+font_size = 64
+outline_size = 0
+
+[node name="Block3" type="Node3D" parent="." unique_id=1008062634]
+transform = Transform3D(0.94551855, 0, 0.32556814, 0, 1, 0, -0.32556814, 0, 0.94551855, -0.008, 0.09, 0.004)
+
+[node name="Wood" type="MeshInstance3D" parent="Block3" unique_id=1519556538]
+mesh = SubResource("BoxMesh_770oe")
+
+[node name="FaceX" type="MeshInstance3D" parent="Block3" unique_id=210291396]
+mesh = SubResource("BoxMesh_fma8f")
+
+[node name="FaceY" type="MeshInstance3D" parent="Block3" unique_id=210623408]
+mesh = SubResource("BoxMesh_wkqkq")
+
+[node name="FaceZ" type="MeshInstance3D" parent="Block3" unique_id=1981274713]
+mesh = SubResource("BoxMesh_olkcr")
+
+[node name="Letter1" type="Label3D" parent="Block3" unique_id=1993396749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0312)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "A"
+font_size = 64
+outline_size = 0
+
+[node name="Letter2" type="Label3D" parent="Block3" unique_id=1447148338]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.0312, 0)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "A"
+font_size = 64
+outline_size = 0
+
+[node name="Block4" type="Node3D" parent="." unique_id=500796951]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 0.02, 0.03, 0.095)
+
+[node name="Wood" type="MeshInstance3D" parent="Block4" unique_id=2007485604]
+mesh = SubResource("BoxMesh_atqd1")
+
+[node name="FaceX" type="MeshInstance3D" parent="Block4" unique_id=731639081]
+mesh = SubResource("BoxMesh_88o4k")
+
+[node name="FaceY" type="MeshInstance3D" parent="Block4" unique_id=1543816439]
+mesh = SubResource("BoxMesh_tiflx")
+
+[node name="FaceZ" type="MeshInstance3D" parent="Block4" unique_id=1615072443]
+mesh = SubResource("BoxMesh_0ctl1")
+
+[node name="Letter1" type="Label3D" parent="Block4" unique_id=196757926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0312)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "H"
+font_size = 64
+outline_size = 0
+
+[node name="Letter2" type="Label3D" parent="Block4" unique_id=1951450049]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.0312, 0)
+pixel_size = 0.0007
+shaded = true
+modulate = Color(0.72, 0.67, 0.54, 1)
+text = "H"
+font_size = 64
+outline_size = 0

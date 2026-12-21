@@ -23,6 +23,9 @@ https://claude.ai/artifact/WS7MTeh4175KsdzY9fwfa1
 It holds the session rules, scope limits, design pillars, systems, Godot standards,
 milestones, decision log, open questions and session log.
 
+`docs/HANDOFF.md` says what is merged, what waits on which branch, and how to carry on with this game on another computer.
+The overseer keeps it current and updates it before the user switches computers.
+
 ## Kept apart from Hollow Crown
 
 - This project lives at `C:\horror-game`. Hollow Crown lives at `C:\Hollow Crown\Hoardguard` — never read from,
@@ -84,6 +87,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/clutter/`: small rental things (books, mug, towels, pictures, suitcase, curtains). No scripts, and only the suitcase is solid.
   Table things have their origin at the bottom; wall things at their middle, back on the wall, front +Z.
   Curtains: origin on the floor under the middle of the window, `downstairs` for 2.6 m windows and `upstairs` for 2.0 m ones, each `open` or `closed`.
+- Things for the story path, look only (no scripts, no collision, not placed yet): `clutter/phone_table.tscn`, `phone_wall.tscn` (`Handset` lifts off), `tape_player.tscn` (`PlayButton`, `Cassette/ReelLeft`, `ReelRight`) and `travel_bag.tscn` (open and hollow);
+  `items/door_key.tscn` (origin at the door face, bow toward +Z), `wire_hanger.tscn` and `wire_hanger_bent.tscn`; `closet/` (rails, clothes, shoebox with `Lid`, blanket, toys, `broken_wall_edge.tscn`).
+  Clothes: origin on the rail, which runs along X. Rails: origin on the floor, back against the wall. Their meshes are in `resources/props/meshes/`.
+- `scenes/props/blood/`: blood as `Decal`s, so it never flickers. Floor ones lie flat with their origin on the floor; `blood_smear_wall.tscn` has its origin at the bottom, back on the wall, front +Z.
+  To put `blood_spatter.tscn` on a wall, turn it 90 degrees around X. Change the size on the `Decal`, or scale the root.
 - `furniture/kitchen/fridge.tscn` (`scripts/props/fridge.gd`) opens with E and is one of the lights: its light shines while the door is open. It is hollow, so things can stand on the shelves.
   `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
@@ -101,18 +109,25 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
-- `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. Placeable pieces: `key_item.tscn`,
-  `note.tscn`, `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door) and `opening.tscn`.
+- `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. So far it plays from waking up to the end of the phone call.
+  Placeable pieces: `key_item.tscn`, `note.tscn` (opens the note page), `movable.tscn` (pushed aside once), `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door),
+  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is a stand-in for the first enemy.
   The nodes under `Locks` lock doors of the house by name, so locks never go in the floor scenes.
   The autoload `Progress` (`scripts/autoload/progress.gd`) is one list of names of what has been taken, read or happened, plus the last
-  checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between. When the level starts again, `Route` brings the checkpoint back.
-  Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors.
+  checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between.
+  Dying gives back what was carried at the checkpoint, ammo too, but what was done stays done (the user's rule). The level starts again and `Route` puts things back.
+  Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight` and `downstairs`
+  can run side by side, `--tape-first` tries the other order. `tests/route_pictures.tscn` draws it.
+- `scenes/player/pistol.tscn` (`scripts/player/pistol.gd`): the pistol in the player's hand. It shoots on layers 1 and 4; anything with `take_shot(point, direction)` can be hit.
+  Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; it reloads only when empty, so no round is lost. Bullets leave holes, also on the far side of a door.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
   `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
+- Notes to read: `NotePage` on the player (`scenes/ui/note_page.tscn`); `open(title, text)` shows one, about 15 lines at most. The game keeps running behind it too.
+  A screen that does not pause the game joins the group `open_screen` and has `close()`, so Esc closes it before pausing.
 - `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
   only and removes itself from exported releases. Add a slider as one line in `SLIDERS` in `scripts/dev/dev_panel.gd`.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.

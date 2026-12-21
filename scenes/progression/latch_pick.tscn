@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/progression/latch_pick.gd" id="1_latch"]
 
-[ext_resource type="PackedScene" path="res://scenes/progression/hanger_hook_look.tscn" id="2_hook"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/wire_hanger_bent.tscn" id="2_hook"]
 
 [sub_resource type="BoxShape3D" id="Shape_reach"]
 size = Vector3(1.1, 1.25, 0.04)
@@ -17,4 +17,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("Shape_reach")
 
 [node name="Hanger" parent="." instance=ExtResource("2_hook")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.75, -0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.75, 0.04)

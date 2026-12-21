@@ -7,44 +7,6 @@ process_mode = 3
 layer = 6
 script = ExtResource("1_screen")
 
-[node name="Page" type="ColorRect" parent="."]
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.88)
-
-[node name="Lines" type="VBoxContainer" parent="Page"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -340.0
-offset_top = -260.0
-offset_right = 340.0
-offset_bottom = 260.0
-theme_override_constants/separation = 24
-alignment = 1
-
-[node name="Title" type="Label" parent="Page/Lines"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.92, 0.88, 1)
-theme_override_font_sizes/font_size = 28
-
-[node name="Text" type="Label" parent="Page/Lines"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.84, 0.78, 1)
-theme_override_font_sizes/font_size = 21
-autowrap_mode = 3
-
-[node name="Close" type="Label" parent="Page/Lines"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.58, 0.54, 1)
-theme_override_font_sizes/font_size = 16
-text = "E   Put down"
-
 [node name="Message" type="Label" parent="."]
 modulate = Color(1, 1, 1, 0)
 anchors_preset = 12

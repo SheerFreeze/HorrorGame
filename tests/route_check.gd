@@ -129,7 +129,7 @@ func _check_closet() -> void:
 	_say(await _walk([Vector3(15.7, 0, 5.6), Vector3(10.2, 0, 5.2), Vector3(8.9, 0, 4.9)]), "walks to your closet")
 	await _use_door("Door_YourCloset_to_Bedroom2", true)
 	_say(await _walk([Vector3(8.85, 0, 1.83)]), "goes into your closet")
-	await _use("Route/LockedRoom/ClothesOverHole", Vector3(0, 0, 0))
+	await _use("Route/LockedRoom/ClothesOverHole", Vector3(0, -0.8, 0))
 	_say((_level.get_node("Route/LockedRoom/ClothesOverHole") as Movable).is_moved, "the clothes hide the hole and can be pushed aside")
 	var latch: Door = Progress.find_door(_level, "Door_ChildsCloset_to_ChildsRoom")
 	Input.action_press("crawl")
@@ -150,7 +150,7 @@ func _check_closet() -> void:
 		await _frames(300)
 		_say(latch.locked, "the hanger alone does not open it")
 	await _walk([Vector3(5.2, 0, 1.3)])
-	await _use(closet + "Blanket", Vector3(0, 0.3, 0))
+	await _use(closet + "Blanket", Vector3(0, 0.1, 0))
 	await _use(closet + "Shoebox/Lid", Vector3(0, 0.02, 0))
 	var tape: TapePlayer = _level.get_node(closet + "Shoebox/TapePlayer")
 	tape.stand_in_seconds = 3.0

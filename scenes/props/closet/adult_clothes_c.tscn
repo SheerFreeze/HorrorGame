@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/adult_clothes_c_garment_1_cloth.res" id="1_on2rl"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/adult_clothes_c_garment_1_hook.res" id="2_pc6k5"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/adult_clothes_c_garment_2_cloth.res" id="3_3tl8s"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/adult_clothes_c_garment_2_hook.res" id="4_o3k06"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/adult_clothes_c_garment_3_cloth.res" id="5_ms2br"]
+[ext_resource type="ArrayMesh" path="res://resources/props/meshes/adult_clothes_c_garment_3_hook.res" id="6_ohbcq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_47nf3"]
+albedo_color = Color(0.33, 0.15, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m1jq6"]
+albedo_color = Color(0.42, 0.41, 0.39, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1mda6"]
+albedo_color = Color(0.44, 0.42, 0.38, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0kmh4"]
+albedo_color = Color(0.14, 0.18, 0.13, 1)
+
+[node name="AdultClothesC" type="Node3D" unique_id=1915404593]
+
+[node name="Garment1" type="Node3D" parent="." unique_id=405704610]
+transform = Transform3D(0.9975435, 0, 0.07004957, 0, 1, 0, -0.07004957, 0, 0.9975435, -0.125, 0, 0)
+
+[node name="Cloth" type="MeshInstance3D" parent="Garment1" unique_id=408247340]
+mesh = ExtResource("1_on2rl")
+surface_material_override/0 = SubResource("StandardMaterial3D_47nf3")
+
+[node name="Hook" type="MeshInstance3D" parent="Garment1" unique_id=1226814708]
+mesh = ExtResource("2_pc6k5")
+surface_material_override/0 = SubResource("StandardMaterial3D_m1jq6")
+
+[node name="Garment2" type="Node3D" parent="." unique_id=1725421388]
+transform = Transform3D(0.9966913, 0, -0.08128037, 0, 1, 0, 0.08128037, 0, 0.9966913, 0, 0, 0)
+
+[node name="Cloth" type="MeshInstance3D" parent="Garment2" unique_id=1616451660]
+mesh = ExtResource("3_3tl8s")
+surface_material_override/0 = SubResource("StandardMaterial3D_1mda6")
+
+[node name="Hook" type="MeshInstance3D" parent="Garment2" unique_id=955703675]
+mesh = ExtResource("4_o3k06")
+surface_material_override/0 = SubResource("StandardMaterial3D_m1jq6")
+
+[node name="Garment3" type="Node3D" parent="." unique_id=558567908]
+transform = Transform3D(0.99908215, 0, 0.04283489, 0, 1, 0, -0.04283489, 0, 0.99908215, 0.125, 0, 0)
+
+[node name="Cloth" type="MeshInstance3D" parent="Garment3" unique_id=1223281621]
+mesh = ExtResource("5_ms2br")
+surface_material_override/0 = SubResource("StandardMaterial3D_0kmh4")
+
+[node name="Hook" type="MeshInstance3D" parent="Garment3" unique_id=163730192]
+mesh = ExtResource("6_ohbcq")
+surface_material_override/0 = SubResource("StandardMaterial3D_m1jq6")

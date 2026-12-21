@@ -27,9 +27,9 @@ var _length: float = 0.0
 var _has_slowed: bool = false
 
 @onready var _tape: AudioStreamPlayer3D = $Tape
-@onready var _reels: Array[Node] = [$Look/ReelLeft, $Look/ReelRight]
+@onready var _reels: Array[Node] = [$Look/Cassette/ReelLeft, $Look/Cassette/ReelRight]
 @onready var _button: Node3D = $Look/PlayButton
-@onready var _light: OmniLight3D = $Look/Light
+@onready var _light: OmniLight3D = $Light
 
 
 func get_prompt() -> String:

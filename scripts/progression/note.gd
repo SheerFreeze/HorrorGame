@@ -15,7 +15,7 @@ func get_prompt() -> String:
 	return prompt
 
 
-func interact(_user: Node3D) -> void:
+func interact(user: Node3D) -> void:
 	Progress.add(id)
 	opened.emit()
-	Progress.note_opened.emit(title, text)
+	(user.get_node("NotePage") as NotePage).open(title, text)

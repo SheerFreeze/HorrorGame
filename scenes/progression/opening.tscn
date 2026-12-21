@@ -2,28 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/progression/opening.gd" id="1_opening"]
 [ext_resource type="PackedScene" path="res://scenes/audio/opening_sounds.tscn" id="2_sounds"]
-[ext_resource type="PackedScene" path="res://scenes/progression/door_hand.tscn" id="3_hand"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/door_hand.tscn" id="3_hand"]
 [ext_resource type="Resource" path="res://resources/items/pistol.tres" id="4_gun"]
 [ext_resource type="Resource" path="res://resources/items/clip.tres" id="5_clip"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_bag"]
-albedo_color = Color(0.3, 0.29, 0.2, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="Mat_inside"]
-albedo_color = Color(0.02, 0.02, 0.02, 1)
-
-[sub_resource type="CapsuleMesh" id="Mesh_bag"]
-material = SubResource("Mat_bag")
-radius = 0.17
-height = 0.75
-
-[sub_resource type="BoxMesh" id="Mesh_mouth"]
-material = SubResource("Mat_inside")
-size = Vector3(0.36, 0.01, 0.1)
+[ext_resource type="PackedScene" path="res://scenes/props/clutter/travel_bag.tscn" id="6_bag"]
 
 [node name="Opening" type="Node3D"]
 script = ExtResource("1_opening")
+hand_scene = ExtResource("3_hand")
 gun = ExtResource("4_gun")
 clip = ExtResource("5_clip")
 
@@ -54,18 +40,8 @@ spot_attenuation = 0.6
 spot_angle = 34.0
 spot_angle_attenuation = 3.0
 
-[node name="DoorHand" parent="." instance=ExtResource("3_hand")]
-
-[node name="Bag" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.45, 4.8, 2.35)
-
-[node name="Body" type="MeshInstance3D" parent="Bag"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("Mesh_bag")
-
-[node name="Mouth" type="MeshInstance3D" parent="Bag"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.288, 0)
-mesh = SubResource("Mesh_mouth")
+[node name="Bag" parent="." instance=ExtResource("6_bag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 4.8, 2.35)
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 5
