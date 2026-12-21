@@ -75,7 +75,7 @@ Run the whole entity check in one go as well as in parts: some faults only show 
 
 ## In the main game
 
-- The house and property, the night look and rain, and furniture in Bedroom 2, the great room, the kitchen, the laundry and more.
+- The house and property, the night look and rain, and the first furnished rooms (see Rooms and props).
 - The entity with three hunting forms (Crawler, Tall One, Still One), copies of furniture, the hand from below, and the TV scare.
 - Doors, footsteps, rain, TV static, and flashlight, switch and lamp clicks.
 - Main menu, pause menu, settings with brightness and key bindings, bag, storage chest, pistol and clips as items.
@@ -90,7 +90,7 @@ Each waits for the user to try it and say it is ready.
 |---|---|---|
 | `claude/progression-690869` | The path from waking up to the end of the phone call, the pistol that shoots, checkpoints, and the opening's sounds. Play it in `res://scenes/test/route_test.tscn` | Conflicts with `main` in `scenes/player/player.tscn`: both add nodes, keep both. Notes still have to use the note page. Start in the main menu must also clear `Progress` |
 | `claude/entity-049148` | The figure in the hall, the footsteps that follow you, the hand that closes the bedroom door, `can_haunt` (switches off everything without a body), and a cheaper furniture copy | Merges cleanly |
-| `claude/sound-clock` | Nothing yet: the clock's sounds are next | - |
+| `claude/sound-clock` | The scripts that cut the sounds, in `scripts/tools/audio/` (they need Node.js). The clock's sounds are next | Merges cleanly |
 | `claude/sound-4b679d` | The opening's sounds. The progression branch already contains them | Do not merge it by itself |
 | `claude/sound-tv`, `claude/sound-clicks` | Already in `main` | - |
 
@@ -102,8 +102,46 @@ Each waits for the user to try it and say it is ready.
 4. Sounds: the clock, then the gun, the hanger, the tape and the TV scare's hit.
 5. Saving to disk, so Continue in the main menu can work.
 
-Known gaps: doors have no handle or keyhole, the hole in the closet wall looks clean inside, the mirror does not reflect,
-the welcome binder and guest book cannot be read, and the TV scare has no loud sound.
+## Rooms and props
+
+- **Furnished:** Bedroom 2, great room, kitchen.
+- **Started:** Bedroom 3 (a bed), laundry (water heater and washer), entrance hall (coat rack).
+- **Empty, room node ready:** left hall, right hall, dining room, study, cellar.
+- **Empty, no room node yet:** every other room, including the child's room, bathrooms, closets, pantry, mudroom and garage.
+- **No ceiling lights or wall switches** are placed anywhere yet. Place them with the furniture, then clutter and curtains.
+- **Built, not placed** (all under `scenes/props/`): the story props, `lights/` except the table lamp, all of `clutter/`, `storage/storage_chest.tscn`, and
+  from `furniture/` the grandfather clock, bookshelf, dining table, chairs, sideboard, single bed, toy chest, bathroom pieces, dryer, chest freezer,
+  workbench, metal shelf, crate, barrel and cardboard box.
+
+## Known gaps
+
+- **Doors** have no handle or keyhole, so the key has nowhere to go.
+- **The hole in the closet wall** looks clean and white inside. Idea: a dark lining about 5 mm thick.
+- **Props:** the mirror does not reflect, the binder and guest book cannot be read, a phone's cord does not follow its handset, curtains do not move in play.
+- **Kitchen fridge:** it stood about 27 cm from the counter it faces when last measured, so it may not open fully.
+- **Great room TV stand:** it stands 8 cm into the floor (Y -0.08).
+- **Main menu:** Continue is greyed out until the game can save to disk. Leaving to the main menu loses the run without asking.
+- **Starting scene:** F5 starts in the house. A finished build should start in `scenes/ui/main_menu.tscn`; the user has not decided when.
+- **Pistol and clip** are items without a model, and are not placed.
+- **Silent so far:** the bag, chest, notes, menus, fridge and clock.
+- **Not tried on the laptop:** graphics levels, brightness and menu loading time.
+
+## Sounds to make
+
+In this order:
+1. The grandfather clock: ticks, hour strike and stopping dead.
+2. House creaks, wind and woods.
+3. One sound for picking things up, with the pistol and its clips (suggested, not agreed).
+
+Files the user still has to download for the clock (all CC0):
+- Bell, one of the two: [deep](https://freesound.org/people/TRP/sounds/577091/) or [off-key](https://freesound.org/people/Fission9/sounds/459811/)
+- [Ticks](https://freesound.org/people/3bagbrew/sounds/73351/)
+- [Stopping](https://freesound.org/people/Vrymaa/sounds/797574/)
+
+The TV scare's hit is made by the user: 48 kHz, 24-bit, mono WAV, peak -3 dBFS, attack under 5 ms, about 0.5 s plus its tail. It goes in
+`Scare` on the top node of `scenes/audio/tv_sounds.tscn`. The user also makes the scare hits, drones and chase music; the sound session helps.
+
+Nobody has listened to the footsteps in the hidden passage, or the rain in the broom, linen, Bedroom 3 and Bedroom 4 closets.
 
 ## Questions still open for the user
 
@@ -111,5 +149,11 @@ Check the build doc first: some may have been answered since.
 - Is the door key in a box with a three-number lock, or in a locked study?
 - What happens if the stalker outside reaches the player unnoticed? Suggested: a chase with a second's head start.
 - Does the player see the rounds left only in the bag, or on the screen? Suggested: only in the bag.
-- Which recordings should the clock use for its bell, ticks and pendulum?
+- Which bell for the clock, deep or off-key?
+- Does the user make the TV scare's hit, or is a stand-in wanted for now?
 - Is the look of the story props right?
+- Which rooms get a storage chest?
+- Who builds saving to disk, and is it next? Suggested: progression.
+- Not asked yet: door handles and keyholes, the dark lining in the wall hole, whether an early reload loses the rounds left in the old clip,
+  a battery meter on screen, a reduced-gore option, and whether the finished game starts fullscreen.
+- Offered, not chosen: breaker box, music box, rocking chair, readable binder and guest book, a working mirror, rotted versions of props.
