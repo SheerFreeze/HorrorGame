@@ -2489,18 +2489,28 @@ func _check_copy_turning(mimic: EntityMimic) -> void:
 	_say(mimic.copy.global_position == at, "furniture: stays in its place")
 
 
-## Walks at the copy until the hand has hold. Returns false if it never does.
+## Walks at the copy until the hand has hold, from another side if something is in the way.
+## Returns false if it never does.
 func _walk_into_hand(mimic: EntityMimic) -> bool:
-	# From the side away from the original, which would be in the way.
+	# First from the side away from the original, which would be in the way.
 	var away: Vector3 = (mimic.copy.global_position - mimic.original.global_position).normalized() * 2.2
-	_player.global_position = mimic.copy.global_position + away + Vector3.UP * 0.05
-	Input.action_press("move_forward")
-	for _i: int in 600:
-		if _log.has("hand_grabbed"):
-			return true
-		if mimic.copy != null:
-			_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
-		await get_tree().physics_frame
+	for side: float in [0.0, 50.0, -50.0]:
+		if mimic.copy == null:
+			break
+		_player.global_position = mimic.copy.global_position + away.rotated(Vector3.UP, deg_to_rad(side)) + Vector3.UP * 0.05
+		_player.velocity = Vector3.ZERO
+		Input.action_press("move_forward")
+		for _i: int in 200:
+			if _log.has("hand_grabbed"):
+				return true
+			if mimic.copy != null:
+				_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
+			await get_tree().physics_frame
+		var against: Array[String] = []
+		for index: int in _player.get_slide_collision_count():
+			against.append(String((_player.get_slide_collision(index).get_collider() as Node).get_path()))
+		print("      no hand from %d degrees: player %s, copy %s, original %s, against %s, %s" % [side, _player.global_position,
+				mimic.spot(), mimic.original.global_position if mimic.original != null else Vector3.INF, against, mimic.describe()])
 	return false
 
 
@@ -2819,6 +2829,8 @@ func _check_off_with_copy(mimic: EntityMimic) -> void:
 			and mimic.copy == null and mimic.roaches.count() == 0 and not mimic.roaches.is_going \
 			and mimic.roaches.multimesh.visible_instance_count == 0
 	await _frames(3)
+	if not (before and clean and mimic.get_child_count() == 2 and _log.count("hand_let_go") == 1):
+		print("      walked into it: %s, before: %s, clean: %s, children: %d, let go: %d, log: %s" % [ok, before, clean, mimic.get_child_count(), _log.count("hand_let_go"), _log])
 	_say(before and clean and mimic.get_child_count() == 2 and _log.count("hand_let_go") == 1, "can_haunt off: the hand lets go, the copy and the roaches are gone at once")
 	_entity.can_haunt = true
 	# Left to go unseen, in plain view: that one goes too.
