@@ -23,6 +23,7 @@ var calm: float = 0.0:
 ## While this is on, the switch only sends `switch_used`; whoever set it decides what happens.
 var holds_switch: bool = false
 
+var _has_picture: bool = false
 var _jump_left: float = 0.0
 var _jump_target: float = 1.0
 var _jump: float = 1.0
@@ -37,6 +38,11 @@ func _update_flicker(delta: float) -> float:
 	return super(delta) * lerpf(_jump, 1.0, calm)
 
 
+## No words over a picture, or in the hush before it.
+func get_prompt() -> String:
+	return "" if _has_picture or calm > 0.0 else super()
+
+
 func interact(user: Node3D) -> void:
 	if holds_switch and is_lit():
 		switch_used.emit()
@@ -46,11 +52,13 @@ func interact(user: Node3D) -> void:
 
 ## Shows a picture instead of the static for as long as the TV is on.
 func show_picture(picture: Texture2D) -> void:
+	_has_picture = true
 	_set_on_screen("picture", picture)
 	_set_on_screen("picture_amount", 1.0)
 
 
 func hide_picture() -> void:
+	_has_picture = false
 	_set_on_screen("picture_amount", 0.0)
 	_set_on_screen("picture", null)
 
