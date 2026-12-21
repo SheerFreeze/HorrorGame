@@ -19,6 +19,8 @@ enum Place { NOWHERE, LAMP, EYES }
 const SLOW_FLICKER := Vector2(0.55, 1.3)
 const FAST_FLICKER := Vector2(0.02, 0.07)
 const DART_SECONDS: float = 0.35
+## Further away than this the eyes grow, so they stay two points and not one speck.
+const EYES_FULL_SIZE_DISTANCE: float = 4.0
 
 var place: Place = Place.NOWHERE
 ## How squarely the player looks at it, 0 to 1.
@@ -153,6 +155,7 @@ func _show_eyes() -> bool:
 		if not _senses.is_clear_to_eyes(at) or _measure_gaze_at(at) > 0.0 or _is_lit_there(at):
 			continue
 		global_position = at
+		_face_player()
 		_eyes.visible = true
 		place = Place.EYES
 		looked = 0.0
@@ -164,7 +167,7 @@ func _show_eyes() -> bool:
 
 
 func _update_eyes(delta: float) -> void:
-	look_at(_senses.player_eyes())
+	_face_player()
 	if _dart_left > 0.0:
 		_dart_left -= delta
 		global_position += _dart * delta
@@ -184,6 +187,12 @@ func _update_eyes(delta: float) -> void:
 		shuffled.emit(global_position)
 	elif gaze <= 0.0 and _stay_left <= 0.0:
 		leave()
+
+
+func _face_player() -> void:
+	look_at(_senses.player_eyes())
+	var distance: float = global_position.distance_to(_senses.player_eyes())
+	_eyes.scale = Vector3.ONE * maxf(distance / EYES_FULL_SIZE_DISTANCE, 1.0)
 
 
 func _is_lit_there(point: Vector3) -> bool:

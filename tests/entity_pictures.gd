@@ -44,7 +44,8 @@ func _run() -> void:
 			break
 		await get_tree().process_frame
 	for frame: int in 40:
-		_aim(player, entity._presence.global_position)
+		# A little to the side, so the aiming dot does not cover them.
+		_aim(player, entity._presence.global_position + Vector3(0, 0.7, 0))
 		await get_tree().process_frame
 	await _save("6_eyes")
 	entity._presence.leave()
