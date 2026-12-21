@@ -11,12 +11,15 @@ const FILE: String = "user://settings.cfg"
 const SAVE_DELAY: float = 0.5
 const DEFAULTS: Dictionary[String, Dictionary] = {
 	"sound": {"master": 100.0, "music": 100.0, "ambience": 100.0, "effects": 100.0},
-	"display": {"fullscreen": false, "resolution": Vector2i(1920, 1080), "quality": Quality.HIGH},
+	"display": {"fullscreen": false, "resolution": Vector2i(1920, 1080), "quality": Quality.HIGH, "brightness": 50.0},
 	"controls": {"mouse_sensitivity": 50.0},
 }
 const BUSES: Dictionary[String, StringName] = {
 	"master": &"Master", "music": &"Music", "ambience": &"Ambience", "effects": &"Effects",
 }
+## The brightest end of the slider; the darkest is as far the other way, the middle is 1.
+## Kept small on purpose: it must never replace the flashlight.
+const BRIGHTEST: float = 1.4
 const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160),
 ]
@@ -33,6 +36,7 @@ var _save_timer: Timer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().node_added.connect(_on_node_added)
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
 	_save_timer.timeout.connect(_save)
@@ -94,6 +98,9 @@ func _apply(group: String, key: String) -> void:
 		"display":
 			if key == "quality":
 				_apply_quality(_values[group][key])
+			elif key == "brightness":
+				for world: Node in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+					_apply_brightness(world as WorldEnvironment)
 			else:
 				_apply_display()
 		"controls":
@@ -164,6 +171,21 @@ func _apply_quality(quality: Quality) -> void:
 	window.screen_space_aa = screen_smoothing
 
 
+## Every level has its own light and sky, so each gets the player's brightness as it loads.
+func _on_node_added(node: Node) -> void:
+	if node is WorldEnvironment:
+		_apply_brightness(node as WorldEnvironment)
+
+
+## Multiplies the finished picture, so what is truly black stays black.
+func _apply_brightness(world: WorldEnvironment) -> void:
+	if world.environment == null:
+		return
+	var scale: float = pow(BRIGHTEST, (float(_values["display"]["brightness"]) - 50.0) / 50.0)
+	world.environment.adjustment_enabled = not is_equal_approx(scale, 1.0)
+	world.environment.adjustment_brightness = scale
+
+
 func _load() -> void:
 	var file := ConfigFile.new()
 	if file.load(FILE) != OK:
@@ -175,6 +197,7 @@ func _load() -> void:
 			if typeof(value) == typeof(DEFAULTS[group][key]):
 				_values[group][key] = value
 	_values["display"]["quality"] = clampi(_values["display"]["quality"], Quality.LOW, Quality.HIGH)
+	_values["display"]["brightness"] = clampf(_values["display"]["brightness"], 0.0, 100.0)
 
 
 func _save() -> void:
