@@ -70,6 +70,13 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export_range(0.05, 1.0) var sanity_after_hunt: float = 0.6
 
 @export_group("Coming and going")
+## Off: presence only. It still haunts and wears down sanity, but never hunts by
+## itself, even when sanity is gone. Turning it off ends a hunt. take_form() still works.
+@export var can_hunt: bool = true:
+	set(value):
+		can_hunt = value
+		if not can_hunt and is_node_ready():
+			fade_away()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -189,7 +196,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.GONE:
 		_mover.doors_moved_by_others()
 		_haunt(delta)
-		if _must_form or (_state_time >= 0.0 and _mind.is_gone()):
+		if _must_form or (can_hunt and _state_time >= 0.0 and _mind.is_gone()):
 			_try_to_form()
 		return
 	_listen()
@@ -289,7 +296,7 @@ func get_sanity() -> float:
 
 ## Sends it away at once. For story moments.
 func fade_away() -> void:
-	if not is_physical:
+	if not is_physical or state == State.CAUGHT:
 		return
 	is_physical = false
 	is_lit = false

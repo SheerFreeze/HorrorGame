@@ -168,8 +168,19 @@ func _check_forming() -> void:
 	_entity._state_time = 0.0
 	await _frames(30)
 	_say(_entity.state == Entity.State.GONE, "has no body while the player is sane")
-	_log.clear()
+	_entity.can_hunt = false
 	_entity.lose_sanity(1.0)
+	await _frames(60 * 5)
+	_say(_entity.state == Entity.State.GONE, "never hunts while can_hunt is off, even with no sanity left")
+	_entity.take_form()
+	await _frames(60)
+	_say(_entity.is_physical, "take_form() still works then")
+	_entity.can_hunt = false
+	_say(not _entity.is_physical, "turning can_hunt off ends a hunt")
+	_entity._mind.sanity = 0.0
+	_entity._state_time = 0.0
+	_log.clear()
+	_entity.can_hunt = true
 	var took: float = await _wait_for("took_form", 5.0)
 	_say(took >= 0.0, "takes form by itself (%.1f s)" % took)
 	if took >= 0.0:
