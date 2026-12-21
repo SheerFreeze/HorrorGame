@@ -1579,6 +1579,8 @@ func _check_copy_and_hunt(mimic: EntityMimic) -> void:
 		return
 	_entity._mind.sanity = 0.12
 	_entity.can_hunt = true
+	# In light, which gives sanity back: that must not call the hunt off.
+	_player.flashlight._set_on(true)
 	_entity._state_time = 0.0
 	var ok: bool = await _walk_into_hand(mimic)
 	Input.action_release("move_forward")

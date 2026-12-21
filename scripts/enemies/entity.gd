@@ -332,7 +332,7 @@ func _physics_process(delta: float) -> void:
 		_haunt(delta)
 		# A hunt waits until the hand under the furniture has let go, and until a scare
 		# on a TV is over.
-		if not _presence.is_grabbing() and not _tv.is_scaring() and (_must_form or (can_hunt and _state_time >= 0.0 and _mind.is_gone())):
+		if not _presence.is_grabbing() and not _tv.is_scaring() and (_must_form or _is_hunt_due()):
 			_try_to_form()
 		return
 	_listen()
@@ -588,7 +588,7 @@ func _change_state(new_state: State) -> void:
 func _haunt(delta: float) -> void:
 	if not can_haunt:
 		# Light still steadies the player; nothing takes sanity away.
-		if _senses.player_has_light(light_weakest_charge):
+		if not _is_hunt_due() and _senses.player_has_light(light_weakest_charge):
 			_mind.update(delta, 0.0, true, self)
 		return
 	_presence.update(delta)
@@ -597,8 +597,16 @@ func _haunt(delta: float) -> void:
 	if in_tv_light:
 		# No light helps against this one.
 		lose_sanity(sanity_lost_by_tv * delta)
+	if _is_hunt_due():
+		# Too late: light does not call off a hunt that only waits to begin.
+		return
 	if not in_tv_light or _presence.gaze > 0.0:
 		_mind.update(delta, _presence.gaze, _senses.player_has_light(light_weakest_charge), self)
+
+
+## The player's sanity is gone, and nothing but a hand or a TV scare holds the hunt back.
+func _is_hunt_due() -> bool:
+	return can_hunt and _state_time >= 0.0 and _mind.is_gone()
 
 
 ## The form for the next hunt, or null when all of them are off.
