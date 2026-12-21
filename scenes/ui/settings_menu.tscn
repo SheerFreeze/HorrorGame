@@ -148,6 +148,12 @@ group = "display"
 key = "quality"
 caption = "Graphics quality"
 
+[node name="Brightness" parent="Pages/Display" instance=ExtResource("3_slider")]
+layout_mode = 2
+group = "display"
+key = "brightness"
+caption = "Brightness"
+
 [node name="Gap" type="Control" parent="Pages/Display"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
