@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/levels/property/night.tscn" id="2_night"]
+[ext_resource type="PackedScene" path="res://scenes/levels/property/property.tscn" id="3_property"]
+[ext_resource type="PackedScene" path="res://scenes/levels/house/house.tscn" id="4_house"]
+[ext_resource type="PackedScene" path="res://scenes/audio/rain_sound.tscn" id="5_rain"]
+[ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="6_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="7_settings"]
+
+[sub_resource type="Gradient" id="Gradient_shade"]
+offsets = PackedFloat32Array(0, 0.55)
+colors = PackedColorArray(0, 0, 0, 0.85, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_shade"]
+gradient = SubResource("Gradient_shade")
+width = 512
+height = 4
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Night" parent="." instance=ExtResource("2_night")]
+
+[node name="Rain" parent="Night" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, 74)
+
+[node name="Property" parent="." instance=ExtResource("3_property")]
+
+[node name="House" parent="." instance=ExtResource("4_house")]
+
+[node name="RainSound" parent="." instance=ExtResource("5_rain")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.681726, 0.071429, 0.728113, 0.000000, 0.995222, -0.097633, -0.731608, 0.066559, 0.678469, 72, 1.6, 74)
+current = true
+fov = 55.0
+near = 0.03
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Shade" type="TextureRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("Texture_shade")
+expand_mode = 1
+
+[node name="SettingsShade" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Choices" type="VBoxContainer" parent="Screen"]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 150.0
+offset_top = -160.0
+offset_right = 650.0
+offset_bottom = 160.0
+grow_vertical = 2
+theme = ExtResource("6_theme")
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Start" type="Button" parent="Screen/Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Start"
+alignment = 0
+
+[node name="Continue" type="Button" parent="Screen/Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+disabled = true
+text = "Continue"
+alignment = 0
+
+[node name="Settings" type="Button" parent="Screen/Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Settings"
+alignment = 0
+
+[node name="Quit" type="Button" parent="Screen/Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Quit game"
+alignment = 0
+
+[node name="SettingsMenu" parent="Screen" instance=ExtResource("7_settings")]
+visible = false
+
+[node name="Black" type="ColorRect" parent="Screen"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[editable path="Night"]
