@@ -53,8 +53,8 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion: InputEventMouseMotion = event
-		rotate_y(-motion.relative.x * mouse_sensitivity)
-		_pitch = clampf(_pitch - motion.relative.y * mouse_sensitivity, deg_to_rad(-85.0), deg_to_rad(85.0))
+		rotate_y(-motion.screen_relative.x * mouse_sensitivity * Settings.mouse_scale)
+		_pitch = clampf(_pitch - motion.screen_relative.y * mouse_sensitivity * Settings.mouse_scale, deg_to_rad(-85.0), deg_to_rad(85.0))
 		_head.rotation.x = _pitch
 	elif event.is_action_pressed("interact"):
 		var target: Node = _interact_target()

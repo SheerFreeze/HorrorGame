@@ -3,9 +3,14 @@
 [ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="1_theme"]
 [ext_resource type="Shader" path="res://resources/ui/menu_backdrop.gdshader" id="2_backdrop"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="3_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="4_settings"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
 shader = ExtResource("2_backdrop")
+shader_parameter/blur = 2.2
+shader_parameter/brightness = 0.75
+shader_parameter/brightness_left = 0.12
+shader_parameter/grey = 0.45
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -40,8 +45,6 @@ alignment = 0
 [node name="Settings" type="Button" parent="Choices"]
 layout_mode = 2
 size_flags_horizontal = 0
-focus_mode = 0
-disabled = true
 text = "Settings"
 alignment = 0
 
@@ -58,3 +61,6 @@ layout_mode = 2
 size_flags_horizontal = 0
 text = "Quit game"
 alignment = 0
+
+[node name="SettingsMenu" parent="." instance=ExtResource("4_settings")]
+visible = false
