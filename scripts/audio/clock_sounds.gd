@@ -14,7 +14,9 @@ extends Node3D
 ## Just before it ticks again. The next tick may be enough.
 @export var starting: AudioStream
 @export_group("Loudness")
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var tick_db: float = -10.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var tick_db: float = -4.0
+## The recorded tock is softer than the tick.
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var tock_db: float = -7.0
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var bell_db: float = 0.0
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var stop_db: float = -4.0
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var start_db: float = -8.0
@@ -43,7 +45,7 @@ func _ready() -> void:
 
 
 func _on_ticked(is_tock: bool) -> void:
-	_play(_tick, tock_takes if is_tock else tick_takes, tick_db)
+	_play(_tick, tock_takes if is_tock else tick_takes, tock_db if is_tock else tick_db)
 
 
 ## Strokes ring over each other: the Bell player has room for several.

@@ -26,7 +26,10 @@ const J=[
 ['switches/wall_on','830499',150,[[.58,.68],[2.98,3.08],[5.92,6.02],[9.24,9.34]],20,null,30],
 ['switches/wall_off','830499',150,[[1.47,1.57],[4.42,4.52],[7.44,7.54],[11.27,11.37]],20,null,30],
 ['switches/lamp_on','66793',150,[[.24,.42],[3.24,3.50],[5.09,5.52]],20,null,60],
-['switches/lamp_off','66793',150,[[2.10,2.28],[4.04,4.20],[7.24,7.66]],20,null,60]];
+['switches/lamp_off','66793',150,[[2.10,2.28],[4.04,4.20],[7.24,7.66]],20,null,60],
+['clock/tick','797574',80,[[23.77,24.15]],80,null,60],
+['clock/tock','797574',60,[[22.72,23.14]],80,null,60],
+['clock/stop','797574',60,[[79.36,79.95]],80,null,120]];
 for(const[n,id,hp,T,W0,eq,fo0]of J){if(only&&!n.startsWith(only))continue;const w=l.read(d+'/'+fs.readdirSync(d).find(f=>f.startsWith(id+'_')));let sr=w.sr,m=w.c.length>1?w.c[0].map((v,i)=>(v+w.c[1][i])/2):w.c[0];
  if(sr==96000){m=lp(lp(m,sr,20000),sr,21000).filter((_,i)=>i%2==0);sr=48000}
  m=l.hp(m,sr,hp);if(eq)m=eq(m,sr);const dir=out+'/'+n;fs.mkdirSync(dir,{recursive:true});const o=[];let all=[];

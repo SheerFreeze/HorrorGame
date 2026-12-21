@@ -1,9 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/clock_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/clock/tick_takes.tres" id="tick"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/clock/tock_takes.tres" id="tock"]
+[ext_resource type="AudioStream" path="res://assets/audio/clock/bell/bell_01.wav" id="bell"]
+[ext_resource type="AudioStream" path="res://assets/audio/clock/stop/stop_01.wav" id="stop"]
 
 [node name="ClockSounds" type="Node3D"]
 script = ExtResource("script")
+tick_takes = ExtResource("tick")
+tock_takes = ExtResource("tock")
+bell = ExtResource("bell")
+stopping = ExtResource("stop")
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0.1)

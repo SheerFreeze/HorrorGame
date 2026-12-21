@@ -50,7 +50,9 @@ func _check_ticks() -> void:
 func _check_hour() -> void:
 	# Only the bell, so the ticks do not count as strokes.
 	var tick_db: float = _sounds.tick_db
+	var tock_db: float = _sounds.tock_db
 	_sounds.tick_db = -80.0
+	_sounds.tock_db = -80.0
 	await _wait(1.1)
 	_clock.set_time(2, 59)
 	_clock.time_speed = 60.0
@@ -67,6 +69,7 @@ func _check_hour() -> void:
 	_camera.position.z = 2.0
 	await _until_quiet()
 	_sounds.tick_db = tick_db
+	_sounds.tock_db = tock_db
 
 
 func _check_stopping() -> void:
