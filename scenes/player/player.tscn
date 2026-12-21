@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/flashlight.tscn" id="2_flashlight"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.2
@@ -24,6 +25,9 @@ near = 0.03
 
 [node name="InteractRay" type="RayCast3D" parent="Head/Camera"]
 target_position = Vector3(0, 0, -2)
+
+[node name="Flashlight" parent="Head/Camera" instance=ExtResource("2_flashlight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.14, 0)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

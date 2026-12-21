@@ -36,8 +36,8 @@ milestones, decision log, open questions and session log.
 ## How the world is built: scenes, not code
 
 Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
-rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd` and
-`scripts/props/door.gd`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd`,
+`scripts/player/flashlight.gd` and `scripts/props/door.gd`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
 - `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
@@ -46,6 +46,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   It is overcast and raining: cloud settings are on the sky material (Sky > Cloud Cover and Cloud Thickness),
   `Rain` is `scenes/effects/rain.tscn` (`Drops` near the player, `FarDrops` out to 85 m), and `RainShelter` is what stops drops at roofs and trees.
   `Player/RainFollow` in `main.tscn` keeps the rain around the player.
+  `IndoorDark` holds one `ReflectionProbe` per building that makes it darker inside; resize them if walls move.
+- `scenes/player/flashlight.tscn` is the player's flashlight (F). Battery time, dimming and hand lag are on its root;
+  brightness, reach and beam width are on `Beam`.
 - `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn` and `upper_floor.tscn`.
   In each: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
