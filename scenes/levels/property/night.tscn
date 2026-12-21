@@ -1,30 +1,37 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ckmlg4ttxif6b"]
 
-[ext_resource type="Shader" path="res://resources/environment/night_sky.gdshader" id="1_sky"]
-[ext_resource type="Shader" path="res://resources/environment/drifting_mist.gdshader" id="2_mist"]
-[ext_resource type="PackedScene" path="res://scenes/effects/rain.tscn" id="3_rain"]
+[ext_resource type="Shader" uid="uid://dxr1xy2sholfj" path="res://resources/environment/night_sky.gdshader" id="1_sky"]
+[ext_resource type="Shader" uid="uid://bv11yb7pgkgob" path="res://resources/environment/drifting_mist.gdshader" id="2_mist"]
+[ext_resource type="PackedScene" uid="uid://djxkpyp7eklc2" path="res://scenes/effects/rain.tscn" id="3_rain"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_clouds"]
 noise_type = 3
 frequency = 0.006
-fractal_octaves = 5
 
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_clouds"]
 width = 1024
 height = 1024
-seamless = true
 noise = SubResource("FastNoiseLite_clouds")
+seamless = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("1_sky")
 shader_parameter/zenith_color = Color(0.04, 0.048, 0.065, 1)
 shader_parameter/horizon_color = Color(0.13, 0.15, 0.19, 1)
+shader_parameter/horizon_falloff = 3.0
 shader_parameter/star_brightness = 0.0
+shader_parameter/star_amount = 0.05
 shader_parameter/cloud_noise = SubResource("NoiseTexture2D_clouds")
 shader_parameter/cloud_cover = 1.0
 shader_parameter/cloud_thickness = 0.97
+shader_parameter/cloud_drift = Vector2(0.0015, 0.003)
+shader_parameter/cloud_scale = 0.12
 shader_parameter/cloud_color = Color(0.17, 0.19, 0.235, 1)
 shader_parameter/cloud_dark_color = Color(0.055, 0.065, 0.085, 1)
+shader_parameter/moon_color = Color(0.86, 0.9, 1, 1)
+shader_parameter/moon_brightness = 1.6
+shader_parameter/moon_size_degrees = 1.7
+shader_parameter/moon_halo = 0.25
 
 [sub_resource type="Sky" id="Sky_night"]
 sky_material = SubResource("ShaderMaterial_sky")
@@ -39,11 +46,11 @@ ambient_light_energy = 0.23
 reflected_light_source = 2
 tonemap_mode = 4
 tonemap_exposure = 1.2
+ssao_enabled = true
+ssao_radius = 1.5
 glow_enabled = true
 glow_intensity = 0.5
 glow_bloom = 0.03
-ssao_enabled = true
-ssao_radius = 1.5
 fog_enabled = true
 fog_light_color = Color(0.1, 0.12, 0.16, 1)
 fog_density = 0.009
@@ -61,42 +68,54 @@ frequency = 0.05
 fractal_octaves = 3
 
 [sub_resource type="NoiseTexture3D" id="NoiseTexture3D_mist"]
-width = 64
-height = 64
-depth = 64
-seamless = true
 noise = SubResource("FastNoiseLite_mist")
+seamless = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mist_woods"]
 shader = ExtResource("2_mist")
 shader_parameter/density = 0.05
+shader_parameter/mist_color = Color(0.85, 0.89, 0.95, 1)
 shader_parameter/height_falloff = 0.32
+shader_parameter/edge_fade = 35.0
+shader_parameter/thinnest = 0.12
 shader_parameter/mist_noise = SubResource("NoiseTexture3D_mist")
+shader_parameter/pattern_size = 130.0
+shader_parameter/drift = Vector3(0.35, 0, 0.6)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mist_field"]
 shader = ExtResource("2_mist")
 shader_parameter/density = 0.04
+shader_parameter/mist_color = Color(0.85, 0.89, 0.95, 1)
 shader_parameter/height_falloff = 0.4
+shader_parameter/edge_fade = 35.0
+shader_parameter/thinnest = 0.12
 shader_parameter/mist_noise = SubResource("NoiseTexture3D_mist")
+shader_parameter/pattern_size = 130.0
+shader_parameter/drift = Vector3(0.35, 0, 0.6)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mist_lawn"]
 shader = ExtResource("2_mist")
 shader_parameter/density = 0.022
+shader_parameter/mist_color = Color(0.85, 0.89, 0.95, 1)
 shader_parameter/height_falloff = 0.6
+shader_parameter/edge_fade = 35.0
+shader_parameter/thinnest = 0.12
 shader_parameter/mist_noise = SubResource("NoiseTexture3D_mist")
+shader_parameter/pattern_size = 130.0
+shader_parameter/drift = Vector3(0.35, 0, 0.6)
 
-[node name="Night" type="Node3D"]
+[node name="Night" type="Node3D" unique_id=1187612709]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=849203485]
 environment = SubResource("Environment_night")
 
-[node name="Moon" type="DirectionalLight3D" parent="."]
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1405890662]
 transform = Transform3D(-0.882948, 0.234736, -0.406574, 0, 0.866025, 0.5, 0.469472, 0.441474, -0.764655, 0, 60, 0)
 light_color = Color(0.76, 0.85, 1, 1)
 light_energy = 0.2
-light_specular = 0.3
 light_volumetric_fog_energy = 2.0
 light_angular_distance = 6.0
+light_specular = 0.3
 shadow_enabled = true
 directional_shadow_split_1 = 0.05
 directional_shadow_split_2 = 0.15
@@ -104,18 +123,18 @@ directional_shadow_split_3 = 0.4
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 220.0
 
-[node name="Rain" parent="." instance=ExtResource("3_rain")]
+[node name="Rain" parent="." unique_id=134275275 instance=ExtResource("3_rain")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.85, 5.12)
 
-[node name="RainShelter" type="GPUParticlesCollisionHeightField3D" parent="."]
+[node name="RainShelter" type="GPUParticlesCollisionHeightField3D" parent="." unique_id=1001251946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
 size = Vector3(184, 50, 184)
 resolution = 3
 follow_camera_enabled = true
 
-[node name="IndoorDark" type="Node3D" parent="."]
+[node name="IndoorDark" type="Node3D" parent="." unique_id=993515581]
 
-[node name="House" type="ReflectionProbe" parent="IndoorDark"]
+[node name="House" type="ReflectionProbe" parent="IndoorDark" unique_id=2021339534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.52928, 4.16, 16.09344)
 blend_distance = 0.02
 max_distance = 1.0
@@ -126,7 +145,7 @@ ambient_mode = 2
 ambient_color = Color(0.52, 0.6, 0.78, 1)
 ambient_color_energy = 0.06
 
-[node name="Cellar" type="ReflectionProbe" parent="IndoorDark"]
+[node name="Cellar" type="ReflectionProbe" parent="IndoorDark" unique_id=1640734657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.52928, -1.5, 16.09344)
 blend_distance = 0.02
 max_distance = 1.0
@@ -137,7 +156,7 @@ ambient_mode = 2
 ambient_color = Color(0.52, 0.6, 0.78, 1)
 ambient_color_energy = 0.012
 
-[node name="HiddenPassage" type="ReflectionProbe" parent="IndoorDark"]
+[node name="HiddenPassage" type="ReflectionProbe" parent="IndoorDark" unique_id=1385140692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.8, -2.2, 22.31136)
 blend_distance = 0.02
 max_distance = 1.0
@@ -148,7 +167,7 @@ ambient_mode = 2
 ambient_color = Color(0.52, 0.6, 0.78, 1)
 ambient_color_energy = 0.0
 
-[node name="Garage" type="ReflectionProbe" parent="IndoorDark"]
+[node name="Garage" type="ReflectionProbe" parent="IndoorDark" unique_id=1438060891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 2.55, 52)
 blend_distance = 0.02
 max_distance = 1.0
@@ -159,7 +178,7 @@ ambient_mode = 2
 ambient_color = Color(0.52, 0.6, 0.78, 1)
 ambient_color_energy = 0.05
 
-[node name="Barn" type="ReflectionProbe" parent="IndoorDark"]
+[node name="Barn" type="ReflectionProbe" parent="IndoorDark" unique_id=1265496640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 4.1, -55)
 blend_distance = 0.02
 max_distance = 1.0
@@ -170,29 +189,29 @@ ambient_mode = 2
 ambient_color = Color(0.52, 0.6, 0.78, 1)
 ambient_color_energy = 0.05
 
-[node name="Mist" type="Node3D" parent="."]
+[node name="Mist" type="Node3D" parent="." unique_id=1688733927]
 
-[node name="WoodsNorth" type="FogVolume" parent="Mist"]
+[node name="WoodsNorth" type="FogVolume" parent="Mist" unique_id=1610771961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1, -102)
 size = Vector3(560, 12, 180)
 material = SubResource("ShaderMaterial_mist_woods")
 
-[node name="WoodsWest" type="FogVolume" parent="Mist"]
+[node name="WoodsWest" type="FogVolume" parent="Mist" unique_id=1487287587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 1, 45)
 size = Vector3(110, 12, 480)
 material = SubResource("ShaderMaterial_mist_woods")
 
-[node name="TallGrass" type="FogVolume" parent="Mist"]
+[node name="TallGrass" type="FogVolume" parent="Mist" unique_id=686885649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 1, 120)
 size = Vector3(230, 12, 240)
 material = SubResource("ShaderMaterial_mist_field")
 
-[node name="Orchard" type="FogVolume" parent="Mist"]
+[node name="Orchard" type="FogVolume" parent="Mist" unique_id=1810850472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -105, 1, 140)
 size = Vector3(130, 12, 170)
 material = SubResource("ShaderMaterial_mist_field")
 
-[node name="FrontLawn" type="FogVolume" parent="Mist"]
+[node name="FrontLawn" type="FogVolume" parent="Mist" unique_id=1165021568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1, 150)
 size = Vector3(230, 8, 215)
 material = SubResource("ShaderMaterial_mist_lawn")

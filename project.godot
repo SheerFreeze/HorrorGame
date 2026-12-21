@@ -27,6 +27,11 @@ window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor_overrides]
+
+godot_ai/http_port=8020
+godot_ai/ws_port=9520
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
@@ -90,8 +95,3 @@ pause={
 lights_and_shadows/directional_shadow/size=8192
 anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/use_debanding=true
-
-[editor_overrides]
-
-godot_ai/http_port=8020
-godot_ai/ws_port=9520

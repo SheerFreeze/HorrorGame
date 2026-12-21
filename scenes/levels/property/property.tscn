@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bhpcfre2tt3hc"]
 
 [ext_resource type="Material" path="res://resources/materials/graybox_ground.tres" id="1_k2gf2"]
 [ext_resource type="Material" path="res://resources/materials/graybox_gravel.tres" id="2_ge8kd"]

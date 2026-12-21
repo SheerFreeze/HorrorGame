@@ -3,12 +3,21 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/house/house.tscn" id="1_house"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://bhpcfre2tt3hc" path="res://scenes/levels/property/property.tscn" id="3_property"]
-[ext_resource type="PackedScene" path="res://scenes/levels/property/night.tscn" id="4_night"]
+[ext_resource type="PackedScene" uid="uid://ckmlg4ttxif6b" path="res://scenes/levels/property/night.tscn" id="4_night"]
 
 [node name="Main" type="Node3D" unique_id=275800120]
 
 [node name="Night" parent="." unique_id=45890959 instance=ExtResource("4_night")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8146973e-06, 0)
+
+[node name="Rain" parent="Night" index="2" unique_id=134275275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.8500037, 5.12)
+
+[node name="RainShelter" parent="Night" index="3" unique_id=1001251946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 10, 5)
+
+[node name="House" parent="Night/IndoorDark" parent_id_path=PackedInt32Array(45890959, 993515581) index="0" unique_id=2021339534]
+ambient_color_energy = 0.0
 
 [node name="Property" parent="." unique_id=2073268895 instance=ExtResource("3_property")]
 
@@ -17,7 +26,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8146973e-06, 0)
 [node name="Player" parent="." unique_id=548707043 instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.85, 5.12)
 
-[node name="RainFollow" type="RemoteTransform3D" parent="Player"]
+[node name="RainFollow" type="RemoteTransform3D" parent="Player" unique_id=2127329427]
 remote_path = NodePath("../../Night/Rain")
 update_rotation = false
 update_scale = false
+
+[editable path="Night"]
+[editable path="Player"]
