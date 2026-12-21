@@ -312,5 +312,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.863, -2.7, 8.77824)
 width = 1.3716000000000002
 height = 2.3
 swing_direction = -1
-
-[node name="Furniture" type="Node3D" parent="."]

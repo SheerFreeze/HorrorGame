@@ -4,7 +4,7 @@
 
 [sub_resource type="BoxMesh" id="Mesh_Rug"]
 material = ExtResource("fabric")
-size = Vector3(3, 0.015, 2)
+size = Vector3(4.5, 0.015, 3)
 
 [node name="Rug" type="Node3D"]
 

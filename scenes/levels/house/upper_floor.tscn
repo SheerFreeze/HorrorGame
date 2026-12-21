@@ -1042,5 +1042,3 @@ shape = SubResource("BoxShape3D_w8bfq")
 [node name="Glass" type="MeshInstance3D" parent="Windows/Window_Bedroom4_3" unique_id=328967616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("BoxMesh_c6wa1")
-
-[node name="Furniture" type="Node3D" parent="."]

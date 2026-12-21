@@ -64,8 +64,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
     Move or delete whole tiles; for new grass, use the editor's MultiMesh "Populate Surface" with
     `resources/nature/tall_grass_clump.res`.
   - `Boundary`: invisible walls 45 m into the woods.
-- `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes at real size (origin on the floor, front facing +Z).
-  Placed pieces go under the `Furniture` node in `cellar.tscn`, `ground_floor.tscn` or `upper_floor.tscn`. The user places them.
+- `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes (origin on the floor, front facing +Z).
+  Sizes are built in and a bit over real size to suit the big rooms: place them at scale 1, and change the piece itself if a size is wrong.
+  The user places furniture, batteries and other props in `main.tscn`, not in the floor scenes.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.

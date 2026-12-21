@@ -5,62 +5,62 @@
 
 [sub_resource type="BoxMesh" id="Mesh_Base"]
 material = ExtResource("wood")
-size = Vector3(0.55, 0.4, 0.36)
+size = Vector3(0.66, 0.48, 0.432)
 
 [sub_resource type="BoxShape3D" id="Shape_Base"]
-size = Vector3(0.55, 0.4, 0.36)
+size = Vector3(0.66, 0.48, 0.432)
 
 [sub_resource type="BoxMesh" id="Mesh_Case"]
 material = ExtResource("wood")
-size = Vector3(0.42, 1.2, 0.28)
+size = Vector3(0.504, 1.44, 0.336)
 
 [sub_resource type="BoxShape3D" id="Shape_Case"]
-size = Vector3(0.42, 1.2, 0.28)
+size = Vector3(0.504, 1.44, 0.336)
 
 [sub_resource type="BoxMesh" id="Mesh_Head"]
 material = ExtResource("wood")
-size = Vector3(0.55, 0.55, 0.36)
+size = Vector3(0.66, 0.66, 0.432)
 
 [sub_resource type="BoxShape3D" id="Shape_Head"]
-size = Vector3(0.55, 0.55, 0.36)
+size = Vector3(0.66, 0.66, 0.432)
 
 [sub_resource type="BoxMesh" id="Mesh_Face"]
 material = ExtResource("linen")
-size = Vector3(0.38, 0.38, 0.01)
+size = Vector3(0.456, 0.456, 0.012)
 
 [sub_resource type="BoxShape3D" id="Shape_Face"]
-size = Vector3(0.38, 0.38, 0.01)
+size = Vector3(0.456, 0.456, 0.012)
 
 [node name="GrandfatherClock" type="StaticBody3D"]
 
 [node name="Base" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 mesh = SubResource("Mesh_Base")
 
 [node name="BaseCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 shape = SubResource("Shape_Base")
 
 [node name="Case" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 mesh = SubResource("Mesh_Case")
 
 [node name="CaseCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("Shape_Case")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 mesh = SubResource("Mesh_Head")
 
 [node name="HeadCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 shape = SubResource("Shape_Head")
 
 [node name="Face" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0.185)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.244, 0.222)
 mesh = SubResource("Mesh_Face")
 
 [node name="FaceCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0.185)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.244, 0.222)
 shape = SubResource("Shape_Face")

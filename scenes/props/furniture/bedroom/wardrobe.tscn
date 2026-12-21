@@ -5,91 +5,91 @@
 
 [sub_resource type="BoxMesh" id="Mesh_SideLeft"]
 material = ExtResource("wood")
-size = Vector3(0.04, 2.2, 0.7)
+size = Vector3(0.048, 2.64, 0.84)
 
 [sub_resource type="BoxShape3D" id="Shape_SideLeft"]
-size = Vector3(0.04, 2.2, 0.7)
+size = Vector3(0.048, 2.64, 0.84)
 
 [sub_resource type="BoxMesh" id="Mesh_SideRight"]
 material = ExtResource("wood")
-size = Vector3(0.04, 2.2, 0.7)
+size = Vector3(0.048, 2.64, 0.84)
 
 [sub_resource type="BoxShape3D" id="Shape_SideRight"]
-size = Vector3(0.04, 2.2, 0.7)
+size = Vector3(0.048, 2.64, 0.84)
 
 [sub_resource type="BoxMesh" id="Mesh_Back"]
 material = ExtResource("wood")
-size = Vector3(1.32, 2.2, 0.03)
+size = Vector3(1.584, 2.64, 0.036)
 
 [sub_resource type="BoxShape3D" id="Shape_Back"]
-size = Vector3(1.32, 2.2, 0.03)
+size = Vector3(1.584, 2.64, 0.036)
 
 [sub_resource type="BoxMesh" id="Mesh_Top"]
 material = ExtResource("wood")
-size = Vector3(1.32, 0.04, 0.67)
+size = Vector3(1.584, 0.048, 0.804)
 
 [sub_resource type="BoxShape3D" id="Shape_Top"]
-size = Vector3(1.32, 0.04, 0.67)
+size = Vector3(1.584, 0.048, 0.804)
 
 [sub_resource type="BoxMesh" id="Mesh_Bottom"]
 material = ExtResource("wood")
-size = Vector3(1.32, 0.03, 0.67)
+size = Vector3(1.584, 0.036, 0.804)
 
 [sub_resource type="BoxShape3D" id="Shape_Bottom"]
-size = Vector3(1.32, 0.03, 0.67)
+size = Vector3(1.584, 0.036, 0.804)
 
 [node name="Wardrobe" type="StaticBody3D"]
 
 [node name="SideLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.816, 1.32, 0)
 mesh = SubResource("Mesh_SideLeft")
 
 [node name="SideLeftCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.816, 1.32, 0)
 shape = SubResource("Shape_SideLeft")
 
 [node name="SideRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.816, 1.32, 0)
 mesh = SubResource("Mesh_SideRight")
 
 [node name="SideRightCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.816, 1.32, 0)
 shape = SubResource("Shape_SideRight")
 
 [node name="Back" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.335)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, -0.402)
 mesh = SubResource("Mesh_Back")
 
 [node name="BackCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.335)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, -0.402)
 shape = SubResource("Shape_Back")
 
 [node name="Top" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, 0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.616, 0.018)
 mesh = SubResource("Mesh_Top")
 
 [node name="TopCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, 0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.616, 0.018)
 shape = SubResource("Shape_Top")
 
 [node name="Bottom" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0.018)
 mesh = SubResource("Mesh_Bottom")
 
 [node name="BottomCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0.018)
 shape = SubResource("Shape_Bottom")
 
 [node name="DoorLeft" parent="." instance=ExtResource("door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.02, 0.375)
-width = 0.7
-height = 2.17
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.024, 0.45)
+width = 0.84
+height = 2.604
 thickness = 0.03
 swing_direction = -1
 
 [node name="DoorRight" parent="." instance=ExtResource("door")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.7, 0.02, 0.375)
-width = 0.7
-height = 2.17
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.84, 0.024, 0.45)
+width = 0.84
+height = 2.604
 thickness = 0.03
 swing_direction = 1

@@ -4,78 +4,78 @@
 
 [sub_resource type="BoxMesh" id="Mesh_Leg1"]
 material = ExtResource("wood")
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape_Leg1"]
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh_Leg2"]
 material = ExtResource("wood")
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape_Leg2"]
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh_Leg3"]
 material = ExtResource("wood")
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape_Leg3"]
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh_Leg4"]
 material = ExtResource("wood")
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape_Leg4"]
-size = Vector3(0.1, 0.84, 0.1)
+size = Vector3(0.12, 0.84, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh_Top"]
 material = ExtResource("wood")
-size = Vector3(2, 0.08, 0.75)
+size = Vector3(2.4, 0.08, 0.9)
 
 [sub_resource type="BoxShape3D" id="Shape_Top"]
-size = Vector3(2, 0.08, 0.75)
+size = Vector3(2.4, 0.08, 0.9)
 
 [sub_resource type="BoxMesh" id="Mesh_LowShelf"]
 material = ExtResource("wood")
-size = Vector3(1.8, 0.04, 0.6)
+size = Vector3(2.16, 0.04, 0.72)
 
 [sub_resource type="BoxShape3D" id="Shape_LowShelf"]
-size = Vector3(1.8, 0.04, 0.6)
+size = Vector3(2.16, 0.04, 0.72)
 
 [node name="Workbench" type="StaticBody3D"]
 
 [node name="Leg1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.42, -0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 0.42, -0.39)
 mesh = SubResource("Mesh_Leg1")
 
 [node name="Leg1Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.42, -0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 0.42, -0.39)
 shape = SubResource("Shape_Leg1")
 
 [node name="Leg2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.42, -0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 0.42, -0.39)
 mesh = SubResource("Mesh_Leg2")
 
 [node name="Leg2Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.42, -0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 0.42, -0.39)
 shape = SubResource("Shape_Leg2")
 
 [node name="Leg3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.42, 0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 0.42, 0.39)
 mesh = SubResource("Mesh_Leg3")
 
 [node name="Leg3Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.42, 0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 0.42, 0.39)
 shape = SubResource("Shape_Leg3")
 
 [node name="Leg4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.42, 0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 0.42, 0.39)
 mesh = SubResource("Mesh_Leg4")
 
 [node name="Leg4Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.42, 0.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 0.42, 0.39)
 shape = SubResource("Shape_Leg4")
 
 [node name="Top" type="MeshInstance3D" parent="."]

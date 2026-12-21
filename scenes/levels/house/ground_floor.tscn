@@ -1513,5 +1513,3 @@ mesh = SubResource("BoxMesh_wgkfn")
 [node name="Collision" type="CollisionShape3D" parent="Stairs/Stair_Cellar/Ramp" unique_id=562118253]
 transform = Transform3D(1, 0, 0, 0, 0.97103536, -0.23893587, 0, 0.23893587, 0.97103536, 1.09728, 1.2528965, -5.5102935)
 shape = SubResource("BoxShape3D_gopw0")
-
-[node name="Furniture" type="Node3D" parent="."]

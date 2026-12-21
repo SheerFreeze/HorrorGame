@@ -4,62 +4,62 @@
 
 [sub_resource type="BoxMesh" id="Mesh_Base"]
 material = ExtResource("fabric")
-size = Vector3(2.2, 0.42, 0.95)
+size = Vector3(2.64, 0.462, 1.14)
 
 [sub_resource type="BoxShape3D" id="Shape_Base"]
-size = Vector3(2.2, 0.42, 0.95)
+size = Vector3(2.64, 0.462, 1.14)
 
 [sub_resource type="BoxMesh" id="Mesh_Back"]
 material = ExtResource("fabric")
-size = Vector3(2.2, 0.45, 0.22)
+size = Vector3(2.64, 0.495, 0.264)
 
 [sub_resource type="BoxShape3D" id="Shape_Back"]
-size = Vector3(2.2, 0.45, 0.22)
+size = Vector3(2.64, 0.495, 0.264)
 
 [sub_resource type="BoxMesh" id="Mesh_ArmLeft"]
 material = ExtResource("fabric")
-size = Vector3(0.2, 0.22, 0.73)
+size = Vector3(0.24, 0.242, 0.876)
 
 [sub_resource type="BoxShape3D" id="Shape_ArmLeft"]
-size = Vector3(0.2, 0.22, 0.73)
+size = Vector3(0.24, 0.242, 0.876)
 
 [sub_resource type="BoxMesh" id="Mesh_ArmRight"]
 material = ExtResource("fabric")
-size = Vector3(0.2, 0.22, 0.73)
+size = Vector3(0.24, 0.242, 0.876)
 
 [sub_resource type="BoxShape3D" id="Shape_ArmRight"]
-size = Vector3(0.2, 0.22, 0.73)
+size = Vector3(0.24, 0.242, 0.876)
 
 [node name="Sofa" type="StaticBody3D"]
 
 [node name="Base" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.231, 0)
 mesh = SubResource("Mesh_Base")
 
 [node name="BaseCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.231, 0)
 shape = SubResource("Shape_Base")
 
 [node name="Back" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.645, -0.365)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7095, -0.438)
 mesh = SubResource("Mesh_Back")
 
 [node name="BackCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.645, -0.365)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7095, -0.438)
 shape = SubResource("Shape_Back")
 
 [node name="ArmLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.53, 0.11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.583, 0.132)
 mesh = SubResource("Mesh_ArmLeft")
 
 [node name="ArmLeftCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.53, 0.11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.583, 0.132)
 shape = SubResource("Shape_ArmLeft")
 
 [node name="ArmRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.53, 0.11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.583, 0.132)
 mesh = SubResource("Mesh_ArmRight")
 
 [node name="ArmRightCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.53, 0.11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.583, 0.132)
 shape = SubResource("Shape_ArmRight")
