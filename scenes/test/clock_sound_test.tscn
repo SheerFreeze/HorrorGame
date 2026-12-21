@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/living/grandfather_clock.tscn" id="2_clock"]
+[ext_resource type="Script" path="res://scenes/test/clock_sound_test.gd" id="3_script"]
+
+[node name="ClockSoundTest" type="Node3D"]
+script = ExtResource("3_script")
+
+[node name="Main" parent="." instance=ExtResource("1_main")]
+
+[node name="Clock" parent="." instance=ExtResource("2_clock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 12.0)
+
+[node name="Player" parent="Main" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.1, 14.5)
+
+[editable path="Main"]

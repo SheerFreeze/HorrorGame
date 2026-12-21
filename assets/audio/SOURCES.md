@@ -23,6 +23,8 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `flashlight/battery_in/` | [battery compartment spring 02](https://freesound.org/people/denalwa/sounds/472477/) | denalwa | CC0 1.0 | The first 0.42 s with a 0.3 s fade out, mono, high-pass 150 Hz |
 | `switches/wall_on/`, `switches/wall_off/` (4 takes each) | [Light Switch On And Off](https://freesound.org/people/shaunhillyard/sounds/830499/) | shaunhillyard | CC0 1.0 | Cut to single clicks, mono, high-pass 150 Hz |
 | `switches/lamp_on/`, `switches/lamp_off/` (3 lamps) | [LampClicks](https://freesound.org/people/ViaTorci/sounds/66793/) | ViaTorci | CC0 1.0 | Cut to single clicks, mono, high-pass 150 Hz |
+| `clock/tick/`, `clock/tock/`, `clock/stop/` | [Tick tock pendulum family clock](https://freesound.org/people/Vrymaa/sounds/797574/) | Vrymaa | CC0 1.0 | One tick (0:23.8), one tock (0:22.7) and the last knock (1:19.4), mono, high-pass 60 to 80 Hz |
+| `clock/bell/` | [Clock, grandfather, bell dong](https://freesound.org/people/TRP/sounds/577091/) | TRP | CC0 1.0 | One stroke (1:12.6, 5.1 s with a 3.4 s fade out), mono, high-pass 45 Hz, low-pass 2.2 kHz after the hit to remove ticks and clicks |
 | `switches/bulb_pop/` (3 takes) | Made for this game from generated noise and tones | - | Ours | None |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
