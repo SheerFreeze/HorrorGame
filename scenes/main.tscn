@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://bqw8b4pdkhx5p" path="res://scenes/props/items/battery.tscn" id="9_trceg"]
 [ext_resource type="PackedScene" path="res://scenes/audio/rain_sound.tscn" id="11_ya4ey"]
 [ext_resource type="PackedScene" path="res://scenes/dev/dev_panel.tscn" id="12_dev"]
+[ext_resource type="PackedScene" path="res://scenes/audio/footstep_zones.tscn" id="14_a8y0u"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity.tscn" id="20_entity"]
 
 [node name="Main" type="Node3D" unique_id=275800120]
@@ -59,10 +60,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.55139, 4.8, 1.5490417)
 
 [node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
 
-[node name="DevPanel" parent="." instance=ExtResource("12_dev")]
+[node name="DevPanel" parent="." unique_id=504869078 instance=ExtResource("12_dev")]
 
-[node name="Entity" parent="." instance=ExtResource("20_entity")]
+[node name="Entity" parent="." unique_id=628430895 instance=ExtResource("20_entity")]
 show_state = true
+
+[node name="FootstepZones" parent="." unique_id=1331568588 instance=ExtResource("14_a8y0u")]
 
 [editable path="Night"]
 [editable path="Player"]
