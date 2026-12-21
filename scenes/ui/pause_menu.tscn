@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="1_theme"]
+[ext_resource type="Shader" path="res://resources/ui/menu_backdrop.gdshader" id="2_backdrop"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
+shader = ExtResource("2_backdrop")
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 10
+
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_backdrop")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Choices" type="VBoxContainer" parent="."]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 150.0
+offset_top = -160.0
+offset_right = 650.0
+offset_bottom = 160.0
+grow_vertical = 2
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Resume" type="Button" parent="Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Resume"
+alignment = 0
+
+[node name="Settings" type="Button" parent="Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Settings"
+alignment = 0
+
+[node name="MainMenu" type="Button" parent="Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Main menu"
+alignment = 0
+
+[node name="Quit" type="Button" parent="Choices"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Quit game"
+alignment = 0
