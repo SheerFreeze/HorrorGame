@@ -106,6 +106,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - Merging: the entity, sound and UI sessions merge their own branch into `main` only when `C:\horror-game` has no uncommitted
   changes. If there are any, or there is a conflict, they hand the merge to the main PC session.
 - Those sessions add only their own nodes to `main.tscn`, and ask the user before saving it.
+- Drawing tests: only one at a time across all sessions. A drawing test is any Godot run a session starts without `--headless`.
+  First make the folder `C:/horror-game/.godot/draw-test` with a `who.txt` (session name, time), always in the main folder. If it
+  already exists, wait. Give the run a time limit (300 seconds or less unless it truly needs more) and remove the folder when it
+  ends. Ask the owner before removing one older than 15 minutes.
 
 ## Quick standards
 
