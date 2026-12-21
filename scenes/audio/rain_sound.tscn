@@ -1,0 +1,273 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/rain_sound.gd" id="1_rain"]
+[ext_resource type="Script" path="res://scripts/audio/rain_zone.gd" id="2_zone"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/rain/rain_outside.wav" id="3_outside"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/rain/rain_inside.wav" id="4_inside"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/rain/rain_roof.wav" id="5_roof"]
+
+[sub_resource type="BoxShape3D" id="Box_MainFloor"]
+size = Vector3(57.06, 4.85, 32.19)
+
+[sub_resource type="BoxShape3D" id="Box_Upstairs"]
+size = Vector3(57.06, 3.95, 32.19)
+
+[sub_resource type="BoxShape3D" id="Box_Cellar"]
+size = Vector3(57.06, 2.8, 32.19)
+
+[sub_resource type="BoxShape3D" id="Box_HiddenPassage"]
+size = Vector3(23.44, 1.45, 2.25)
+
+[sub_resource type="BoxShape3D" id="Box_CoatCloset"]
+size = Vector3(5.85, 4.85, 5.85)
+
+[sub_resource type="BoxShape3D" id="Box_BroomCloset"]
+size = Vector3(4.39, 4.85, 5.86)
+
+[sub_resource type="BoxShape3D" id="Box_ChildsCloset"]
+size = Vector3(2.92, 3.95, 3.66)
+
+[sub_resource type="BoxShape3D" id="Box_YourCloset"]
+size = Vector3(2.92, 3.95, 3.66)
+
+[sub_resource type="BoxShape3D" id="Box_LinenCloset"]
+size = Vector3(5.85, 3.95, 4.39)
+
+[sub_resource type="BoxShape3D" id="Box_Bedroom1Closet"]
+size = Vector3(5.85, 3.95, 3.66)
+
+[sub_resource type="BoxShape3D" id="Box_Bedroom3Closet"]
+size = Vector3(5.86, 3.95, 3.66)
+
+[sub_resource type="BoxShape3D" id="Box_Bedroom4Closet"]
+size = Vector3(5.86, 3.95, 3.66)
+
+[sub_resource type="BoxShape3D" id="Box_Garage"]
+size = Vector3(16, 5.3, 13)
+
+[sub_resource type="BoxShape3D" id="Box_Barn"]
+size = Vector3(32, 8.3, 20)
+
+[node name="RainSound" type="Node3D"]
+script = ExtResource("1_rain")
+
+[node name="Outside" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_outside")
+volume_db = -60.0
+autoplay = true
+bus = &"Rain"
+
+[node name="Inside" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_inside")
+volume_db = -60.0
+autoplay = true
+bus = &"Rain"
+
+[node name="Roof" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_roof")
+volume_db = -60.0
+autoplay = true
+bus = &"Rain"
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="MainFloor" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.53, 2.225, 16.095)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -3.0
+muffle_hz = 6000.0
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/MainFloor"]
+shape = SubResource("Box_MainFloor")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Upstairs" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.53, 6.625, 16.095)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -8.0
+roof_db = -6.0
+muffle_hz = 7000.0
+zone_priority = 1
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Upstairs"]
+shape = SubResource("Box_Upstairs")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Cellar" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.53, -1.6, 16.095)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -22.0
+muffle_hz = 350.0
+zone_priority = 1
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Cellar"]
+shape = SubResource("Box_Cellar")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="HiddenPassage" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.78, -2.275, 22.325)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+muffle_hz = 200.0
+zone_priority = 1
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/HiddenPassage"]
+shape = SubResource("Box_HiddenPassage")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="CoatCloset" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.165, 2.225, 8.775)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -10.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/CoatCloset"]
+shape = SubResource("Box_CoatCloset")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="BroomCloset" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.865, 2.225, 14.63)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -10.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/BroomCloset"]
+shape = SubResource("Box_BroomCloset")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="ChildsCloset" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 6.625, 1.83)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -14.0
+roof_db = -12.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/ChildsCloset"]
+shape = SubResource("Box_ChildsCloset")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="YourCloset" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.78, 6.625, 1.83)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -14.0
+roof_db = -12.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/YourCloset"]
+shape = SubResource("Box_YourCloset")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="LinenCloset" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.965, 6.625, 2.195)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -14.0
+roof_db = -12.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/LinenCloset"]
+shape = SubResource("Box_LinenCloset")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Bedroom1Closet" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.925, 6.625, 17.92)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -14.0
+roof_db = -12.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Bedroom1Closet"]
+shape = SubResource("Box_Bedroom1Closet")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Bedroom3Closet" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13, 6.625, 1.83)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -14.0
+roof_db = -12.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Bedroom3Closet"]
+shape = SubResource("Box_Bedroom3Closet")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Bedroom4Closet" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.13, 6.625, 17.92)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -14.0
+roof_db = -12.0
+muffle_hz = 900.0
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Bedroom4Closet"]
+shape = SubResource("Box_Bedroom4Closet")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Garage" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 2.35, 52)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -10.0
+roof_db = -2.0
+muffle_hz = 9000.0
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Garage"]
+shape = SubResource("Box_Garage")
+debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Barn" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 3.85, -55)
+collision_layer = 1024
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_zone")
+inside_db = -10.0
+roof_db = -3.0
+muffle_hz = 8000.0
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Barn"]
+shape = SubResource("Box_Barn")
+debug_color = Color(0.3, 0.6, 1, 0.1)
