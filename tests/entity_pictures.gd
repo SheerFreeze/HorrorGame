@@ -2,10 +2,12 @@ extends Node
 ## Saves pictures of the entity in the real level, seen by the player's own camera.
 ## Run with a window: godot --max-fps 60 --path . res://tests/entity_pictures.tscn -- --out=<folder>
 ## With --copy after it, only the copy of a piece of furniture.
+## With --tv instead, only the TV and every image on it.
 ## It always stops by itself after 55 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
 var _only_copy: bool = false
+var _only_tv: bool = false
 
 
 func _ready() -> void:
@@ -14,6 +16,7 @@ func _ready() -> void:
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
 		_only_copy = _only_copy or argument == "--copy"
+		_only_tv = _only_tv or argument == "--tv"
 	_run.call_deferred()
 
 
@@ -31,8 +34,11 @@ func _run() -> void:
 	get_tree().current_scene = level
 	var player: PlayerController = level.get_node("Player")
 	await entity.get_node("Navigation").ready_to_walk
-	if _only_copy:
-		await _copy_pictures(level, entity, player)
+	if _only_copy or _only_tv:
+		if _only_copy:
+			await _copy_pictures(level, entity, player)
+		else:
+			await _tv_pictures(level, entity, player)
 		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
 		get_tree().quit()
 		return
@@ -165,3 +171,53 @@ func _copy_pictures(level: Node3D, entity: Entity, player: PlayerController) -> 
 		_aim(player, place + Vector3(0, 0.0, 0.45))
 		await get_tree().process_frame
 	await _save("24_hand")
+
+
+## The TV on in a dark room, then each image from one metre, early and late.
+func _tv_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	var tv: Television = (load("res://scenes/props/furniture/living/tv_stand.tscn") as PackedScene).instantiate()
+	tv.position = Vector3(9.5, 0, 22)
+	level.add_child(tv)
+	# Something in the room, for the image that looks into it.
+	for piece: Array in [["living/floor_lamp", Vector3(11.5, 0, 26)], ["dining/dining_chair", Vector3(8, 0, 25.5)]]:
+		var node: Node3D = (load("res://scenes/props/furniture/%s.tscn" % piece[0]) as PackedScene).instantiate()
+		node.position = piece[1]
+		level.add_child(node)
+	entity.can_hunt = false
+	entity.copies_furniture = false
+	var haunt: EntityTv = entity._tv
+	haunt.wait_left = 100000.0
+	var middle: Vector3 = tv.position + Vector3(0, 1.1, 0)
+	player.flashlight._set_on(false)
+	player.global_position = tv.position + Vector3(1.2, 0.05, 4.5)
+	haunt.chance = 0.0
+	haunt._come_on(tv)
+	for _i: int in 60:
+		_aim(player, middle)
+		await get_tree().process_frame
+	await _save("30_tv_on")
+	haunt.turn_off()
+	entity.tv_image_seconds = 1.0
+	var all: Array[TvImage] = haunt._images.duplicate()
+	for image: TvImage in all:
+		haunt._images = [image]
+		player.global_position = tv.position + Vector3(0.1, 0.05, 1.0)
+		player.velocity = Vector3.ZERO
+		player.flashlight._set_on(image.name == &"Room")
+		_aim(player, middle)
+		haunt.chance = 1.0
+		haunt._come_on(tv)
+		for _i: int in 120:
+			_aim(player, middle)
+			await get_tree().process_frame
+			if haunt.phase == EntityTv.Phase.IMAGE:
+				break
+		for frame: int in 50:
+			_aim(player, middle)
+			await get_tree().process_frame
+			if frame == 5 or frame == 40:
+				await _save("31_tv_%s_%d" % [image.name, frame])
+		haunt.turn_off()
+		entity._mind.sanity = 0.9
+		for _i: int in 10:
+			await get_tree().process_frame

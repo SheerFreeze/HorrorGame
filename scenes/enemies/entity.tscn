@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_mimic.gd" id="15_mimic"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_hand.tscn" id="16_hand"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_roaches.tscn" id="17_roaches"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/entity_tv.tscn" id="18_tv"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
@@ -135,6 +136,8 @@ script = ExtResource("15_mimic")
 [node name="Hand" parent="Presence/Mimic" instance=ExtResource("16_hand")]
 
 [node name="Roaches" parent="Presence/Mimic" instance=ExtResource("17_roaches")]
+
+[node name="Tv" parent="." instance=ExtResource("18_tv")]
 
 [node name="Forms" type="Node" parent="."]
 

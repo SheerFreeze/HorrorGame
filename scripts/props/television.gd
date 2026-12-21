@@ -15,6 +15,14 @@ extends LightFixture
 ## The mesh with the static on it. Its surface override uses tv_static.gdshader.
 @export var screen: MeshInstance3D
 
+## 0 is wild static. Toward 1 the snow fades and the light stops jumping.
+var calm: float = 0.0:
+	set(value):
+		calm = clampf(value, 0.0, 1.0)
+		_set_on_screen("calm", calm)
+## While this is on, the switch only sends `switch_used`; whoever set it decides what happens.
+var holds_switch: bool = false
+
 var _jump_left: float = 0.0
 var _jump_target: float = 1.0
 var _jump: float = 1.0
@@ -26,7 +34,31 @@ func _update_flicker(delta: float) -> float:
 		_jump_left = 1.0 / jumps_per_second
 		_jump_target = randf_range(1.0 - unrest, 1.0)
 	_jump = lerpf(_jump, _jump_target, 1.0 - exp(-40.0 * delta))
-	return super(delta) * _jump
+	return super(delta) * lerpf(_jump, 1.0, calm)
+
+
+func interact(user: Node3D) -> void:
+	if holds_switch and is_lit():
+		switch_used.emit()
+		return
+	super(user)
+
+
+## Shows a picture instead of the static for as long as the TV is on.
+func show_picture(picture: Texture2D) -> void:
+	_set_on_screen("picture", picture)
+	_set_on_screen("picture_amount", 1.0)
+
+
+func hide_picture() -> void:
+	_set_on_screen("picture_amount", 0.0)
+	_set_on_screen("picture", null)
+
+
+func _set_on_screen(what: StringName, value: Variant) -> void:
+	var material: ShaderMaterial = screen.get_surface_override_material(0) as ShaderMaterial if screen != null else null
+	if material != null:
+		material.set_shader_parameter(what, value)
 
 
 func _show(strength: float) -> void:

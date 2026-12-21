@@ -60,7 +60,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -104,6 +104,8 @@ func _run() -> void:
 		await _check_television()
 		await _check_one_body()
 		await _check_light_floors()
+	if part in ["", "tv"]:
+		await _check_tv()
 	if part in ["", "copy"]:
 		await _check_copy()
 	# Last: the copy part ends by taking the entity out, and this starts the level again.
@@ -1432,3 +1434,288 @@ func _check_copy_never_stuck(mimic: EntityMimic) -> void:
 	_entity.queue_free()
 	await _frames(75)
 	_say(held and not _player.is_held(), "hand: the player comes free even if the entity is taken away (held before: %s)" % held)
+
+
+const TV_AT := Vector3(9.5, 0.0, 22.0)
+## In front of the TV, with the back to it.
+const TV_ROOM := Vector3(9.5, 0.05, 26.0)
+const TV_AWAY := Vector3(9.5, 1.6, 40.0)
+
+var _tv_images: Array[StringName] = []
+
+
+## The TV that comes on by itself, and the scare on its screen.
+func _check_tv() -> void:
+	var tv: Television = (load("res://scenes/props/furniture/living/tv_stand.tscn") as PackedScene).instantiate()
+	tv.position = TV_AT
+	_level.add_child(tv)
+	_lamp.set_on(false)
+	_entity.can_hunt = false
+	_entity.copies_furniture = false
+	_entity.tv_came_on.connect(func(_t: Television) -> void: _log.append("tv_on"))
+	_entity.tv_calming.connect(func(_t: Television) -> void: _log.append("tv_calming"))
+	_entity.tv_died.connect(func(_t: Television) -> void: _log.append("tv_died"))
+	_entity.tv_scared.connect(func(_t: Television, image: StringName) -> void:
+		_log.append("tv_scared")
+		_tv_images.append(image))
+	await _check_tv_coming_on(tv)
+	await _check_tv_cost(tv)
+	await _check_tv_quiet(tv)
+	await _check_tv_scare(tv)
+	await _check_tv_images(tv)
+	await _check_tv_and_hunt(tv)
+	await _check_tv_taken_away(tv)
+
+
+## The player somewhere, the entity without a body and quiet, and the TV off.
+func _begin_tv(tv: Television, at: Vector3, look: Vector3, sanity: float) -> void:
+	_entity._tv.turn_off()
+	_entity._tv._must_scare = false
+	tv.set_on(false)
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._tv.wait_left = 100000.0
+	_entity._tv._look_left = 0.0
+	_look_at(look)
+	await _frames(3)
+	_entity._mind.sanity = sanity
+	_entity._tv.wait_left = 0.0
+	_log.clear()
+
+
+## Has it come on after two seconds?
+func _tv_comes(tv: Television) -> bool:
+	return await _wait_for("tv_on", 2.0) >= 0.0 and tv.is_lit()
+
+
+## Comes on behind the player's back, with or without a scare.
+func _get_tv(tv: Television, scare: bool) -> void:
+	_entity._tv.chance = 1.0 if scare else 0.0
+	await _begin_tv(tv, TV_ROOM, TV_AWAY, 0.5)
+	if not await _tv_comes(tv):
+		_say(false, "TV: did not come on for the next check")
+
+
+func _is_tv_clean(tv: Television) -> bool:
+	var material: ShaderMaterial = tv.screen.get_surface_override_material(0) as ShaderMaterial
+	var clean: bool = not tv.is_lit() and not tv.holds_switch and tv.calm == 0.0 and not tv.is_broken and not tv.is_out \
+			and float(material.get_shader_parameter("picture_amount")) == 0.0 \
+			and material.get_shader_parameter("picture") == null
+	if is_instance_valid(_entity):
+		for image: Node in _entity._tv.get_children():
+			clean = clean and (image as SubViewport).render_target_update_mode == SubViewport.UPDATE_DISABLED
+		clean = clean and not (_entity.get_node("Tv/Room/Figures") as Node3D).visible
+	return clean and _player.get_node("Head/Camera").cull_mask == 0xFFFFF
+
+
+func _check_tv_coming_on(tv: Television) -> void:
+	await _begin_tv(tv, TV_ROOM, TV_AWAY, 0.62)
+	_say(not await _tv_comes(tv), "TV: stays off above 60% sanity")
+	await _begin_tv(tv, TV_ROOM, TV_AT + Vector3.UP, 0.5)
+	_say(not await _tv_comes(tv), "TV: stays off while the player looks at it")
+	await _begin_tv(tv, Vector3(28.5, 4.85, 9), Vector3(40, 6.4, 9), 0.5)
+	_say(not await _tv_comes(tv), "TV: stays off on another floor, far away")
+	await _begin_tv(tv, Vector3(8, 4.85, 22), Vector3(8, 6.4, 30), 0.5)
+	_say(await _tv_comes(tv), "TV: comes on when it is close enough to hear from upstairs")
+	await _begin_tv(tv, TV_ROOM, TV_AWAY, 0.5)
+	_say(await _tv_comes(tv), "TV: comes on behind the player's back")
+	var wait: float = _entity._tv.wait_left
+	_entity._tv.turn_off()
+	_log.clear()
+	_say(wait > _entity.tv_shortest - 3.0 and wait <= _entity.tv_longest and not await _tv_comes(tv), "TV: the next one not before %.0f s" % wait)
+	_say(_is_tv_clean(tv), "TV: goes off when told to")
+
+
+func _check_tv_cost(tv: Television) -> void:
+	await _get_tv(tv, false)
+	var before: float = _entity.get_sanity()
+	await _frames(600)
+	var lost: float = before - _entity.get_sanity()
+	_say(absf(lost - 0.05) < 0.002, "TV: its light costs %.2f%% sanity a second" % (lost * 10.0))
+	# One the player switched on: costs nothing, scares nobody, stays on.
+	_entity._tv.chance = 1.0
+	await _begin_tv(tv, TV_AT + Vector3(0, 0.05, 1.0), TV_AT + Vector3.UP, 0.5)
+	tv.interact(_player)
+	before = _entity.get_sanity()
+	await _frames(300)
+	_look_at(TV_AWAY)
+	await _frames(60 * 6)
+	_say(tv.is_lit() and _entity.get_sanity() >= before and _log.is_empty(), "TV: one the player switched on is left alone")
+	tv.interact(_player)
+	_say(not tv.is_lit(), "TV: and they can switch it off")
+
+
+func _check_tv_quiet(tv: Television) -> void:
+	# Nobody answers: it goes off by itself, but not in front of the player.
+	await _get_tv(tv, false)
+	_entity._tv.chance = 0.1
+	_entity.tv_stay_seconds = 5.0
+	_look_at(TV_AT + Vector3.UP)
+	await _frames(60 * 7)
+	var stayed: bool = tv.is_lit()
+	_look_at(TV_AWAY)
+	_say(stayed and await _wait_for("tv_died", 1.0) >= 0.0 and _is_tv_clean(tv), "TV: goes off by itself once nobody sees it")
+	_say(is_equal_approx(_entity._tv.chance, 0.1), "TV: the chance only rises when somebody came")
+	_entity.tv_stay_seconds = 90.0
+	# Walking up to it again and again changes nothing.
+	await _get_tv(tv, false)
+	_entity._tv.chance = 0.1
+	var changed: bool = false
+	for _i: int in 6:
+		_player.global_position = TV_AT + Vector3(0, 0.05, 1.0)
+		_look_at(TV_AT + Vector3.UP)
+		await _frames(20)
+		_player.global_position = TV_ROOM
+		await _frames(20)
+		changed = changed or _entity._tv.will_scare
+	_say(not changed and not _log.has("tv_calming") and tv.is_lit(), "TV: walking back and forth does not draw again")
+	tv.interact(_player)
+	await _frames(2)
+	_say(is_equal_approx(_entity._tv.chance, 0.2) and _is_tv_clean(tv), "TV: switched off with no scare, the next chance is %d%%" % roundi(_entity._tv.chance * 100.0))
+	_entity.tv_chance_step = 0.0
+	await _get_tv(tv, false)
+	_entity._tv.chance = 0.1
+	tv.interact(_player)
+	await _frames(2)
+	_say(is_equal_approx(_entity._tv.chance, 0.1), "TV: with a step of 0 the chance stays 10%")
+	_entity.tv_chance_step = 0.1
+	# How often it is a scare, over many times.
+	var scares: int = 0
+	for _i: int in 2000:
+		_entity._tv.chance = 0.1
+		_entity._tv._come_on(tv)
+		scares += int(_entity._tv.will_scare)
+		_entity._tv.turn_off()
+	_say(scares > 140 and scares < 260, "TV: about 1 in 10 is a scare (%d of 2000)" % scares)
+
+
+func _check_tv_scare(tv: Television) -> void:
+	await _get_tv(tv, true)
+	_player.global_position = TV_AT + Vector3(0, 0.05, 1.7)
+	_look_at(TV_AT + Vector3.UP)
+	await _frames(60)
+	_player.global_position = TV_AT + Vector3(0, 0.05, 0.9)
+	_look_at(TV_AWAY)
+	await _frames(60)
+	_say(not _log.has("tv_calming") and _entity._tv.will_scare, "TV: no scare from afar, or with the back to it")
+	# Walks up to it the way a player does.
+	_player.global_position = TV_AT + Vector3(0, 0.05, 2.0)
+	_look_at(TV_AT + Vector3(0, 1.1, 0))
+	Input.action_press("move_forward")
+	var came: float = await _wait_for("tv_calming", 4.0)
+	Input.action_release("move_forward")
+	var gap: float = _player.global_position.z - tv.screen.global_position.z
+	var before: float = _entity.get_sanity()
+	var calm: float = await _wait_for("tv_scared", 2.0)
+	var lost: float = before - _entity.get_sanity()
+	var shown: float = await _wait_for("tv_died", 2.0)
+	_say(came >= 0.0 and absf(calm - 0.33) < 0.06, "TV: %.2f m from the screen the static calms for %.2f s" % [gap, calm])
+	_say(absf(shown - 0.5) < 0.06 and _is_tv_clean(tv), "TV: the image stays %.2f s, then the TV is dead" % shown)
+	_say(absf(lost - 0.15) < 0.01, "TV: the scare costs %.1f%% sanity" % (lost * 100.0))
+	_say(is_equal_approx(_entity._tv.chance, 0.1), "TV: after a scare the chance is 10% again")
+	_say(_log.count("tv_scared") == 1 and not _log.has("caught"), "TV: one image, and it does not kill")
+	# With the switch, from where the player can reach it.
+	await _get_tv(tv, true)
+	tv.interact(_player)
+	var held: bool = tv.is_lit() and _log.has("tv_calming")
+	tv.interact(_player)
+	_say(held and tv.is_lit() and await _wait_for("tv_died", 2.0) >= 0.0 and _log.count("tv_scared") == 1 and _is_tv_clean(tv), "TV: pressing the switch sets it off too")
+	# On demand, with a steady mind.
+	await _begin_tv(tv, TV_ROOM, TV_AT + Vector3.UP, 1.0)
+	_entity._tv.wait_left = 500.0
+	_entity._tv.chance = 0.0
+	_entity.tv_scare_now = true
+	var early: bool = await _tv_comes(tv)
+	_look_at(TV_AWAY)
+	_say(not early and await _tv_comes(tv) and _entity._tv.will_scare, "TV: on demand it comes on as soon as nobody looks, with a scare")
+
+
+func _check_tv_images(tv: Television) -> void:
+	await _begin_tv(tv, TV_AT + Vector3(0, 0.05, 1.0), TV_AT + Vector3.UP, 0.5)
+	_entity.tv_calm_seconds = 0.03
+	_entity.tv_image_seconds = 0.05
+	_tv_images.clear()
+	var repeats: int = 0
+	var wrong: int = 0
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	for _i: int in 40:
+		_log.clear()
+		_entity._mind.sanity = 0.5
+		_entity._tv.chance = 1.0
+		_entity._tv._come_on(tv)
+		await _wait_for("tv_scared", 1.0)
+		var image: TvImage = _entity._tv._image
+		var figures: bool = (_entity.get_node("Tv/Room/Figures") as Node3D).visible
+		if image == null or image.render_target_update_mode != SubViewport.UPDATE_ALWAYS \
+				or figures != (image.name == &"Room") or figures == camera.get_cull_mask_value(20):
+			wrong += 1
+		await _wait_for("tv_died", 1.0)
+		if not _is_tv_clean(tv):
+			wrong += 1
+	var kinds: Dictionary[StringName, int] = {}
+	for i: int in _tv_images.size():
+		kinds[_tv_images[i]] = kinds.get(_tv_images[i], 0) + 1
+		repeats += int(i > 0 and _tv_images[i] == _tv_images[i - 1])
+	_say(_tv_images.size() == 40 and kinds.size() == 4 and repeats == 0, "TV: 4 images, never the same twice in a row %s" % kinds)
+	_say(wrong == 0, "TV: only the image that shows is drawn, and nothing stays behind")
+	_entity.tv_calm_seconds = 0.33
+	_entity.tv_image_seconds = 0.5
+
+
+func _check_tv_and_hunt(tv: Television) -> void:
+	# The scare takes the last of the sanity: the hunt waits until the TV is dead.
+	await _get_tv(tv, true)
+	_entity._mind.sanity = 0.1
+	_entity.can_hunt = true
+	_entity._state_time = 0.0
+	tv.interact(_player)
+	var early: bool = false
+	for _i: int in 120:
+		if _log.has("tv_died"):
+			break
+		early = early or _entity.is_physical
+		await get_tree().physics_frame
+	var gone: bool = _entity.get_sanity() <= 0.0
+	var took: float = await _wait_for("took_form", 20.0)
+	_say(gone and not early and took >= 0.0 and _log.has("tv_scared") and not _log.has("caught"), "TV: a scare that takes the last sanity does not kill, the hunt starts %.1f s later" % took)
+	_log.clear()
+	_entity._tv.wait_left = 0.0
+	_entity._mind.sanity = 0.5
+	_entity.scare_with_tv()
+	_look_at(TV_AWAY)
+	await _frames(90)
+	_say(not _log.has("tv_on") and not tv.is_lit(), "TV: never during a hunt")
+	# On when a hunt starts: it goes off.
+	await _get_tv(tv, true)
+	_entity._mind.sanity = 0.0
+	_entity._state_time = 0.0
+	took = await _wait_for("took_form", 20.0)
+	_say(took >= 0.0 and _log.has("tv_died") and not _log.has("tv_scared") and _is_tv_clean(tv), "TV: goes off when a hunt starts")
+	_entity.fade_away()
+	_entity.can_hunt = false
+
+
+func _check_tv_taken_away(tv: Television) -> void:
+	await _get_tv(tv, true)
+	tv.interact(_player)
+	await _wait_for("tv_scared", 2.0)
+	tv.queue_free()
+	await _frames(5)
+	_say(_entity._tv.phase == EntityTv.Phase.OFF, "TV: nothing breaks when the TV is taken away in the middle")
+	var other: Television = (load("res://scenes/props/furniture/living/tv_stand.tscn") as PackedScene).instantiate()
+	other.position = TV_AT
+	_level.add_child(other)
+	await _frames(3)
+	await _get_tv(other, true)
+	_entity._tv.last_image = &"Face"
+	other.interact(_player)
+	await _wait_for("tv_scared", 2.0)
+	_level.remove_child(_entity)
+	_say(_is_tv_clean(other), "TV: the entity taken away in the middle leaves it off and clean")
+	_level.add_child(_entity)
+	other.queue_free()
+	_entity.copies_furniture = true
+	await _frames(3)

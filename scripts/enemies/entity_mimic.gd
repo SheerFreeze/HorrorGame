@@ -212,6 +212,11 @@ func _put(piece: Node3D, there: Transform3D, yaw: float) -> void:
 func _remove() -> void:
 	var place: Vector3 = copy.global_position
 	roaches.stop()
+	# Materials of its own go first, or the renderer still asks for them while it goes.
+	for node: Node in copy.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		for surface: int in mesh.get_surface_override_material_count():
+			mesh.set_surface_override_material(surface, null)
 	copy.queue_free()
 	copy = null
 	original = null
