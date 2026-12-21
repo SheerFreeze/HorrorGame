@@ -235,6 +235,21 @@ layout_mode = 2
 key = "bag"
 caption = "Bag"
 
+[node name="Fire" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "fire"
+caption = "Shoot"
+
+[node name="Aim" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "aim"
+caption = "Aim"
+
+[node name="Reload" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "reload"
+caption = "Reload"
+
 [node name="Gap" type="Control" parent="Pages/Controls"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2

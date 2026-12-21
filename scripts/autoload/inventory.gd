@@ -16,10 +16,22 @@ var weapon: Item:
 	set(value):
 		weapon = value
 		weapon_changed.emit()
+## Rounds left in the gun. There is only one gun in the game, so it keeps them wherever it lies.
+var rounds: int = 0:
+	set(value):
+		rounds = maxi(value, 0)
+		weapon_changed.emit()
 
 
 ## Picks something up. Returns how many did not fit.
 func pick_up(item: Item, count: int = 1) -> int:
+	var left: int = _put_in(item, count)
+	if item.rounds > 0 and left < count:
+		rounds = item.rounds
+	return left
+
+
+func _put_in(item: Item, count: int) -> int:
 	if item.is_weapon and weapon == null:
 		weapon = item
 		return count - 1
@@ -48,14 +60,16 @@ func clear() -> void:
 	bag.restore(ItemStore.new(BAG_SLOTS).snapshot())
 	chest.restore(ItemStore.new(CHEST_SLOTS).snapshot())
 	weapon = null
+	rounds = 0
 
 
 ## Everything as it is now, for a checkpoint.
 func snapshot() -> Dictionary:
-	return {"bag": bag.snapshot(), "chest": chest.snapshot(), "weapon": weapon}
+	return {"bag": bag.snapshot(), "chest": chest.snapshot(), "weapon": weapon, "rounds": rounds}
 
 
 func restore(saved: Dictionary) -> void:
 	bag.restore(saved["bag"])
 	chest.restore(saved["chest"])
 	weapon = saved["weapon"]
+	rounds = saved["rounds"]
