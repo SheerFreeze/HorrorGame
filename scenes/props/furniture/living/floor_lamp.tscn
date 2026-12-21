@@ -1,51 +1,114 @@
 [gd_scene format=3 uid="uid://bs128820g3w56"]
 
+[ext_resource type="Script" path="res://scripts/props/light_fixture.gd" id="script"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
-[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
 
-[sub_resource type="BoxMesh" id="Mesh_Foot"]
+[sub_resource type="CylinderMesh" id="Mesh_foot"]
 material = ExtResource("dark")
-size = Vector3(0.384, 0.048, 0.384)
+top_radius = 0.18
+bottom_radius = 0.2
+height = 0.048
+radial_segments = 32
 
-[sub_resource type="BoxShape3D" id="Shape_Foot"]
-size = Vector3(0.384, 0.048, 0.384)
-
-[sub_resource type="BoxMesh" id="Mesh_Pole"]
+[sub_resource type="CylinderMesh" id="Mesh_pole"]
 material = ExtResource("dark")
-size = Vector3(0.048, 1.68, 0.048)
+top_radius = 0.02
+bottom_radius = 0.024
+height = 1.74
+radial_segments = 32
 
-[sub_resource type="BoxShape3D" id="Shape_Pole"]
-size = Vector3(0.048, 1.68, 0.048)
+[sub_resource type="CylinderMesh" id="Mesh_shade"]
+top_radius = 0.19
+bottom_radius = 0.28
+height = 0.36
+radial_segments = 32
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="BoxMesh" id="Mesh_Shade"]
-material = ExtResource("linen")
-size = Vector3(0.48, 0.36, 0.48)
+[sub_resource type="CylinderShape3D" id="Shape_foot"]
+height = 0.048
+radius = 0.2
 
-[sub_resource type="BoxShape3D" id="Shape_Shade"]
-size = Vector3(0.48, 0.36, 0.48)
+[sub_resource type="CylinderShape3D" id="Shape_pole"]
+height = 1.74
+radius = 0.06
 
-[node name="FloorLamp" type="StaticBody3D"]
+[sub_resource type="CylinderShape3D" id="Shape_shade"]
+height = 0.36
+radius = 0.26
+
+[sub_resource type="SphereMesh" id="Mesh_bulb"]
+radius = 0.04
+height = 0.09
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_shade"]
+resource_local_to_scene = true
+cull_mode = 2
+albedo_color = Color(0.62, 0.56, 0.46, 1)
+roughness = 0.95
+emission_enabled = true
+emission = Color(0.8, 0.47, 0.2, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_bulb"]
+resource_local_to_scene = true
+albedo_color = Color(0.5, 0.5, 0.48, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.86, 0.62, 1)
+emission_energy_multiplier = 0.0
+
+[node name="FloorLamp" type="StaticBody3D" node_paths=PackedStringArray("light", "glow_meshes")]
+script = ExtResource("script")
+brightness = 3.0
+reach = 9.0
+light = NodePath("Light")
+glow_meshes = [NodePath("Shade"), NodePath("Bulb")]
 
 [node name="Foot" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.024, 0)
-mesh = SubResource("Mesh_Foot")
+mesh = SubResource("Mesh_foot")
 
 [node name="FootCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.024, 0)
-shape = SubResource("Shape_Foot")
+shape = SubResource("Shape_foot")
 
 [node name="Pole" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.888, 0)
-mesh = SubResource("Mesh_Pole")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.918, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_pole")
 
 [node name="PoleCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.888, 0)
-shape = SubResource("Shape_Pole")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.918, 0)
+shape = SubResource("Shape_pole")
 
 [node name="Shade" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, 0)
-mesh = SubResource("Mesh_Shade")
+cast_shadow = 0
+mesh = SubResource("Mesh_shade")
+surface_material_override/0 = SubResource("Mat_shade")
 
 [node name="ShadeCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, 0)
-shape = SubResource("Shape_Shade")
+shape = SubResource("Shape_shade")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.84, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_bulb")
+surface_material_override/0 = SubResource("Mat_bulb")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, 0)
+visible = false
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 3.0
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 25.0
+omni_range = 9.0
