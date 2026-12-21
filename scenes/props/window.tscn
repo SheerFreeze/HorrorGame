@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/window.gd" id="1_window"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pane"]
+resource_local_to_scene = true
+size = Vector3(1.6, 2, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
+transparency = 1
+albedo_color = Color(0.62, 0.72, 0.82, 0.22)
+roughness = 0.05
+metallic_specular = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_pane"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_glass")
+size = Vector3(1.6, 2, 0.03)
+
+[node name="Window" type="Node3D"]
+script = ExtResource("1_window")
+
+[node name="Glass" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Glass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_pane")
+
+[node name="Mesh" type="MeshInstance3D" parent="Glass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("BoxMesh_pane")

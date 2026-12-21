@@ -25,17 +25,18 @@ const MATERIAL_DIR: String = "res://resources/materials/"
 const DOOR_SCENE: String = "res://scenes/props/door.tscn"
 const STAIR_SCRIPT: String = "res://scripts/props/stair.gd"
 const SPIRAL_SCRIPT: String = "res://scripts/props/spiral_stair.gd"
+const WINDOW_SCENE: String = "res://scenes/props/window.tscn"
 
 ## Metres per plan foot: real feet scaled 1.5x for first-person.
 const FOOT: float = 0.3048 * 1.5
 const WALL_T: float = 0.15
 
 ## Per floor and part of the house: [floor level, wall height], in metres.
-## Ground floor: 3.8 m ceilings, 0.3 m floor, so the upper floor is at 4.1 m.
+## Ground floor: 4.5 m ceilings, 0.3 m floor, so the upper floor is at 4.8 m.
 const LEVELS: Dictionary = {
 	"cellar": {"main": [-2.7, 2.4], "tunnel": [-2.7, 1.0]},
-	"ground": {"main": [0.0, 3.8]},
-	"upper": {"main": [4.1, 3.3]},
+	"ground": {"main": [0.0, 4.5]},
+	"upper": {"main": [4.8, 3.6]},
 }
 
 const LOCKED_MESSAGES: Dictionary = {
@@ -47,7 +48,7 @@ const LOCKED_MESSAGES: Dictionary = {
 ## Rooms: [name, part, x, y, width, depth] in feet.
 const CELLAR_ROOMS: Array = [
 	["Cellar", "main", 0.0, 0.0, 78.0, 44.0],
-	["Storage", "main", 0.0, 0.0, 16.4, 14.0],
+	["Storage", "main", 0.0, 0.0, 17.0, 14.0],
 	["Workshop", "main", 0.0, 28.0, 18.0, 16.0],
 	["Root cellar", "main", 18.0, 10.0, 32.0, 24.0],
 	["Mechanical room", "main", 58.0, 0.0, 14.0, 12.0],
@@ -59,7 +60,7 @@ const CELLAR_ROOMS: Array = [
 ## Doors: [x, y, axis, width, part, height (m), kind]. Axis "v": the wall runs along
 ## plan y; "h": along plan x. Kinds: door, double, hatch, open, or a LOCKED_MESSAGES key.
 const CELLAR_DOORS: Array = [
-	[16.4, 7.0, "v", 3.0, "main", 2.3, "door"],       # cellar - storage
+	[17.0, 7.0, "v", 3.0, "main", 2.3, "door"],       # cellar - storage
 	[18.0, 36.0, "v", 3.0, "main", 2.3, "door"],      # cellar - workshop
 	[34.0, 10.0, "h", 8.0, "main", 2.4, "open"],      # root cellar, back
 	[34.0, 34.0, "h", 8.0, "main", 2.4, "open"],      # root cellar, front
@@ -69,7 +70,7 @@ const CELLAR_DOORS: Array = [
 	[78.0, 30.5, "v", 3.0, "tunnel", 1.0, "open"],    # the hidden passage
 	# The root cellar is closed on its east side.
 	# Between the storage room and the root cellar a squeeze space 0.58 m wide between the walls
-	# is left on purpose: storage x 0-16.4 ft, root cellar from x 18 ft.
+	# is left on purpose: storage x 0-17 ft (grown 1.6x), root cellar from x 18 ft.
 	# The bricked-up room has no way in yet.
 ]
 
@@ -91,24 +92,43 @@ const GROUND_ROOMS: Array = [
 ]
 
 const GROUND_DOORS: Array = [
-	[42.0, 44.0, "h", 6.0, "main", 2.7, "front"],     # front door, onto the porch
-	[30.0, 37.0, "v", 12.0, "main", 3.2, "open"],     # entrance hall - great room, wide opening in front of the stair
-	[42.0, 16.0, "h", 12.0, "main", 3.2, "open"],     # entrance hall - dining room, between the stairs
-	[52.0, 8.0, "v", 12.0, "main", 3.4, "open"],      # dining room - kitchen, open plan
-	[32.0, 8.0, "v", 3.0, "main", 2.5, "door"],       # back hall - dining room
+	[42.0, 44.0, "h", 6.0, "main", 3.0, "front"],     # front door, onto the porch (never opens)
+	[30.0, 37.0, "v", 13.0, "main", 4.2, "open"],     # entrance hall - great room, open almost the whole wall
+	[42.0, 16.0, "h", 15.0, "main", 4.2, "open"],     # entrance hall - dining room, the whole width between the stairs
+	[52.0, 8.0, "v", 14.0, "main", 4.2, "open"],      # dining room - kitchen, open plan
+	[32.0, 8.0, "v", 14.0, "main", 4.2, "open"],      # back hall - dining room, open
 	[27.0, 0.0, "h", 3.0, "main", 2.5, "door"],       # back door
-	[27.0, 16.0, "h", 3.0, "main", 2.5, "door"],      # back hall - great room
+	[27.0, 16.0, "h", 8.0, "main", 3.2, "open"],      # back hall - great room, open
 	[22.0, 4.0, "v", 3.0, "main", 2.5, "door"],       # back hall - powder room
 	[22.0, 12.0, "v", 3.0, "main", 2.5, "door"],      # back hall - coat closet
 	[7.0, 16.0, "h", 3.0, "main", 2.5, "owner"],      # great room - study
-	[56.5, 16.0, "h", 5.0, "main", 3.0, "open"],      # kitchen - rear hall
+	[56.75, 16.0, "h", 4.5, "main", 3.2, "open"],     # kitchen - rear hall
 	[67.0, 16.0, "h", 3.0, "main", 2.5, "door"],      # kitchen - pantry
 	[75.0, 16.0, "h", 2.5, "main", 2.5, "door"],      # kitchen - broom closet
-	[54.0, 37.0, "v", 4.0, "main", 2.7, "door"],      # rear hall - entrance hall, in front of the stair
+	[54.0, 37.0, "v", 12.0, "main", 4.2, "open"],     # rear hall - entrance hall, open
 	[60.5, 20.0, "h", 3.0, "main", 2.3, "cellar"],    # THE cellar door, in the rear hall
 	[62.0, 40.0, "v", 3.0, "main", 2.5, "door"],      # rear hall - mudroom
 	[70.0, 32.0, "h", 3.0, "main", 2.5, "door"],      # mudroom - laundry
 	[78.0, 38.0, "v", 3.0, "main", 2.5, "door"],      # mudroom - side porch
+]
+
+## Windows: [x, y, axis, width (feet), sill (m), height (m)] on outside walls.
+const GROUND_WINDOWS: Array = [
+	[7.0, 0.0, "h", 3.5, 0.9, 2.6],    # study
+	[0.0, 8.0, "v", 3.5, 0.9, 2.6],    # study
+	[38.0, 0.0, "h", 3.5, 0.9, 2.6],   # dining room
+	[46.0, 0.0, "h", 3.5, 0.9, 2.6],   # dining room
+	[58.0, 0.0, "h", 3.5, 0.9, 2.6],   # kitchen
+	[70.0, 0.0, "h", 3.5, 0.9, 2.6],   # kitchen
+	[78.0, 8.0, "v", 3.5, 0.9, 2.6],   # kitchen
+	[0.0, 24.0, "v", 3.5, 0.9, 2.6],   # great room
+	[0.0, 36.0, "v", 3.5, 0.9, 2.6],   # great room
+	[8.0, 44.0, "h", 3.5, 0.9, 2.6],   # great room
+	[22.0, 44.0, "h", 3.5, 0.9, 2.6],  # great room
+	[35.5, 44.0, "h", 3.0, 0.9, 2.6],  # entrance hall, beside the front door
+	[48.5, 44.0, "h", 3.0, 0.9, 2.6],  # entrance hall, beside the front door
+	[78.0, 28.0, "v", 3.0, 0.9, 2.6],  # laundry
+	[70.0, 44.0, "h", 3.5, 0.9, 2.6],  # mudroom
 ]
 
 const UPPER_ROOMS: Array = [
@@ -116,37 +136,67 @@ const UPPER_ROOMS: Array = [
 	["Bedroom 2", "main", 10.0, 0.0, 14.0, 14.0],
 	["Child's closet", "main", 6.0, 0.0, 4.0, 5.0],
 	["Your closet", "main", 10.0, 0.0, 4.0, 5.0],
+	["Hall bath", "main", 24.0, 0.0, 8.0, 8.0],
+	["Linen closet", "main", 52.0, 0.0, 8.0, 6.0],
 	["Left hall", "main", 0.0, 14.0, 24.0, 8.0],
 	["Bedroom 1", "main", 0.0, 22.0, 24.0, 22.0],
+	["Bedroom 1 closet", "main", 0.0, 22.0, 8.0, 5.0],
 	["Bath 1", "main", 16.0, 22.0, 8.0, 10.0],
 	["Bedroom 3", "main", 60.0, 0.0, 18.0, 14.0],
+	["Bedroom 3 closet", "main", 70.0, 0.0, 8.0, 5.0],
 	["Right hall", "main", 60.0, 14.0, 18.0, 8.0],
 	["Bedroom 4", "main", 60.0, 22.0, 18.0, 22.0],
+	["Bedroom 4 closet", "main", 70.0, 22.0, 8.0, 5.0],
 	["Bath 4", "main", 60.0, 22.0, 8.0, 10.0],
 ]
 
 const UPPER_DOORS: Array = [
-	[24.0, 7.0, "v", 3.0, "main", 2.5, "door"],       # landing - bedroom 2 (your room)
+	[24.0, 11.5, "v", 3.0, "main", 2.5, "door"],      # landing - bedroom 2 (your room)
+	[28.0, 8.0, "h", 3.0, "main", 2.5, "door"],       # landing - hall bath
+	[56.0, 6.0, "h", 3.0, "main", 2.5, "door"],       # landing - linen closet
 	[5.0, 14.0, "h", 3.0, "main", 2.5, "door"],       # left hall - child's room
 	[24.0, 18.0, "v", 6.0, "main", 3.0, "open"],      # left gallery - left hall
 	[12.0, 22.0, "h", 3.0, "main", 2.5, "door"],      # left hall - bedroom 1
 	[16.0, 27.0, "v", 3.0, "main", 2.5, "door"],      # bedroom 1 - bath 1
-	[60.0, 7.0, "v", 3.0, "main", 2.5, "door"],       # landing - bedroom 3
+	[4.0, 27.0, "h", 3.0, "main", 2.5, "door"],       # bedroom 1 - closet
+	[60.0, 10.0, "v", 3.0, "main", 2.5, "door"],      # landing - bedroom 3
+	[74.0, 5.0, "h", 3.0, "main", 2.5, "door"],       # bedroom 3 - closet
 	[60.0, 18.0, "v", 6.0, "main", 3.0, "open"],      # right gallery - right hall
 	[69.0, 22.0, "h", 3.0, "main", 2.5, "door"],      # right hall - bedroom 4
 	[68.0, 27.0, "v", 3.0, "main", 2.5, "door"],      # bedroom 4 - bath 4
+	[74.0, 27.0, "h", 3.0, "main", 2.5, "door"],      # bedroom 4 - closet
 	[12.0, 5.0, "h", 2.5, "main", 2.3, "door"],       # your room - your closet
 	[8.0, 5.0, "h", 2.5, "main", 1.3, "door"],        # child's room - child's closet, child height
 	[10.0, 2.5, "v", 0.6, "main", 0.5, "open"],       # the hole smashed between the closets (metres)
 ]
 
+const UPPER_WINDOWS: Array = [
+	[3.0, 0.0, "h", 3.0, 0.9, 2.0],    # child's room
+	[0.0, 9.0, "v", 3.0, 0.9, 2.0],    # child's room
+	[19.0, 0.0, "h", 3.5, 0.9, 2.0],   # your room
+	[28.0, 0.0, "h", 2.5, 1.2, 1.4],   # hall bath
+	[38.0, 0.0, "h", 3.5, 0.9, 2.0],   # landing
+	[46.0, 0.0, "h", 3.5, 0.9, 2.0],   # landing
+	[65.0, 0.0, "h", 3.5, 0.9, 2.0],   # bedroom 3
+	[78.0, 9.0, "v", 3.5, 0.9, 2.0],   # bedroom 3
+	[0.0, 34.0, "v", 3.5, 0.9, 2.0],   # bedroom 1
+	[0.0, 40.0, "v", 3.5, 0.9, 2.0],   # bedroom 1
+	[6.0, 44.0, "h", 3.5, 0.9, 2.0],   # bedroom 1
+	[18.0, 44.0, "h", 3.5, 0.9, 2.0],  # bedroom 1
+	[36.0, 44.0, "h", 3.5, 0.9, 2.0],  # over the front door
+	[48.0, 44.0, "h", 3.5, 0.9, 2.0],  # over the front door
+	[66.0, 44.0, "h", 3.5, 0.9, 2.0],  # bedroom 4
+	[74.0, 44.0, "h", 3.5, 0.9, 2.0],  # bedroom 4
+	[78.0, 36.0, "v", 3.5, 0.9, 2.0],  # bedroom 4
+]
+
 ## Walls that are not room edges: [name, ax, ay, bx, by, bottom, top] (feet, metres).
 const UPPER_EXTRA_WALLS: Array = [
-	["Wall_Landing_Back", 24.0, 0.0, 60.0, 0.0, 4.1, 7.4],
-	["Wall_OverFrontDoor", 24.0, 44.0, 60.0, 44.0, 4.1, 7.4],
-	["Railing_Landing", 34.0, 16.0, 50.0, 16.0, 4.1, 5.1],
-	["Railing_LeftGallery", 30.0, 16.0, 30.0, 44.0, 4.1, 5.1],
-	["Railing_RightGallery", 54.0, 16.0, 54.0, 44.0, 4.1, 5.1],
+	["Wall_Landing_Back", 24.0, 0.0, 60.0, 0.0, 4.8, 8.4],
+	["Wall_OverFrontDoor", 24.0, 44.0, 60.0, 44.0, 4.8, 8.4],
+	["Railing_Landing", 34.0, 16.0, 50.0, 16.0, 4.8, 5.8],
+	["Railing_LeftGallery", 30.0, 16.0, 30.0, 44.0, 4.8, 5.8],
+	["Railing_RightGallery", 54.0, 16.0, 54.0, 44.0, 4.8, 5.8],
 ]
 
 ## Slabs: [name, x, y, width, depth, top (m), thickness (m)]
@@ -162,8 +212,8 @@ const GROUND_SLABS: Array = [
 	["Slab_RightPorch", 78.0, 10.0, 10.0, 34.0, 0.0, 0.3],
 ]
 const UPPER_SLABS: Array = [
-	["Slab_Upper", 0.0, 0.0, 78.0, 44.0, 4.1, 0.3],
-	["Ceiling_Upper", 0.0, 0.0, 78.0, 44.0, 7.55, 0.15],
+	["Slab_Upper", 0.0, 0.0, 78.0, 44.0, 4.8, 0.3],
+	["Ceiling_Upper", 0.0, 0.0, 78.0, 44.0, 8.55, 0.15],
 ]
 
 ## Holes cut through slabs: [name, x, y, width, depth, bottom (m), top (m)]
@@ -171,7 +221,7 @@ const GROUND_HOLES: Array = [
 	["Hole_CellarStair", 59.0, 21.0, 3.0, 15.0, -0.5, 0.1],
 ]
 const UPPER_HOLES: Array = [
-	["Hole_OpenToEntranceHall", 30.0, 16.0, 24.0, 28.0, 3.7, 4.2],
+	["Hole_OpenToEntranceHall", 30.0, 16.0, 24.0, 28.0, 4.4, 4.9],
 ]
 
 ## The house's footprint with the porch, cut out of the outside ground.
@@ -185,8 +235,8 @@ const FOOTPRINT: Array = [
 ## Straight stairs: [name, x0, x1, y0, y1 (feet), low, high (m), rises toward, steps, solid]
 const CELLAR_STAIRS: Array = []
 const GROUND_STAIRS: Array = [
-	["Stair_EntryLeft", 30.0, 34.0, 16.0, 30.0, 0.0, 4.1, "-z", 22, true],
-	["Stair_EntryRight", 50.0, 54.0, 16.0, 30.0, 0.0, 4.1, "-z", 22, true],
+	["Stair_EntryLeft", 30.0, 34.0, 16.0, 30.0, 0.0, 4.8, "-z", 28, true],
+	["Stair_EntryRight", 50.0, 54.0, 16.0, 30.0, 0.0, 4.8, "-z", 28, true],
 	["Stair_Cellar", 59.0, 62.0, 21.0, 36.0, -2.7, 0.0, "-z", 15, true],
 ]
 
@@ -200,6 +250,7 @@ var _materials: Dictionary = {}
 var _door_scene: PackedScene
 var _stair_script: GDScript
 var _spiral_script: GDScript
+var _window_scene: PackedScene
 
 
 func _initialize() -> void:
@@ -214,11 +265,12 @@ func _initialize() -> void:
 	_door_scene = load(DOOR_SCENE)
 	_stair_script = load(STAIR_SCRIPT)
 	_spiral_script = load(SPIRAL_SCRIPT)
+	_window_scene = load(WINDOW_SCENE)
 
 	# The plan's numbers are scaled on the way in: rooms 1.5x, halls 2x (see _mx/_my).
-	_save(_build_floor("Cellar", "cellar", _map_rooms(CELLAR_ROOMS), _map_doors(CELLAR_DOORS), [], _map_rects(CELLAR_SLABS), [], _map_stairs(CELLAR_STAIRS), _map_spirals(CELLAR_SPIRALS)), "cellar.tscn")
-	_save(_build_floor("GroundFloor", "ground", _map_rooms(GROUND_ROOMS), _map_doors(GROUND_DOORS), [], _map_rects(GROUND_SLABS), _map_rects(GROUND_HOLES), _map_stairs(GROUND_STAIRS), _map_spirals(GROUND_SPIRALS)), "ground_floor.tscn")
-	_save(_build_floor("UpperFloor", "upper", _map_rooms(UPPER_ROOMS), _map_doors(UPPER_DOORS), _map_walls(UPPER_EXTRA_WALLS), _map_rects(UPPER_SLABS), _map_rects(UPPER_HOLES), [], []), "upper_floor.tscn")
+	_save(_build_floor("Cellar", "cellar", _map_rooms(CELLAR_ROOMS), _map_doors(CELLAR_DOORS), [], _map_rects(CELLAR_SLABS), [], _map_stairs(CELLAR_STAIRS), _map_spirals(CELLAR_SPIRALS), []), "cellar.tscn")
+	_save(_build_floor("GroundFloor", "ground", _map_rooms(GROUND_ROOMS), _map_doors(GROUND_DOORS), [], _map_rects(GROUND_SLABS), _map_rects(GROUND_HOLES), _map_stairs(GROUND_STAIRS), _map_spirals(GROUND_SPIRALS), _map_windows(GROUND_WINDOWS)), "ground_floor.tscn")
+	_save(_build_floor("UpperFloor", "upper", _map_rooms(UPPER_ROOMS), _map_doors(UPPER_DOORS), _map_walls(UPPER_EXTRA_WALLS), _map_rects(UPPER_SLABS), _map_rects(UPPER_HOLES), [], [], _map_windows(UPPER_WINDOWS)), "upper_floor.tscn")
 	_save(_build_house(), "house.tscn")
 	print("House scenes written to ", OUT_DIR)
 	quit()
@@ -267,7 +319,7 @@ func _build_house() -> Node3D:
 	return root
 
 
-func _build_floor(root_name: String, floor_name: String, rooms: Array, doors: Array, extra_walls: Array, slabs: Array, holes: Array, stairs: Array, spirals: Array) -> Node3D:
+func _build_floor(root_name: String, floor_name: String, rooms: Array, doors: Array, extra_walls: Array, slabs: Array, holes: Array, stairs: Array, spirals: Array, windows: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = root_name
 	var levels: Dictionary = LEVELS[floor_name]
@@ -345,6 +397,35 @@ func _build_floor(root_name: String, floor_name: String, rooms: Array, doors: Ar
 		cut.position = Vector3(door[0], base + height * 0.5, door[1])
 		_add(walls, cut, root)
 		_place_door(door_parent, root, rooms, door, base, link)
+
+	if not windows.is_empty():
+		var window_parent := Node3D.new()
+		window_parent.name = "Windows"
+		_add(root, window_parent, root)
+		var window_names: Dictionary = {}
+		for window: Array in windows:
+			var x: float = window[0]
+			var y: float = window[1]
+			var vertical: bool = window[2] == "v"
+			var width: float = window[3]
+			var base: float = levels["main"][0] + window[4]
+			var height: float = window[5]
+			var inside: Vector2 = Vector2(x + (0.3 if x < 1.0 else -0.3), y) if vertical else Vector2(x, y + (0.3 if y < 1.0 else -0.3))
+			var label: String = _unique(window_names, _room_at(rooms, inside))
+			var cut := CSGBox3D.new()
+			cut.name = "WindowOpening_" + label
+			cut.operation = CSGShape3D.OPERATION_SUBTRACTION
+			cut.size = Vector3(WALL_T * 3.0, height, width) if vertical else Vector3(width, height, WALL_T * 3.0)
+			cut.position = Vector3(x, base + height * 0.5, y)
+			_add(walls, cut, root)
+			var pane: Node3D = _window_scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+			pane.name = "Window_" + label
+			pane.set("width", width)
+			pane.set("height", height)
+			pane.position = Vector3(x, base, y)
+			if vertical:
+				pane.rotation.y = deg_to_rad(90.0)
+			_add(window_parent, pane, root)
 
 	if not stairs.is_empty() or not spirals.is_empty():
 		var stair_parent := Node3D.new()
@@ -555,25 +636,32 @@ func _save(root: Node, file: String) -> void:
 
 
 # --- From plan feet to built metres -----------------------------------------
-# Lengths on the plan are feet; everything is built at FOOT metres per foot.
-# Heights are already metres. Hatches and the closet hole keep their metre sizes.
+# Lengths on the plan are feet. The layout is grown by GROW (a bigger, more open
+# house than the concept board) and built at FOOT metres per foot, so a plan
+# length L becomes L x GROW x FOOT metres. Doors and windows are not grown: they
+# keep real sizes (DOOR_FOOT metres per foot of width). Wide openings grow with
+# the walls. Heights are already metres. Hatches and the closet hole keep their
+# metre sizes.
 
+const GROW: float = 1.6
+const PLAN: float = GROW * FOOT
+const DOOR_FOOT: float = 0.3048 * 1.5
 const DOOR_HEIGHT: float = 2.5
 
 
 func _mx(x: float) -> float:
-	return x * FOOT
+	return x * PLAN
 
 
 func _my(y: float) -> float:
-	return y * FOOT
+	return y * PLAN
 
 
 ## [name, part, x, y, width, depth]
 func _map_rooms(rooms: Array) -> Array:
 	var out: Array = []
 	for r: Array in rooms:
-		out.append([r[0], r[1], _mx(r[2]), _my(r[3]), r[4] * FOOT, r[5] * FOOT])
+		out.append([r[0], r[1], _mx(r[2]), _my(r[3]), r[4] * PLAN, r[5] * PLAN])
 	return out
 
 
@@ -581,7 +669,7 @@ func _map_rooms(rooms: Array) -> Array:
 func _map_rects(rects: Array) -> Array:
 	var out: Array = []
 	for r: Array in rects:
-		var mapped: Array = [r[0], _mx(r[1]), _my(r[2]), r[3] * FOOT, r[4] * FOOT]
+		var mapped: Array = [r[0], _mx(r[1]), _my(r[2]), r[3] * PLAN, r[4] * PLAN]
 		mapped.append_array(r.slice(5))
 		out.append(mapped)
 	return out
@@ -601,9 +689,21 @@ func _map_doors(doors: Array) -> Array:
 	for d: Array in doors:
 		var width: float = d[3]
 		var height: float = d[5]
-		if not (d[6] == "hatch" or height <= 0.7):
-			width *= FOOT
+		if d[6] == "hatch" or height <= 0.7:
+			pass
+		elif d[6] == "open":
+			width *= PLAN
+		else:
+			width *= DOOR_FOOT
 		out.append([_mx(d[0]), _my(d[1]), d[2], width, d[4], height, d[6]])
+	return out
+
+
+## Windows: [x, y, axis, width (feet), sill (m), height (m)]
+func _map_windows(windows: Array) -> Array:
+	var out: Array = []
+	for w: Array in windows:
+		out.append([_mx(w[0]), _my(w[1]), w[2], w[3] * DOOR_FOOT, w[4], w[5]])
 	return out
 
 
@@ -622,7 +722,7 @@ func _map_spirals(spirals: Array) -> Array:
 		var mapped: Array = s.duplicate()
 		mapped[1] = _mx(s[1])
 		mapped[2] = _my(s[2])
-		mapped[3] = s[3] * FOOT
-		mapped[4] = s[4] * FOOT
+		mapped[3] = s[3] * PLAN
+		mapped[4] = s[4] * PLAN
 		out.append(mapped)
 	return out
