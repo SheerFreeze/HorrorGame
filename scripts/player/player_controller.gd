@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## between the bedroom closets). No sprint stamina or footsteps yet.
 
 enum Stance { STAND, CROUCH, CRAWL }
+## How the player moves right now, for footsteps and for whatever listens to them.
+enum Gait { CRAWL, CROUCH, WALK, SPRINT }
 
 @export var walk_speed: float = 1.8
 @export var sprint_speed: float = 3.2
@@ -105,13 +107,25 @@ func _height_for(stance: Stance) -> float:
 	return stand_height
 
 
-func _speed_for_height() -> float:
+## Goes by the body's real height, so it is right while standing up or ducking too.
+func current_gait() -> Gait:
 	if _current_height <= crawl_height + 0.05:
-		return crawl_speed
+		return Gait.CRAWL
 	if _current_height < stand_height - 0.1:
-		return crouch_speed
+		return Gait.CROUCH
 	if Input.is_action_pressed("sprint"):
-		return sprint_speed
+		return Gait.SPRINT
+	return Gait.WALK
+
+
+func _speed_for_height() -> float:
+	match current_gait():
+		Gait.CRAWL:
+			return crawl_speed
+		Gait.CROUCH:
+			return crouch_speed
+		Gait.SPRINT:
+			return sprint_speed
 	return walk_speed
 
 

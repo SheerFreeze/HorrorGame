@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/footsteps.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/stone.tres" id="stone"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/gravel.tres" id="gravel"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/grass.tres" id="grass"]
+[ext_resource type="Script" path="res://scripts/audio/footstep_surface.gd" id="surface"]
+
+[node name="Footsteps" type="Node3D"]
+script = ExtResource("1")
+default_surface = ExtResource("wood")
+surfaces = Array[ExtResource("surface")]([ExtResource("stone"), ExtResource("gravel"), ExtResource("grass")])
+
+[node name="Step1" type="AudioStreamPlayer" parent="."]
+bus = &"Footsteps"
+
+[node name="Step2" type="AudioStreamPlayer" parent="."]
+bus = &"Footsteps"
+
+[node name="Step3" type="AudioStreamPlayer" parent="."]
+bus = &"Footsteps"

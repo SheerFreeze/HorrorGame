@@ -8,3 +8,11 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `ambience/rain/rain_outside.wav` | [Rain at night medium](https://freesound.org/people/jgxxx/sounds/704395/) | jgxxx | CC0 1.0 | 0:28 to 1:44, less treble, turned up, widened from mono to stereo, looped |
 | `ambience/rain/rain_inside.wav` | [Rain from Indoors - Perfect loop](https://freesound.org/people/samesamesame/sounds/242889/) | samesamesame | CC0 1.0 | Turned up a little, loop blended |
 | `ambience/rain/rain_roof.wav` | [Rain_06.wav](https://freesound.org/people/Q.K./sounds/56311/) | Q.K. | CC0 1.0 | 0:50 to 1:45, less treble, turned up, looped |
+| `footsteps/wood/` (12 takes) | [Wood Steps](https://freesound.org/people/Phil25/sounds/208104/) | Phil25 | CC0 1.0 | Cut from 0:13.9 to 0:29, mono, high-pass 60 Hz, shelves (lows down 9 dB below 180 Hz, highs up 10 dB above 900 Hz) |
+| `footsteps/stone/` (12 takes) | [Footsteps on surfaced road in boots](https://freesound.org/people/Frigus_XIII/sounds/456428/) | Frigus_XIII | CC0 1.0 | Cut to single steps, mono, high-pass 60 Hz, noise reduced |
+| `footsteps/gravel/` (10 takes) | [Footsteps Dirt Gravel](https://freesound.org/people/PotatokingXII/sounds/352870/) | PotatokingXII | CC0 1.0 | Cut to single steps, high-pass 60 Hz, noise reduced |
+| `footsteps/grass/` (12 takes) | [Footsteps on Wet Grass](https://freesound.org/people/Guy_Personface/sounds/880335/) | Guy_Personface | CC0 1.0 | Cut to single steps, high-pass 60 Hz, noise reduced a little |
+| `footsteps/crawl/` (10 takes) | [Crawling on a Wooden Floor](https://freesound.org/people/krnash/sounds/389794/) | krnash | CC0 1.0 | Cut to single movements, high-pass 50 Hz, noise reduced |
+
+All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
+4 ms fade in, up to 90 ms fade out.
