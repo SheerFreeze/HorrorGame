@@ -5,6 +5,7 @@
 
 [ext_resource type="Script" path="res://scripts/props/television.gd" id="script"]
 [ext_resource type="Shader" path="res://resources/props/tv_static.gdshader" id="static"]
+[ext_resource type="PackedScene" path="res://scenes/audio/tv_sounds.tscn" id="sounds"]
 
 [sub_resource type="QuadMesh" id="Mesh_Picture"]
 size = Vector2(1.44, 0.81)
@@ -91,3 +92,6 @@ distance_fade_shadow = 25.0
 spot_range = 11.0
 spot_angle = 80.0
 spot_angle_attenuation = 0.7
+
+[node name="TvSounds" parent="." instance=ExtResource("sounds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.06)

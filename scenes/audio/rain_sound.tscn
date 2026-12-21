@@ -80,7 +80,7 @@ bus = &"Rain"
 
 [node name="Zones" type="Node3D" parent="."]
 
-[node name="MainFloor" type="Area3D" parent="Zones"]
+[node name="MainFloor" type="Area3D" parent="Zones" node_paths=PackedStringArray("blend_with")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.53, 2.225, 16.095)
 collision_layer = 1024
 collision_mask = 0
@@ -88,6 +88,8 @@ monitoring = false
 script = ExtResource("2_zone")
 inside_db = -3.0
 muffle_hz = 6000.0
+blend_with = NodePath("../Upstairs")
+blend = 0.3
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/MainFloor"]
 shape = SubResource("Box_MainFloor")
