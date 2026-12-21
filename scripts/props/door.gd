@@ -181,6 +181,11 @@ func target_degrees() -> float:
 	return _target_angle
 
 
+## How far it still has to swing.
+func degrees_left() -> float:
+	return absf(_target_angle - _angle)
+
+
 ## Positive angles swing the latch side toward local -Z, so doors open away from the user.
 func _side_for(user: Node3D) -> float:
 	if swing_direction != 0:

@@ -18,6 +18,10 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `doors/close_exterior/` (4 takes) | [Door open close latch](https://freesound.org/people/jedg/sounds/505957/) | jedg | CC0 1.0 | Cut to single closes, high-pass 60 Hz |
 | `doors/close_interior/` (4 takes) | the same recording | jedg | CC0 1.0 | As above, plus lows down 6 dB below 200 Hz |
 | `doors/locked/` (8 takes) | [Foley_Door_Wood_Handle_Metal_Locked_Sequence_Stereo](https://freesound.org/people/Nox_Sound/sounds/768656/) | Nox_Sound | CC0 1.0 | Cut to single tries, mono, 96 to 48 kHz, high-pass 80 Hz |
+| `doors/slow_creak/` | [DOOR LONG CREAK 5](https://freesound.org/people/HowardV/sounds/393801/) | HowardV | CC0 1.0 | The first 6 s, mono, high-pass 100 Hz, highs down 3 dB above 5 kHz |
+| `doors/lock_turn/`, `doors/unlock_turn/` | [Bathroom Door Lock](https://freesound.org/people/swiftoid/sounds/184308/) | swiftoid | CC0 1.0 | One lock and one unlock, mono, 96 to 48 kHz, high-pass 120 Hz |
+| `doors/soft_latch/` (4 takes) | the `close_interior` recording | jedg | CC0 1.0 | As `close_interior`, plus low-pass 4 kHz |
+| `opening/floorboard/` | [Floorboard creak](https://freesound.org/people/kbnevel/sounds/119837/) | kbnevel | CC0 1.0 | The first two creaks, high-pass 100 Hz, low-pass 2.5 kHz |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.

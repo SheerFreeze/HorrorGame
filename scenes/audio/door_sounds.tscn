@@ -6,6 +6,10 @@
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/close_interior_takes.tres" id="close_interior"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/close_exterior_takes.tres" id="close_exterior"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/locked_takes.tres" id="locked"]
+[ext_resource type="AudioStream" path="res://assets/audio/doors/slow_creak/slow_creak_01.wav" id="slow_creak"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/soft_latch_takes.tres" id="soft_latch"]
+[ext_resource type="AudioStream" path="res://assets/audio/doors/lock_turn/lock_turn_01.wav" id="lock_turn"]
+[ext_resource type="AudioStream" path="res://assets/audio/doors/unlock_turn/unlock_turn_01.wav" id="unlock_turn"]
 
 [node name="DoorSounds" type="Node3D"]
 script = ExtResource("script")
@@ -14,6 +18,10 @@ creak_takes = ExtResource("creak")
 close_takes = ExtResource("close_interior")
 heavy_close_takes = ExtResource("close_exterior")
 locked_takes = ExtResource("locked")
+slow_creak = ExtResource("slow_creak")
+soft_latch_takes = ExtResource("soft_latch")
+lock_turn = ExtResource("lock_turn")
+unlock_turn = ExtResource("unlock_turn")
 
 [node name="Knob" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 1.0, 0)
