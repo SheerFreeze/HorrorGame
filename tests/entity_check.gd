@@ -35,6 +35,8 @@ func _run() -> void:
 		_level.add_child(_entity)
 	_entity.restart_when_caught = false
 	_entity.first_form_seconds = 100000.0
+	# It has a part of its own, and would get in the way of the others.
+	_entity.uses_figure = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -80,7 +82,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, placed or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, placed or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -128,6 +130,8 @@ func _run() -> void:
 		await _check_tv()
 	if part in ["", "off"]:
 		await _check_not_haunting()
+	if part in ["", "figure"]:
+		await _check_figure()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -1194,12 +1198,13 @@ func _copy_came_or_went(place: Vector3, what: String) -> void:
 
 ## Looks at every face of every part of it, a point each 5 cm: is one on the player's
 ## screen with nothing in the way? Slower and stricter than what the entity itself does.
-func _is_any_part_on_screen(piece: Node3D) -> bool:
+func _is_any_part_on_screen(piece: Node3D, see_through: Array[RID] = []) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var query := PhysicsRayQueryParameters3D.new()
 	query.from = camera.global_position
 	query.collision_mask = 1
 	var skipped: Array[RID] = [_player.get_rid()]
+	skipped.append_array(see_through)
 	if piece is CollisionObject3D:
 		skipped.append((piece as CollisionObject3D).get_rid())
 	for node: Node in piece.find_children("*", "CollisionObject3D", true, false):
@@ -1328,8 +1333,387 @@ func _check_placed_furniture() -> void:
 	faults = _copy_faults.size() - faults
 	_say(faults == 0 and (count > 0 or spots.is_empty()), "placed furniture: %d copies near %d pieces, part of one seen coming or going %d times" % [count, spots.size(), faults])
 	_entity._presence.leave()
+	# The figure never stands inside any of it.
+	_watch_figure()
+	faults = _figure_faults.size()
+	var figures: Dictionary = await _count_figures(_entity._figure, 4)
+	var bad: PackedStringArray = figures["bad"]
+	figures.erase("bad")
+	_say(bad.is_empty() and _figure_faults.size() == faults and figures["hall"] + figures["doorway"] + figures["window"] > 0, "placed furniture: the figure stands free of it %s %s" % [figures, bad.slice(0, 5)])
+	_entity._figure.vanish()
 	_entity.can_hunt = true
 	await _put_rooms(false)
+
+
+const FIGURE_KINDS: PackedStringArray = ["hall", "doorway", "stairs", "window"]
+## Where the player stands to look for figures: halls, rooms, both floors and the cellar.
+const FIGURE_SPOTS: Array[Vector3] = [
+	Vector3(23.5, 4.85, 9), Vector3(28.5, 0.05, 25), Vector3(8, 0.05, 16), Vector3(12.4, 4.85, 6.5),
+	Vector3(47, 0.05, 9), Vector3(8, 4.85, 22), Vector3(28, -2.65, 24), Vector3(19.7, 0.05, 5.8),
+]
+
+var _figure_faults: Array[String] = []
+var _figure_why: StringName = &""
+var _panes: Array[RID] = []
+
+
+## The figure: where it stands, that it never shows coming or going, and what it does.
+func _check_figure() -> void:
+	var figure: EntityFigure = _entity._figure
+	_watch_figure()
+	_entity.can_hunt = false
+	_entity.copies_furniture = false
+	_entity.uses_tv = false
+	_lamp.set_on(false)
+	await _check_figure_places(figure)
+	await _check_figure_timing(figure)
+	await _check_figure_light(figure)
+	await _check_figure_staying(figure)
+	await _check_figure_closer(figure)
+	await _check_figure_stepping(figure)
+	await _check_figure_windows(figure)
+	await _check_figure_and_hunt(figure)
+	_check_figure_chance(figure)
+	_say(_figure_faults.is_empty(), "figure: never seen coming, moving or leaving %s" % [_figure_faults.slice(0, 5)])
+	figure.vanish()
+	_entity.uses_figure = false
+	_entity.can_hunt = true
+	_entity.copies_furniture = true
+	_entity.uses_tv = true
+
+
+func _watch_figure() -> void:
+	if not _panes.is_empty():
+		return
+	for node: Node in _level.find_children("*", "StaticBody3D", true, false):
+		if node.has_node("Glass"):
+			_panes.append((node as StaticBody3D).get_rid())
+	_entity.figure_appeared.connect(func(place: Vector3) -> void:
+		_log.append("figure_appeared")
+		_check_figure_unseen("coming", place))
+	_entity.figure_seen.connect(func(_p: Vector3) -> void: _log.append("figure_seen"))
+	_entity.figure_stayed.connect(func(_p: Vector3) -> void: _log.append("figure_stayed"))
+	_entity.figure_moved_closer.connect(func(place: Vector3) -> void:
+		_log.append("figure_closer")
+		_check_figure_unseen("moving", place))
+	_entity.figure_gone.connect(func(place: Vector3, why: StringName) -> void:
+		_log.append("figure_gone")
+		_figure_why = why
+		if why == &"Unseen":
+			_check_figure_unseen("leaving", place))
+
+
+func _check_figure_unseen(what: String, place: Vector3) -> void:
+	if _is_any_part_on_screen(_entity._figure, _panes):
+		_figure_faults.append("%s %s at %s, player at %s" % [FIGURE_KINDS[_entity._figure.kind], what, place, _player.global_position])
+
+
+## The player somewhere, no figure, and nothing else of the entity about.
+func _begin_figure(at: Vector3, look: Vector3) -> void:
+	var figure: EntityFigure = _entity._figure
+	figure.vanish()
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	figure.wait_left = 100000.0
+	_look_at(look)
+	await _frames(20)
+	_figure_why = &""
+	_log.clear()
+
+
+## Has it stand at a place of this kind. The player looks round until it does.
+func _get_figure(kind: EntityFigure.Kind, tries: int = 12) -> bool:
+	var figure: EntityFigure = _entity._figure
+	_entity.uses_figure = false
+	for _i: int in tries:
+		_look_at(_senses_eyes() + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 5.0)
+		await get_tree().physics_frame
+		figure._is_following = false
+		figure._try_kind(kind, null)
+		while figure._is_searching:
+			await get_tree().physics_frame
+		if figure.is_standing():
+			return true
+	return false
+
+
+## Something solid where it stands, or no floor right under it.
+func _figure_stands_badly(figure: EntityFigure) -> String:
+	var place: Vector3 = figure.global_position
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.25
+	shape.height = 1.9
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin = place + Vector3.UP * 1.1
+	query.collision_mask = 1
+	var hits: Array[Dictionary] = _level.get_world_3d().direct_space_state.intersect_shape(query, 1)
+	if not hits.is_empty():
+		return "inside " + String(_level.get_path_to(hits[0]["collider"] as Node))
+	var ray := PhysicsRayQueryParameters3D.create(place + Vector3.UP * 0.1, place + Vector3.DOWN * 0.1, 1)
+	return "in the air" if _level.get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else ""
+
+
+func _count_figures(figure: EntityFigure, rounds: int) -> Dictionary:
+	var result: Dictionary = {"bad": PackedStringArray()}
+	for kind: String in FIGURE_KINDS:
+		result[kind] = 0
+	for spot: Vector3 in FIGURE_SPOTS:
+		var at: Vector3 = _entity._navigation.closest(spot) + Vector3.UP * 0.05
+		await _begin_figure(at, at + Vector3(0, 1.6, -5))
+		for i: int in FIGURE_KINDS.size() * rounds:
+			var kind: EntityFigure.Kind = (i % FIGURE_KINDS.size()) as EntityFigure.Kind
+			if not await _get_figure(kind, 3):
+				continue
+			result[FIGURE_KINDS[kind]] += 1
+			var distance: float = figure.global_position.distance_to(_player.global_position)
+			var fault: String = _figure_stands_badly(figure)
+			if distance < _entity.figure_nearest - 0.1 or distance > _entity.figure_farthest + 0.1:
+				fault += " %.1f m away" % distance
+			if fault != "":
+				result["bad"].append("%s at %s: %s" % [FIGURE_KINDS[kind], figure.global_position, fault])
+			figure.vanish()
+	return result
+
+
+func _check_figure_places(figure: EntityFigure) -> void:
+	_say(figure.find_children("*", "CollisionObject3D", true, false).is_empty(), "figure: cannot be touched")
+	var result: Dictionary = await _count_figures(figure, 3)
+	var bad: PackedStringArray = result["bad"]
+	result.erase("bad")
+	var all_kinds: bool = true
+	for kind: String in FIGURE_KINDS:
+		all_kinds = all_kinds and result[kind] > 0
+	_say(all_kinds and bad.is_empty(), "figure: stands on the floor, free, 8 to 20 m away %s %s" % [result, bad.slice(0, 5)])
+
+
+func _check_figure_timing(figure: EntityFigure) -> void:
+	await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+	_entity.uses_figure = true
+	_entity._mind.sanity = 0.75
+	figure.wait_left = 0.0
+	await _frames(180)
+	_say(not figure.is_standing(), "figure: none while the player's mind is steady")
+	_entity._mind.sanity = 0.69
+	var came: float = await _wait_for("figure_appeared", 20.0)
+	_say(came >= 0.0 and figure.wait_left > 240.0 - 1.0 and figure.wait_left <= 480.0, "figure: comes below 70%% sanity (%.1f s), the next in %.0f s" % [came, figure.wait_left])
+	# Nobody looks: it leaves by itself.
+	_look_at(_senses_eyes() * 2.0 - figure.global_position)
+	var left: float = await _wait_for("figure_gone", 25.0)
+	_say(absf(left - _entity.figure_wait_seconds) < 1.0 and _figure_why == &"Unseen", "figure: leaves after %.1f s without being looked at" % left)
+	# Not while another trick is on.
+	await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+	_entity.uses_figure = true
+	_entity._mind.sanity = 0.6
+	_entity._presence.place = EntityPresence.Place.FURNITURE
+	_entity._presence.mimic.is_active = true
+	figure.wait_left = 0.0
+	await _frames(180)
+	_say(not figure.is_standing(), "figure: waits while a copy of furniture is about")
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	# The Testing tick, with a steady mind.
+	await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+	_entity.staying_figure_now = true
+	_say(await _wait_for("figure_appeared", 20.0) >= 0.0 and figure.will_stay, "figure: on demand, and that one stays")
+	_entity.can_haunt = false
+	_say(not figure.is_standing() and not figure.visible, "figure: gone at once with can_haunt off")
+	_entity.figure_now = true
+	await _frames(120)
+	_say(not figure.is_standing() and not figure._must_appear, "figure: the Testing tick does nothing then")
+	_entity.can_haunt = true
+	_say(figure.wait_left >= 30.0, "figure: waits again when it is back on (%.0f s)" % figure.wait_left)
+
+
+## Stands down the upper hall, not decided to stay.
+func _get_hall_figure(figure: EntityFigure) -> bool:
+	for kind: EntityFigure.Kind in [EntityFigure.Kind.HALL, EntityFigure.Kind.DOORWAY]:
+		await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+		if await _get_figure(kind, 40):
+			figure.will_stay = false
+			_log.clear()
+			_look_at(_senses_eyes() * 2.0 - figure.global_position - Vector3.UP * 1.4)
+			await _frames(2)
+			_log.clear()
+			return true
+	_say(false, "figure: no place for the next check")
+	return false
+
+
+func _middle_of(figure: EntityFigure) -> Vector3:
+	return figure.global_position + Vector3.UP * 1.4
+
+
+func _check_figure_light(figure: EntityFigure) -> void:
+	if not await _get_hall_figure(figure):
+		return
+	var before: float = _entity.get_sanity()
+	_look_at(_middle_of(figure))
+	await _frames(3)
+	var first: float = before - _entity.get_sanity()
+	_say(_log.has("figure_seen") and absf(first - _entity.sanity_lost_by_figure) < 0.01, "figure: seeing it costs %.1f%%" % (first * 100.0))
+	before = _entity.get_sanity()
+	await _frames(120)
+	var cost: float = (before - _entity.get_sanity()) / 2.0
+	_say(absf(cost - _entity.sanity_lost_looking) < 0.005 and figure.is_standing() and _log.count("figure_seen") == 1, "figure: then %.3f a second, and it only stands there" % cost)
+	# The beam sweeps over it.
+	_look_at(_senses_eyes() + (_middle_of(figure) - _senses_eyes()).rotated(Vector3.UP, 0.6))
+	await _frames(30)
+	_player.flashlight._set_on(true)
+	await _frames(10)
+	var waits: bool = figure.phase == EntityFigure.Phase.STANDING
+	_look_at(_middle_of(figure))
+	var ticks: int = 0
+	var softly: bool = false
+	while figure.visible and ticks < 120:
+		await get_tree().physics_frame
+		softly = softly or (figure._solid > 0.2 and figure._solid < 0.8)
+		ticks += 1
+	_say(waits and softly and ticks < 30 and _figure_why == &"Light" and not _player.flashlight.is_blacked_out(), "figure: the beam makes it go in %.2f s, softly" % (ticks / 60.0))
+
+
+func _check_figure_staying(figure: EntityFigure) -> void:
+	if not await _get_hall_figure(figure):
+		return
+	figure.will_stay = true
+	_look_at(_middle_of(figure))
+	_player.flashlight._set_on(true)
+	var began: float = await _wait_for("figure_stayed", 1.0)
+	var stood: float = await _wait_for("figure_gone", 3.0)
+	var dark: bool = _player.flashlight.is_blacked_out() and _player.flashlight.is_on
+	var hidden: bool = not figure.visible
+	var ticks: int = 0
+	while _player.flashlight.is_blacked_out() and ticks < 300:
+		await get_tree().process_frame
+		ticks += 1
+	_say(began >= 0.0 and absf(stood - 1.0) < 0.1 and _figure_why == &"Stayed", "figure: one that stays is in the light for %.2f s" % stood)
+	_say(dark and hidden and absf(ticks / 60.0 - _entity.figure_black_seconds) < 0.1 and not figure.visible and _player.flashlight.is_on, "figure: the flashlight fails for %.2f s, and then nobody is there" % (ticks / 60.0))
+
+
+func _check_figure_closer(figure: EntityFigure) -> void:
+	# Not every place has room in front of it: some tries.
+	for _i: int in 8:
+		if not await _get_hall_figure(figure):
+			return
+		var place: Vector3 = figure.global_position
+		var before: float = _entity._senses.player_floor().distance_to(place)
+		_look_at(_middle_of(figure))
+		await _frames(20)
+		var still: bool = figure.global_position == place
+		_look_at(_senses_eyes() * 2.0 - _middle_of(figure))
+		await _frames(60)
+		if not _log.has("figure_closer"):
+			continue
+		var nearer: float = before - _player.global_position.distance_to(figure.global_position)
+		_look_at(_middle_of(figure))
+		await _frames(20)
+		_look_at(_senses_eyes() * 2.0 - _middle_of(figure))
+		await _frames(90)
+		_say(still and nearer > 0.6 and nearer < _entity.figure_closer_metres + 0.1 and _log.count("figure_closer") == 1 and _figure_stands_badly(figure) == "", "figure: %.1f m closer after looking away, only once" % nearer)
+		return
+	_say(false, "figure: never came closer")
+
+
+func _check_figure_stepping(figure: EntityFigure) -> void:
+	var out_of_sight: int = 0
+	for i: int in 4:
+		if not await _get_hall_figure(figure):
+			return
+		_look_at(_middle_of(figure))
+		await _frames(10)
+		var toward: Vector3 = _player.global_position - figure.global_position
+		toward.y = 0.0
+		var at: Vector3 = figure.global_position
+		var far: bool = figure.phase == EntityFigure.Phase.STANDING
+		_player.global_position = at + toward.normalized() * 5.8 + Vector3.UP * 0.05
+		var ticks: int = 0
+		while figure.visible and ticks < 240:
+			_look_at(at + Vector3.UP * 1.4)
+			await get_tree().physics_frame
+			ticks += 1
+		if far and not figure.visible and _figure_why == &"SteppedAside":
+			out_of_sight += 1
+		# Round the corner is nothing.
+		_player.global_position = at + Vector3.UP * 0.05
+		await _frames(20)
+		if figure.visible or figure.is_standing():
+			out_of_sight -= 1
+	_say(out_of_sight == 4, "figure: steps out of sight when the player comes near, and is not there any more (%d of 4)" % out_of_sight)
+
+
+func _check_figure_windows(figure: EntityFigure) -> void:
+	_entity.figure_next_window_chance = 1.0
+	var followed: int = 0
+	var tried: int = 0
+	for spot: Vector3 in [FIGURE_SPOTS[2], FIGURE_SPOTS[5], FIGURE_SPOTS[4]]:
+		await _begin_figure(spot, spot + Vector3(0, 1.6, -5))
+		if not await _get_figure(EntityFigure.Kind.WINDOW, 40):
+			continue
+		figure.will_stay = false
+		var first: Node3D = figure.window
+		_look_at(_middle_of(figure))
+		await _frames(10)
+		_player.flashlight._set_on(true)
+		await _wait_for("figure_gone", 2.0)
+		_player.flashlight._set_on(false)
+		tried += 1
+		_log.clear()
+		_entity.uses_figure = true
+		_entity._mind.sanity = 0.5
+		for i: int in 80:
+			# On to the next room now and then.
+			if i % 10 == 9:
+				_player.global_position = [FIGURE_SPOTS[1], FIGURE_SPOTS[2], FIGURE_SPOTS[4], FIGURE_SPOTS[5]].pick_random()
+			_look_at(_senses_eyes() + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 5.0)
+			if await _wait_for("figure_appeared", 0.5) >= 0.0:
+				break
+		if figure.is_standing() and figure.kind == EntityFigure.Kind.WINDOW and figure.window != first:
+			followed += 1
+			figure.was_seen = true
+			figure._vanish(&"Light")
+			_log.clear()
+			await _frames(180)
+			if figure.is_standing():
+				followed -= 1
+	_say(tried > 0 and followed == tried, "figure: may stand outside another window next, and then no more (%d of %d)" % [followed, tried])
+	_entity.figure_next_window_chance = 0.5
+
+
+func _check_figure_and_hunt(figure: EntityFigure) -> void:
+	if not await _get_hall_figure(figure):
+		return
+	_entity.can_hunt = true
+	_entity._state_time = 0.0
+	_entity._mind.sanity = 0.0
+	var took: float = await _wait_for("took_form", 20.0)
+	var why: StringName = _figure_why
+	await _frames(20)
+	var gone: bool = not figure.visible and not figure.is_standing()
+	_log.clear()
+	_entity.uses_figure = true
+	figure.wait_left = 0.0
+	_entity._mind.sanity = 0.5
+	_entity.show_figure()
+	await _frames(120)
+	_say(took >= 0.0 and gone and why == &"Hunt" and not _log.has("figure_appeared"), "figure: goes when a hunt starts, and none comes during it")
+	_entity.fade_away()
+	_entity.can_hunt = false
+	_entity.uses_figure = false
+
+
+func _check_figure_chance(figure: EntityFigure) -> void:
+	figure.vanish()
+	var staying: int = 0
+	_entity.set_block_signals(true)
+	for _i: int in 8000:
+		figure._put(Vector3(23.5, 4.8, 9))
+		staying += int(figure.will_stay)
+	_entity.set_block_signals(false)
+	figure.vanish()
+	_say(staying > 850 and staying < 1150, "figure: 1 in %.1f stays in the light (%d of 8000)" % [8000.0 / maxi(staying, 1), staying])
 
 
 ## What is placed in the main scene goes into the level, or out of it again.

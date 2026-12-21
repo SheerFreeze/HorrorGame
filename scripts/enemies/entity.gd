@@ -37,6 +37,16 @@ signal tv_calming(tv: Television)
 signal tv_scared(tv: Television, image: StringName)
 ## The TV went dead: after a scare, when nobody came, or because a hunt starts.
 signal tv_died(tv: Television)
+## The figure stands somewhere, unseen so far.
+signal figure_appeared(place: Vector3)
+## The player sees the figure for the first time.
+signal figure_seen(place: Vector3)
+## The player looked away from it, and now it is nearer.
+signal figure_moved_closer(place: Vector3)
+## The flashlight is on it and it does not go; about 1 s later the flashlight fails.
+signal figure_stayed(place: Vector3)
+## It goes. `why` is Light, Stayed (the flashlight failed), SteppedAside, Unseen, Hunt or Sent.
+signal figure_gone(place: Vector3, why: StringName)
 ## It saw or heard something and is on its way.
 signal noticed
 signal chasing
@@ -138,6 +148,41 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export var sanity_lost_by_tv: float = 0.005
 @export_range(0.0, 1.0) var sanity_lost_by_tv_scare: float = 0.15
 
+@export_group("Figure")
+## Someone who stands at the end of a hall, in a doorway, up the stairs or outside a window.
+@export var uses_figure: bool = true
+## Only while the player has less sanity than this.
+@export_range(0.0, 1.0) var figure_sanity_below: float = 0.7
+## Shortest and longest time from one figure to the next, in seconds.
+@export var figure_shortest: float = 240.0
+@export var figure_longest: float = 480.0
+## How far from the player it stands, in metres.
+@export var figure_nearest: float = 8.0
+@export var figure_farthest: float = 20.0
+## It leaves after this many seconds without being looked at.
+@export var figure_wait_seconds: float = 20.0
+## Seconds it takes to come apart in the light.
+@export var figure_dissolve_seconds: float = 0.25
+## The flashlight reaches it up to this far away, in metres.
+@export var figure_light_reach: float = 25.0
+## Chance that it does not go when the flashlight is on it. Decided when it appears.
+@export_range(0.0, 1.0) var figure_stay_chance: float = 0.125
+## It stays in the light this long, then the flashlight fails for this long, in seconds.
+@export var figure_lit_seconds: float = 1.0
+@export var figure_black_seconds: float = 0.6
+## When the player comes this close in the dark it steps out of sight, in metres.
+@export var figure_step_distance: float = 6.0
+## Metres per second.
+@export var figure_step_speed: float = 3.0
+## How much closer it stands, once, after the player looked away, in metres.
+@export var figure_closer_metres: float = 2.0
+## Chance that, seen outside a window, it soon stands outside the next one too, and how
+## many seconds it has for that.
+@export_range(0.0, 1.0) var figure_next_window_chance: float = 0.5
+@export var figure_next_window_seconds: float = 60.0
+## Lost at once when the player first sees it. Looking at it costs the usual on top.
+@export_range(0.0, 1.0) var sanity_lost_by_figure: float = 0.05
+
 @export_group("Sanity (1 is steady, 0 is gone)")
 ## Lost each second while looking straight at it.
 @export var sanity_lost_looking: float = 0.045
@@ -157,8 +202,8 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		can_hunt = value
 		if not can_hunt and is_node_ready():
 			fade_away()
-## Off: nothing of it while it has no body. No lamps, eyes, copied furniture or TV, and no
-## sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
+## Off: nothing of it while it has no body. No lamps, eyes, copied furniture, TV or
+## figure, and no sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
 ## that is Can Hunt. Turning it on again starts all the waits from the beginning.
 @export var can_haunt: bool = true:
 	set(value):
@@ -171,9 +216,11 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		if can_haunt:
 			_presence.start_afresh()
 			_tv.start_afresh()
+			_figure.start_afresh()
 		else:
 			_presence.vanish()
 			_tv.vanish()
+			_figure.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -255,6 +302,17 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			scare_with_tv()
+## Tick it while the game runs to make the figure appear as soon as there is a place for
+## it that the player does not see.
+@export var figure_now: bool = false:
+	set(value):
+		if value:
+			show_figure()
+## The same, but this one stays in the light until the flashlight fails.
+@export var staying_figure_now: bool = false:
+	set(value):
+		if value:
+			show_figure(true)
 
 var state: State = State.WAITING
 ## The form it hunts in, or hunted in last.
@@ -287,6 +345,7 @@ var _retreat_point: Vector3 = Vector3.ZERO
 @onready var _mind: EntityMind = $Mind
 @onready var _presence: EntityPresence = $Presence
 @onready var _tv: EntityTv = $Tv
+@onready var _figure: EntityFigure = $Figure
 @onready var _forms: Node = $Forms
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -320,6 +379,11 @@ func _ready() -> void:
 	_tv.calming.connect(tv_calming.emit)
 	_tv.scared.connect(tv_scared.emit)
 	_tv.died.connect(tv_died.emit)
+	_figure.appeared.connect(figure_appeared.emit)
+	_figure.seen.connect(figure_seen.emit)
+	_figure.moved_closer.connect(figure_moved_closer.emit)
+	_figure.stayed.connect(figure_stayed.emit)
+	_figure.gone.connect(figure_gone.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -383,8 +447,9 @@ func _process(_delta: float) -> void:
 		if _presence.gaze > 0.0 and _presence.place != EntityPresence.Place.FURNITURE:
 			parts.append("looked at for %.1f s" % _presence.looked)
 		parts.append(_tv.describe())
+		parts.append(_figure.describe())
 	if not can_haunt:
-		parts.append("Can Haunt is off, so the Testing ticks for furniture and TV do nothing")
+		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV and figure do nothing")
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
 	_state_label.text = "Entity: " + ", ".join(parts)
 
@@ -424,6 +489,7 @@ func take_form(form_name: StringName = &"") -> void:
 ## whatever the player's sanity. For story moments and testing.
 func copy_furniture() -> void:
 	if state == State.GONE and can_haunt:
+		_figure.leave(&"Sent")
 		_presence.copy_furniture()
 
 
@@ -431,7 +497,27 @@ func copy_furniture() -> void:
 ## their sanity, with the scare certain. For story moments and testing.
 func scare_with_tv() -> void:
 	if state == State.GONE and can_haunt:
+		_figure.leave(&"Sent")
 		_tv.scare_soon()
+
+
+## Makes the figure appear as soon as there is a place for it that the player does not
+## see, whatever their sanity. `stays`: it does not go in the light until the flashlight
+## fails. For story moments and testing.
+func show_figure(stays: bool = false) -> void:
+	if state == State.GONE and can_haunt:
+		_figure.appear_soon(stays)
+
+
+## A copy of furniture stands somewhere, or a TV is on by its doing: no figure now.
+func is_other_trick_on() -> bool:
+	return _presence.place == EntityPresence.Place.FURNITURE or _presence.mimic.copy != null or _presence.gaze > 0.0 \
+			or _tv.phase != EntityTv.Phase.OFF
+
+
+## The player's flashlight fails for this many seconds.
+func cut_flashlight(seconds: float) -> void:
+	_player.flashlight.black_out(seconds)
 
 
 ## The hand under the furniture has the player, or is on its way.
@@ -573,6 +659,7 @@ func _on_ready_to_walk() -> void:
 	_lamps.setup(self, _senses)
 	_presence.setup(self, _senses, _navigation)
 	_tv.setup(self, _senses)
+	_figure.setup(self, _senses, _navigation)
 	_mover.doors_moved_by_others()
 	_change_state(State.GONE)
 	_state_time = -first_form_seconds
@@ -591,8 +678,12 @@ func _haunt(delta: float) -> void:
 		if not _is_hunt_due() and _senses.player_has_light(light_weakest_charge):
 			_mind.update(delta, 0.0, true, self)
 		return
-	_presence.update(delta)
-	_tv.update(delta)
+	_update_figure(delta)
+	# One trick at a time: while the figure stands, it is nowhere else.
+	if not _figure.is_standing():
+		_presence.update(delta)
+		_tv.update(delta)
+	var gaze: float = maxf(_presence.gaze, _figure.gaze)
 	var in_tv_light: bool = _tv.shines_on_player()
 	if in_tv_light:
 		# No light helps against this one.
@@ -600,8 +691,18 @@ func _haunt(delta: float) -> void:
 	if _is_hunt_due():
 		# Too late: light does not call off a hunt that only waits to begin.
 		return
-	if not in_tv_light or _presence.gaze > 0.0:
-		_mind.update(delta, _presence.gaze, _senses.player_has_light(light_weakest_charge), self)
+	if not in_tv_light or gaze > 0.0:
+		_mind.update(delta, gaze, _senses.player_has_light(light_weakest_charge), self)
+
+
+func _update_figure(delta: float) -> void:
+	if _figure.is_wanted() and not is_player_grabbed() and not _tv.is_scaring():
+		_presence.leave()
+		_tv.turn_off()
+	var stood: bool = _figure.is_standing()
+	_figure.update(delta)
+	if _figure.is_standing() and not stood:
+		_presence.leave()
 
 
 ## The player's sanity is gone, and nothing but a hand or a TV scare holds the hunt back.
@@ -702,6 +803,7 @@ func _try_to_form() -> void:
 		rotation.y = randf_range(-PI, PI)
 		_presence.leave()
 		_tv.turn_off()
+		_figure.leave(&"Hunt")
 		is_physical = true
 		_awareness = 0.0
 		_fear_left = 0.0

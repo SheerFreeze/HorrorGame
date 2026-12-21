@@ -111,15 +111,19 @@ func is_lit(reach: float, beam_angle: float, weakest_charge: float) -> bool:
 	return false
 
 
-## Is the flashlight beam on this point?
-func is_light_on(point: Vector3, reach: float, beam_angle: float, weakest_charge: float) -> bool:
+## Is the flashlight beam on this point? `through_glass`: also when a window is in between.
+func is_light_on(point: Vector3, reach: float, beam_angle: float, weakest_charge: float, through_glass: bool = false) -> bool:
 	var light: Flashlight = _player.flashlight
 	if not light.is_on or light.is_blacked_out() or light.charge <= weakest_charge:
 		return false
 	var toward: Vector3 = point - light.global_position
 	return toward.length() <= reach \
 			and rad_to_deg((-light.global_basis.z).angle_to(toward)) <= beam_angle \
-			and _clear(light.global_position, point)
+			and _clear(light.global_position, point, through_glass)
+
+
+func is_flashlight_on() -> bool:
+	return _player.flashlight.is_on and not _player.flashlight.is_blacked_out()
 
 
 func player_eyes() -> Vector3:
@@ -132,6 +136,11 @@ func player_floor() -> Vector3:
 
 func is_clear_to_eyes(point: Vector3) -> bool:
 	return _clear(_head.global_position, point)
+
+
+## Nothing between two points but perhaps a window.
+func is_clear_through_glass(from: Vector3, to: Vector3) -> bool:
+	return _clear(from, to, true)
 
 
 ## Does the player have light: the flashlight, or a lit lamp close by?
@@ -266,13 +275,13 @@ func sight_query(skipped: Array[RID]) -> PhysicsRayQueryParameters3D:
 
 
 ## Nothing solid in between. Lamps are thin, so they never count as in the way.
-func _clear(from: Vector3, to: Vector3) -> bool:
+func _clear(from: Vector3, to: Vector3, through_glass: bool = false) -> bool:
 	var skipped: Array[RID] = []
 	for _try: int in 4:
 		var hit: Dictionary = _ray(from, to, skipped)
 		if hit.is_empty():
 			return true
-		if not hit["collider"] is LightFixture:
+		if not hit["collider"] is LightFixture and not (through_glass and is_window(hit["collider"] as Node)):
 			return false
 		skipped.append(hit["rid"] as RID)
 	return false
@@ -282,6 +291,11 @@ func _ray(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, WORLD_LAYER)
 	query.exclude = skipped + [_player.get_rid()]
 	return _body.get_world_3d().direct_space_state.intersect_ray(query)
+
+
+## A window pane: a body with its Glass under it.
+static func is_window(node: Node) -> bool:
+	return node is StaticBody3D and node.has_node("Glass")
 
 
 static func is_furniture(node: Node) -> bool:
