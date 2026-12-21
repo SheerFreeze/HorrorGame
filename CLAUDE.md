@@ -82,6 +82,12 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   and `[editor_overrides]` in `project.godot` puts the editor add-on on the same ports.
 - The helper version in `.mcp.json` must match `addons/godot_ai/plugin.cfg` (now 4.6.2). Update both together.
 - Before using the godot-ai tools, list the sessions and check that the project path is this folder.
+- Taking turns: before changing anything through the user's open editor, or merging into `main` in `C:\horror-game`, make the
+  folder `C:/horror-game/.godot/editor-turn` with a `who.txt` (session name, time), and remove it when done. If it already
+  exists, wait. Just looking needs no turn.
+- Merging: the entity, sound and UI sessions merge their own branch into `main` only when `C:\horror-game` has no uncommitted
+  changes. If there are any, or there is a conflict, they hand the merge to the main PC session.
+- Those sessions add only their own nodes to `main.tscn`, and ask the user before saving it.
 
 ## Quick standards
 
