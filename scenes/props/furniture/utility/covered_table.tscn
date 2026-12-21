@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+
+[sub_resource type="BoxMesh" id="Mesh_Cloth"]
+material = ExtResource("linen")
+size = Vector3(2, 1.04, 0.95)
+
+[sub_resource type="BoxShape3D" id="Shape_Cloth"]
+size = Vector3(2, 1.04, 0.95)
+
+[sub_resource type="BoxMesh" id="Mesh_Lump"]
+material = ExtResource("linen")
+size = Vector3(0.55, 0.3, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Lump"]
+size = Vector3(0.55, 0.3, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Hem"]
+material = ExtResource("linen")
+size = Vector3(2.16, 0.04, 1.12)
+
+[node name="CoveredTable" type="StaticBody3D"]
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("Mesh_Cloth")
+
+[node name="ClothCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+shape = SubResource("Shape_Cloth")
+
+[node name="Lump" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.18, 0)
+mesh = SubResource("Mesh_Lump")
+
+[node name="LumpCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.18, 0)
+shape = SubResource("Shape_Lump")
+
+[node name="Hem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_Hem")

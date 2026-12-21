@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="porcelain"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.1098, 0.0745, 0.0627, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = SubResource("Mat_1")
+size = Vector3(1.75, 1.44, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Body"]
+size = Vector3(1.75, 1.44, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_KeyBed"]
+material = SubResource("Mat_1")
+size = Vector3(1.75, 0.12, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_KeyBed"]
+size = Vector3(1.75, 0.12, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_LegLeft"]
+material = SubResource("Mat_1")
+size = Vector3(0.09, 0.72, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape_LegLeft"]
+size = Vector3(0.09, 0.72, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_LegRight"]
+material = SubResource("Mat_1")
+size = Vector3(0.09, 0.72, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape_LegRight"]
+size = Vector3(0.09, 0.72, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_Keys"]
+material = ExtResource("porcelain")
+size = Vector3(1.5, 0.015, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_BlackKeys"]
+material = ExtResource("dark")
+size = Vector3(1.46, 0.012, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_MusicStand"]
+material = SubResource("Mat_1")
+size = Vector3(0.8, 0.3, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Lid"]
+material = SubResource("Mat_1")
+size = Vector3(1.82, 0.03, 0.48)
+
+[node name="UprightPiano" type="StaticBody3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, -0.14)
+mesh = SubResource("Mesh_Body")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, -0.14)
+shape = SubResource("Shape_Body")
+
+[node name="KeyBed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.2)
+mesh = SubResource("Mesh_KeyBed")
+
+[node name="KeyBedCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.2)
+shape = SubResource("Shape_KeyBed")
+
+[node name="LegLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.36, 0.28)
+mesh = SubResource("Mesh_LegLeft")
+
+[node name="LegLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.36, 0.28)
+shape = SubResource("Shape_LegLeft")
+
+[node name="LegRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.36, 0.28)
+mesh = SubResource("Mesh_LegRight")
+
+[node name="LegRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.36, 0.28)
+shape = SubResource("Shape_LegRight")
+
+[node name="Keys" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.845, 0.25)
+mesh = SubResource("Mesh_Keys")
+
+[node name="BlackKeys" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.856, 0.215)
+mesh = SubResource("Mesh_BlackKeys")
+
+[node name="MusicStand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0.09)
+mesh = SubResource("Mesh_MusicStand")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.455, -0.13)
+mesh = SubResource("Mesh_Lid")

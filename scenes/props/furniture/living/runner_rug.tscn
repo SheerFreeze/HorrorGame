@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.2275, 0.1216, 0.1098, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Rug"]
+material = SubResource("Mat_1")
+size = Vector3(1.4, 0.012, 5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.4196, 0.3529, 0.2588, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_BorderLeft"]
+material = SubResource("Mat_2")
+size = Vector3(0.05, 0.012, 4.9)
+
+[sub_resource type="BoxMesh" id="Mesh_BorderRight"]
+material = SubResource("Mat_2")
+size = Vector3(0.05, 0.012, 4.9)
+
+[node name="RunnerRug" type="Node3D"]
+
+[node name="Rug" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Mesh_Rug")
+
+[node name="BorderLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.0075, 0)
+mesh = SubResource("Mesh_BorderLeft")
+
+[node name="BorderRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.0075, 0)
+mesh = SubResource("Mesh_BorderRight")

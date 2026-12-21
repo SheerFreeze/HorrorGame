@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_fabric.tres" id="fabric"]
+[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.4275, 0.3569, 0.251, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Front"]
+material = SubResource("Mat_1")
+size = Vector3(0.66, 0.4, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_Front"]
+size = Vector3(0.66, 0.4, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Back"]
+material = SubResource("Mat_1")
+size = Vector3(0.66, 0.4, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(0.66, 0.4, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Left"]
+material = SubResource("Mat_1")
+size = Vector3(0.03, 0.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Left"]
+size = Vector3(0.03, 0.4, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Right"]
+material = SubResource("Mat_1")
+size = Vector3(0.03, 0.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Right"]
+size = Vector3(0.03, 0.4, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Bottom"]
+material = SubResource("Mat_1")
+size = Vector3(0.62, 0.03, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Clothes"]
+material = ExtResource("linen")
+size = Vector3(0.58, 0.2, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_Shirt"]
+material = ExtResource("fabric")
+size = Vector3(0.32, 0.07, 0.26)
+
+[node name="LaundryBasket" type="StaticBody3D"]
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.21)
+mesh = SubResource("Mesh_Front")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.21)
+shape = SubResource("Shape_Front")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.21)
+mesh = SubResource("Mesh_Back")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.21)
+shape = SubResource("Shape_Back")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.2, 0)
+mesh = SubResource("Mesh_Left")
+
+[node name="LeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.2, 0)
+shape = SubResource("Shape_Left")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.2, 0)
+mesh = SubResource("Mesh_Right")
+
+[node name="RightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.2, 0)
+shape = SubResource("Shape_Right")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("Mesh_Bottom")
+
+[node name="Clothes" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.27, 0)
+mesh = SubResource("Mesh_Clothes")
+
+[node name="Shirt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.39, 0.03)
+mesh = SubResource("Mesh_Shirt")
