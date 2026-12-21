@@ -93,6 +93,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
+- Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
+  `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. A new kind of item is an `Item` file in `resources/items/`; put it in the
+  level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
 - `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
   only and removes itself from exported releases. Add a slider as one line in `SLIDERS` in `scripts/dev/dev_panel.gd`.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.

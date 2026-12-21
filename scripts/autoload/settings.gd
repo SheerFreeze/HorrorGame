@@ -17,7 +17,7 @@ const DEFAULTS: Dictionary[String, Dictionary] = {
 ## Actions the player can give another key. Their normal keys are in the project's Input Map.
 ## Pause is left out on purpose, so the menu can always be reached.
 const ACTIONS: Array[String] = [
-	"move_forward", "move_back", "move_left", "move_right", "sprint", "crouch", "crawl", "interact", "flashlight",
+	"move_forward", "move_back", "move_left", "move_right", "sprint", "crouch", "crawl", "interact", "flashlight", "bag",
 ]
 const BUSES: Dictionary[String, StringName] = {
 	"master": &"Master", "music": &"Music", "ambience": &"Ambience", "effects": &"Effects",
