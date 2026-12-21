@@ -77,6 +77,7 @@ func _run() -> void:
 		await _check_presence()
 		await _check_other_lights()
 		await _check_television()
+		await _check_light_floors()
 		await _check_starting_over()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -280,6 +281,7 @@ func _check_wardrobe() -> void:
 	var inside := Vector3(8, 0.08, 14)
 	await _place(inside, Vector3(20, 0, 26), Entity.State.GONE)
 	await _frames(30)
+	_check_wardrobe_gaps()
 	_entity._last_seen = _entity._navigation.closest(Vector3(8, 0, 18))
 	_entity._was_chasing = true
 	_entity._change_state(Entity.State.INVESTIGATE)
@@ -289,6 +291,23 @@ func _check_wardrobe() -> void:
 	await _frames(30)
 	_entity._start_chase()
 	_say(await _wait_for("caught", 10.0) >= 0.0, "when it saw the player get into the wardrobe, it takes them")
+
+
+## From every place in front of the shut wardrobe, and from both sides.
+func _check_wardrobe_gaps() -> void:
+	var back: Vector3 = _entity.global_position
+	var seen: PackedVector3Array = []
+	var tried: int = 0
+	for x: int in range(-60, 61):
+		for z: int in range(0, 9):
+			var spot := Vector3(_player.global_position.x + x * 0.04, 0.0, _player.global_position.z + 1.1 + z * 0.5)
+			_entity.global_position = spot
+			_entity.look_at(Vector3(_player.global_position.x, 0.0, _player.global_position.z))
+			tried += 1
+			if _entity._senses.sees_player(14.0, 150.0, 2.0):
+				seen.append(spot - _player.global_position)
+	_entity.global_position = back
+	_say(seen.is_empty(), "cannot see into the shut wardrobe (from %d of %d places) %s" % [seen.size(), tried, seen.slice(0, 6)])
 
 
 func _check_starting_over() -> void:
@@ -399,6 +418,7 @@ func _check_other_lights() -> void:
 		"res://scenes/props/furniture/living/floor_lamp.tscn": Vector3(8, 0.05, 24),
 		"res://scenes/props/lights/ceiling_fan.tscn": Vector3(8, 4.5, 24),
 		"res://scenes/props/lights/hanging_bulb.tscn": Vector3(8, 3.0, 24),
+		"res://scenes/props/lights/ceiling_light.tscn": Vector3(8, 4.5, 24),
 	}
 	for path: String in spots:
 		var kind: String = path.get_file().get_basename()
@@ -572,3 +592,17 @@ func _check_picking_a_form() -> void:
 	_entity.fade_away()
 	other.queue_free()
 	await _frames(2)
+
+
+## Only the lights on the floor it is on count, whatever height they hang at.
+func _check_light_floors() -> void:
+	await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 26.0), Entity.State.GONE)
+	var senses: EntitySenses = _entity._senses
+	var hall := Vector3(12.4, 0.0, 6.5)
+	_say(senses.is_on_floor_with(hall + Vector3.UP * 4.28, 0.0), "a ceiling light downstairs counts downstairs")
+	_say(not senses.is_on_floor_with(hall + Vector3.UP * 4.28, 4.8), "a ceiling light downstairs does not count upstairs")
+	_say(senses.is_on_floor_with(hall + Vector3.UP * 8.2, 4.8), "a ceiling light upstairs counts upstairs")
+	_say(not senses.is_on_floor_with(hall + Vector3.UP * 5.4, 0.0), "a lamp upstairs does not count downstairs")
+	var cellar: float = _entity._navigation.closest(Vector3(8, -3.0, 20)).y
+	_say(not senses.is_on_floor_with(Vector3(8, 0.6, 24), cellar), "a lamp on the ground floor does not count in the cellar (floor at %.1f)" % cellar)
+	_say(senses.is_on_floor_with(Vector3(8, -0.8, 20), cellar), "a hanging bulb in the cellar counts in the cellar")

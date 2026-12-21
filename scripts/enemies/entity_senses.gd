@@ -5,6 +5,8 @@ extends Node
 
 ## Walls, floors, doors and furniture.
 const WORLD_LAYER: int = 1
+## It looks at the middle of the player and this far to both sides, in metres.
+const SEEN_HALF_WIDTH: float = 0.12
 const FURNITURE_FOLDER: String = "/props/furniture/"
 const LIGHTS_FOLDER: String = "/props/lights/"
 
@@ -50,8 +52,19 @@ func sees_player(reach: float, view_angle: float, close_sense: float) -> bool:
 		toward.y = 0.0
 		if rad_to_deg(forward.angle_to(toward)) > view_angle * 0.5:
 			return false
-	return _clear(eyes(), _head.global_position) \
-			or _clear(eyes(), _player.global_position + Vector3.UP * height * 0.5)
+	return _sees_enough_at(_head.global_position) \
+			or _sees_enough_at(_player.global_position + Vector3.UP * height * 0.5)
+
+
+## More than a sliver of the player: the gap between two wardrobe doors is not enough.
+func _sees_enough_at(point: Vector3) -> bool:
+	var toward: Vector3 = point - eyes()
+	var sideways: Vector3 = Vector3(-toward.z, 0.0, toward.x).normalized() * SEEN_HALF_WIDTH
+	var clear: int = 0
+	for side: float in [-1.0, 0.0, 1.0]:
+		if _clear(eyes(), point + sideways * side):
+			clear += 1
+	return clear >= 2
 
 
 ## Lying under a bed or another piece of furniture.
@@ -136,6 +149,25 @@ func lamp_reaches(lamp_at: Vector3, spot: Vector3) -> bool:
 	var skipped: Array[RID] = []
 	for _try: int in 6:
 		var hit: Dictionary = _ray(lamp_at, spot + Vector3.UP * 0.9, skipped)
+		if hit.is_empty():
+			return true
+		if not _is_furniture(hit["collider"] as Node):
+			return false
+		skipped.append(hit["rid"] as RID)
+	return false
+
+
+## Is this light in a room on the same floor as someone whose feet are at `feet_height`?
+## It looks straight down (or up) from the light for a floor in between.
+func is_on_floor_with(light_at: Vector3, feet_height: float) -> bool:
+	if light_at.y < feet_height - 0.3:
+		return false
+	var low := Vector3(light_at.x, feet_height + 0.2, light_at.z)
+	if light_at.y <= low.y:
+		return true
+	var skipped: Array[RID] = []
+	for _try: int in 6:
+		var hit: Dictionary = _ray(light_at, low, skipped)
 		if hit.is_empty():
 			return true
 		if not _is_furniture(hit["collider"] as Node):
