@@ -37,7 +37,7 @@ milestones, decision log, open questions and session log.
 
 Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
 rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd`,
-`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd`, `scripts/props/light_fixture.gd`, `scripts/props/ceiling_fan.gd`, `scripts/props/hanging_bulb.gd`, `scripts/props/television.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd`, `scripts/props/light_fixture.gd`, `scripts/props/ceiling_fan.gd`, `scripts/props/hanging_bulb.gd`, `scripts/props/television.gd`, `scripts/props/wall_switch.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
 - `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
@@ -69,6 +69,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes (origin on the floor, front facing +Z).
   Sizes are built in and a bit over real size to suit the big rooms: place them at scale 1, and change the piece itself if a size is wrong.
   The user places furniture, batteries and other props in `main.tscn`, not in the floor scenes.
+  They go under `Rooms`, in the node of the room they stand in (add a room when needed). `Rooms` and the room nodes stay at 0,0,0, outside `House`,
+  because the Blender model will replace the house later.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
 - `scenes/props/lights/`: house lights with their light built in (so far `table_lamp.tscn`; `floor_lamp.tscn` is in `furniture/living/`). All use `scripts/props/light_fixture.gd`:
   E switches them, and brightness, reach, color and Starts On are on the root. They are in the group `light_fixtures`; anything that
@@ -77,6 +79,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `scripts/props/ceiling_fan.gd` builds on the light one and adds `disturb_fan()` and `calm_fan()`.
   `hanging_bulb.tscn` also hangs from its origin (Y -0.3 in the cellar); `scripts/props/hanging_bulb.gd` swings it, harder with `push()`.
   The TV (`furniture/living/tv_stand.tscn`, `scripts/props/television.gd`) is one of these lights too; its static is `resources/props/tv_static.gdshader`.
+  `ceiling_light.tscn` (origin on the ceiling) has no switch of its own. `wall_switch.tscn` (`scripts/props/wall_switch.gd`) works every
+  ceiling light and fan under the same room node, or the ones picked in its `Lights`. Switch height: Y 1.2 downstairs, 6.0 upstairs, -1.5 cellar.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.

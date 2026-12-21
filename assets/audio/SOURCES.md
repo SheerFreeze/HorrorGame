@@ -13,6 +13,14 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `footsteps/gravel/` (10 takes) | [Footsteps Dirt Gravel](https://freesound.org/people/PotatokingXII/sounds/352870/) | PotatokingXII | CC0 1.0 | Cut to single steps, high-pass 60 Hz, noise reduced |
 | `footsteps/grass/` (12 takes) | [Footsteps on Wet Grass](https://freesound.org/people/Guy_Personface/sounds/880335/) | Guy_Personface | CC0 1.0 | Cut to single steps, high-pass 60 Hz, noise reduced a little |
 | `footsteps/crawl/` (10 takes) | [Crawling on a Wooden Floor](https://freesound.org/people/krnash/sounds/389794/) | krnash | CC0 1.0 | Cut to single movements, high-pass 50 Hz, noise reduced |
+| `doors/creak/` (8 takes) | [Cottage Wooden Doors - Assorted Squeaks and Creaks](https://freesound.org/people/EpicWizard/sounds/345311/) | EpicWizard | CC0 1.0 | Creaks only (no knocks), high-pass 250 Hz, highs down 4 dB above 4 kHz |
+| `doors/knob/` (7 takes) | [Julian's Door - turn doorknob without latch](https://freesound.org/people/SpliceSound/sounds/218324/) | SpliceSound | CC0 1.0 | Cut to single turns, high-pass 80 Hz; the one clipped turn left out |
+| `doors/close_exterior/` (4 takes) | [Door open close latch](https://freesound.org/people/jedg/sounds/505957/) | jedg | CC0 1.0 | Cut to single closes, high-pass 60 Hz |
+| `doors/close_interior/` (4 takes) | the same recording | jedg | CC0 1.0 | As above, plus lows down 6 dB below 200 Hz |
+| `doors/locked/` (8 takes) | [Foley_Door_Wood_Handle_Metal_Locked_Sequence_Stereo](https://freesound.org/people/Nox_Sound/sounds/768656/) | Nox_Sound | CC0 1.0 | Cut to single tries, mono, 96 to 48 kHz, high-pass 80 Hz |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.
+
+All door sounds: 16-bit mono, 48 kHz, no noise reduction, the loudest 80 ms (300 ms for creaks) of each take set to the same
+K-weighted level (-18 dB), soft-clipped above -6 dBFS, 3 ms fade in, 60 ms fade out (120 ms for closes).
