@@ -5,8 +5,8 @@ extends Node
 ## and where the rain is muffled, the wind howling round the house takes over.
 
 @export_group("Volume")
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var outside_db: float = -6.0
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var inside_db: float = -12.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var outside_db: float = -3.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var inside_db: float = -6.0
 @export_group("Gusts")
 ## How much quieter the lulls are than the strongest gusts.
 @export_range(0.0, 40.0, 0.5, "suffix:dB") var lull_db: float = 14.0
@@ -19,6 +19,8 @@ var _rain: RainSound
 var _outside_level: float = 0.0
 var _inside_level: float = 0.0
 var _time: float = 0.0
+var _pause_level: float = 1.0
+var _energies := Vector3.ZERO
 var _noise := FastNoiseLite.new()
 
 @onready var _outside: AudioStreamPlayer = $Outside
@@ -26,6 +28,8 @@ var _noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
+	# Keeps blowing while the game is paused, quieter, like the rain.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_noise.seed = randi()
 	_noise.frequency = 1.0
 	_noise.fractal_octaves = 2
@@ -41,10 +45,17 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var step: float = 1.0 - exp(-3.0 * delta / blend_time)
-	var energies: Vector3 = zone_energies(_rain)
-	_outside_level = lerpf(_outside_level, sqrt(energies.x), step)
-	_inside_level = lerpf(_inside_level, sqrt(energies.y + energies.z), step)
-	var gust: float = db_to_linear(-lull_db * (1.0 - get_gust()))
+	var is_paused: bool = get_tree().paused
+	if not is_paused:
+		_energies = zone_energies(_rain)
+	var paused_db: float = _rain.paused_db if is_instance_valid(_rain) else -10.0
+	_pause_level = lerpf(_pause_level, db_to_linear(paused_db) if is_paused else 1.0, 1.0 - exp(-7.0 * delta))
+	var level: float = sqrt(_energies.x + _energies.y + _energies.z)
+	# On a porch some of both rains is heard, but the wind there is the outdoor one.
+	var is_outdoors: bool = _energies.x > 0.0
+	_outside_level = lerpf(_outside_level, level if is_outdoors else 0.0, step)
+	_inside_level = lerpf(_inside_level, 0.0 if is_outdoors else level, step)
+	var gust: float = db_to_linear(-lull_db * (1.0 - get_gust())) * _pause_level
 	_outside.volume_linear = _outside_level * gust * db_to_linear(outside_db)
 	_inside.volume_linear = _inside_level * gust * db_to_linear(inside_db)
 

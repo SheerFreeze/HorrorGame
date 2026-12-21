@@ -16,7 +16,7 @@ var _failed: int = 0
 
 func _ready() -> void:
 	# Never leave a broken run going.
-	get_tree().create_timer(60.0).timeout.connect(func() -> void: get_tree().quit(1))
+	get_tree().create_timer(90.0).timeout.connect(func() -> void: get_tree().quit(1))
 	var level: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	level.get_node("Entity").process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(level)
@@ -39,6 +39,7 @@ func _ready() -> void:
 		_expect("%s: the right sounds" % place, heard == ([false, true, true] if is_open else [true, false, false]))
 		_expect("%s: the right wind" % place, outside > inside if is_open else inside > outside)
 	await _check_places_and_waits(player)
+	await _compare_with_rain(player)
 	_check_gusts()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -71,6 +72,54 @@ func _check_places_and_waits(player: PlayerController) -> void:
 	creaks.hush(5.0)
 	await get_tree().create_timer(2.0).timeout
 	_expect("hush keeps it silent", places.is_empty())
+
+
+## The loudest 0.3 s of five of each, next to the rain where they are heard.
+func _compare_with_rain(player: PlayerController) -> void:
+	for maker: OccasionalSounds in _makers():
+		maker.skip_chance = 1.0
+	var capture := AudioEffectCapture.new()
+	capture.buffer_length = 3.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Ambience"), capture)
+	var rain_bus: int = AudioServer.get_bus_index("Rain")
+	for place: String in ["great room", "lawn"]:
+		player.global_position = PLACES[place]
+		await get_tree().create_timer(1.5).timeout
+		var wind_db: Array[float] = [_wind.outside_db, _wind.inside_db]
+		_wind.outside_db = -80.0
+		_wind.inside_db = -80.0
+		print("CHK %s: rain %.1f dB" % [place, await _loudest(capture, 1.0)])
+		AudioServer.set_bus_mute(rain_bus, true)
+		for maker: OccasionalSounds in _makers():
+			var levels: PackedStringArray = []
+			for i: int in 5:
+				(maker.get_node("Player") as AudioStreamPlayer3D).stop()
+				if maker.sound_now():
+					levels.append("%.0f" % await _loudest(capture, 1.0))
+			if not levels.is_empty():
+				print("CHK   %s: %s dB" % [maker.name, " ".join(levels)])
+				(maker.get_node("Player") as AudioStreamPlayer3D).stop()
+		_wind.outside_db = wind_db[0]
+		_wind.inside_db = wind_db[1]
+		await get_tree().create_timer(0.3).timeout
+		print("CHK   strongest wind: %.1f dB" % await _loudest(capture, 1.0))
+		AudioServer.set_bus_mute(rain_bus, false)
+
+
+func _loudest(capture: AudioEffectCapture, seconds: float) -> float:
+	await get_tree().create_timer(0.05).timeout
+	capture.clear_buffer()
+	await get_tree().create_timer(seconds).timeout
+	var frames: PackedVector2Array = capture.get_buffer(capture.get_frames_available())
+	var window: int = int(AudioServer.get_mix_rate() * 0.3)
+	var energy: float = 0.0
+	var best: float = 0.0
+	for i: int in frames.size():
+		energy += (frames[i].x * frames[i].x + frames[i].y * frames[i].y) * 0.5
+		if i >= window:
+			energy -= (frames[i - window].x * frames[i - window].x + frames[i - window].y * frames[i - window].y) * 0.5
+		best = maxf(best, energy)
+	return maxf(linear_to_db(sqrt(best / window)), -99.0)
 
 
 func _check_gusts() -> void:

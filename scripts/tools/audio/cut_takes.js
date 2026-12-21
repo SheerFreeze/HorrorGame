@@ -9,7 +9,8 @@ const lp=(x,sr,f)=>{for(const Q of [.541,1.307]){const w=2*Math.PI*f/sr,c=Math.c
 const kw=(x,sr)=>l.hp(hs(x,sr,1682,4),sr,38);
 const LP=f=>(x,s)=>lp(x,s,f);
 // One line per sound: folder/name, Freesound number, high-pass Hz, [start, end] of each take in seconds,
-// loudness window ms, EQ or null, fade out ms. Every take ends up equally loud: -18 dB K-weighted in its loudest window.
+// loudness window ms, EQ or null, fade out ms,
+// and the loudness each take gets in its loudest window (-18 dB K-weighted if left out; lower where sharp cracks would distort).
 const J=[
 ['doors/creak','345311',250,[[1.30,1.88],[2.24,2.70],[5.30,6.00],[6.40,7.72],[9.20,9.56],[11.80,12.72],[15.26,15.52],[29.44,30.90]],300,(x,s)=>hs(x,s,4000,-4),60],
 ['doors/knob','218324',80,[[.24,.56],[4.0,4.32],[5.76,6.08],[8.19,8.48],[9.73,10.03],[12.68,12.90],[13.31,13.56]],80,null,60],
@@ -29,15 +30,20 @@ const J=[
 ['switches/lamp_off','66793',150,[[2.10,2.28],[4.04,4.20],[7.24,7.66]],20,null,60],
 ['clock/tick','797574',80,[[23.77,24.15]],80,null,60],
 ['clock/tock','797574',60,[[22.72,23.14]],80,null,60],
-['clock/stop','797574',60,[[79.36,79.95]],80,null,120]];
-for(const[n,id,hp,T,W0,eq,fo0]of J){if(only&&!n.startsWith(only))continue;const w=l.read(d+'/'+fs.readdirSync(d).find(f=>f.startsWith(id+'_')));let sr=w.sr,m=w.c.length>1?w.c[0].map((v,i)=>(v+w.c[1][i])/2):w.c[0];
+['clock/stop','797574',60,[[79.36,79.95]],80,null,120],
+['ambience/house_creaks/floor','638410',90,[[8.64,9.10],[14.94,16.10],[18.40,18.90],[28.42,28.96],[29.78,30.16],[75.00,76.00],[83.06,83.80],[85.07,85.50]],300,null,80,-26],
+['ambience/house_creaks/timber','140047',90,[[141.8,143.4],[144.15,145.4],[146.55,148.2],[224.5,225.6],[233.85,235.1]],300,null,300,-25],
+['ambience/woods/tree','140047',70,[[9.35,11.6],[12.7,14.3],[19.0,20.3],[20.4,22.0],[29.25,30.8],[51.5,53.1],[88.3,89.9],[229.3,230.9]],300,null,400,-26],
+['ambience/woods/branch','434555',100,[[10.45,10.95],[25.88,26.45],[31.10,31.60],[35.08,35.45],[45.65,46.00],[48.13,48.50]],80,LP(7000),150,-27],
+['ambience/woods/fox','832436',250,[[3.60,5.40],[9.40,11.0],[24.0,25.7],[30.35,32.1],[57.0,58.4],[63.5,65.0]],300,null,500]];
+for(const[n,id,hp,T,W0,eq,fo0,level=-18]of J){if(only&&!n.startsWith(only))continue;const w=l.read(d+'/'+fs.readdirSync(d).find(f=>f.startsWith(id+'_')));let sr=w.sr,m=w.c.length>1?w.c[0].map((v,i)=>(v+w.c[1][i])/2):w.c[0];
  if(sr==96000){m=lp(lp(m,sr,20000),sr,21000).filter((_,i)=>i%2==0);sr=48000}
  m=l.hp(m,sr,hp);if(eq)m=eq(m,sr);const dir=out+'/'+n;fs.mkdirSync(dir,{recursive:true});const o=[];let all=[];
  T.forEach(([a,b],i)=>{let c=m.slice(Math.round(a*sr),Math.round(b*sr));
   // start 4 ms before the sound passes -30 dB of its peak
   const p0=c.reduce((q,v)=>Math.max(q,Math.abs(v)),0);let s=c.findIndex(v=>Math.abs(v)>p0*.0316);c=c.slice(Math.max(0,s-Math.round(.004*sr)));
   const fi=Math.round(.003*sr),fo=Math.round(fo0/1000*sr);for(let k=0;k<fi;k++)c[k]*=k/fi;for(let k=0;k<fo;k++)c[c.length-1-k]*=.5-.5*Math.cos(Math.PI*k/fo);
-  const W=Math.min(c.length,Math.round(W0/1000*sr)),q=kw(c,sr);let e=0,B=0;for(let k=0;k<c.length;k++){e+=q[k]**2;if(k>=W)e-=q[k-W]**2;B=Math.max(B,e)}const g=10**(-18/20)/Math.sqrt(B/W);let pk=0,pk2=0;
+  const W=Math.min(c.length,Math.round(W0/1000*sr)),q=kw(c,sr);let e=0,B=0;for(let k=0;k<c.length;k++){e+=q[k]**2;if(k>=W)e-=q[k-W]**2;B=Math.max(B,e)}const g=10**(level/20)/Math.sqrt(B/W);let pk=0,pk2=0;
   c=c.map(v=>{v*=g;const q=Math.abs(v);pk=Math.max(pk,q);if(q>.5)v=Math.sign(v)*(.5+.39*Math.tanh((q-.5)/.39));pk2=Math.max(pk2,Math.abs(v));return v});
-  l.write(`${dir}/${n.split('/')[1]}_${String(i+1).padStart(2,'0')}.wav`,[c],sr);for(const v of c)all.push(v);o.push(`${(c.length/sr*1000).toFixed(0)}ms g${(20*Math.log10(g)).toFixed(0)} pk${(20*Math.log10(pk)).toFixed(0)}>${(20*Math.log10(pk2)).toFixed(1)}`)});
+  l.write(`${dir}/${n.split('/').pop()}_${String(i+1).padStart(2,'0')}.wav`,[c],sr);for(const v of c)all.push(v);o.push(`${(c.length/sr*1000).toFixed(0)}ms g${(20*Math.log10(g)).toFixed(0)} pk${(20*Math.log10(pk)).toFixed(0)}>${(20*Math.log10(pk2)).toFixed(1)}`)});
  const x=new Float64Array(Math.max(all.length,32768));x.set(all);console.log(n,o.join(' | '),'\n   bands',l.bands(x,sr).join(' | '))}

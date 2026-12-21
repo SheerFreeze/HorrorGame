@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/audio/ambience.tscn" id="2_ambience"]
+[ext_resource type="Script" path="res://scenes/test/ambience_sound_test.gd" id="3_script"]
+
+[node name="AmbienceSoundTest" type="Node3D"]
+script = ExtResource("3_script")
+
+[node name="Main" parent="." instance=ExtResource("1_main")]
+
+[node name="Ambience" parent="." instance=ExtResource("2_ambience")]
+
+[node name="Player" parent="Main" index="3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.5, 0.1, 28)
+
+[editable path="Main"]
