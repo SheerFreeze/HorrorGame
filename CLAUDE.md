@@ -103,9 +103,13 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - Taking turns: before changing anything through the user's open editor, or merging into `main` in `C:\horror-game`, make the
   folder `C:/horror-game/.godot/editor-turn` with a `who.txt` (session name, time), and remove it when done. If it already
   exists, wait. Just looking needs no turn.
-- Merging: the entity, sound and UI sessions merge their own branch into `main` only when `C:\horror-game` has no uncommitted
-  changes. If there are any, or there is a conflict, they hand the merge to the main PC session.
-- Those sessions add only their own nodes to `main.tscn`, and ask the user before saving it.
+- Merging: only the overseer session ("Horror game repository setup") merges branches into `main`, one at a time, and only while
+  the user's game is stopped. When a step is finished and the user says it is ready: merge `main` into your branch, test it there,
+  commit, then message the overseer with your branch, what changed, what you checked, and what must be placed in `main.tscn`.
+  The main PC session ("Horror game (PC)") works directly in `C:\horror-game` and still commits its own work on `main`.
+- Problems with the game that cross areas, or that nobody owns, go to the overseer. It fixes them or sends them to the owner.
+- After the merge, the session that made a piece places it in `main.tscn` through the open editor. Add only your own nodes, and
+  ask the user before saving the scene.
 - Drawing tests: only one at a time across all sessions. A drawing test is any Godot run a session starts without `--headless`.
   First make the folder `C:/horror-game/.godot/draw-test` with a `who.txt` (session name, time), always in the main folder. If it
   already exists, wait. Give the run a time limit (300 seconds or less unless it truly needs more) and remove the folder when it
