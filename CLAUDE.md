@@ -51,8 +51,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `Night` has Editable Children on in `main.tscn`: values changed there win over the ones in `night.tscn`.
 - `scenes/player/flashlight.tscn` is the player's flashlight (F). Battery time, dimming and hand lag are on its root;
   brightness, reach and beam width are on `Beam`.
-- `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn` and `upper_floor.tscn`.
-  In each: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
+- `scenes/levels/house/porch.tscn` is the placeholder wrap-around porch (front, left, right), one `scenes/props/porch/` post or rail
+  per piece: move, copy or delete them. Its floor is in `ground_floor.tscn`. The railing opens at the front door and the mudroom door.
+- `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn`, `upper_floor.tscn` and `porch.tscn`.
+  In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
   `Collision` and `Glass`), `Stairs` (step meshes plus an invisible `Ramp` you walk on) and `RoomLabels`.
 - `scenes/levels/property/property.tscn` holds `Ground` (the house's footprint cut out), `Roads`
