@@ -1,6 +1,7 @@
 extends Node
 ## Tries the entity in the real level without anyone playing.
 ## Run: godot --headless --fixed-fps 60 --path . res://tests/entity_check.tscn
+## That runs every part in one go; do it before handing over any change to the entity.
 ## (--fixed-fps lets it run faster than real time.)
 
 var _level: Node3D
@@ -157,6 +158,8 @@ func _place(player_at: Vector3, entity_at: Vector3, state: Entity.State) -> void
 	_entity._awareness = 0.0
 	_entity._body.gather()
 	_entity._mover.doors_moved_by_others()
+	# As when it takes form: nothing is left from the hunt before.
+	_entity.form.begin(_entity)
 	_log.clear()
 	if state == Entity.State.CHASE:
 		_entity._start_chase()
@@ -371,6 +374,7 @@ func _check_lamps() -> void:
 	await _frames(20)
 	_say(_lamp.is_lit(), "the lamp comes back when it has left")
 	# The player stands by the lit lamp and it comes for them.
+	_lamp.repair()
 	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
 	_entity.lamp_pop_chance = 0.0
 	var held: float = await _wait_for("held_by_lamp", 10.0)
@@ -379,6 +383,19 @@ func _check_lamps() -> void:
 	_say(held >= 0.0 and blown > 3.8 and blown < 4.3, "a lit lamp stops it %.1f m away for %.1f s, then the bulb blows" % [edge, blown])
 	_say(_lamp.is_broken and not _log.has("caught"), "the player is safe until then")
 	_say(await _wait_for("caught", 10.0) >= 0.0, "then it comes on and catches the player")
+	# A bulb keeps its wear from hunt to hunt; a new one starts fresh.
+	_lamp.repair()
+	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
+	await _wait_for("held_by_lamp", 10.0)
+	await _frames(120)
+	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
+	await _wait_for("held_by_lamp", 10.0)
+	blown = await _wait_for("lamp_blown", 10.0)
+	_lamp.repair()
+	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
+	await _wait_for("held_by_lamp", 10.0)
+	var fresh: float = await _wait_for("lamp_blown", 10.0)
+	_say(blown > 1.7 and blown < 2.3 and fresh > 3.8 and fresh < 4.3, "a worn bulb blows sooner (%.1f s), a new one holds as long as ever (%.1f s)" % [blown, fresh])
 	# A lamp that is off, or that is already blown, does nothing.
 	_lamp.repair()
 	_lamp.set_on(false)
@@ -982,6 +999,7 @@ func _check_still_blink() -> void:
 	_say(went_out and _lamp.is_lit(), "still: the lamp goes dark for the blink and comes back")
 	_entity.lamp_hold_seconds = hold
 	# The rule for every form: a lamp holds it a moment, then blows.
+	_lamp.repair()
 	await _place(Vector3(8, 0.05, 19.0), Vector3(8, 0, 30.5), Entity.State.CHASE)
 	await _watch(0.1, false)
 	var blown: float = await _wait_for("lamp_blown", 10.0)
@@ -1465,6 +1483,7 @@ func _check_tv() -> void:
 	await _check_tv_images(tv)
 	await _check_tv_and_hunt(tv)
 	await _check_tv_taken_away(tv)
+	_entity.can_hunt = true
 
 
 ## The player somewhere, the entity without a body and quiet, and the TV off.
@@ -1507,7 +1526,7 @@ func _is_tv_clean(tv: Television) -> bool:
 	if is_instance_valid(_entity):
 		for image: Node in _entity._tv.get_children():
 			clean = clean and (image as SubViewport).render_target_update_mode == SubViewport.UPDATE_DISABLED
-		clean = clean and not (_entity.get_node("Tv/Room/Figures") as Node3D).visible
+		clean = clean and not (_entity._tv.get_node("Room/Figures") as Node3D).visible
 	return clean and _player.get_node("Head/Camera").cull_mask == 0xFFFFF
 
 
@@ -1713,9 +1732,10 @@ func _check_tv_taken_away(tv: Television) -> void:
 	_entity._tv.last_image = &"Face"
 	other.interact(_player)
 	await _wait_for("tv_scared", 2.0)
-	_level.remove_child(_entity)
+	# Only this part of it, because the entity cannot come back once it has left the level.
+	_entity.remove_child(_entity._tv)
 	_say(_is_tv_clean(other), "TV: the entity taken away in the middle leaves it off and clean")
-	_level.add_child(_entity)
+	_entity.add_child(_entity._tv)
 	other.queue_free()
 	_entity.copies_furniture = true
 	await _frames(3)

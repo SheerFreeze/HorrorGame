@@ -13,6 +13,8 @@ signal switch_used
 signal flicker_started
 ## The bulb blew. It stays dead until repair().
 signal popped
+## Somebody put in a new bulb.
+signal repaired
 
 const GROUP: StringName = &"light_fixtures"
 ## Seconds a message stays up after a switch does nothing.
@@ -169,6 +171,7 @@ func repair() -> void:
 	is_broken = false
 	_flash_left = 0.0
 	_update_lit()
+	repaired.emit()
 
 
 func _update_lit() -> void:
