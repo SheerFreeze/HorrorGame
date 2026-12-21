@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bag_screen.gd" id="1_script"]
+[ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_slot.tscn" id="3_slot"]
+
+[sub_resource type="Gradient" id="Gradient_shade"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0.92)
+
+[sub_resource type="GradientTexture2D" id="Texture_shade"]
+gradient = SubResource("Gradient_shade")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
+
+[node name="BagScreen" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_script")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+
+[node name="Shade" type="TextureRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -560.0
+mouse_filter = 2
+texture = SubResource("Texture_shade")
+expand_mode = 1
+
+[node name="Sides" type="HBoxContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -400.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 72
+
+[node name="About" type="Label" parent="Screen"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -90.0
+offset_bottom = -44.0
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Hand" type="VBoxContainer" parent="Screen/Sides"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Screen/Sides/Hand"]
+layout_mode = 2
+text = "In hand"
+
+[node name="Slot" parent="Screen/Sides/Hand" instance=ExtResource("3_slot")]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Bag" type="VBoxContainer" parent="Screen/Sides"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Screen/Sides/Bag"]
+layout_mode = 2
+text = "Bag"
+
+[node name="Slots" type="GridContainer" parent="Screen/Sides/Bag"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="Slot1" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot5" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot6" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot7" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot8" parent="Screen/Sides/Bag/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Chest" type="VBoxContainer" parent="Screen/Sides"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Screen/Sides/Chest"]
+layout_mode = 2
+text = "Chest"
+
+[node name="Slots" type="GridContainer" parent="Screen/Sides/Chest"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 8
+
+[node name="Slot1" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot5" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot6" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot7" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot8" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot9" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot10" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot11" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot12" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot13" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot14" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot15" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot16" parent="Screen/Sides/Chest/Slots" instance=ExtResource("3_slot")]
+layout_mode = 2
+

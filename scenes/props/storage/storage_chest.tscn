@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/storage_chest.gd" id="1_script"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="2_wood"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.13, 0.13, 0.14, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_inside"]
+albedo_color = Color(0.03, 0.025, 0.02, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_long"]
+material = ExtResource("2_wood")
+size = Vector3(1.1, 0.42, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_side"]
+material = ExtResource("2_wood")
+size = Vector3(0.03, 0.42, 0.54)
+
+[sub_resource type="BoxMesh" id="Mesh_bottom"]
+material = SubResource("Mat_inside")
+size = Vector3(1.04, 0.03, 0.54)
+
+[sub_resource type="BoxMesh" id="Mesh_lid"]
+material = ExtResource("2_wood")
+size = Vector3(1.14, 0.1, 0.64)
+
+[sub_resource type="BoxMesh" id="Mesh_lid_strap"]
+material = SubResource("Mat_iron")
+size = Vector3(0.06, 0.11, 0.66)
+
+[sub_resource type="BoxMesh" id="Mesh_latch"]
+material = SubResource("Mat_iron")
+size = Vector3(0.1, 0.12, 0.02)
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(1.14, 0.52, 0.64)
+
+[node name="StorageChest" type="StaticBody3D"]
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+shape = SubResource("Shape_body")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0.285)
+mesh = SubResource("Mesh_long")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -0.285)
+mesh = SubResource("Mesh_long")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.535, 0.21, 0)
+mesh = SubResource("Mesh_side")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.535, 0.21, 0)
+mesh = SubResource("Mesh_side")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("Mesh_bottom")
+
+[node name="Hinge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.31)
+
+[node name="Lid" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.31)
+mesh = SubResource("Mesh_lid")
+
+[node name="StrapLeft" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.05, 0.31)
+mesh = SubResource("Mesh_lid_strap")
+
+[node name="StrapRight" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.05, 0.31)
+mesh = SubResource("Mesh_lid_strap")
+
+[node name="Latch" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.64)
+mesh = SubResource("Mesh_latch")

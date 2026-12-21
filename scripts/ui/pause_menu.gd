@@ -45,7 +45,12 @@ func _input(event: InputEvent) -> void:
 	elif visible:
 		resume()
 	elif not get_tree().paused:
-		pause()
+		# An open screen, such as the bag, closes first.
+		var screen: Node = get_tree().get_first_node_in_group(&"open_screen")
+		if screen != null:
+			screen.call("close")
+		else:
+			pause()
 
 
 func pause() -> void:

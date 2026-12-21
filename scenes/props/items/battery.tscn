@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bqw8b4pdkhx5p"]
 
 [ext_resource type="Script" path="res://scripts/props/battery.gd" id="1_battery"]
+[ext_resource type="Resource" path="res://resources/items/battery.tres" id="2_item"]
 
 [sub_resource type="BoxShape3D" id="Shape_reach"]
 size = Vector3(0.18, 0.14, 0.14)
@@ -39,6 +40,8 @@ radial_segments = 12
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_battery")
+item = ExtResource("2_item")
+prompt = "Take batteries"
 
 [node name="Reach" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
