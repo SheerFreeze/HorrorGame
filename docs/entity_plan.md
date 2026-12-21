@@ -46,11 +46,14 @@ in the Inspector, where the Testing group makes each scare come at once.
 ### The first enemy (upstairs left hall)
 - **Decided:** humanoid; its hand is the one that closed the bedroom door and is clearly wrong. It must be shot or it
   kills. The body stays, and is found gone later. Sanity does not drop before that.
-- Its own scene, separate from `Entity`: `scenes/enemies/hall_enemy.tscn`, origin on the floor, front +Z.
-  `start()`, `take_shot(point: Vector3, direction: Vector3)`, signals `died` and `caught_player`.
-  Catching the player ends in the same level restart as `Entity`.
-- Too thin, arms to its knees, face turned away. 5 hits in the body or 2 in the head. Each hit makes it stagger half a
-  step, then a bit faster.
+- **Decided:** it never stands waiting in the hall. Big footsteps come around the corner for a moment, then it turns,
+  screams and runs at the player, much faster than they can sprint. They have to shoot it fast. (This replaces an
+  earlier idea in which it walked slowly and then rushed.)
+- Its behaviour and sounds are built by the progression session, on `claude/progression-690869`:
+  `scenes/progression/hall_thing.tscn` and `scripts/progression/hall_thing.gd`. Do not build a second one here.
+- Not built: its real body. It is still a plain figure that slides on stiff legs. Suggested: too thin, arms to its
+  knees, the fingers of `entity_hand.tscn`, legs that really run, a proper fall. Only a look, to go under its `Body`.
+- Suggested numbers, in use there: 5 hits in the body or 2 in the head, runs at 7 m/s, a hit halves its speed.
 
 ### Outside
 - **Decided:** which form depends on where the player is: one among the trees, something in the tall grass, one behind
@@ -76,9 +79,8 @@ in the Inspector, where the Testing group makes each scare come at once.
 - Other enemies that come when sanity drops too far.
 
 ## Open questions for the user
-1. The first enemy: does it walk slowly and then rush (suggested), or charge at once?
-2. The first enemy: are 5 body hits or 2 head hits right?
-3. Outside: if it reaches the player unnoticed in the open, does a chase start (suggested), or does it kill?
-4. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
-5. Which events happen outside?
-6. Are the looks of the figure, the follower's face and the door hand right?
+1. The first enemy: are 5 body hits or 2 head hits right?
+2. Outside: if it reaches the player unnoticed in the open, does a chase start (suggested), or does it kill?
+3. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
+4. Which events happen outside?
+5. Are the looks of the figure, the follower's face and the door hand right?
