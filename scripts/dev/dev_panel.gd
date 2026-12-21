@@ -12,7 +12,9 @@ const FILE: String = "user://dev_tuning.cfg"
 const ACTION: StringName = &"dev_panel"
 const SLIDER_SCENE: PackedScene = preload("res://scenes/dev/dev_slider.tscn")
 const ZONE_GROUP: String = "Rain where you are"
-## Caption, node (found by name, then a path below it), property, lowest, highest, step, unit.
+const SKY: String = "environment:sky:sky_material:shader_parameter/"
+const MIST: String = "material:shader_parameter/density"
+## Caption, node (found by name, then a path below it), property (with : into its resources), lowest, highest, step, unit.
 const SLIDERS: Dictionary[String, Array] = {
 	"Sound": [
 		["Rain volume", "RainSound", "volume_db", -40.0, 12.0, 0.5, "dB"],
@@ -37,6 +39,27 @@ const SLIDERS: Dictionary[String, Array] = {
 		["Flicker rate", "Flashlight", "flicker_rate", 0.0, 5.0, 0.05, ""],
 		["Darkest flicker", "Flashlight", "flicker_darkest", 0.0, 1.0, 0.01, ""],
 	],
+	"Player": [
+		["Walk", "Player", "walk_speed", 0.2, 6.0, 0.1, "m/s"],
+		["Run", "Player", "sprint_speed", 0.5, 10.0, 0.1, "m/s"],
+		["Crouch", "Player", "crouch_speed", 0.1, 4.0, 0.1, "m/s"],
+		["Crawl", "Player", "crawl_speed", 0.1, 3.0, 0.1, "m/s"],
+		["Starts and stops", "Player", "acceleration", 1.0, 40.0, 0.5, "m/s²"],
+		["Duck and rise", "Player", "stance_change_speed", 0.5, 10.0, 0.1, "m/s"],
+	],
+	"Night": [
+		["Moonlight", "Night/Moon", "light_energy", 0.0, 2.0, 0.01, ""],
+		["Moon in the sky", "Night/WorldEnvironment", SKY + "moon_brightness", 0.0, 8.0, 0.1, ""],
+		["Cloud cover", "Night/WorldEnvironment", SKY + "cloud_cover", 0.0, 1.0, 0.01, ""],
+		["Cloud thickness", "Night/WorldEnvironment", SKY + "cloud_thickness", 0.0, 1.0, 0.01, ""],
+		["Light outside", "Night/WorldEnvironment", "environment:ambient_light_energy", 0.0, 2.0, 0.01, ""],
+		["Whole picture", "Night/WorldEnvironment", "environment:tonemap_exposure", 0.2, 4.0, 0.05, ""],
+		["Haze far away", "Night/WorldEnvironment", "environment:fog_density", 0.0, 0.05, 0.001, ""],
+		["Mist in the woods", "Night/Mist/WoodsNorth", MIST, 0.0, 0.2, 0.001, ""],
+		["Mist in the grass", "Night/Mist/TallGrass", MIST, 0.0, 0.2, 0.001, ""],
+		["Mist on the lawn", "Night/Mist/FrontLawn", MIST, 0.0, 0.2, 0.001, ""],
+		["Rain amount", "Night/Rain", "heaviness", 0.1, 2.0, 0.05, "x"],
+	],
 }
 
 @export var open_key: Key = KEY_F1
@@ -44,8 +67,9 @@ const SLIDERS: Dictionary[String, Array] = {
 ## "node path:property" to [the scene's own value, the tuned value].
 var _changes: Dictionary[String, Array] = {}
 var _zone: Node
+var _open_groups: Array[String] = []
 var _zone_rows: VBoxContainer
-var _zone_title: Label
+var _zone_box: FoldableContainer
 
 @onready var _level: Node = get_parent()
 @onready var _stats: Label = $Panel/Lines/Stats
@@ -97,14 +121,17 @@ func _physics_process(_delta: float) -> void:
 func _start() -> void:
 	_load()
 	for group: String in SLIDERS:
-		var title := Label.new()
-		title.text = group
-		title.add_theme_font_size_override("font_size", 20)
-		_groups.add_child(title)
+		var box := FoldableContainer.new()
+		box.title = group
+		box.folded = not _open_groups.has(group)
+		box.focus_mode = Control.FOCUS_NONE
+		box.add_theme_font_size_override("font_size", 20)
+		box.folding_changed.connect(_on_folded.bind(group))
+		_groups.add_child(box)
 		var rows := VBoxContainer.new()
-		_groups.add_child(rows)
+		box.add_child(rows)
 		if group == ZONE_GROUP:
-			_zone_title = title
+			_zone_box = box
 			_zone_rows = rows
 			_fill_zone()
 		else:
@@ -115,7 +142,7 @@ func _start() -> void:
 func _fill(rows: VBoxContainer, lines: Array, node: Node) -> void:
 	for line: Array in lines:
 		var target: Node = node if node != null else _find(line[1])
-		if target == null or not line[2] in target:
+		if target == null or target.get_indexed(String(line[2])) == null:
 			var missing := Label.new()
 			missing.text = "%s: no %s in this level" % [line[0], line[1]]
 			missing.modulate.a = 0.5
@@ -127,7 +154,7 @@ func _fill(rows: VBoxContainer, lines: Array, node: Node) -> void:
 		var id: String = "%s:%s" % [_level.get_path_to(target), line[2]]
 		row.moved.connect(_on_moved.bind(row, target, String(line[2]), id))
 		row.undone.connect(_undo.bind(row, target, String(line[2]), id))
-		row.show_value(target.get(line[2]), _changes.has(id))
+		row.show_value(target.get_indexed(String(line[2])), _changes.has(id))
 
 
 func _find(path: String) -> Node:
@@ -135,6 +162,13 @@ func _find(path: String) -> Node:
 	if first == null or not path.contains("/"):
 		return first
 	return first.get_node_or_null(path.substr(path.find("/") + 1))
+
+
+func _on_folded(is_folded: bool, group: String) -> void:
+	if is_folded:
+		_open_groups.erase(group)
+	else:
+		_open_groups.append(group)
 
 
 func _follow_zone() -> void:
@@ -148,16 +182,16 @@ func _follow_zone() -> void:
 func _fill_zone() -> void:
 	for row: Node in _zone_rows.get_children():
 		row.queue_free()
-	_zone_title.text = "%s: %s" % [ZONE_GROUP, _zone.name.capitalize() if _zone != null else "in the open"]
+	_zone_box.title = "%s: %s" % [ZONE_GROUP, _zone.name.capitalize() if _zone != null else "in the open"]
 	if _zone != null:
 		_fill(_zone_rows, SLIDERS[ZONE_GROUP], _zone)
 
 
 func _on_moved(value: float, row: DevSlider, target: Node, property: String, id: String) -> void:
 	if not _changes.has(id):
-		_changes[id] = [target.get(property), value]
+		_changes[id] = [target.get_indexed(property), value]
 	_changes[id][1] = value
-	target.set(property, value)
+	target.set_indexed(property, value)
 	if is_equal_approx(value, _changes[id][0]):
 		_changes.erase(id)
 	row.show_value(value, _changes.has(id))
@@ -165,18 +199,18 @@ func _on_moved(value: float, row: DevSlider, target: Node, property: String, id:
 
 
 func _undo(row: DevSlider, target: Node, property: String, id: String) -> void:
-	target.set(property, _changes[id][0])
+	target.set_indexed(property, _changes[id][0])
 	_changes.erase(id)
-	row.show_value(target.get(property), false)
+	row.show_value(target.get_indexed(property), false)
 	_save()
 
 
 func _undo_all() -> void:
 	for id: String in _changes:
-		var parts: PackedStringArray = id.rsplit(":", true, 1)
+		var parts: PackedStringArray = id.split(":", true, 1)
 		var target: Node = _level.get_node_or_null(parts[0])
 		if target != null:
-			target.set(parts[1], _changes[id][0])
+			target.set_indexed(parts[1], _changes[id][0])
 	_changes.clear()
 	_save()
 	for child: Node in _groups.get_children():
@@ -203,13 +237,14 @@ func _load() -> void:
 		return
 	for id: String in file.get_section_keys("changes") if file.has_section("changes") else PackedStringArray():
 		var change: Array = file.get_value("changes", id)
-		var parts: PackedStringArray = id.rsplit(":", true, 1)
+		var parts: PackedStringArray = id.split(":", true, 1)
 		var target: Node = _level.get_node_or_null(parts[0])
 		# The scene was changed since, or the node is gone: the scene wins.
-		if target == null or not is_equal_approx(target.get(parts[1]), change[0]):
+		var now: Variant = target.get_indexed(parts[1]) if target != null else null
+		if now == null or not is_equal_approx(now, change[0]):
 			continue
 		_changes[id] = change
-		target.set(parts[1], change[1])
+		target.set_indexed(parts[1], change[1])
 
 
 func _save() -> void:
