@@ -18,6 +18,13 @@ signal battery_emptied
 @export_range(0.0, 1.0) var low_charge: float = 0.25
 ## Beam strength left when the battery is empty.
 @export_range(0.0, 1.0) var empty_strength: float = 0.06
+@export_group("Flicker")
+## Flicker all the time, even with a full battery. Off: only when the battery is low.
+@export var flicker_always: bool = false
+## How often it flickers. 0 never, 1 normal, 5 very often.
+@export_range(0.0, 5.0, 0.05) var flicker_rate: float = 1.0
+## How dark the deepest flickers get. 0 goes fully black, 1 does not dim at all.
+@export_range(0.0, 1.0, 0.01) var flicker_darkest: float = 0.1
 @export_group("Hand")
 ## How quickly the beam catches up with the view. Lower trails more.
 @export var follow_speed: float = 14.0
@@ -76,17 +83,20 @@ func _battery_strength() -> float:
 	return lerpf(empty_strength, 1.0, charge / low_charge)
 
 
-## Steady when charged; short random dips that come more often as it runs low.
+## Short random dips that come more often as the battery runs low.
 func _update_flicker(delta: float) -> float:
-	if charge >= low_charge:
+	var is_low: bool = charge < low_charge
+	if flicker_rate <= 0.0 or not (is_low or flicker_always):
+		_flicker_time = 0.0
+		_flicker_strength = 1.0
 		return 1.0
 	_flicker_time -= delta
 	if _flicker_time <= 0.0:
-		var weakness: float = 1.0 - charge / low_charge
+		var weakness: float = 1.0 - charge / low_charge if is_low else 0.0
 		if _flicker_strength < 1.0:
 			_flicker_strength = 1.0
-			_flicker_time = randf_range(0.1, lerpf(4.0, 0.8, weakness))
+			_flicker_time = randf_range(0.1, lerpf(4.0, 0.8, weakness)) / flicker_rate
 		else:
-			_flicker_strength = randf_range(0.1, 0.6)
+			_flicker_strength = randf_range(flicker_darkest, maxf(flicker_darkest, 0.6))
 			_flicker_time = randf_range(0.03, 0.12)
 	return _flicker_strength
