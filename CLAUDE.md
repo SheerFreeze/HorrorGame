@@ -115,6 +115,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
+- `scenes/enemies/hall_enemy_body.tscn` (`scripts/enemies/hall_enemy_body.gd`): the look of the first enemy (upstairs left hall), origin on the floor, front -Z. Only the look: move its parent and call
+  `walk()`, `scream()`, `run()`, `fall()`, `lie_down()`, `flinch()` and `foot_down()` at each footstep sound. Its behaviour is on the progression branch. Check: `tests/hall_enemy_body_check.tscn`; with a window and `-- --out=<folder>` it draws pictures.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.

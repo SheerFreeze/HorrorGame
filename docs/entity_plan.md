@@ -51,8 +51,9 @@ in the Inspector, where the Testing group makes each scare come at once.
   earlier idea in which it walked slowly and then rushed.)
 - Its behaviour and sounds are built by the progression session, on `claude/progression-690869`:
   `scenes/progression/hall_thing.tscn` and `scripts/progression/hall_thing.gd`. Do not build a second one here.
-- Not built: its real body. It is still a plain figure that slides on stiff legs. Suggested: too thin, arms to its
-  knees, the fingers of `entity_hand.tscn`, legs that really run, a proper fall. Only a look, to go under its `Body`.
+- Its body is built here, waiting for the user to approve the look: `scenes/enemies/hall_enemy_body.tscn`. Too thin, its
+  fingers below its knees, the hands of `entity_hand.tscn`, hair over its face, a jaw that opens too far. It walks,
+  screams, runs and falls by itself; the progression session puts it under `Body` of its scene.
 - Suggested numbers, in use there: 5 hits in the body or 2 in the head, runs at 7 m/s, a hit halves its speed.
 
 ### Outside
