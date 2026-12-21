@@ -4,6 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://bhpcfre2tt3hc" path="res://scenes/levels/property/property.tscn" id="3_property"]
 [ext_resource type="PackedScene" uid="uid://ckmlg4ttxif6b" path="res://scenes/levels/property/night.tscn" id="4_night"]
+[ext_resource type="PackedScene" uid="uid://b50iyacd6cw2h" path="res://scenes/props/furniture/bedroom/bed_double.tscn" id="5_85g3d"]
+[ext_resource type="PackedScene" uid="uid://b6ecbjafg7nf2" path="res://scenes/props/furniture/bedroom/desk.tscn" id="6_choun"]
+[ext_resource type="PackedScene" uid="uid://bipqnfkkjbdo7" path="res://scenes/props/furniture/bedroom/dresser.tscn" id="7_ya4ey"]
+[ext_resource type="PackedScene" uid="uid://cad5jbapf4hy5" path="res://scenes/props/furniture/bedroom/nightstand.tscn" id="8_eb6dy"]
+[ext_resource type="PackedScene" uid="uid://bqw8b4pdkhx5p" path="res://scenes/props/items/battery.tscn" id="9_trceg"]
 
 [node name="Main" type="Node3D" unique_id=275800120]
 
@@ -30,6 +35,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.85, 5.12)
 remote_path = NodePath("../../Night/Rain")
 update_rotation = false
 update_scale = false
+
+[node name="BedDouble" parent="." unique_id=1264521458 instance=ExtResource("5_85g3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.907269, 4.8, 1.7443658)
+
+[node name="Desk" parent="." unique_id=481963345 instance=ExtResource("6_choun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.498275, 4.8, 9.198362)
+
+[node name="Dresser" parent="." unique_id=2145449114 instance=ExtResource("7_ya4ey")]
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, 17.06099, 4.8, 2.093178)
+
+[node name="Nightstand" parent="." unique_id=1567185695 instance=ExtResource("8_eb6dy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.506315, 4.8, 0.5133028)
+
+[node name="Battery" parent="." unique_id=1981238580 instance=ExtResource("9_trceg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.229451, 5.7027583, 0.32893175)
 
 [editable path="Night"]
 [editable path="Player"]
