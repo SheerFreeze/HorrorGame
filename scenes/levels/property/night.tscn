@@ -109,8 +109,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.85, 5.12)
 
 [node name="RainShelter" type="GPUParticlesCollisionHeightField3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
-size = Vector3(64, 50, 64)
-resolution = 2
+size = Vector3(184, 50, 184)
+resolution = 3
 follow_camera_enabled = true
 
 [node name="Mist" type="Node3D" parent="."]
