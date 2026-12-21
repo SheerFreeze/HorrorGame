@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://c2m77wnqwokwj"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+
+[sub_resource type="BoxMesh" id="Mesh_PillarLeft"]
+material = ExtResource("stone")
+size = Vector3(0.4, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_PillarLeft"]
+size = Vector3(0.4, 1.1, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_PillarRight"]
+material = ExtResource("stone")
+size = Vector3(0.4, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_PillarRight"]
+size = Vector3(0.4, 1.1, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Firebox"]
+material = ExtResource("dark")
+size = Vector3(1.1, 1.1, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Firebox"]
+size = Vector3(1.1, 1.1, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Mantel"]
+material = ExtResource("stone")
+size = Vector3(2.1, 0.16, 0.72)
+
+[sub_resource type="BoxShape3D" id="Shape_Mantel"]
+size = Vector3(2.1, 0.16, 0.72)
+
+[sub_resource type="BoxMesh" id="Mesh_Chimney"]
+material = ExtResource("stone")
+size = Vector3(1.6, 3.24, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Chimney"]
+size = Vector3(1.6, 3.24, 0.5)
+
+[node name="Fireplace" type="StaticBody3D"]
+
+[node name="PillarLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.55, 0)
+mesh = SubResource("Mesh_PillarLeft")
+
+[node name="PillarLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.55, 0)
+shape = SubResource("Shape_PillarLeft")
+
+[node name="PillarRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.55, 0)
+mesh = SubResource("Mesh_PillarRight")
+
+[node name="PillarRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.55, 0)
+shape = SubResource("Shape_PillarRight")
+
+[node name="Firebox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.27)
+mesh = SubResource("Mesh_Firebox")
+
+[node name="FireboxCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.27)
+shape = SubResource("Shape_Firebox")
+
+[node name="Mantel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0.04)
+mesh = SubResource("Mesh_Mantel")
+
+[node name="MantelCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0.04)
+shape = SubResource("Shape_Mantel")
+
+[node name="Chimney" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.88, -0.05)
+mesh = SubResource("Mesh_Chimney")
+
+[node name="ChimneyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.88, -0.05)
+shape = SubResource("Shape_Chimney")

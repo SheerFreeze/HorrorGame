@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://bkbx6q47fr2g4"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="porcelain"]
+
+[sub_resource type="BoxMesh" id="Mesh_Bowl"]
+material = ExtResource("porcelain")
+size = Vector3(0.38, 0.4, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_Bowl"]
+size = Vector3(0.38, 0.4, 0.52)
+
+[sub_resource type="BoxMesh" id="Mesh_Lid"]
+material = ExtResource("porcelain")
+size = Vector3(0.4, 0.03, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_Lid"]
+size = Vector3(0.4, 0.03, 0.54)
+
+[sub_resource type="BoxMesh" id="Mesh_Tank"]
+material = ExtResource("porcelain")
+size = Vector3(0.42, 0.42, 0.18)
+
+[sub_resource type="BoxShape3D" id="Shape_Tank"]
+size = Vector3(0.42, 0.42, 0.18)
+
+[node name="Toilet" type="StaticBody3D"]
+
+[node name="Bowl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.08)
+mesh = SubResource("Mesh_Bowl")
+
+[node name="BowlCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.08)
+shape = SubResource("Shape_Bowl")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.415, 0.08)
+mesh = SubResource("Mesh_Lid")
+
+[node name="LidCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.415, 0.08)
+shape = SubResource("Shape_Lid")
+
+[node name="Tank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57, -0.26)
+mesh = SubResource("Mesh_Tank")
+
+[node name="TankCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57, -0.26)
+shape = SubResource("Shape_Tank")

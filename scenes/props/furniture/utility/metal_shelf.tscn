@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://ch3rip8j6fv8o"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+
+[sub_resource type="BoxMesh" id="Mesh_SideLeft"]
+material = ExtResource("metal")
+size = Vector3(0.04, 2, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_SideLeft"]
+size = Vector3(0.04, 2, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_SideRight"]
+material = ExtResource("metal")
+size = Vector3(0.04, 2, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_SideRight"]
+size = Vector3(0.04, 2, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf1"]
+material = ExtResource("metal")
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf1"]
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf2"]
+material = ExtResource("metal")
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf2"]
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf3"]
+material = ExtResource("metal")
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf3"]
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf4"]
+material = ExtResource("metal")
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf4"]
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf5"]
+material = ExtResource("metal")
+size = Vector3(1.12, 0.04, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf5"]
+size = Vector3(1.12, 0.04, 0.45)
+
+[node name="MetalShelf" type="StaticBody3D"]
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1, 0)
+mesh = SubResource("Mesh_SideLeft")
+
+[node name="SideLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1, 0)
+shape = SubResource("Shape_SideLeft")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 1, 0)
+mesh = SubResource("Mesh_SideRight")
+
+[node name="SideRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 1, 0)
+shape = SubResource("Shape_SideRight")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("Mesh_Shelf1")
+
+[node name="Shelf1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+shape = SubResource("Shape_Shelf1")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5475, 0)
+mesh = SubResource("Mesh_Shelf2")
+
+[node name="Shelf2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5475, 0)
+shape = SubResource("Shape_Shelf2")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.025, 0)
+mesh = SubResource("Mesh_Shelf3")
+
+[node name="Shelf3Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.025, 0)
+shape = SubResource("Shape_Shelf3")
+
+[node name="Shelf4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5025, 0)
+mesh = SubResource("Mesh_Shelf4")
+
+[node name="Shelf4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5025, 0)
+shape = SubResource("Shape_Shelf4")
+
+[node name="Shelf5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, 0)
+mesh = SubResource("Mesh_Shelf5")
+
+[node name="Shelf5Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, 0)
+shape = SubResource("Shape_Shelf5")

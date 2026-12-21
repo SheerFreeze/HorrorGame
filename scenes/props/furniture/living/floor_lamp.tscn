@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://bs128820g3w56"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+
+[sub_resource type="BoxMesh" id="Mesh_Foot"]
+material = ExtResource("dark")
+size = Vector3(0.32, 0.04, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_Foot"]
+size = Vector3(0.32, 0.04, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_Pole"]
+material = ExtResource("dark")
+size = Vector3(0.04, 1.4, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_Pole"]
+size = Vector3(0.04, 1.4, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Shade"]
+material = ExtResource("linen")
+size = Vector3(0.4, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Shade"]
+size = Vector3(0.4, 0.3, 0.4)
+
+[node name="FloorLamp" type="StaticBody3D"]
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_Foot")
+
+[node name="FootCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+shape = SubResource("Shape_Foot")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+mesh = SubResource("Mesh_Pole")
+
+[node name="PoleCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+shape = SubResource("Shape_Pole")
+
+[node name="Shade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("Mesh_Shade")
+
+[node name="ShadeCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+shape = SubResource("Shape_Shade")

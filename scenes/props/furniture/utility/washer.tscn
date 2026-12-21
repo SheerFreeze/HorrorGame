@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dcb2yn0ihtgvt"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="porcelain"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = ExtResource("porcelain")
+size = Vector3(0.68, 0.9, 0.68)
+
+[sub_resource type="BoxShape3D" id="Shape_Body"]
+size = Vector3(0.68, 0.9, 0.68)
+
+[sub_resource type="BoxMesh" id="Mesh_Panel"]
+material = ExtResource("porcelain")
+size = Vector3(0.68, 0.16, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Panel"]
+size = Vector3(0.68, 0.16, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Window"]
+material = ExtResource("dark")
+size = Vector3(0.38, 0.38, 0.01)
+
+[sub_resource type="BoxShape3D" id="Shape_Window"]
+size = Vector3(0.38, 0.38, 0.01)
+
+[node name="Washer" type="StaticBody3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("Shape_Body")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.29)
+mesh = SubResource("Mesh_Panel")
+
+[node name="PanelCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.29)
+shape = SubResource("Shape_Panel")
+
+[node name="Window" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0.345)
+mesh = SubResource("Mesh_Window")
+
+[node name="WindowCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0.345)
+shape = SubResource("Shape_Window")

@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bgys460m2qsf8"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+[ext_resource type="Material" path="res://resources/materials/graybox_fabric.tres" id="fabric"]
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = ExtResource("wood")
+size = Vector3(0.9, 0.45, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Body"]
+size = Vector3(0.9, 0.45, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Lid"]
+material = ExtResource("fabric")
+size = Vector3(0.94, 0.05, 0.49)
+
+[sub_resource type="BoxShape3D" id="Shape_Lid"]
+size = Vector3(0.94, 0.05, 0.49)
+
+[node name="ToyChest" type="StaticBody3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("Shape_Body")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+mesh = SubResource("Mesh_Lid")
+
+[node name="LidCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("Shape_Lid")

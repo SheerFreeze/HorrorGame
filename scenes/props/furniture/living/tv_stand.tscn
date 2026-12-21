@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://c5om62ym0gntv"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+
+[sub_resource type="BoxMesh" id="Mesh_Cabinet"]
+material = ExtResource("wood")
+size = Vector3(1.6, 0.5, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Cabinet"]
+size = Vector3(1.6, 0.5, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Foot"]
+material = ExtResource("dark")
+size = Vector3(0.4, 0.06, 0.22)
+
+[sub_resource type="BoxShape3D" id="Shape_Foot"]
+size = Vector3(0.4, 0.06, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_Screen"]
+material = ExtResource("dark")
+size = Vector3(1.25, 0.72, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Screen"]
+size = Vector3(1.25, 0.72, 0.06)
+
+[node name="TvStand" type="StaticBody3D"]
+
+[node name="Cabinet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("Mesh_Cabinet")
+
+[node name="CabinetCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Shape_Cabinet")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+mesh = SubResource("Mesh_Foot")
+
+[node name="FootCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+shape = SubResource("Shape_Foot")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+mesh = SubResource("Mesh_Screen")
+
+[node name="ScreenCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+shape = SubResource("Shape_Screen")

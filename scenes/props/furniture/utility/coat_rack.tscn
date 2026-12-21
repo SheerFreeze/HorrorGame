@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://b4pr0gibh7bit"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_Foot"]
+material = ExtResource("wood")
+size = Vector3(0.45, 0.04, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_Foot"]
+size = Vector3(0.45, 0.04, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Pole"]
+material = ExtResource("wood")
+size = Vector3(0.06, 1.76, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Pole"]
+size = Vector3(0.06, 1.76, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_ArmsAcross"]
+material = ExtResource("wood")
+size = Vector3(0.46, 0.04, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_ArmsAcross"]
+size = Vector3(0.46, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_ArmsDeep"]
+material = ExtResource("wood")
+size = Vector3(0.04, 0.04, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_ArmsDeep"]
+size = Vector3(0.04, 0.04, 0.46)
+
+[node name="CoatRack" type="StaticBody3D"]
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_Foot")
+
+[node name="FootCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+shape = SubResource("Shape_Foot")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+mesh = SubResource("Mesh_Pole")
+
+[node name="PoleCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+shape = SubResource("Shape_Pole")
+
+[node name="ArmsAcross" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("Mesh_ArmsAcross")
+
+[node name="ArmsAcrossCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("Shape_ArmsAcross")
+
+[node name="ArmsDeep" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+mesh = SubResource("Mesh_ArmsDeep")
+
+[node name="ArmsDeepCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+shape = SubResource("Shape_ArmsDeep")

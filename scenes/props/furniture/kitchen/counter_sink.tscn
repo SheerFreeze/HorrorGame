@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://dklnrwtdf8mx3"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+
+[sub_resource type="BoxMesh" id="Mesh_Cabinet"]
+material = ExtResource("wood")
+size = Vector3(1.2, 0.7, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_Cabinet"]
+size = Vector3(1.2, 0.7, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_TopLeft"]
+material = ExtResource("stone")
+size = Vector3(0.3, 0.22, 0.66)
+
+[sub_resource type="BoxShape3D" id="Shape_TopLeft"]
+size = Vector3(0.3, 0.22, 0.66)
+
+[sub_resource type="BoxMesh" id="Mesh_TopRight"]
+material = ExtResource("stone")
+size = Vector3(0.3, 0.22, 0.66)
+
+[sub_resource type="BoxShape3D" id="Shape_TopRight"]
+size = Vector3(0.3, 0.22, 0.66)
+
+[sub_resource type="BoxMesh" id="Mesh_Basin"]
+material = ExtResource("metal")
+size = Vector3(0.6, 0.04, 0.66)
+
+[sub_resource type="BoxShape3D" id="Shape_Basin"]
+size = Vector3(0.6, 0.04, 0.66)
+
+[sub_resource type="BoxMesh" id="Mesh_RimFront"]
+material = ExtResource("stone")
+size = Vector3(0.6, 0.18, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_RimFront"]
+size = Vector3(0.6, 0.18, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_RimBack"]
+material = ExtResource("stone")
+size = Vector3(0.6, 0.18, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_RimBack"]
+size = Vector3(0.6, 0.18, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_Tap"]
+material = ExtResource("metal")
+size = Vector3(0.04, 0.28, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_Tap"]
+size = Vector3(0.04, 0.28, 0.04)
+
+[node name="CounterSink" type="StaticBody3D"]
+
+[node name="Cabinet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -0.02)
+mesh = SubResource("Mesh_Cabinet")
+
+[node name="CabinetCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -0.02)
+shape = SubResource("Shape_Cabinet")
+
+[node name="TopLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.81, 0)
+mesh = SubResource("Mesh_TopLeft")
+
+[node name="TopLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.81, 0)
+shape = SubResource("Shape_TopLeft")
+
+[node name="TopRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.81, 0)
+mesh = SubResource("Mesh_TopRight")
+
+[node name="TopRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.81, 0)
+shape = SubResource("Shape_TopRight")
+
+[node name="Basin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("Mesh_Basin")
+
+[node name="BasinCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("Shape_Basin")
+
+[node name="RimFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0.29)
+mesh = SubResource("Mesh_RimFront")
+
+[node name="RimFrontCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0.29)
+shape = SubResource("Shape_RimFront")
+
+[node name="RimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, -0.27)
+mesh = SubResource("Mesh_RimBack")
+
+[node name="RimBackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, -0.27)
+shape = SubResource("Shape_RimBack")
+
+[node name="Tap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, -0.27)
+mesh = SubResource("Mesh_Tap")
+
+[node name="TapCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, -0.27)
+shape = SubResource("Shape_Tap")

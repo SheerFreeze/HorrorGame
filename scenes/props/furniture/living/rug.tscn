@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://ckyy2qbts373b"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_fabric.tres" id="fabric"]
+
+[sub_resource type="BoxMesh" id="Mesh_Rug"]
+material = ExtResource("fabric")
+size = Vector3(3, 0.015, 2)
+
+[node name="Rug" type="Node3D"]
+
+[node name="Rug" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0075, 0)
+mesh = SubResource("Mesh_Rug")

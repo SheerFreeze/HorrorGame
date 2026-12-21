@@ -19,6 +19,7 @@ size = Vector3(0.88, 2.19, 0.045)
 script = ExtResource("1_door")
 
 [node name="Hinge" type="AnimatableBody3D" parent="."]
+sync_to_physics = false
 
 [node name="Collision" type="CollisionShape3D" parent="Hinge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, 0)

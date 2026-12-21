@@ -11,9 +11,9 @@ Slow dread, some chases. The rental starts clean and staged, then rots; gore esc
 Where it goes: the player may go outside on the property, but the game ends up in the cellar and
 continues deep under it, through the hidden tunnel, into an abstract, surreal realm of fear and dread.
 
-Current focus: the house and property gray-boxes are built (blueprints in `docs/blueprints/`). Next is
-the environment pass (lighting, fog, sky, ground and nature detail), leading up to modelling the house
-in Blender. The entity, chases and story wait until milestone M4.
+Current focus: the house and property gray-boxes and the night look are done. Next, in this order: placeholder furniture,
+walk it in the dark, a small playable route (bedroom, hall, great room, cellar), a stand-in for the entity, and only then
+modelling the house in Blender. Blueprints are in `docs/blueprints/`.
 
 ## Read first
 
@@ -64,6 +64,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
     Move or delete whole tiles; for new grass, use the editor's MultiMesh "Populate Surface" with
     `resources/nature/tall_grass_clump.res`.
   - `Boundary`: invisible walls 45 m into the woods.
+- `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes at real size (origin on the floor, front facing +Z).
+  Placed pieces go under the `Furniture` node in `cellar.tscn`, `ground_floor.tscn` or `upper_floor.tscn`. The user places them.
+  Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.
 - `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb`, the reference for
   modelling the real house in Blender.
