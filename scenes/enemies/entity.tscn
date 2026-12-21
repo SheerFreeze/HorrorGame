@@ -7,6 +7,20 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_body.gd" id="5_body"]
 [ext_resource type="Shader" path="res://resources/enemies/entity_shape.gdshader" id="6_shape"]
 
+[ext_resource type="Script" path="res://scripts/enemies/entity_lamps.gd" id="7_lamps"]
+
+[ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
+shading_mode = 0
+albedo_color = Color(0.62, 0.58, 0.42, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+material = SubResource("StandardMaterial3D_eyes")
+radius = 0.013
+height = 0.02
+
 [sub_resource type="NavigationMesh" id="NavigationMesh_house"]
 geometry_parsed_geometry_type = 1
 geometry_collision_mask = 1
@@ -49,6 +63,27 @@ script = ExtResource("3_mover")
 
 [node name="Senses" type="Node" parent="."]
 script = ExtResource("4_senses")
+
+[node name="Lamps" type="Node" parent="."]
+script = ExtResource("7_lamps")
+
+[node name="Mind" type="Node" parent="."]
+script = ExtResource("8_mind")
+
+[node name="Presence" type="Node3D" parent="."]
+script = ExtResource("9_presence")
+
+[node name="Eyes" type="Node3D" parent="Presence"]
+
+[node name="Left" type="MeshInstance3D" parent="Presence/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_eye")
+
+[node name="Right" type="MeshInstance3D" parent="Presence/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041, 0.006, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_eye")
 
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("5_body")

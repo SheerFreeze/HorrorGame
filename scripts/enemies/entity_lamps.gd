@@ -1,0 +1,131 @@
+class_name EntityLamps
+extends Node
+## What the entity does to the lamps in the house. They flicker when it is near,
+## go out as it passes and come back when it has left. While it hunts, a lit lamp
+## stops it for a moment, until the bulb blows. Numbers come from entity.gd.
+
+signal lamp_blown(lamp: LightFixture)
+
+## Lamps on another floor are left alone.
+const FLOOR_GAP: float = 3.0
+## How much further than the going-out distance it must be before a lamp comes back.
+const COME_BACK_EXTRA: float = 2.0
+
+var flicker_distance: float = 9.0
+var out_distance: float = 3.5
+var hold_distance: float = 4.0
+var hold_seconds: float = 4.0
+var pop_chance: float = 0.3
+
+## The lamp that is stopping it right now, or null.
+var holding: LightFixture
+
+var _body: Node3D
+var _senses: EntitySenses
+## Lamps it put out itself. Others that are out are none of its business.
+var _put_out: Array[LightFixture] = []
+## Seconds of holding each lamp has had. A lamp never gets them back.
+var _strain: Dictionary[LightFixture, float] = {}
+## Seconds until a lamp blows in this hunt; INF for the ones that are spared.
+var _fuses: Dictionary[LightFixture, float] = {}
+
+
+func setup(body: Node3D, senses: EntitySenses) -> void:
+	_body = body
+	_senses = senses
+
+
+func update(delta: float, is_hunting: bool, can_be_held: bool) -> void:
+	_forget_removed_lamps()
+	holding = null
+	if not is_hunting:
+		_fuses.clear()
+	for lamp: LightFixture in _lamps():
+		var distance: float = _distance(lamp)
+		if _put_out.has(lamp):
+			if distance > out_distance + COME_BACK_EXTRA:
+				_let_back(lamp)
+			continue
+		if not lamp.is_lit() or distance > flicker_distance:
+			continue
+		if is_hunting:
+			_hunt_near(lamp, distance, delta, can_be_held)
+		elif distance < out_distance:
+			lamp.go_out()
+			_put_out.append(lamp)
+		elif randf() < delta * 0.8:
+			lamp.flicker(randf_range(0.2, 0.9))
+
+
+## The lamps nearest to where it takes form go dark for a moment.
+func take_form() -> void:
+	for lamp: LightFixture in _lamps():
+		if lamp.is_lit() and _distance(lamp) < flicker_distance:
+			lamp.go_out(randf_range(1.5, 4.0))
+
+
+## It is gone: every lamp it put out comes back.
+func let_go() -> void:
+	_forget_removed_lamps()
+	holding = null
+	_fuses.clear()
+	for lamp: LightFixture in _put_out.duplicate():
+		_let_back(lamp)
+
+
+func _hunt_near(lamp: LightFixture, distance: float, delta: float, can_be_held: bool) -> void:
+	lamp.flicker(0.3)
+	if lamp is Television:
+		# Not a lamp: it neither stops it nor blows. Saved for its own moment.
+		return
+	if can_be_held and distance < minf(hold_distance, lamp.reach) \
+			and _senses.lamp_reaches(_light_position(lamp), _body.global_position):
+		holding = lamp
+		_strain[lamp] = _strain.get(lamp, 0.0) + delta
+		if _strain[lamp] >= hold_seconds:
+			holding = null
+			_blow(lamp)
+		return
+	if not _fuses.has(lamp):
+		_fuses[lamp] = randf_range(0.8, 3.0) if randf() < pop_chance else INF
+	_fuses[lamp] -= delta
+	if _fuses[lamp] <= 0.0:
+		_blow(lamp)
+
+
+func _blow(lamp: LightFixture) -> void:
+	lamp.pop()
+	lamp_blown.emit(lamp)
+
+
+func _let_back(lamp: LightFixture) -> void:
+	_put_out.erase(lamp)
+	lamp.come_back()
+
+
+func _lamps() -> Array[LightFixture]:
+	var lamps: Array[LightFixture] = []
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		if lamp != null and absf(_light_position(lamp).y - _body.global_position.y - 1.0) < FLOOR_GAP:
+			lamps.append(lamp)
+		elif lamp != null and _put_out.has(lamp):
+			# It went up or down the stairs.
+			_let_back(lamp)
+	return lamps
+
+
+## Along the floor, in metres.
+func _distance(lamp: LightFixture) -> float:
+	var gap: Vector3 = _light_position(lamp) - _body.global_position
+	return Vector2(gap.x, gap.z).length()
+
+
+func _light_position(lamp: LightFixture) -> Vector3:
+	return lamp.light.global_position if lamp.light != null else lamp.global_position
+
+
+func _forget_removed_lamps() -> void:
+	for i: int in range(_put_out.size() - 1, -1, -1):
+		if not is_instance_valid(_put_out[i]):
+			_put_out.remove_at(i)

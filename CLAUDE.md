@@ -79,10 +79,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   The TV (`furniture/living/tv_stand.tscn`, `scripts/props/television.gd`) is one of these lights too; its static is `resources/props/tv_static.gdshader`.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
-- `scenes/enemies/entity.tscn`: the entity, for now a tester that only hunts. Drop it anywhere in a level that has a Player.
+- `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.
   All its behaviour numbers are on its root, in groups; `Body` holds the look of the placeholder. `Show State` prints what it is doing.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
-  Other things can call `hear(point, metres)`, `take_form()` and `fade_away()` on it. `scenes/enemies/entity_test.tscn` is the whole level with the entity in it.
+  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
