@@ -70,6 +70,7 @@ func _run() -> void:
 		await _check_lamps()
 		await _check_presence()
 		await _check_other_lights()
+		await _check_television()
 		await _check_starting_over()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -411,3 +412,19 @@ func _check_other_lights() -> void:
 		_entity.fade_away()
 		light.queue_free()
 		await _frames(3)
+
+
+## The TV is no lamp: it does not stop the entity, blow, or hide it.
+func _check_television() -> void:
+	var tv: LightFixture = (load("res://scenes/props/furniture/living/tv_stand.tscn") as PackedScene).instantiate()
+	tv.position = Vector3(9.5, 0.05, 24)
+	_level.add_child(tv)
+	tv.set_on(true)
+	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
+	_say(not tv in _entity._presence._lamps_near_player(), "it does not pick the TV to hide in")
+	_entity.lamp_pop_chance = 1.0
+	var caught: float = await _wait_for("caught", 10.0)
+	_say(caught >= 0.0 and not _log.has("held_by_lamp") and not tv.is_broken, "the TV does not stop a hunt or blow")
+	_entity.lamp_pop_chance = 0.3
+	tv.queue_free()
+	await _frames(3)

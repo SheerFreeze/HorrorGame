@@ -75,6 +75,9 @@ func let_go() -> void:
 
 func _hunt_near(lamp: LightFixture, distance: float, delta: float, can_be_held: bool) -> void:
 	lamp.flicker(0.3)
+	if lamp is Television:
+		# Not a lamp: it neither stops it nor blows. Saved for its own moment.
+		return
 	if can_be_held and distance < minf(hold_distance, lamp.reach) \
 			and _senses.lamp_reaches(_light_position(lamp), _body.global_position):
 		holding = lamp
