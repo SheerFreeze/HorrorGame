@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/door_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/knob_takes.tres" id="knob"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/creak_takes.tres" id="creak"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/close_interior_takes.tres" id="close_interior"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/close_exterior_takes.tres" id="close_exterior"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/doors/locked_takes.tres" id="locked"]
+
+[node name="DoorSounds" type="Node3D"]
+script = ExtResource("script")
+knob_takes = ExtResource("knob")
+creak_takes = ExtResource("creak")
+close_takes = ExtResource("close_interior")
+heavy_close_takes = ExtResource("close_exterior")
+locked_takes = ExtResource("locked")
+
+[node name="Knob" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 1.0, 0)
+unit_size = 3.0
+max_distance = 40.0
+bus = &"Effects"
+
+[node name="Hinge" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+unit_size = 4.0
+max_distance = 40.0
+bus = &"Effects"
+
+[node name="Frame" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, 0)
+unit_size = 6.0
+max_distance = 70.0
+bus = &"Effects"

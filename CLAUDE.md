@@ -69,6 +69,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes (origin on the floor, front facing +Z).
   Sizes are built in and a bit over real size to suit the big rooms: place them at scale 1, and change the piece itself if a size is wrong.
   The user places furniture, batteries and other props in `main.tscn`, not in the floor scenes.
+  They go under `Rooms`, in the node of the room they stand in (add a room when needed). `Rooms` and the room nodes stay at 0,0,0, outside `House`,
+  because the Blender model will replace the house later.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
 - `scenes/props/lights/`: house lights with their light built in (so far `table_lamp.tscn`; `floor_lamp.tscn` is in `furniture/living/`). All use `scripts/props/light_fixture.gd`:
   E switches them, and brightness, reach, color and Starts On are on the root. They are in the group `light_fixtures`; anything that
