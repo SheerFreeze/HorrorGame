@@ -114,7 +114,7 @@ func is_lit(reach: float, beam_angle: float, weakest_charge: float) -> bool:
 ## Is the flashlight beam on this point?
 func is_light_on(point: Vector3, reach: float, beam_angle: float, weakest_charge: float) -> bool:
 	var light: Flashlight = _player.flashlight
-	if not light.is_on or light.charge <= weakest_charge:
+	if not light.is_on or light.is_blacked_out() or light.charge <= weakest_charge:
 		return false
 	var toward: Vector3 = point - light.global_position
 	return toward.length() <= reach \
@@ -145,6 +145,32 @@ func player_has_light(weakest_charge: float) -> bool:
 				and _clear(_head.global_position, lamp.light.global_position):
 			return true
 	return false
+
+
+## Does the player really see one of these points: on screen, nothing in the way, and
+## the flashlight or a house light on it?
+func player_sees(points: PackedVector3Array, reach: float, beam_angle: float, weakest_charge: float) -> bool:
+	var camera: Camera3D = _player.get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	for point: Vector3 in points:
+		if not camera.is_position_in_frustum(point) or not is_clear_to_eyes(point):
+			continue
+		if is_light_on(point, reach, beam_angle, weakest_charge) or not lamps_on(point).is_empty():
+			return true
+	return false
+
+
+## The lit house lights that shine on this point.
+func lamps_on(point: Vector3) -> Array[LightFixture]:
+	var lamps: Array[LightFixture] = []
+	for node: Node in _player.get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		if lamp != null and lamp.is_lit() and lamp.light != null \
+				and lamp.light.global_position.distance_to(point) < lamp.reach * 0.85 \
+				and lamp_reaches(lamp.light.global_position, point + Vector3.DOWN * 0.9):
+			lamps.append(lamp)
+	return lamps
 
 
 ## Does the light of a lamp fall on this spot? Tables and the lamp itself do not count as in the way.

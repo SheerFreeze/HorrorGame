@@ -47,6 +47,7 @@ func _run() -> void:
 	_entity.door_scratched.connect(func(_d: Door) -> void: _log.append("scratch"))
 	_entity.about_to_lunge.connect(func() -> void: _log.append("about_to_lunge"))
 	_entity.lunged.connect(func() -> void: _log.append("lunged"))
+	_entity.changed_form.connect(func(from: StringName, to: StringName) -> void: _log.append("changed %s %s" % [from, to]))
 	_entity.bent_down.connect(func() -> void: _log.append("bent_down"))
 	_entity.stood_up.connect(func() -> void: _log.append("stood_up"))
 	_entity.creaked.connect(func(_p: Vector3) -> void: _log.append("creaked"))
@@ -59,7 +60,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, hide or haunt.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide or haunt.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -81,6 +82,17 @@ func _run() -> void:
 		await _check_tall_body()
 		_entity.fade_away()
 		_entity._use_form(_entity.get_node("Forms/Crawler"))
+	if part in ["", "still"]:
+		_entity.only_form = &"StillOne"
+		_entity._use_form(_entity.get_node("Forms/StillOne"))
+		await _check_still_watching()
+		await _check_still_blink()
+		await _check_still_hunt()
+		_entity.fade_away()
+		_entity.only_form = &"Crawler"
+		_entity._use_form(_entity.get_node("Forms/Crawler"))
+	if part in ["", "change"]:
+		await _check_changing_form()
 	if part in ["", "hide"]:
 		await _check_hiding()
 		await _check_wardrobe()
@@ -582,6 +594,7 @@ func _check_picking_a_form() -> void:
 	_entity.only_form = &""
 	var tall: EntityForm = _entity.get_node("Forms/TallOne")
 	tall.enabled = false
+	_entity.get_node("Forms/StillOne").enabled = false
 	var other := EntityForm.new()
 	other.name = "Other"
 	other.body = _entity._body
@@ -606,6 +619,7 @@ func _check_picking_a_form() -> void:
 	_say(await _wait_for("took_form", 5.0) >= 0.0 and _entity.form.name == &"Crawler", "Only Form and Take Form Now work")
 	_entity.fade_away()
 	tall.enabled = true
+	_entity.get_node("Forms/StillOne").enabled = true
 	other.queue_free()
 	await _frames(2)
 
@@ -823,3 +837,258 @@ func _check_tall_body() -> void:
 				inside += 1
 		var arrived: float = _entity.global_position.distance_to(_entity._navigation.closest(walk[1]))
 		_say(arrived < 1.0 and deepest < 0.3 and inside < steps * 0.05, "tall: walks to %s without going far into a ceiling (at most %.2f m at %s, %d of %d steps; %.1f to %.1f m tall)" % [walk[1], deepest, worst, inside, steps, lowest, highest])
+
+
+## Keeps the player looking at it (or away from it) for some seconds. Returns how far it moved.
+func _watch(seconds: float, toward: bool = true) -> float:
+	var travelled: float = 0.0
+	for _i: int in roundi(seconds * 60.0):
+		var chest: Vector3 = _entity.global_position + Vector3.UP * 1.2
+		_look_at(chest if toward else _player.get_node("Head").global_position * 2.0 - chest)
+		var before: Vector3 = _entity.global_position
+		await get_tree().physics_frame
+		travelled += before.distance_to(_entity.global_position)
+	return travelled
+
+
+func _mesh_places() -> Array[Transform3D]:
+	var places: Array[Transform3D] = []
+	for mesh: Node in _entity._body.find_children("*", "MeshInstance3D"):
+		places.append((mesh as MeshInstance3D).global_transform)
+	return places
+
+
+func _check_still_watching() -> void:
+	var still: EntityStillOne = _entity.form as EntityStillOne
+	var still_body: EntityStillBody = still.body as EntityStillBody
+	await _place(Vector3(8, 0.05, 15.5), Vector3(8, 0, 28.0), Entity.State.CHASE)
+	_player.flashlight._set_on(true)
+	await _watch(0.7)
+	_entity._mind.sanity = 1.0
+	_player.flashlight.charge = 1.0
+	var pose: int = still_body.pose
+	var places: Array[Transform3D] = _mesh_places()
+	var moved: float = await _watch(5.0)
+	_say(moved == 0.0 and places == _mesh_places(), "still: does not move at all while it is seen (%.3f m in 5 s)" % moved)
+	_say(absf(1.0 - _entity.get_sanity() - 0.1) < 0.005, "still: watching costs %.1f%% sanity a second" % ((1.0 - _entity.get_sanity()) * 20.0))
+	_say(absf(1.0 - _player.flashlight.charge - 5.0 / (_player.flashlight.battery_minutes * 60.0)) < 0.001, "still: no extra battery used")
+	# Looking away, and back.
+	await _watch(0.5, false)
+	moved = await _watch(1.0, false)
+	_say(absf(moved - 3.0) < 0.1, "still: comes at %.2f m/s when the player looks away" % moved)
+	await _watch(0.3)
+	_say(still_body.pose != pose and is_zero_approx(await _watch(0.5)), "still: frozen in another pose when seen again")
+	var head: Node3D = still_body.get_node("Torso/Head")
+	_say((-head.global_basis.z).angle_to(_senses_eyes() - head.global_position) < 0.1, "still: its face is turned to the player")
+	# In the dark, looked at.
+	await _place(Vector3(8, 0.05, 15.5), Vector3(8, 0, 28.0), Entity.State.CHASE)
+	await _watch(0.5)
+	moved = await _watch(1.0)
+	_say(absf(moved - 3.0) < 0.1, "still: moves in the dark even if the player looks its way (%.2f m/s)" % moved)
+	# Behind a wall, with the light toward it.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(20, 4.8, 9.0), Entity.State.CHASE)
+	_player.flashlight._set_on(true)
+	moved = await _watch(1.0)
+	_say(moved > 1.5, "still: a wall in between is not seeing it (%.1f m)" % moved)
+	# It may stand right in front of the player while it is seen.
+	await _place(Vector3(8, 0.05, 20.0), Vector3(8, 0, 21.2), Entity.State.GONE)
+	_player.flashlight._set_on(true)
+	await _watch(0.2)
+	_entity.global_position = _player.global_position + Vector3(0, 0, 0.8)
+	_entity._start_chase()
+	still.watched = 0.0
+	await _watch(5.0)
+	_say(not _log.has("caught"), "still: does not catch the player while it is seen, %.1f m away" % _entity._senses.distance_to_player())
+	_player.flashlight._set_on(false)
+	_say(await _wait_for("caught", 2.0) >= 0.0, "still: catches them when the light goes off")
+
+
+func _senses_eyes() -> Vector3:
+	return _entity._senses.player_eyes()
+
+
+## Watches it until the light cuts out. Returns how far it came in the dark, or -1.
+func _wait_for_blink(still: EntityStillOne) -> float:
+	for _i: int in 60 * 12:
+		await _watch(1.0 / 60.0)
+		if still._dark_left > 0.0:
+			var before: float = _entity._senses.distance_to_player()
+			while still._dark_left > 0.0:
+				await _watch(1.0 / 60.0)
+			await _watch(0.1)
+			return before - _entity._senses.distance_to_player()
+	return -1.0
+
+
+func _check_still_blink() -> void:
+	var still: EntityStillOne = _entity.form as EntityStillOne
+	var light: Flashlight = _player.flashlight
+	var beam: SpotLight3D = light.get_node("Beam")
+	await _place(Vector3(8, 0.05, 15.5), Vector3(8, 0, 26.0), Entity.State.CHASE)
+	light._set_on(true)
+	await _watch(0.3)
+	still.watched = 0.0
+	var bright: float = beam.light_energy
+	var dark: Array[float] = []
+	var note: Callable = func() -> void: dark.append(beam.light_energy)
+	get_tree().physics_frame.connect(note)
+	var ticks: int = Engine.get_physics_frames()
+	var closer: float = await _wait_for_blink(still)
+	var took: float = (Engine.get_physics_frames() - ticks) / 60.0
+	get_tree().physics_frame.disconnect(note)
+	_say(absf(took - 8.6) < 0.15 and absf(closer - 1.5) < 0.12, "still: after 8 s of watching the light cuts out and it comes %.2f m closer (%.1f s in all)" % [closer, took])
+	_say(absi(dark.count(0.0) - 30) <= 2, "still: the beam is dark for %.2f s" % (dark.count(0.0) / 60.0))
+	await _watch(0.1)
+	_say(light.is_on and is_equal_approx(beam.light_energy, bright), "still: the flashlight comes back as it was")
+	_say(still.watched < 1.0 and await _watch(2.0) == 0.0, "still: then it is frozen again and the count starts over")
+	# Switched off during the blink.
+	still.watched = 7.9
+	while still._dark_left <= 0.0:
+		await _watch(1.0 / 60.0)
+	light._set_on(false)
+	await _frames(60)
+	_say(not light.is_on and not beam.visible, "still: a light switched off meanwhile stays off")
+	# So close that it could grab them in the blink.
+	await _place(Vector3(8, 0.05, 20.0), Vector3(8, 0, 22.0), Entity.State.CHASE)
+	light._set_on(true)
+	await _watch(0.3)
+	still.watched = 7.9
+	closer = await _wait_for_blink(still)
+	await _watch(1.0)
+	_say(closer > 0.2 and _entity._senses.distance_to_player() > 1.1 and not _log.has("caught"), "still: never catches in the blink itself (stops %.2f m away)" % _entity._senses.distance_to_player())
+	# Seen by the light of a lamp.
+	light._set_on(false)
+	_lamp.repair()
+	_lamp.set_on(true)
+	var hold: float = _entity.lamp_hold_seconds
+	_entity.lamp_hold_seconds = 0.0
+	_entity.lamp_pop_chance = 0.0
+	await _place(Vector3(8, 0.05, 19.0), Vector3(8, 0, 28.6), Entity.State.CHASE)
+	await _watch(0.1)
+	still.watched = 7.5
+	_say(await _watch(0.3) < 0.01 and still.is_watched, "still: lamplight on it freezes it too")
+	var went_out: bool = false
+	for _i: int in 40:
+		await _watch(1.0 / 60.0)
+		went_out = went_out or _lamp.is_out
+	await _watch(0.5)
+	_say(went_out and _lamp.is_lit(), "still: the lamp goes dark for the blink and comes back")
+	_entity.lamp_hold_seconds = hold
+	# The rule for every form: a lamp holds it a moment, then blows.
+	await _place(Vector3(8, 0.05, 19.0), Vector3(8, 0, 30.5), Entity.State.CHASE)
+	await _watch(0.1, false)
+	var blown: float = await _wait_for("lamp_blown", 10.0)
+	_say(blown >= 0.0 and _log.has("held_by_lamp") and not _log.has("caught"), "still: a lamp holds it until it blows")
+	_say(await _wait_for("caught", 10.0) >= 0.0, "still: then it catches a player who does not look")
+	_entity.lamp_pop_chance = 0.3
+	_lamp.repair()
+	_lamp.set_on(false)
+
+
+func _check_still_hunt() -> void:
+	# A closed door: longer than the others, and it says nothing about it.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.CHASE)
+	var held: float = 0.0
+	for _i: int in 60 * 15:
+		if _entity.door_in_the_way() != null:
+			held += 1.0 / 60.0
+		if _log.has("caught"):
+			break
+		await get_tree().physics_frame
+	_say(held > 3.9 and held < 4.2, "still: a closed door holds it %.1f s" % held)
+	_say(_log.has("caught") and not (_log.has("door_reached") or _log.has("door_opened") or _log.has("scratch")), "still: comes in without a sound of its own and catches the player")
+	# Hidden in the wardrobe.
+	await _place(Vector3(8, 0.08, 14), Vector3(20, 0, 26), Entity.State.GONE)
+	await _frames(30)
+	_check_wardrobe_gaps()
+	_entity._last_seen = _entity._navigation.closest(Vector3(8, 0, 18))
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+	var gone: float = await _wait_for("lost", 60.0)
+	_say(gone > 24.0 and gone < 36.0 and not _log.has("caught"), "still: searches 25 s and gives up on a player in the wardrobe (%.1f s)" % gone)
+
+
+func _become(form_name: String) -> void:
+	_entity.form.stop(_entity)
+	_entity.form.body.come_apart()
+	_entity._use_form(_entity.get_node("Forms/" + form_name))
+	_entity._body.gather()
+
+
+func _check_changing_form() -> void:
+	_entity.only_form = &""
+	_entity.change_shortest = 2.0
+	_entity.change_longest = 4.0
+	# Never in a chase, however long: it is put back whenever it gets near.
+	await _place(Vector3(8, 0.05, 15.5), Vector3(8, 0, 28.0), Entity.State.CHASE)
+	_become("TallOne")
+	for _i: int in 60 * 20:
+		await get_tree().physics_frame
+		if _entity._senses.distance_to_player() < 4.0:
+			_entity.global_position = _entity._navigation.closest(Vector3(8, 0, 28.0))
+			_entity._mover.stop()
+	_say(_entity.state == Entity.State.CHASE and not _has_changed(), "change: never in a chase (20 s)")
+	# Searching where the player could see it by turning round.
+	await _place(Vector3(8, 0.05, 17), Vector3(8, 0, 24.0), Entity.State.GONE)
+	_become("Crawler")
+	_entity._change_state(Entity.State.SEARCH)
+	for _i: int in 60 * 6:
+		_entity.global_position = _entity._navigation.closest(Vector3(8, 0, 24.0))
+		_entity._mover.stop()
+		_entity._awareness = 0.0
+		_entity._state_time = 1.0
+		await get_tree().physics_frame
+	_say(_entity.state == Entity.State.SEARCH and not _has_changed(), "change: not where the player could see it")
+	# Out of sight, with the player hidden in the wardrobe: it changes, and they stay hidden.
+	for from: String in ["Crawler", "TallOne", "StillOne"]:
+		await _place(Vector3(8, 0.08, 14), Vector3(30, 0, 5), Entity.State.GONE)
+		await _frames(30)
+		_become(from)
+		_entity._last_seen = _entity._navigation.closest(Vector3(9, 0, 18))
+		_entity._was_chasing = true
+		_entity._change_state(Entity.State.SEARCH)
+		var is_right: bool = true
+		var changes: int = 0
+		for _i: int in 60 * 70:
+			var before: EntityForm = _entity.form
+			await get_tree().physics_frame
+			if _entity.form != before:
+				changes += 1
+				is_right = is_right and _entity._is_out_of_sight() and _entity.is_physical \
+						and before.body._wanted_solid == 0.0 and _entity._body._wanted_solid == 1.0
+			if _log.has("lost") or _log.has("caught"):
+				break
+		_say(changes >= 1 and is_right, "change: from %s, out of view %s" % [from, _log.filter(func(entry: String) -> bool: return entry.begins_with("changed"))])
+		_say(_log.has("lost") and not _log.has("caught") and not _log.has("chasing"), "change: the player in the wardrobe stays hidden and the hunt ends")
+	# Lying still under a bed.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(20, 4.8, 9), Entity.State.GONE)
+	await _crawl_under_bed()
+	_entity.global_position = _entity._navigation.closest(Vector3(23, 4.8, 9))
+	_become("Crawler")
+	_entity._last_seen = _entity.global_position
+	_entity._was_chasing = true
+	_log.clear()
+	_entity._change_state(Entity.State.SEARCH)
+	await _wait_for("lost", 60.0)
+	_say(_has_changed() and _log.has("lost") and not _log.has("caught"), "change: a player lying still under the bed stays hidden")
+	Input.action_release("crawl")
+	# Switched off, or one form forced.
+	for forced: bool in [false, true]:
+		_entity.changes_form = forced
+		_entity.only_form = &"Crawler" if forced else &""
+		await _place(Vector3(8, 0.08, 14), Vector3(30, 0, 5), Entity.State.GONE)
+		_become("Crawler")
+		_entity._last_seen = _entity.global_position
+		_entity._change_state(Entity.State.SEARCH)
+		await _frames(60 * 8)
+		_say(not _has_changed(), "change: never with " + ("Only Form set" if forced else "Changes Form off"))
+	_entity.changes_form = true
+	_entity.only_form = &"Crawler"
+	_entity.change_shortest = 6.0
+	_entity.change_longest = 14.0
+	_entity.fade_away()
+	_become("Crawler")
+
+
+func _has_changed() -> bool:
+	return _log.any(func(entry: String) -> bool: return entry.begins_with("changed"))

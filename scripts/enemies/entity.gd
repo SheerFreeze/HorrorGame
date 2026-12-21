@@ -9,6 +9,8 @@ extends Node3D
 ## is set there; everything else is up here.
 
 signal took_form
+## After losing the player it turned into another form, out of sight.
+signal changed_form(from: StringName, to: StringName)
 ## Without a body it turned up somewhere else, in a lamp or as eyes in the dark.
 signal jumped(place: Vector3, in_lamp: bool)
 ## The player is looking at it while it has no body.
@@ -92,6 +94,14 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Seconds it wanders without noticing anything before it fades again.
 @export var wander_seconds: float = 120.0
 
+@export_group("Changing form in a hunt")
+## While it searches or wanders, never in a chase, and only where the player cannot
+## see it, it may turn into another form that is on. Not while Only Form is set.
+@export var changes_form: bool = true
+## Shortest and longest time without chasing before it changes, in seconds.
+@export var change_shortest: float = 6.0
+@export var change_longest: float = 14.0
+
 @export_group("Sight")
 ## How wide it sees, in degrees.
 @export var sight_angle: float = 150.0
@@ -157,6 +167,7 @@ var _body: EntityBody
 var _state_time: float = 0.0
 var _must_form: bool = false
 var _asked_form: StringName = &""
+var _change_left: float = 0.0
 var _awareness: float = 0.0
 var _last_seen: Vector3 = Vector3.ZERO
 var _unseen_time: float = 0.0
@@ -183,8 +194,12 @@ func _ready() -> void:
 	_black.color.a = 0.0
 	_use_form(_forms.get_child(0) as EntityForm)
 	_mover.setup(self, _navigation)
-	_mover.door_reached.connect(door_reached.emit)
-	_mover.door_opened.connect(door_opened.emit)
+	_mover.door_reached.connect(func(door: Door) -> void:
+		if not form.silent:
+			door_reached.emit(door))
+	_mover.door_opened.connect(func(door: Door) -> void:
+		if not form.silent:
+			door_opened.emit(door))
 	_lamps.lamp_blown.connect(lamp_blown.emit)
 	_presence.lamp_blown.connect(lamp_blown.emit)
 	_presence.jumped.connect(jumped.emit)
@@ -213,6 +228,10 @@ func _physics_process(delta: float) -> void:
 		_state_time -= delta
 		_stand_still(delta)
 		return
+	if form.is_frozen():
+		_state_time -= delta
+		return
+	_change_when_unseen(delta)
 	if _try_to_catch(sees):
 		return
 	match state:
@@ -237,7 +256,7 @@ func _process(_delta: float) -> void:
 			parts.append(form.describe())
 		parts.append("%.1f m away" % _senses.distance_to_player())
 		parts.append("sure %d%%" % roundi(_awareness * 100.0))
-		if is_lit:
+		if is_lit and (form.light_drives_back or form.light_slowdown < 1.0):
 			parts.append("held by light" if form.light_drives_back else "slowed by light")
 		if is_held_by_lamp:
 			parts.append("held by a lamp")
@@ -298,6 +317,23 @@ func distance_to_player() -> float:
 
 func player_position() -> Vector3:
 	return _player.global_position
+
+
+func player_eyes() -> Vector3:
+	return _senses.player_eyes()
+
+
+## Is one of these points in the player's view, with nothing in the way and light on it?
+func is_seen_by_player(points: PackedVector3Array) -> bool:
+	return _senses.player_sees(points, form.light_reach, light_angle, light_weakest_charge)
+
+
+## The flashlight, and the lamps that shine on these points, go dark for a moment.
+func cut_light_on(points: PackedVector3Array, seconds: float) -> void:
+	_player.flashlight.black_out(seconds)
+	for point: Vector3 in points:
+		for lamp: LightFixture in _senses.lamps_on(point):
+			lamp.go_out(seconds)
 
 
 func lowest_ceiling_near(ahead: float) -> float:
@@ -412,7 +448,7 @@ func _haunt(delta: float) -> void:
 
 
 ## The form for the next hunt, or null when all of them are off.
-func _pick_form() -> EntityForm:
+func _pick_form(except: EntityForm = null) -> EntityForm:
 	var wanted: StringName = _asked_form if _asked_form != &"" else only_form
 	var total: float = 0.0
 	var choices: Array[EntityForm] = []
@@ -422,7 +458,7 @@ func _pick_form() -> EntityForm:
 			continue
 		if choice.name == wanted:
 			return choice
-		if choice.enabled and choice.chance > 0.0:
+		if choice != except and choice.enabled and choice.chance > 0.0:
 			choices.append(choice)
 			total += choice.chance
 	if wanted != &"":
@@ -440,6 +476,46 @@ func _use_form(new_form: EntityForm) -> void:
 	_body = form.body
 	_senses.eye_height = form.eye_height
 	form.begin(self)
+	_change_left = randf_range(change_shortest, change_longest)
+
+
+## Turns into another form where the player cannot see it, once it has lost them.
+func _change_when_unseen(delta: float) -> void:
+	if state == State.CHASE:
+		_change_left = maxf(_change_left, change_shortest)
+		return
+	if not changes_form or only_form != &"" or (state != State.SEARCH and state != State.WANDER):
+		return
+	_change_left -= delta
+	if _change_left > 0.0 or is_lit or _awareness > 0.0 or _mover.is_at_door or not form.can_change() \
+			or not _is_out_of_sight():
+		return
+	var next_form: EntityForm = _pick_form(form)
+	if next_form == null:
+		_change_left = change_shortest
+		return
+	var old: EntityForm = form
+	old.stop(self)
+	if next_form.body != old.body:
+		old.body.come_apart()
+	if state == State.SEARCH:
+		# As far into its search as it was, so changing never makes a hunt endless.
+		_state_time *= next_form.search_seconds / maxf(old.search_seconds, 0.1)
+	_use_form(next_form)
+	_body.position.y = old.body.position.y
+	_body.gather()
+	changed_form.emit(old.name, form.name)
+
+
+## No part of it can be seen from where the player is, even if they turn round.
+func _is_out_of_sight() -> bool:
+	if _senses.player_could_see(global_position):
+		return false
+	for height: float in [0.3, 1.1, 1.9, 3.3]:
+		for side: float in [-0.6, 0.0, 0.6]:
+			if _senses.is_clear_to_eyes(global_position + global_basis.x * side + Vector3.UP * height):
+				return false
+	return true
 
 
 ## Looks for a place to appear: near enough to matter, reachable, out of sight.
@@ -562,7 +638,7 @@ func _disturb_lamps(delta: float) -> void:
 
 
 func _try_to_catch(sees: bool) -> bool:
-	if (is_lit and form.light_drives_back) or is_held_by_lamp or state != State.CHASE or _mover.is_at_door:
+	if not form.can_catch() or (is_lit and form.light_drives_back) or is_held_by_lamp or state != State.CHASE or _mover.is_at_door:
 		return false
 	if not (sees or _saw_player_hide) or not _senses.can_grab(form.catch_distance if sees else form.catch_distance + 0.9):
 		return false

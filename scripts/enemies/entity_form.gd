@@ -12,6 +12,9 @@ extends Node
 ## What this form looks like.
 @export var body: EntityBody
 
+## On: it works on doors without a sound of its own. Only the door itself is heard.
+@export var silent: bool = false
+
 @export_group("Speed (metres per second)")
 ## The player walks 1.8 and sprints 3.2.
 @export var wander_speed: float = 1.0
@@ -65,6 +68,20 @@ func stop(_entity: Entity) -> void:
 ## True while it does something of its own that keeps it in place.
 func is_busy() -> bool:
 	return false
+
+
+## True while it does not move at all, not even to turn.
+func is_frozen() -> bool:
+	return false
+
+
+func can_catch() -> bool:
+	return true
+
+
+## Whether it can turn into another form right now.
+func can_change() -> bool:
+	return not is_busy()
 
 
 ## Something under a bed close by drew its attention. Only for forms that miss hidden players.

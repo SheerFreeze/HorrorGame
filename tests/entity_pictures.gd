@@ -1,13 +1,13 @@
 extends Node
 ## Saves pictures of the entity in the real level, seen by the player's own camera.
 ## Run with a window: godot --max-fps 60 --path . res://tests/entity_pictures.tscn -- --out=<folder>
-## It always stops by itself after 40 seconds, so a fault never leaves it drawing.
+## It always stops by itself after 55 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
 
 
 func _ready() -> void:
-	get_tree().create_timer(40.0).timeout.connect(get_tree().quit.bind(1))
+	get_tree().create_timer(55.0).timeout.connect(get_tree().quit.bind(1))
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
@@ -61,6 +61,14 @@ func _run() -> void:
 	entity._use_form(entity.get_node("Forms/TallOne"))
 	await _shot(entity, player, Vector3(8, 0.05, 18), Vector3(8, 0, 24), 0.0, "7_tall")
 	await _shot(entity, player, Vector3(23.4, 4.85, 10.5), Vector3(23.4, 2.2, 17), 0.0, "8_tall_stairs")
+	# The Still One: across the room, close by, and by lamplight.
+	entity._use_form(entity.get_node("Forms/StillOne"))
+	await _shot(entity, player, Vector3(8, 0.05, 18), Vector3(8, 0, 24), 0.0, "9_still")
+	await _shot(entity, player, Vector3(23.5, 4.85, 9), Vector3(26.3, 4.8, 9), 0.0, "10_still_near")
+	player.flashlight._set_on(false)
+	lamp.repair()
+	lamp.set_on(true)
+	await _shot(entity, player, Vector3(8, 0.05, 19.5), Vector3(9.5, 0, 26), 0.0, "11_still_lamp")
 	print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
 	get_tree().quit()
 
@@ -78,7 +86,7 @@ func _shot(entity: Entity, player: PlayerController, from: Vector3, at: Vector3,
 			entity.global_position = entity._navigation.closest(at)
 			entity._mover.stop()
 			player.global_position = from
-		_aim(player, entity.global_position + Vector3.UP * 0.7)
+		_aim(player, entity.global_position + Vector3.UP * minf(entity.form.eye_height, 1.4))
 		player.rotation.y += deg_to_rad(aside)
 		await get_tree().process_frame
 		if frame == 98 or frame == 150:

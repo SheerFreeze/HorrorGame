@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_crawler.gd" id="10_crawler"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_tall_one.gd" id="11_tall"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_tall_body.gd" id="12_tall_body"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_still_one.gd" id="13_still"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_still_body.gd" id="14_still_body"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
@@ -70,6 +72,25 @@ rings = 6
 material = SubResource("ShaderMaterial_tall")
 radius = 0.12
 height = 0.34
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_still"]
+shader = ExtResource("6_shape")
+shader_parameter/dark_color = Color(0.3, 0.27, 0.25, 1)
+shader_parameter/edge_color = Color(0.12, 0.1, 0.1, 1)
+shader_parameter/crawl_height = 0.02
+shader_parameter/crawl_speed = 0.0
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_still"]
+material = SubResource("ShaderMaterial_still")
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_still"]
+material = SubResource("ShaderMaterial_still")
+radius = 0.105
+height = 0.29
 
 [node name="Entity" type="Node3D"]
 script = ExtResource("1_entity")
@@ -133,6 +154,26 @@ light_drives_back = false
 door_seconds = 1.0
 search_seconds = 40.0
 catch_distance = 1.8
+
+[node name="StillOne" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
+script = ExtResource("13_still")
+body = NodePath("../../StillBody")
+silent = true
+wander_speed = 1.5
+investigate_speed = 3.0
+chase_speed = 3.0
+retreat_speed = 3.0
+eye_height = 1.7
+hear_sprint = 14.0
+hear_walk = 5.0
+hear_crouch = 0.7
+hear_door = 10.5
+light_reach = 25.0
+light_extra_drain = 0.0
+light_drives_back = false
+light_slowdown = 1.0
+door_seconds = 4.0
+search_seconds = 25.0
 
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("5_body")
@@ -260,6 +301,57 @@ mesh = SubResource("CapsuleMesh_bone")
 
 [node name="Lower" type="MeshInstance3D" parent="TallBody/Limbs/ArmRight"]
 mesh = SubResource("CapsuleMesh_bone")
+
+[node name="StillBody" type="Node3D" parent="."]
+script = ExtResource("14_still_body")
+limb_thickness = 0.045
+
+[node name="Spine" type="MeshInstance3D" parent="StillBody"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="Neck" type="MeshInstance3D" parent="StillBody"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="Torso" type="Node3D" parent="StillBody"]
+
+[node name="Head" type="Node3D" parent="StillBody/Torso"]
+
+[node name="Skull" type="MeshInstance3D" parent="StillBody/Torso/Head"]
+mesh = SubResource("SphereMesh_still")
+
+[node name="Limbs" type="Node3D" parent="StillBody"]
+
+[node name="LegLeft" type="Node3D" parent="StillBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="StillBody/Limbs/LegLeft"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="Lower" type="MeshInstance3D" parent="StillBody/Limbs/LegLeft"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="LegRight" type="Node3D" parent="StillBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="StillBody/Limbs/LegRight"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="Lower" type="MeshInstance3D" parent="StillBody/Limbs/LegRight"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="ArmLeft" type="Node3D" parent="StillBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="StillBody/Limbs/ArmLeft"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="Lower" type="MeshInstance3D" parent="StillBody/Limbs/ArmLeft"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="ArmRight" type="Node3D" parent="StillBody/Limbs"]
+
+[node name="Upper" type="MeshInstance3D" parent="StillBody/Limbs/ArmRight"]
+mesh = SubResource("CapsuleMesh_still")
+
+[node name="Lower" type="MeshInstance3D" parent="StillBody/Limbs/ArmRight"]
+mesh = SubResource("CapsuleMesh_still")
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 5
