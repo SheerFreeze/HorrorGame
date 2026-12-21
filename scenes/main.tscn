@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://cad5jbapf4hy5" path="res://scenes/props/furniture/bedroom/nightstand.tscn" id="8_eb6dy"]
 [ext_resource type="PackedScene" uid="uid://bqw8b4pdkhx5p" path="res://scenes/props/items/battery.tscn" id="9_trceg"]
 [ext_resource type="PackedScene" path="res://scenes/audio/rain_sound.tscn" id="11_ya4ey"]
+[ext_resource type="PackedScene" path="res://scenes/dev/dev_panel.tscn" id="12_dev"]
 
 [node name="Main" type="Node3D" unique_id=275800120]
 
@@ -56,6 +57,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.229451, 5.7027583, 0.32893
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.55139, 4.8, 1.5490417)
 
 [node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
+
+[node name="DevPanel" parent="." instance=ExtResource("12_dev")]
 
 [editable path="Night"]
 [editable path="Player"]
