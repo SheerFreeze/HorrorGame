@@ -90,7 +90,7 @@ func _run() -> void:
 	while thing.state != HallThing.State.DEAD:
 		thing.take_shot(thing.global_position + Vector3.UP, Vector3.RIGHT)
 	await _seconds(1.0)
-	await _stand(thing.global_position + Vector3(-2.2, 0.05, 0.6), thing.global_position)
+	await _stand(thing.global_position + Vector3(-2.6, 0.05, 1.2), thing.global_position)
 	await _picture("16_body")
 	await _stand(Vector3(18.95, 4.85, 9.4), door.to_global(Vector3(1.1, 1.05, 0.0)))
 	await _picture("17_key_in_door")

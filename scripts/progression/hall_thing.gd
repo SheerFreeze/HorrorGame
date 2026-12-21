@@ -1,8 +1,7 @@
 class_name HallThing
 extends CharacterBody3D
-## STAND-IN for the first enemy, the thing whose hand closed the bedroom door, until the entity
-## session has made the real one. Same names, so it can be swapped: start(), take_shot(),
-## `died`, `caught_player`. It waits out of sight. On start() heavy footsteps come around the
+## The first enemy, the thing whose hand closed the bedroom door. Its look and how it moves its
+## limbs are in scenes/enemies/hall_enemy_body.tscn. It waits out of sight. On start() heavy footsteps come around the
 ## corner (the marker `corner`), and without stopping it charges at the player, screaming.
 ## It follows them into rooms and through doors, so it has to be shot, and fast.
 ## Where it does not fit, such as the child's closet, it waits outside for a moment, goes back
@@ -66,7 +65,7 @@ var _home: Transform3D
 var _way_end: Vector3
 var _outside: float = 0.0
 
-@onready var _body: Node3D = $Body
+@onready var _body: HallEnemyBody = $Body
 @onready var _black: ColorRect = $Screen/Black
 @onready var _steps: AudioStreamPlayer3D = $Steps
 @onready var _scream: AudioStreamPlayer3D = $Scream
@@ -75,6 +74,8 @@ var _outside: float = 0.0
 func _ready() -> void:
 	_black.hide()
 	_layer = collision_layer
+	_body.walk_step = walk_step
+	_body.run_step = run_step
 	_home = global_transform
 	if Progress.has(dead_id):
 		_lie_down()
@@ -95,6 +96,7 @@ func start() -> void:
 	show()
 	collision_layer = _layer
 	state = State.WALKING
+	_body.walk()
 	_step()
 	noticed_player.emit()
 
@@ -110,6 +112,7 @@ func take_shot(point: Vector3, _direction: Vector3) -> void:
 	var on_head: bool = point.y - global_position.y > head_height
 	health -= head_damage if on_head else 1
 	_speed *= 1.0 - hit_slows
+	_body.flinch()
 	was_hit.emit(on_head)
 	if health <= 0:
 		_die()
@@ -143,7 +146,7 @@ func _rush() -> void:
 	state = State.COMING
 	_outside = 0.0
 	_repath_left = 0.0
-	_body.rotation = Vector3(deg_to_rad(-14.0), 0.0, 0.0)
+	_body.run()
 	rushed.emit()
 
 
@@ -165,7 +168,7 @@ func _run(delta: float) -> void:
 		if _outside >= wait_outside_seconds:
 			state = State.LEAVING
 			_repath_left = 0.0
-			_body.rotation = Vector3.ZERO
+			_body.walk()
 			_speed = 0.0
 		return
 	_open_door(way)
@@ -173,7 +176,6 @@ func _run(delta: float) -> void:
 		return
 	_go(way, _speed, delta)
 	_count_steps(run_step)
-	_body.rotation.z = sin(_walked / run_step * PI) * 0.12
 
 
 ## Back around the corner. It turns on the player as soon as it can get to them.
@@ -249,6 +251,7 @@ func _count_steps(length: float) -> void:
 
 func _step() -> void:
 	_steps.play()
+	_body.foot_down()
 	stepped.emit()
 
 
@@ -259,18 +262,13 @@ func _die() -> void:
 	Progress.add(dead_id)
 	died.emit()
 	collision_layer = 0
-	var tween: Tween = create_tween()
-	tween.tween_property(_body, "transform", _lying(), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_body.fall()
 
 
 func _lie_down() -> void:
 	state = State.DEAD
 	collision_layer = 0
-	_body.transform = _lying()
-
-
-func _lying() -> Transform3D:
-	return Transform3D(Basis(Vector3.RIGHT, deg_to_rad(88.0)), Vector3(0.0, 0.16, -0.9))
+	_body.lie_down()
 
 
 func _catch() -> void:
