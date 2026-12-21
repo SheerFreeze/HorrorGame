@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://dceil6light3m"]
+
+[ext_resource type="Script" path="res://scripts/props/light_fixture.gd" id="script"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+
+[sub_resource type="CylinderMesh" id="Mesh_ring"]
+material = ExtResource("dark")
+top_radius = 0.23
+bottom_radius = 0.22
+height = 0.035
+radial_segments = 40
+
+[sub_resource type="SphereMesh" id="Mesh_dome"]
+radius = 0.2
+height = 0.22
+radial_segments = 40
+rings = 20
+
+[sub_resource type="StandardMaterial3D" id="Mat_dome"]
+resource_local_to_scene = true
+albedo_color = Color(0.62, 0.6, 0.55, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(1, 0.82, 0.58, 1)
+emission_energy_multiplier = 0.0
+
+[node name="CeilingLight" type="Node3D" node_paths=PackedStringArray("light", "glow_meshes")]
+script = ExtResource("script")
+can_switch = false
+brightness = 3.0
+reach = 10.0
+color = Color(1, 0.82, 0.58, 1)
+light = NodePath("Light")
+glow_meshes = [NodePath("Dome")]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0175, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_ring")
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_dome")
+surface_material_override/0 = SubResource("Mat_dome")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+visible = false
+light_color = Color(1, 0.82, 0.58, 1)
+light_energy = 3.0
+light_size = 0.15
+shadow_enabled = true
+shadow_blur = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 25.0
+omni_range = 10.0
