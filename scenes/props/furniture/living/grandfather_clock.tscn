@@ -1,66 +1,369 @@
 [gd_scene format=3 uid="uid://c83st6pg5ersl"]
 
+[ext_resource type="Script" path="res://scripts/props/grandfather_clock.gd" id="script"]
 [ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
-[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
 
 [sub_resource type="BoxMesh" id="Mesh_Base"]
 material = ExtResource("wood")
 size = Vector3(0.66, 0.48, 0.432)
 
-[sub_resource type="BoxShape3D" id="Shape_Base"]
-size = Vector3(0.66, 0.48, 0.432)
-
-[sub_resource type="BoxMesh" id="Mesh_Case"]
+[sub_resource type="BoxMesh" id="Mesh_CaseBack"]
 material = ExtResource("wood")
-size = Vector3(0.504, 1.44, 0.336)
+size = Vector3(0.504, 1.44, 0.02)
 
-[sub_resource type="BoxShape3D" id="Shape_Case"]
-size = Vector3(0.504, 1.44, 0.336)
+[sub_resource type="BoxMesh" id="Mesh_CaseLeft"]
+material = ExtResource("wood")
+size = Vector3(0.04, 1.44, 0.336)
+
+[sub_resource type="BoxMesh" id="Mesh_CaseRight"]
+material = ExtResource("wood")
+size = Vector3(0.04, 1.44, 0.336)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorLeft"]
+material = ExtResource("wood")
+size = Vector3(0.05, 1.44, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorRight"]
+material = ExtResource("wood")
+size = Vector3(0.05, 1.44, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorTop"]
+material = ExtResource("wood")
+size = Vector3(0.324, 0.06, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorBottom"]
+material = ExtResource("wood")
+size = Vector3(0.324, 0.1, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+transparency = 1
+albedo_color = Color(0.6, 0.66, 0.7, 0.07)
+roughness = 0.05
+
+[sub_resource type="BoxMesh" id="Mesh_DoorGlass"]
+material = SubResource("Mat_glass")
+size = Vector3(0.324, 1.28, 0.006)
 
 [sub_resource type="BoxMesh" id="Mesh_Head"]
 material = ExtResource("wood")
 size = Vector3(0.66, 0.66, 0.432)
 
+[sub_resource type="BoxMesh" id="Mesh_Crown"]
+material = ExtResource("wood")
+size = Vector3(0.74, 0.05, 0.49)
+
+[sub_resource type="BoxMesh" id="Mesh_CrownTop"]
+material = ExtResource("wood")
+size = Vector3(0.4, 0.07, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Face"]
+material = ExtResource("dark")
+size = Vector3(0.456, 0.456, 0.012)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.62, 0.58, 0.47, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_Dial"]
+material = SubResource("Mat_2")
+top_radius = 0.215
+bottom_radius = 0.215
+height = 0.006
+radial_segments = 48
+
+[sub_resource type="BoxMesh" id="Mesh_Mark"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_Mark2"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_Mark3"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_Mark4"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_Mark5"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_Mark6"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_Mark7"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_Mark8"]
+material = ExtResource("dark")
+size = Vector3(0.01, 0.04, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_HourPointer"]
+material = ExtResource("dark")
+size = Vector3(0.018, 0.125, 0.003)
+
+[sub_resource type="BoxMesh" id="Mesh_MinutePointer"]
+material = ExtResource("dark")
+size = Vector3(0.011, 0.195, 0.003)
+
+[sub_resource type="StandardMaterial3D" id="Mat_3"]
+albedo_color = Color(0.45, 0.33, 0.13, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Cap"]
+material = SubResource("Mat_3")
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.008
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="Mesh_Rod"]
+material = SubResource("Mat_3")
+size = Vector3(0.012, 0.95, 0.006)
+
+[sub_resource type="CylinderMesh" id="Mesh_Bob"]
+material = SubResource("Mat_3")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.022
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="Mesh_WeightLeft"]
+material = SubResource("Mat_3")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.22
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_Chain"]
+material = ExtResource("metal")
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.35
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_WeightRight"]
+material = SubResource("Mat_3")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.22
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_Chain2"]
+material = ExtResource("metal")
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.5
+radial_segments = 6
+
+[sub_resource type="BoxShape3D" id="Shape_Base"]
+size = Vector3(0.66, 0.48, 0.432)
+
+[sub_resource type="BoxShape3D" id="Shape_Case"]
+size = Vector3(0.504, 1.44, 0.336)
+
 [sub_resource type="BoxShape3D" id="Shape_Head"]
 size = Vector3(0.66, 0.66, 0.432)
 
-[sub_resource type="BoxMesh" id="Mesh_Face"]
-material = ExtResource("linen")
-size = Vector3(0.456, 0.456, 0.012)
-
-[sub_resource type="BoxShape3D" id="Shape_Face"]
-size = Vector3(0.456, 0.456, 0.012)
-
 [node name="GrandfatherClock" type="StaticBody3D"]
+script = ExtResource("script")
 
 [node name="Base" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 mesh = SubResource("Mesh_Base")
 
-[node name="BaseCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
-shape = SubResource("Shape_Base")
+[node name="CaseBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.158)
+mesh = SubResource("Mesh_CaseBack")
 
-[node name="Case" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-mesh = SubResource("Mesh_Case")
+[node name="CaseLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.232, 1.2, 0)
+mesh = SubResource("Mesh_CaseLeft")
 
-[node name="CaseCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-shape = SubResource("Shape_Case")
+[node name="CaseRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.232, 1.2, 0)
+mesh = SubResource("Mesh_CaseRight")
+
+[node name="DoorLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.187, 1.2, 0.153)
+mesh = SubResource("Mesh_DoorLeft")
+
+[node name="DoorRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.187, 1.2, 0.153)
+mesh = SubResource("Mesh_DoorRight")
+
+[node name="DoorTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.89, 0.153)
+mesh = SubResource("Mesh_DoorTop")
+
+[node name="DoorBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0.153)
+mesh = SubResource("Mesh_DoorBottom")
+
+[node name="DoorGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.153)
+cast_shadow = 0
+mesh = SubResource("Mesh_DoorGlass")
 
 [node name="Head" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 mesh = SubResource("Mesh_Head")
 
-[node name="HeadCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
-shape = SubResource("Shape_Head")
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.605, 0)
+mesh = SubResource("Mesh_Crown")
+
+[node name="CrownTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.665, 0)
+mesh = SubResource("Mesh_CrownTop")
 
 [node name="Face" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.244, 0.222)
 mesh = SubResource("Mesh_Face")
 
-[node name="FaceCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.244, 0.222)
-shape = SubResource("Shape_Face")
+[node name="Dial" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 2.244, 0.231)
+mesh = SubResource("Mesh_Dial")
+
+[node name="NumeralXII" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.412, 0.2355)
+shaded = true
+pixel_size = 0.0008
+modulate = Color(0.05, 0.04, 0.03, 1)
+outline_size = 0
+text = "XII"
+font_size = 64
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.86603, 0.5, 0, -0.5, 0.86603, 0, 0, 0, 1, 0.0875, 2.39555, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark")
+
+[node name="Mark2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0.86603, 0, -0.86603, 0.5, 0, 0, 0, 1, 0.15155, 2.3315, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark2")
+
+[node name="NumeralIII" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.168, 2.244, 0.2355)
+shaded = true
+pixel_size = 0.0008
+modulate = Color(0.05, 0.04, 0.03, 1)
+outline_size = 0
+text = "III"
+font_size = 64
+
+[node name="Mark3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.5, 0.86603, 0, -0.86603, -0.5, 0, 0, 0, 1, 0.15155, 2.1565, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark3")
+
+[node name="Mark4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.86603, 0.5, 0, -0.5, -0.86603, 0, 0, 0, 1, 0.0875, 2.09245, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark4")
+
+[node name="NumeralVI" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.076, 0.2355)
+shaded = true
+pixel_size = 0.0008
+modulate = Color(0.05, 0.04, 0.03, 1)
+outline_size = 0
+text = "VI"
+font_size = 64
+
+[node name="Mark5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.86603, -0.5, 0, 0.5, -0.86603, 0, 0, 0, 1, -0.0875, 2.09245, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark5")
+
+[node name="Mark6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.5, -0.86603, 0, 0.86603, -0.5, 0, 0, 0, 1, -0.15155, 2.1565, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark6")
+
+[node name="NumeralIX" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.168, 2.244, 0.2355)
+shaded = true
+pixel_size = 0.0008
+modulate = Color(0.05, 0.04, 0.03, 1)
+outline_size = 0
+text = "IX"
+font_size = 64
+
+[node name="Mark7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, -0.86603, 0, 0.86603, 0.5, 0, 0, 0, 1, -0.15155, 2.3315, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark7")
+
+[node name="Mark8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.86603, -0.5, 0, 0.5, 0.86603, 0, 0, 0, 1, -0.0875, 2.39555, 0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_Mark8")
+
+[node name="HourHand" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.244, 0.238)
+
+[node name="HourPointer" type="MeshInstance3D" parent="HourHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_HourPointer")
+
+[node name="MinuteHand" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.244, 0.243)
+
+[node name="MinutePointer" type="MeshInstance3D" parent="MinuteHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_MinutePointer")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 2.244, 0.247)
+cast_shadow = 0
+mesh = SubResource("Mesh_Cap")
+
+[node name="Pendulum" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, 0.02)
+
+[node name="Rod" type="MeshInstance3D" parent="Pendulum"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.475, 0)
+mesh = SubResource("Mesh_Rod")
+
+[node name="Bob" type="MeshInstance3D" parent="Pendulum"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.95, 0)
+mesh = SubResource("Mesh_Bob")
+
+[node name="WeightLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.55, -0.08)
+mesh = SubResource("Mesh_WeightLeft")
+
+[node name="Chain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.725, -0.08)
+mesh = SubResource("Mesh_Chain")
+
+[node name="WeightRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.4, -0.08)
+mesh = SubResource("Mesh_WeightRight")
+
+[node name="Chain2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.65, -0.08)
+mesh = SubResource("Mesh_Chain2")
+
+[node name="BaseCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+shape = SubResource("Shape_Base")
+
+[node name="CaseCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("Shape_Case")
+
+[node name="HeadCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("Shape_Head")

@@ -120,7 +120,8 @@ func _lamps_near_player() -> Array[LightFixture]:
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
 		if lamp != null and lamp.is_lit() and not lamp is Television \
-				and _light_position(lamp).distance_to(_senses.player_eyes()) < _entity.haunt_distance:
+				and _light_position(lamp).distance_to(_senses.player_eyes()) < _entity.haunt_distance \
+				and _senses.is_on_floor_with(_light_position(lamp), _senses.player_floor().y):
 			lamps.append(lamp)
 	return lamps
 
@@ -196,7 +197,7 @@ func _face_player() -> void:
 
 
 func _is_lit_there(point: Vector3) -> bool:
-	if _senses.is_light_on(point, _entity.light_reach, _entity.light_angle, _entity.light_weakest_charge):
+	if _senses.is_light_on(point, _entity.form.light_reach, _entity.light_angle, _entity.light_weakest_charge):
 		return true
 	for lamp: LightFixture in _lamps_near_player():
 		if _light_position(lamp).distance_to(point) < lamp.reach * 0.7:

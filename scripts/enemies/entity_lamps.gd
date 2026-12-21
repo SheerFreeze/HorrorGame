@@ -6,8 +6,6 @@ extends Node
 
 signal lamp_blown(lamp: LightFixture)
 
-## Lamps on another floor are left alone.
-const FLOOR_GAP: float = 3.0
 ## How much further than the going-out distance it must be before a lamp comes back.
 const COME_BACK_EXTRA: float = 2.0
 
@@ -107,7 +105,7 @@ func _lamps() -> Array[LightFixture]:
 	var lamps: Array[LightFixture] = []
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
-		if lamp != null and absf(_light_position(lamp).y - _body.global_position.y - 1.0) < FLOOR_GAP:
+		if lamp != null and _senses.is_on_floor_with(_light_position(lamp), _body.global_position.y):
 			lamps.append(lamp)
 		elif lamp != null and _put_out.has(lamp):
 			# It went up or down the stairs.

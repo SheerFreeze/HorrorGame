@@ -1,51 +1,410 @@
 [gd_scene format=3 uid="uid://bhv66l051jlbc"]
 
+[ext_resource type="Script" path="res://scripts/props/fridge.gd" id="script"]
 [ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="porcelain"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+
+[sub_resource type="BoxMesh" id="Mesh_Back"]
+material = ExtResource("porcelain")
+size = Vector3(1.06, 1.6, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(1.06, 1.6, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Bottom"]
+material = ExtResource("porcelain")
+size = Vector3(1.06, 0.1, 0.87)
+
+[sub_resource type="BoxShape3D" id="Shape_Bottom"]
+size = Vector3(1.06, 0.1, 0.87)
+
+[sub_resource type="BoxMesh" id="Mesh_Top"]
+material = ExtResource("porcelain")
+size = Vector3(1.06, 0.05, 0.87)
+
+[sub_resource type="BoxShape3D" id="Shape_Top"]
+size = Vector3(1.06, 0.05, 0.87)
+
+[sub_resource type="BoxMesh" id="Mesh_Left"]
+material = ExtResource("porcelain")
+size = Vector3(0.05, 1.6, 0.87)
+
+[sub_resource type="BoxShape3D" id="Shape_Left"]
+size = Vector3(0.05, 1.6, 0.87)
+
+[sub_resource type="BoxMesh" id="Mesh_Right"]
+material = ExtResource("porcelain")
+size = Vector3(0.05, 1.6, 0.87)
+
+[sub_resource type="BoxShape3D" id="Shape_Right"]
+size = Vector3(0.05, 1.6, 0.87)
 
 [sub_resource type="BoxMesh" id="Mesh_Freezer"]
 material = ExtResource("porcelain")
-size = Vector3(0.85, 0.55, 0.75)
+size = Vector3(1.06, 0.71, 0.95)
 
 [sub_resource type="BoxShape3D" id="Shape_Freezer"]
-size = Vector3(0.85, 0.55, 0.75)
+size = Vector3(1.06, 0.71, 0.95)
 
-[sub_resource type="BoxMesh" id="Mesh_Body"]
+[sub_resource type="BoxMesh" id="Mesh_Seam"]
+material = ExtResource("dark")
+size = Vector3(1.04, 0.012, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_FreezerHandle"]
+material = ExtResource("metal")
+size = Vector3(0.04, 0.38, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.66, 0.68, 0.68, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_ShelfLow"]
+material = SubResource("Mat_1")
+size = Vector3(0.96, 0.018, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfLow"]
+size = Vector3(0.96, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_ShelfMiddle"]
+material = SubResource("Mat_1")
+size = Vector3(0.96, 0.018, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfMiddle"]
+size = Vector3(0.96, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_ShelfHigh"]
+material = SubResource("Mat_1")
+size = Vector3(0.96, 0.018, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_ShelfHigh"]
+size = Vector3(0.96, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer"]
+material = SubResource("Mat_1")
+size = Vector3(0.92, 0.28, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.6, 0.6, 0.56, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Milk"]
+material = SubResource("Mat_2")
+size = Vector3(0.12, 0.27, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_3"]
+albedo_color = Color(0.55, 0.3, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Juice"]
+material = SubResource("Mat_3")
+size = Vector3(0.1, 0.24, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_4"]
+albedo_color = Color(0.3, 0.36, 0.4, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Leftovers"]
+material = SubResource("Mat_4")
+size = Vector3(0.3, 0.1, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="Mat_5"]
+albedo_color = Color(0.45, 0.42, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Eggs"]
+material = SubResource("Mat_5")
+size = Vector3(0.32, 0.08, 0.13)
+
+[sub_resource type="StandardMaterial3D" id="Mat_6"]
+albedo_color = Color(0.6, 0.52, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Butter"]
+material = SubResource("Mat_6")
+size = Vector3(0.16, 0.06, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="Mat_7"]
+albedo_color = Color(0.35, 0.1, 0.06, 1)
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar"]
+material = SubResource("Mat_7")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.13
+radial_segments = 18
+
+[sub_resource type="StandardMaterial3D" id="Mat_8"]
+albedo_color = Color(0.2, 0.26, 0.1, 1)
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar2"]
+material = SubResource("Mat_8")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.13
+radial_segments = 18
+
+[sub_resource type="StandardMaterial3D" id="Mat_9"]
+albedo_color = Color(0.4, 0.28, 0.08, 1)
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar3"]
+material = SubResource("Mat_9")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.13
+radial_segments = 18
+
+[sub_resource type="BoxMesh" id="Mesh_Bulb"]
+size = Vector3(0.3, 0.025, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bulb"]
+resource_local_to_scene = true
+albedo_color = Color(0.6, 0.63, 0.65, 1)
+emission_enabled = true
+emission = Color(0.8, 0.92, 1, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="BoxMesh" id="Mesh_Door"]
 material = ExtResource("porcelain")
-size = Vector3(0.85, 1.28, 0.75)
+size = Vector3(1.056, 1.54, 0.07)
 
-[sub_resource type="BoxShape3D" id="Shape_Body"]
-size = Vector3(0.85, 1.28, 0.75)
+[sub_resource type="BoxShape3D" id="Shape_Door"]
+size = Vector3(1.056, 1.54, 0.07)
 
 [sub_resource type="BoxMesh" id="Mesh_Handle"]
 material = ExtResource("metal")
-size = Vector3(0.03, 0.4, 0.04)
+size = Vector3(0.04, 0.55, 0.05)
 
-[sub_resource type="BoxShape3D" id="Shape_Handle"]
-size = Vector3(0.03, 0.4, 0.04)
+[sub_resource type="BoxMesh" id="Mesh_Lining"]
+material = SubResource("Mat_1")
+size = Vector3(0.9, 1.42, 0.012)
 
-[node name="Fridge" type="StaticBody3D"]
+[sub_resource type="BoxMesh" id="Mesh_DoorShelf"]
+material = SubResource("Mat_1")
+size = Vector3(0.82, 0.1, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorShelf2"]
+material = SubResource("Mat_1")
+size = Vector3(0.82, 0.1, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="Mat_10"]
+albedo_color = Color(0.35, 0.06, 0.05, 1)
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle"]
+material = SubResource("Mat_10")
+top_radius = 0.03
+bottom_radius = 0.035
+height = 0.24
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="Mat_11"]
+albedo_color = Color(0.5, 0.4, 0.1, 1)
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle2"]
+material = SubResource("Mat_11")
+top_radius = 0.03
+bottom_radius = 0.035
+height = 0.24
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="Mat_12"]
+albedo_color = Color(0.1, 0.16, 0.1, 1)
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle3"]
+material = SubResource("Mat_12")
+top_radius = 0.03
+bottom_radius = 0.035
+height = 0.24
+radial_segments = 14
+
+[node name="Fridge" type="StaticBody3D" node_paths=PackedStringArray("light", "glow_meshes")]
+script = ExtResource("script")
+brightness = 1.6
+reach = 7.0
+color = Color(0.8, 0.92, 1, 1)
+glow = 2.0
+light = NodePath("Light")
+glow_meshes = [NodePath("Bulb")]
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.445)
+mesh = SubResource("Mesh_Back")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.445)
+shape = SubResource("Shape_Back")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.035)
+mesh = SubResource("Mesh_Bottom")
+
+[node name="BottomCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.035)
+shape = SubResource("Shape_Bottom")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.575, -0.035)
+mesh = SubResource("Mesh_Top")
+
+[node name="TopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.575, -0.035)
+shape = SubResource("Shape_Top")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.505, 0.8, -0.035)
+mesh = SubResource("Mesh_Left")
+
+[node name="LeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.505, 0.8, -0.035)
+shape = SubResource("Shape_Left")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.505, 0.8, -0.035)
+mesh = SubResource("Mesh_Right")
+
+[node name="RightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.505, 0.8, -0.035)
+shape = SubResource("Shape_Right")
 
 [node name="Freezer" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.575, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.955, 0.005)
 mesh = SubResource("Mesh_Freezer")
 
 [node name="FreezerCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.575, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.955, 0.005)
 shape = SubResource("Shape_Freezer")
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
-mesh = SubResource("Mesh_Body")
+[node name="Seam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.605, 0.475)
+cast_shadow = 0
+mesh = SubResource("Mesh_Seam")
 
-[node name="BodyCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
-shape = SubResource("Shape_Body")
+[node name="FreezerHandle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.88, 0.505)
+mesh = SubResource("Mesh_FreezerHandle")
 
-[node name="Handle" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.95, 0.395)
+[node name="ShelfLow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.1)
+mesh = SubResource("Mesh_ShelfLow")
+
+[node name="ShelfLowCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.1)
+shape = SubResource("Shape_ShelfLow")
+
+[node name="ShelfMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.1)
+mesh = SubResource("Mesh_ShelfMiddle")
+
+[node name="ShelfMiddleCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.1)
+shape = SubResource("Shape_ShelfMiddle")
+
+[node name="ShelfHigh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, -0.1)
+mesh = SubResource("Mesh_ShelfHigh")
+
+[node name="ShelfHighCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, -0.1)
+shape = SubResource("Shape_ShelfHigh")
+
+[node name="Drawer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, -0.1)
+cast_shadow = 0
+mesh = SubResource("Mesh_Drawer")
+
+[node name="Milk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 1.044, 0.03)
+mesh = SubResource("Mesh_Milk")
+
+[node name="Juice" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 1.029, 0)
+mesh = SubResource("Mesh_Juice")
+
+[node name="Leftovers" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.959, 0)
+mesh = SubResource("Mesh_Leftovers")
+
+[node name="Eggs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.599, 0.05)
+mesh = SubResource("Mesh_Eggs")
+
+[node name="Butter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.279, 0.05)
+mesh = SubResource("Mesh_Butter")
+
+[node name="Jar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.314, 0.02)
+mesh = SubResource("Mesh_Jar")
+
+[node name="Jar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.314, 0.02)
+mesh = SubResource("Mesh_Jar2")
+
+[node name="Jar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, 1.314, 0.02)
+mesh = SubResource("Mesh_Jar3")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.537, 0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_Bulb")
+surface_material_override/0 = SubResource("Mat_bulb")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.46, 0.27)
+visible = false
+light_color = Color(0.8, 0.92, 1, 1)
+light_energy = 1.6
+light_size = 0.05
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_blur = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 25.0
+omni_range = 7.0
+
+[node name="Hinge" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.53, 0.05, 0.405)
+
+[node name="Door" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.77, 0.035)
+mesh = SubResource("Mesh_Door")
+
+[node name="DoorCollision" type="CollisionShape3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.77, 0.035)
+shape = SubResource("Shape_Door")
+
+[node name="Handle" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.1, 0.1)
 mesh = SubResource("Mesh_Handle")
 
-[node name="HandleCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.95, 0.395)
-shape = SubResource("Shape_Handle")
+[node name="Lining" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.77, -0.008)
+mesh = SubResource("Mesh_Lining")
+
+[node name="DoorShelf" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.25, -0.055)
+mesh = SubResource("Mesh_DoorShelf")
+
+[node name="DoorShelf2" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0.75, -0.055)
+mesh = SubResource("Mesh_DoorShelf2")
+
+[node name="Bottle" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.42, -0.055)
+mesh = SubResource("Mesh_Bottle")
+
+[node name="Bottle2" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.42, -0.055)
+mesh = SubResource("Mesh_Bottle2")
+
+[node name="Bottle3" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.92, -0.055)
+mesh = SubResource("Mesh_Bottle3")
