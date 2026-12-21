@@ -96,6 +96,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
+  Those sounds are `scenes/audio/clock_sounds.tscn`, inside the clock; an empty slot is silent. Check: `tests/clock_sounds_check.tscn` (headless).
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.

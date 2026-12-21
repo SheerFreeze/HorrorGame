@@ -1,9 +1,10 @@
 extends Node
 ## Walks the real player over each surface and prints what the footsteps did.
-## Run headless, in three parts that can run at the same time:
-## godot --headless --path . res://tests/footsteps_check.tscn -- surfaces   (or: wood, grass)
+## Run headless: godot --headless --path . res://tests/footsteps_check.tscn
+## One part only, or three runs side by side: add -- surfaces, -- wood or -- grass
 
 var _steps: int = 0
+var _failed: int = 0
 
 @onready var _player: PlayerController = $SoundTest/Main/Player
 @onready var _feet: Footsteps = $SoundTest/Main/Player/Footsteps
@@ -11,17 +12,23 @@ var _steps: int = 0
 
 func _ready() -> void:
 	# Never leave a broken run going.
-	get_tree().create_timer(60.0).timeout.connect(func() -> void: get_tree().quit(1))
+	get_tree().create_timer(150.0).timeout.connect(func() -> void: get_tree().quit(1))
 	_feet.stepped.connect(func(_p: Vector3, _g: PlayerController.Gait, _l: float) -> void: _steps += 1)
 	await _wait(20)
 	var capture := AudioEffectCapture.new()
 	capture.buffer_length = 5.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("Footsteps"), capture)
-	if OS.get_cmdline_user_args().has("surfaces"):
+	if _is_wanted("surfaces"):
 		await _check_surfaces()
-	else:
-		await _check_gaits(capture)
-	get_tree().quit()
+	await _check_gaits(capture)
+	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## Every part, unless some are named.
+func _is_wanted(part: String) -> bool:
+	var named: PackedStringArray = OS.get_cmdline_user_args()
+	return named.is_empty() or named.has(part)
 
 
 func _check_surfaces() -> void:
@@ -58,8 +65,8 @@ func _check_surfaces() -> void:
 
 
 func _check_gaits(capture: AudioEffectCapture) -> void:
-	for spot: Array in [["wood", Vector3(6, 0.1, 22)], ["grass", Vector3(28, 0.1, -12)]]:
-		if not OS.get_cmdline_user_args().has(spot[0]):
+	for spot: Array in [["wood", Vector3(28, 0.1, 36)], ["grass", Vector3(28, 0.1, -12)]]:
+		if not _is_wanted(spot[0]):
 			continue
 		for actions: Array in [["move_right"], ["move_right", "sprint"], ["move_right", "crouch"], ["move_right", "crawl"]]:
 			await _gait(spot[0], spot[1], actions, capture)
@@ -107,4 +114,7 @@ func _gait(label: String, at: Vector3, actions: Array, capture: AudioEffectCaptu
 		best = maxf(best, energy)
 		peak = maxf(peak, absf(frames[i].x))
 	print("CHK %-6s %-22s %.2f m/s  %.1f steps/s  80 ms %.1f dBFS  peak %.1f dBFS" % [label, "+".join(actions), speed, _steps / 3.0, linear_to_db(sqrt(best / window)), linear_to_db(peak)])
+	if speed < 0.3 or _steps == 0 or peak <= 0.0:
+		_failed += 1
+		print("FAIL %s %s: no walking or nothing heard. Is something in the way?" % [label, "+".join(actions)])
 	await _wait(60)

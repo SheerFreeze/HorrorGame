@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/clock_sounds.gd" id="script"]
+
+[node name="ClockSounds" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Tick" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0.1)
+unit_size = 3.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+unit_size = 10.0
+max_distance = 120.0
+max_polyphony = 6
+bus = &"Effects"
+
+[node name="Works" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+unit_size = 5.0
+max_distance = 60.0
+bus = &"Effects"
