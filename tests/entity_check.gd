@@ -3,6 +3,7 @@ extends Node
 ## Run: godot --headless --fixed-fps 60 --path . res://tests/entity_check.tscn
 ## That runs every part in one go; do it before handing over any change to the entity.
 ## (--fixed-fps lets it run faster than real time.)
+## Furniture placed in the main scene only counts in the part called placed.
 
 var _level: Node3D
 var _entity: Entity
@@ -10,6 +11,11 @@ var _player: PlayerController
 var _lamp: LightFixture
 var _log: Array[String] = []
 var _failed: int = 0
+## Everything placed in the main scene.
+var _rooms: Node3D
+var _own_pieces: Array[Node3D] = []
+## The level the checks run in. Another one: -- --scene=res://scenes/other.tscn
+var _scene: String = "res://scenes/main.tscn"
 
 
 func _ready() -> void:
@@ -17,7 +23,10 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	_level = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--scene="):
+			_scene = argument.trim_prefix("--scene=")
+	_level = (load(_scene) as PackedScene).instantiate()
 	# The one in the main scene, or a new one if it has been taken out.
 	_entity = _level.get_node_or_null("Entity")
 	if _entity == null:
@@ -28,11 +37,21 @@ func _run() -> void:
 	_entity.first_form_seconds = 100000.0
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
+	# The checks have to come out the same whatever is placed in the main scene, so that
+	# stands aside until _check_placed_furniture(). A bed and a nightstand of their own.
+	_rooms = _level.get_node("Rooms")
+	_level.remove_child(_rooms)
+	for piece: Array in [["bed_double", Vector3(13.907, 4.8, 1.744)], ["nightstand", Vector3(15.506, 4.8, 0.513)]]:
+		var node: Node3D = (load("res://scenes/props/furniture/bedroom/%s.tscn" % piece[0]) as PackedScene).instantiate()
+		node.position = piece[1]
+		_level.add_child(node)
+		_own_pieces.append(node)
 	# A wardrobe against the back wall of the great room, doors toward the room.
 	var wardrobe: Node3D = (load("res://scenes/props/furniture/bedroom/wardrobe.tscn") as PackedScene).instantiate()
 	wardrobe.name = "Wardrobe"
 	wardrobe.position = Vector3(8, 0, 14)
 	_level.add_child(wardrobe)
+	_own_pieces.append(wardrobe)
 	_lamp = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
 	_lamp.name = "TestLamp"
 	_lamp.position = Vector3(8, 0.8, 24)
@@ -61,7 +80,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, placed or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -107,11 +126,14 @@ func _run() -> void:
 		await _check_light_floors()
 	if part in ["", "tv"]:
 		await _check_tv()
+	if part in ["", "placed"]:
+		await _check_placed_furniture()
 	if part in ["", "copy"]:
 		await _check_copy()
 	# Last: the copy part ends by taking the entity out, and this starts the level again.
 	if part in ["", "haunt"]:
 		await _check_starting_over()
+	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
 
@@ -347,7 +369,7 @@ func _check_wardrobe_gaps() -> void:
 
 func _check_starting_over() -> void:
 	# The level is started again from its scene file, so give it one with the entity in it.
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	get_tree().change_scene_to_file(_scene)
 	await _frames(10)
 	var entity: Entity = get_tree().current_scene.get_node("Entity")
 	await entity.get_node("Navigation").ready_to_walk
@@ -1065,6 +1087,12 @@ func _check_changing_form() -> void:
 		await get_tree().physics_frame
 	_say(_entity.state == Entity.State.SEARCH and not _has_changed(), "change: not where the player could see it")
 	# Out of sight, with the player hidden in the wardrobe: it changes, and they stay hidden.
+	# Looked at right when it changes: a frame later it has walked on, or the hunt is over.
+	var rights: Array[bool] = []
+	var look: Callable = func(old: StringName, _new: StringName) -> void:
+		var old_body: EntityBody = (_entity.get_node("Forms/" + old) as EntityForm).body
+		rights.append(_entity._is_out_of_sight() and _entity.is_physical and old_body._wanted_solid == 0.0 and _entity._body._wanted_solid == 1.0)
+	_entity.changed_form.connect(look)
 	for from: String in ["Crawler", "TallOne", "StillOne"]:
 		await _place(Vector3(8, 0.08, 14), Vector3(30, 0, 5), Entity.State.GONE)
 		await _frames(30)
@@ -1072,19 +1100,14 @@ func _check_changing_form() -> void:
 		_entity._last_seen = _entity._navigation.closest(Vector3(9, 0, 18))
 		_entity._was_chasing = true
 		_entity._change_state(Entity.State.SEARCH)
-		var is_right: bool = true
-		var changes: int = 0
+		rights.clear()
 		for _i: int in 60 * 70:
-			var before: EntityForm = _entity.form
 			await get_tree().physics_frame
-			if _entity.form != before:
-				changes += 1
-				is_right = is_right and _entity._is_out_of_sight() and _entity.is_physical \
-						and before.body._wanted_solid == 0.0 and _entity._body._wanted_solid == 1.0
 			if _log.has("lost") or _log.has("caught"):
 				break
-		_say(changes >= 1 and is_right, "change: from %s, out of view %s" % [from, _log.filter(func(entry: String) -> bool: return entry.begins_with("changed"))])
+		_say(not rights.is_empty() and not rights.has(false), "change: from %s, out of view %s" % [from, _log.filter(func(entry: String) -> bool: return entry.begins_with("changed"))])
 		_say(_log.has("lost") and not _log.has("caught") and not _log.has("chasing"), "change: the player in the wardrobe stays hidden and the hunt ends")
+	_entity.changed_form.disconnect(look)
 	# Lying still under a bed.
 	await _place(Vector3(12.4, 4.85, 6.5), Vector3(20, 4.8, 9), Entity.State.GONE)
 	await _crawl_under_bed()
@@ -1143,13 +1166,13 @@ func _check_copy() -> void:
 		var node: Node3D = (load("res://scenes/props/furniture/%s.tscn" % piece[0]) as PackedScene).instantiate()
 		node.position = piece[1]
 		_level.add_child(node)
-	_entity.copy_appeared.connect(_copy_came_or_went.bind("appeared"))
-	_entity.copy_gone.connect(_copy_came_or_went.bind("went"))
+	_watch_copies()
 	for name: String in ["hand_grabbed", "hand_let_go"]:
 		_entity.connect(name, func() -> void: _log.append(name))
 	for name: String in ["copy_turned", "hand_reached", "roaches_started"]:
 		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
 	await _check_copy_places(mimic)
+	await _check_copy_behind_sofa(mimic)
 	await _check_copy_timing(mimic)
 	await _check_copy_turning(mimic)
 	await _check_copy_hand(mimic)
@@ -1161,19 +1184,157 @@ func _check_copy() -> void:
 
 func _copy_came_or_went(place: Vector3, what: String) -> void:
 	_log.append("copy_" + what)
+	# When it goes, the copy is still there until the end of the frame.
+	for node: Node in _entity._presence.mimic.get_children():
+		if node.scene_file_path.contains("/furniture/") and _is_any_part_on_screen(node as Node3D):
+			_copy_faults.append("%s %s in view at %s" % [node.scene_file_path.get_file().get_basename(), what, place])
+
+
+## Looks at every face of every part of it, a point each 5 cm: is one on the player's
+## screen with nothing in the way? Slower and stricter than what the entity itself does.
+func _is_any_part_on_screen(piece: Node3D) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	for height: float in [0.1, 0.5, 0.9]:
-		var point: Vector3 = place + Vector3.UP * height
-		if not camera.is_position_in_frustum(point):
+	var query := PhysicsRayQueryParameters3D.new()
+	query.from = camera.global_position
+	query.collision_mask = 1
+	var skipped: Array[RID] = [_player.get_rid()]
+	if piece is CollisionObject3D:
+		skipped.append((piece as CollisionObject3D).get_rid())
+	for node: Node in piece.find_children("*", "CollisionObject3D", true, false):
+		skipped.append((node as CollisionObject3D).get_rid())
+	query.exclude = skipped
+	var space: PhysicsDirectSpaceState3D = _level.get_world_3d().direct_space_state
+	for node: Node in piece.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		var box: AABB = mesh.get_aabb()
+		var steps := Vector3i((box.size / 0.05).ceil()).clamp(Vector3i.ONE, Vector3i.ONE * 40)
+		for x: int in steps.x + 1:
+			for y: int in steps.y + 1:
+				for z: int in steps.z + 1:
+					if x % steps.x > 0 and y % steps.y > 0 and z % steps.z > 0:
+						continue
+					var point: Vector3 = mesh.global_transform * (box.position + box.size * Vector3(x, y, z) / Vector3(steps))
+					if not camera.is_position_in_frustum(point):
+						continue
+					query.to = point
+					if space.intersect_ray(query).is_empty():
+						return true
+	return false
+
+
+func _watch_copies() -> void:
+	if not _entity.copy_appeared.is_connected(_copy_came_or_went):
+		_entity.copy_appeared.connect(_copy_came_or_went.bind("appeared"))
+		_entity.copy_gone.connect(_copy_came_or_went.bind("went"))
+
+
+## Copies come and go while the player looks round at random from these places. Returns
+## how many came.
+func _count_copies(mimic: EntityMimic, spots: PackedVector3Array, tries: int) -> int:
+	var count: int = 0
+	for spot: Vector3 in spots:
+		await _begin_copy(spot, spot + Vector3(0, 1.6, -4))
+		for _i: int in tries:
+			_player.rotation.y = randf() * TAU
+			_player.get_node("Head").rotation.x = randf_range(-0.5, 0.1)
+			await _frames(1)
+			if not mimic.appear():
+				continue
+			count += 1
+			var place: Vector3 = mimic.copy.global_position
+			mimic.let_be()
+			for _j: int in 60:
+				if mimic.copy == null:
+					break
+				_player.rotation.y += randf_range(-0.6, 0.6)
+				await get_tree().physics_frame
+			if mimic.copy != null:
+				_look_at(_senses_eyes() * 2.0 - place)
+				await _frames(5)
+	return count
+
+
+## Half hidden behind other furniture, no bit of a copy may show when it comes or goes.
+func _check_copy_behind_sofa(mimic: EntityMimic) -> void:
+	var pieces: Array[Node3D] = []
+	for piece: Array in [["sofa", Vector3(8.17, 0, 21.6), -90.0], ["coffee_table", Vector3(6.18, 0, 21.68), -90.0],
+			["side_table", Vector3(7.97, 0, 19.0), 0.0], ["side_table", Vector3(7.97, 0, 23.33), 0.0], ["armchair", Vector3(6.51, 0, 17.04), -45.0]]:
+		var node: Node3D = (load("res://scenes/props/furniture/living/%s.tscn" % piece[0]) as PackedScene).instantiate()
+		node.position = piece[1]
+		node.rotation_degrees.y = piece[2]
+		_level.add_child(node)
+		pieces.append(node)
+	var before: PackedStringArray = _entity.copied_pieces
+	var faults: int = _copy_faults.size()
+	_entity.copied_pieces = ["side_table"]
+	var count: int = await _count_copies(mimic, [Vector3(5.2, 0.05, 25), Vector3(10.5, 0.05, 21.6), Vector3(8, 0.05, 26), Vector3(6, 0.05, 15.3), Vector3(3.5, 0.05, 19)], 30)
+	faults = _copy_faults.size() - faults
+	_say(count >= 60 and faults == 0, "furniture: %d copies between sofa and tables, part of one seen coming or going %d times" % [count, faults])
+	_entity.copied_pieces = before
+	for node: Node3D in pieces:
+		node.queue_free()
+	await _frames(3)
+
+
+# With everything that is placed in the main scene.
+
+func _check_placed_furniture() -> void:
+	await _put_rooms(true)
+	_entity.can_hunt = false
+	# It gets to the player, and takes them, in every room that has furniture.
+	var rooms: int = 0
+	var missed: PackedStringArray = []
+	for room: Node in _rooms.get_children():
+		var piece: Node3D = null
+		for node: Node in room.get_children():
+			if node.scene_file_path.contains("/furniture/"):
+				piece = node as Node3D
+		if piece == null:
 			continue
-		var query := PhysicsRayQueryParameters3D.create(camera.global_position, point, 1)
-		var skipped: Array[RID] = [_player.get_rid()]
-		for node: Node in _entity._presence.mimic.find_children("*", "CollisionObject3D", true, false):
-			skipped.append((node as CollisionObject3D).get_rid())
-		query.exclude = skipped
-		if _level.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
-			_copy_faults.append("%s in view at %s" % [what, place])
-			return
+		rooms += 1
+		# As near to it as one can walk: the top of a bed looks walkable too.
+		var points: PackedVector3Array = _entity._navigation.path(Vector3(28.5, 0.0, 22.0), piece.global_position)
+		var goal: Vector3 = Vector3.INF if points.is_empty() else points[points.size() - 1]
+		if goal.distance_to(piece.global_position) > 2.5:
+			missed.append(String(room.name))
+			continue
+		await _place(goal + Vector3.UP * 0.05, points[maxi(points.size() - 4, 0)], Entity.State.CHASE)
+		if await _wait_for("caught", 40.0) < 0.0:
+			missed.append("%s (%s)" % [room.name, Entity.State.keys()[_entity.state]])
+	_say(rooms > 0 and missed.is_empty(), "placed furniture: reaches and takes the player in all %d rooms that have some %s" % [rooms, missed])
+	# Copies of what stands there, wherever it stands.
+	_watch_copies()
+	var mimic: EntityMimic = _entity._presence.mimic
+	var spots: PackedVector3Array = []
+	for node: Node in _rooms.find_children("*", "Node3D", true, false):
+		if node.scene_file_path != "" and _entity.copied_pieces.has(node.scene_file_path.get_file().get_basename()):
+			for _i: int in 200:
+				var spot: Vector3 = _entity._navigation.closest((node as Node3D).global_position + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6)))
+				if spot.distance_to((node as Node3D).global_position) > 2.5 and _entity._senses.is_open_between(spot, (node as Node3D).global_position):
+					spots.append(spot + Vector3.UP * 0.05)
+					break
+	var faults: int = _copy_faults.size()
+	var count: int = await _count_copies(mimic, spots, 20)
+	faults = _copy_faults.size() - faults
+	_say(faults == 0 and (count > 0 or spots.is_empty()), "placed furniture: %d copies near %d pieces, part of one seen coming or going %d times" % [count, spots.size(), faults])
+	_entity._presence.leave()
+	_entity.can_hunt = true
+	await _put_rooms(false)
+
+
+## What is placed in the main scene goes into the level, or out of it again.
+func _put_rooms(inside: bool) -> void:
+	if inside:
+		_level.add_child(_rooms)
+	else:
+		_level.remove_child(_rooms)
+	for piece: Node3D in _own_pieces:
+		piece.position.y += -100.0 if inside else 100.0
+	await _frames(3)
+	_entity._navigation.rebuild()
+	while _entity._navigation._baking:
+		await get_tree().physics_frame
+	await _frames(3)
 
 
 ## A player standing somewhere, the entity without a body, and no copy.
@@ -1565,6 +1726,28 @@ func _check_tv_cost(tv: Television) -> void:
 	_say(tv.is_lit() and _entity.get_sanity() >= before and _log.is_empty(), "TV: one the player switched on is left alone")
 	tv.interact(_player)
 	_say(not tv.is_lit(), "TV: and they can switch it off")
+	# Two of them: it may take the other one, but keeps off the player's.
+	var other: Television = (load("res://scenes/props/furniture/living/tv_stand.tscn") as PackedScene).instantiate()
+	other.position = TV_AT + Vector3(-4.0, 0.0, 6.0)
+	_level.add_child(other)
+	await _begin_tv(tv, TV_AT + Vector3(0, 0.05, 1.0), TV_AT + Vector3.UP, 0.5)
+	tv.interact(_player)
+	before = _entity.get_sanity()
+	var ok: bool = await _wait_for("tv_on", 2.0) >= 0.0
+	await _frames(300)
+	ok = ok and _entity._tv.tv == other and other.is_lit() and tv.is_lit() and not tv.holds_switch and tv.calm == 0.0
+	_say(ok and _entity.get_sanity() >= before, "TV: with two, it uses the other one, and the player's costs nothing")
+	_entity._tv.turn_off()
+	_say(tv.is_lit() and not other.is_lit(), "TV: and only its own goes off again")
+	other.free()
+	# Its own, switched off and on again by the player, is theirs from then on.
+	await _get_tv(tv, false)
+	_entity._tv.wait_left = 100000.0
+	tv.interact(_player)
+	await _frames(2)
+	tv.interact(_player)
+	await _frames(2)
+	_say(tv.is_lit() and _entity._tv.phase == EntityTv.Phase.OFF and not _entity._tv.shines_on_player(), "TV: switched off and on by the player, it is theirs")
 
 
 func _check_tv_quiet(tv: Television) -> void:
