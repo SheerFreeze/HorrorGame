@@ -7,22 +7,28 @@ extends CanvasLayer
 @export_range(0.0, 1.0) var settings_brightness: float = 0.25
 
 var _pause_brightness: float = 1.0
+var _fade: Tween
 
 @onready var _choices: VBoxContainer = $Choices
 @onready var _resume_button: Button = $Choices/Resume
 @onready var _settings_button: Button = $Choices/Settings
 @onready var _quit_button: Button = $Choices/Quit
 @onready var _settings_menu: SettingsMenu = $SettingsMenu
-@onready var _backdrop: ShaderMaterial = $Backdrop.material
+@onready var _backdrop: ColorRect = $Backdrop
+@onready var _backdrop_material: ShaderMaterial = _backdrop.material
+@onready var _brightness_slider: Control = $SettingsMenu/Pages/Display/Brightness/Slider
 
 
 func _ready() -> void:
 	hide()
-	_pause_brightness = _backdrop.get_shader_parameter("brightness")
+	_pause_brightness = _backdrop_material.get_shader_parameter("brightness")
 	_resume_button.pressed.connect(resume)
 	_settings_button.pressed.connect(_open_settings)
 	_settings_menu.closed.connect(_close_settings)
 	_quit_button.pressed.connect(_quit)
+	# Brightness can only be judged on the game itself, so show it clearly meanwhile.
+	_brightness_slider.focus_entered.connect(_fade_backdrop.bind(0.0))
+	_brightness_slider.focus_exited.connect(_fade_backdrop.bind(1.0))
 	# Pointing at a choice picks it, so only one is ever marked.
 	for button: Button in _choices.get_children():
 		if not button.disabled:
@@ -57,14 +63,21 @@ func resume() -> void:
 
 func _open_settings() -> void:
 	_choices.hide()
-	_backdrop.set_shader_parameter("brightness", settings_brightness)
+	_backdrop_material.set_shader_parameter("brightness", settings_brightness)
 	_settings_menu.open()
 
 
 func _close_settings() -> void:
-	_backdrop.set_shader_parameter("brightness", _pause_brightness)
+	_backdrop_material.set_shader_parameter("brightness", _pause_brightness)
 	_choices.show()
 	_settings_button.grab_focus()
+
+
+func _fade_backdrop(alpha: float) -> void:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(_backdrop, "modulate:a", alpha, 0.2)
 
 
 func _quit() -> void:
