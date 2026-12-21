@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cct8anoglgjfy"]
 
 [ext_resource type="Script" uid="uid://bgk47i8bgpso" path="res://scripts/player/flashlight.gd" id="1_flashlight"]
+[ext_resource type="PackedScene" path="res://scenes/audio/flashlight_sounds.tscn" id="sounds"]
 
 [sub_resource type="Gradient" id="Gradient_beam"]
 offsets = PackedFloat32Array(0, 0.2, 0.34, 0.42, 0.5, 0.8, 1)
@@ -29,3 +30,5 @@ spot_range = 45.0
 spot_attenuation = 0.7
 spot_angle = 42.0
 spot_angle_attenuation = 0.4
+
+[node name="FlashlightSounds" parent="." instance=ExtResource("sounds")]

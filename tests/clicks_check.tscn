@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/clicks_check.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/table_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/ceiling_light.tscn" id="ceiling"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/wall_switch.tscn" id="switch"]
+[ext_resource type="PackedScene" path="res://scenes/player/flashlight.tscn" id="flashlight"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/ceiling_fan.tscn" id="fan"]
+
+[node name="ClicksCheck" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Room" type="Node3D" parent="."]
+
+[node name="CeilingLight" parent="Room" instance=ExtResource("ceiling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+
+[node name="WallSwitch" parent="Room" instance=ExtResource("switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Lamp1" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1, 0)
+
+[node name="Lamp2" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1, 0)
+
+[node name="Lamp3" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 0)
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 1)
+current = true
+
+[node name="Flashlight" parent="Camera" instance=ExtResource("flashlight")]
+
+[node name="Fan" parent="." instance=ExtResource("fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

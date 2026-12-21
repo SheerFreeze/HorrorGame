@@ -19,6 +19,11 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `doors/close_interior/` (4 takes) | the same recording | jedg | CC0 1.0 | As above, plus lows down 6 dB below 200 Hz |
 | `doors/locked/` (8 takes) | [Foley_Door_Wood_Handle_Metal_Locked_Sequence_Stereo](https://freesound.org/people/Nox_Sound/sounds/768656/) | Nox_Sound | CC0 1.0 | Cut to single tries, mono, 96 to 48 kHz, high-pass 80 Hz |
 | `tv/tv_static.wav`, `tv/tv_on.wav`, `tv/tv_off.wav` | Made for this game from generated noise and tones | - | Ours | None |
+| `flashlight/button/` (4 takes) | [Flashlight](https://freesound.org/people/IENBA/sounds/652995/) | IENBA | CC0 1.0 | The first of its two buttons, mono, high-pass 150 Hz |
+| `flashlight/battery_in/` | [battery compartment spring 02](https://freesound.org/people/denalwa/sounds/472477/) | denalwa | CC0 1.0 | The first 0.42 s with a 0.3 s fade out, mono, high-pass 150 Hz |
+| `switches/wall_on/`, `switches/wall_off/` (4 takes each) | [Light Switch On And Off](https://freesound.org/people/shaunhillyard/sounds/830499/) | shaunhillyard | CC0 1.0 | Cut to single clicks, mono, high-pass 150 Hz |
+| `switches/lamp_on/`, `switches/lamp_off/` (3 lamps) | [LampClicks](https://freesound.org/people/ViaTorci/sounds/66793/) | ViaTorci | CC0 1.0 | Cut to single clicks, mono, high-pass 150 Hz |
+| `switches/bulb_pop/` (3 takes) | Made for this game from generated noise and tones | - | Ours | None |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.
