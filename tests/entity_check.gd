@@ -80,7 +80,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, placed or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, placed or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -126,6 +126,8 @@ func _run() -> void:
 		await _check_light_floors()
 	if part in ["", "tv"]:
 		await _check_tv()
+	if part in ["", "off"]:
+		await _check_not_haunting()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -1685,6 +1687,255 @@ func _get_tv(tv: Television, scare: bool) -> void:
 	await _begin_tv(tv, TV_ROOM, TV_AWAY, 0.5)
 	if not await _tv_comes(tv):
 		_say(false, "TV: did not come on for the next check")
+
+
+var _haunts: Array[String] = []
+
+
+## With can_haunt off there is nothing of it without a body, whatever was going on.
+func _check_not_haunting() -> void:
+	var mimic: EntityMimic = _entity._presence.mimic
+	var tv: Television = (load("res://scenes/props/furniture/living/tv_stand.tscn") as PackedScene).instantiate()
+	tv.position = TV_AT
+	_level.add_child(tv)
+	var chair: Node3D = (load("res://scenes/props/furniture/dining/dining_chair.tscn") as PackedScene).instantiate()
+	chair.position = Vector3(8, 0, 20)
+	_level.add_child(chair)
+	_entity.can_hunt = false
+	for name: String in ["copy_appeared", "roaches_started"]:
+		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
+	for name: String in ["hand_grabbed", "hand_let_go"]:
+		_entity.connect(name, func() -> void: _log.append(name))
+	_entity.tv_came_on.connect(func(_t: Television) -> void: _log.append("tv_on"))
+	_entity.tv_calming.connect(func(_t: Television) -> void: _log.append("tv_calming"))
+	_entity.tv_scared.connect(func(_t: Television, _i: StringName) -> void: _log.append("tv_scared"))
+	_entity.tv_died.connect(func(_t: Television) -> void: _log.append("tv_died"))
+	_watch_haunting(_entity)
+	var pieces: PackedStringArray = _entity.copied_pieces
+	var usual: Array = [_entity.jump_shortest, _entity.jump_longest, _entity.copy_shortest, _entity.copy_longest, _entity.tv_shortest, _entity.tv_longest]
+	await _check_off_with_lamp_and_eyes()
+	await _check_off_with_copy(mimic)
+	await _check_off_with_tv(tv)
+	await _check_off_stays_quiet(tv, mimic)
+	await _check_off_and_hunt()
+	await _check_off_and_on(tv, usual)
+	await _check_off_from_the_start()
+	_lamp.set_on(false)
+	_entity.copied_pieces = pieces
+	_entity.hand_chance = 0.75
+	_entity.roach_chance = 0.75
+	_entity.can_haunt = true
+	_entity.can_hunt = true
+	tv.queue_free()
+	chair.queue_free()
+	await _frames(3)
+
+
+func _watch_haunting(entity: Entity) -> void:
+	for name: String in ["seen", "shuffled", "copy_appeared", "copy_turned", "hand_reached", "roaches_started"]:
+		entity.connect(name, func(_p: Vector3) -> void: _haunts.append(name))
+	entity.jumped.connect(func(_p: Vector3, _l: bool) -> void: _haunts.append("jumped"))
+	entity.tv_came_on.connect(func(_t: Television) -> void: _haunts.append("tv_came_on"))
+	entity.lamp_blown.connect(func(_l: LightFixture) -> void: _haunts.append("lamp_blown"))
+
+
+## Everything about to happen all the time, for an entity that has to keep quiet.
+func _make_eager(entity: Entity) -> void:
+	entity.jump_shortest = 0.1
+	entity.jump_longest = 0.2
+	entity.copy_shortest = 0.1
+	entity.copy_longest = 0.2
+	entity.copy_sanity_below = 1.0
+	entity.tv_shortest = 0.1
+	entity.tv_longest = 0.2
+	entity.tv_sanity_below = 1.0
+	entity.tv_scare_chance = 1.0
+
+
+func _check_off_with_lamp_and_eyes() -> void:
+	_lamp.repair()
+	_lamp.set_on(true)
+	await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 30.5), Entity.State.GONE)
+	var steady: Vector2 = _lamp.flicker_step
+	_entity._presence.hide_in(_lamp)
+	_look_at(_lamp.light.global_position)
+	await _frames(120)
+	var hidden: bool = _entity._presence.place == EntityPresence.Place.LAMP and _lamp.flicker_step != steady
+	_entity.can_haunt = false
+	var gone: bool = _entity._presence.place == EntityPresence.Place.NOWHERE and _lamp.flicker_step == steady
+	await _frames(20)
+	var energy: float = _lamp.light.light_energy
+	var steady_light: bool = true
+	for _i: int in 60:
+		await get_tree().physics_frame
+		steady_light = steady_light and is_equal_approx(_lamp.light.light_energy, energy)
+	_say(hidden and gone and steady_light and _lamp.is_lit() and is_equal_approx(energy, _lamp.brightness), "can_haunt off: it leaves the lamp, which shines as before")
+	_entity.can_haunt = true
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	var found: bool = false
+	for _i: int in 200:
+		if _entity._presence._show_eyes():
+			found = true
+			break
+		await get_tree().physics_frame
+	_entity.can_haunt = false
+	_say(found and not (_entity.get_node("Presence/Eyes") as Node3D).visible and _entity._presence.place == EntityPresence.Place.NOWHERE, "can_haunt off: the eyes are gone at once")
+	_entity.can_haunt = true
+
+
+func _check_off_with_copy(mimic: EntityMimic) -> void:
+	if not await _get_copy(Vector3(8, 0.05, 16), true, true):
+		_say(false, "can_haunt off: no copy to take away")
+		return
+	var ok: bool = await _walk_into_hand(mimic)
+	Input.action_release("move_forward")
+	mimic.roaches.start(mimic.copy.global_position, 0.3, [])
+	await _frames(20)
+	var before: bool = ok and _player.is_held() and mimic.roaches.count() > 0
+	_entity.can_haunt = false
+	var clean: bool = not _player.is_held() and not mimic.hand.is_out() and not mimic.hand.visible \
+			and mimic.copy == null and mimic.roaches.count() == 0 and not mimic.roaches.is_going \
+			and mimic.roaches.multimesh.visible_instance_count == 0
+	await _frames(3)
+	_say(before and clean and mimic.get_child_count() == 2 and _log.count("hand_let_go") == 1, "can_haunt off: the hand lets go, the copy and the roaches are gone at once")
+	_entity.can_haunt = true
+	# Left to go unseen, in plain view: that one goes too.
+	if await _get_copy(Vector3(8, 0.05, 16), false, false):
+		_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
+		await _frames(5)
+		_entity._presence.leave()
+		await _frames(10)
+		var waits: bool = mimic.copy != null
+		_entity.can_haunt = false
+		_say(waits and mimic.copy == null, "can_haunt off: a copy that waits to go unseen goes at once")
+		_entity.can_haunt = true
+	else:
+		_say(false, "can_haunt off: no second copy")
+
+
+func _check_off_with_tv(tv: Television) -> void:
+	for phase: String in ["tv_on", "tv_calming", "tv_scared"]:
+		_entity.can_haunt = true
+		await _get_tv(tv, true)
+		if phase != "tv_on":
+			tv.interact(_player)
+		await _wait_for(phase, 2.0)
+		await _frames(3)
+		var before: bool = tv.is_lit() and _entity._tv.phase != EntityTv.Phase.OFF
+		_entity.can_haunt = false
+		_say(before and _is_tv_clean(tv) and _entity._tv.phase == EntityTv.Phase.OFF and _log.has("tv_died"), "can_haunt off: the TV goes dead and clean after %s" % phase)
+
+
+## A long time in the dark with everything due, and the Testing ticks pressed.
+func _check_off_stays_quiet(tv: Television, mimic: EntityMimic) -> void:
+	_entity.can_haunt = true
+	await _begin_copy(Vector3(8, 0.05, 16), Vector3(8, 1.6, 11))
+	_entity.can_haunt = false
+	_make_eager(_entity)
+	_entity._presence._stay_left = 0.0
+	_entity._presence._copy_left = 0.0
+	_entity._tv.wait_left = 0.0
+	_entity._mind.sanity = 0.4
+	_lamp.set_on(false)
+	_haunts.clear()
+	_entity.copy_furniture_now = true
+	_entity.tv_scare_now = true
+	await _frames(60 * 20)
+	var dark: float = _entity.get_sanity()
+	_lamp.set_on(true)
+	tv.set_on(true)
+	_look_at(_lamp.light.global_position)
+	await _frames(60 * 20)
+	_say(_haunts.is_empty() and mimic.copy == null and not _entity._presence._must_copy and not _entity._tv._must_scare, "can_haunt off: 40 s with everything due and nothing comes %s" % [_haunts])
+	_say(is_equal_approx(dark, 0.4) and _entity.get_sanity() >= dark, "can_haunt off: neither the dark nor looking costs sanity (%.3f, then %.3f in light)" % [dark, _entity.get_sanity()])
+	_say(tv.is_lit() and _lamp.is_lit() and not _lamp.is_broken, "can_haunt off: a TV and a lamp the player switched on stay on")
+	_entity.show_state = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_say((_entity.get_node("Screen/State") as Label).text.contains("Can Haunt is off"), "can_haunt off: Show State says so")
+	_entity.show_state = false
+	tv.set_on(false)
+
+
+func _check_off_and_hunt() -> void:
+	_entity.can_haunt = true
+	_entity.can_hunt = true
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.CHASE)
+	await _frames(10)
+	_entity.can_haunt = false
+	var same: bool = _entity.is_physical and _entity.state == Entity.State.CHASE and _entity.can_hunt
+	_say(same and await _wait_for("caught", 30.0) >= 0.0, "can_haunt off: a running hunt goes on and catches")
+	await _place(Vector3(28.5, 0.05, 25), Vector3(8, 0, 30.5), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity.take_form()
+	_say(await _wait_for("took_form", 20.0) >= 0.0, "can_haunt off: it can still hunt")
+	_entity.fade_away()
+	_entity.can_hunt = false
+
+
+## On again: the usual waits, from the beginning.
+func _check_off_and_on(tv: Television, usual: Array) -> void:
+	await _begin_copy(Vector3(8, 0.05, 16), Vector3(8, 1.6, 11))
+	_entity.jump_shortest = usual[0]
+	_entity.jump_longest = usual[1]
+	_entity.copy_shortest = usual[2]
+	_entity.copy_longest = usual[3]
+	_entity._presence._stay_left = 0.0
+	_entity._presence._copy_left = 0.0
+	_entity._tv.wait_left = 0.0
+	_entity._mind.sanity = 0.4
+	tv.set_on(false)
+	_haunts.clear()
+	_entity.can_haunt = true
+	var copy_wait: float = _entity._presence._copy_left
+	var tv_wait: float = _entity._tv.wait_left
+	await _frames(int(_entity.jump_shortest * 60.0) - 5)
+	var early: int = _haunts.size()
+	_log.clear()
+	var came: float = await _wait_for("jumped", 30.0)
+	_say(early == 0 and copy_wait >= _entity.copy_shortest and tv_wait >= 10.0 and came >= 0.0, "can_haunt on again: nothing at once (copy in %.0f s, TV in %.0f s), then it haunts again" % [copy_wait, tv_wait])
+	_entity.tv_shortest = usual[4]
+	_entity.tv_longest = usual[5]
+	_entity.tv_scare_chance = 0.1
+	_entity.copy_sanity_below = 0.8
+	_entity.tv_sanity_below = 0.6
+	_entity.can_haunt = false
+
+
+## Off before the entity starts: set in a scene, as in the Inspector, and set from code.
+func _check_off_from_the_start() -> void:
+	var path: String = "user://entity_check_off.tscn"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string('[gd_scene format=3]\n[ext_resource type="PackedScene" path="res://scenes/enemies/entity.tscn" id="1"]\n[node name="Level" type="Node3D"]\n[node name="Entity" parent="." instance=ExtResource("1")]\ncan_haunt = false\n')
+	file.close()
+	_player.flashlight._set_on(false)
+	_lamp.set_on(true)
+	for from_code: bool in [false, true]:
+		var parent: Node3D
+		if from_code:
+			parent = Node3D.new()
+			parent.add_child((load("res://scenes/enemies/entity.tscn") as PackedScene).instantiate())
+			(parent.get_child(0) as Entity).can_haunt = false
+		else:
+			parent = (load(path) as PackedScene).instantiate()
+		var other: Entity = parent.get_child(0) as Entity
+		other.can_hunt = false
+		_make_eager(other)
+		_haunts.clear()
+		_watch_haunting(other)
+		_level.add_child(parent)
+		if not other._navigation.is_ready:
+			await other._navigation.ready_to_walk
+		other._mind.sanity = 0.4
+		await _frames(60 * 15)
+		_say(other._player != null and not other.can_haunt and _haunts.is_empty() and other.get_sanity() >= 0.4 - 0.0001, "can_haunt off before the start, %s: nothing comes %s" % ["from code" if from_code else "in the scene", _haunts])
+		other.can_haunt = true
+		await _frames(60 * 3)
+		_say(not _haunts.is_empty(), "then on: it starts to haunt")
+		parent.queue_free()
+		await _frames(3)
+	DirAccess.remove_absolute(path)
 
 
 func _is_tv_clean(tv: Television) -> bool:

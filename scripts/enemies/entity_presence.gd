@@ -116,6 +116,19 @@ func leave() -> void:
 	_stay_left = randf_range(_entity.jump_shortest, _entity.jump_longest)
 
 
+## Gone this instant with everything that belongs to it, seen or not.
+func vanish() -> void:
+	_must_copy = false
+	leave()
+	mimic.vanish()
+
+
+## All the waits begin again.
+func start_afresh() -> void:
+	_stay_left = randf_range(_entity.jump_shortest, _entity.jump_longest)
+	_wait_to_copy()
+
+
 ## Turns up as a copy of furniture as soon as it can do so unseen. For testing.
 func copy_furniture() -> void:
 	_must_copy = true

@@ -157,6 +157,23 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		can_hunt = value
 		if not can_hunt and is_node_ready():
 			fade_away()
+## Off: nothing of it while it has no body. No lamps, eyes, copied furniture or TV, and no
+## sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
+## that is Can Hunt. Turning it on again starts all the waits from the beginning.
+@export var can_haunt: bool = true:
+	set(value):
+		if value == can_haunt:
+			return
+		can_haunt = value
+		if _player == null:
+			# Not started yet: _haunt() looks at it from the first moment.
+			return
+		if can_haunt:
+			_presence.start_afresh()
+			_tv.start_afresh()
+		else:
+			_presence.vanish()
+			_tv.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -366,6 +383,8 @@ func _process(_delta: float) -> void:
 		if _presence.gaze > 0.0 and _presence.place != EntityPresence.Place.FURNITURE:
 			parts.append("looked at for %.1f s" % _presence.looked)
 		parts.append(_tv.describe())
+	if not can_haunt:
+		parts.append("Can Haunt is off, so the Testing ticks for furniture and TV do nothing")
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
 	_state_label.text = "Entity: " + ", ".join(parts)
 
@@ -404,14 +423,14 @@ func take_form(form_name: StringName = &"") -> void:
 ## Makes it copy a piece of furniture near the player as soon as that goes unseen,
 ## whatever the player's sanity. For story moments and testing.
 func copy_furniture() -> void:
-	if state == State.GONE:
+	if state == State.GONE and can_haunt:
 		_presence.copy_furniture()
 
 
 ## Makes the nearest TV come on as soon as the player is not looking at it, whatever
 ## their sanity, with the scare certain. For story moments and testing.
 func scare_with_tv() -> void:
-	if state == State.GONE:
+	if state == State.GONE and can_haunt:
 		_tv.scare_soon()
 
 
@@ -567,6 +586,11 @@ func _change_state(new_state: State) -> void:
 
 ## Without a body: hides here and there, and works on the player's mind.
 func _haunt(delta: float) -> void:
+	if not can_haunt:
+		# Light still steadies the player; nothing takes sanity away.
+		if _senses.player_has_light(light_weakest_charge):
+			_mind.update(delta, 0.0, true, self)
+		return
 	_presence.update(delta)
 	_tv.update(delta)
 	var in_tv_light: bool = _tv.shines_on_player()

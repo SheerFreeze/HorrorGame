@@ -158,6 +158,16 @@ func let_be() -> void:
 	roaches.stop()
 
 
+## Gone this instant, even in plain view: the hand lets go and no roach is left.
+func vanish() -> void:
+	let_be()
+	hand.vanish()
+	roaches.clear()
+	if copy != null:
+		_remove()
+	_drop_spare()
+
+
 ## Holds or is about to hold the player.
 func is_grabbing() -> bool:
 	return hand.is_grabbing()
