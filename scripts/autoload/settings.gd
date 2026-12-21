@@ -185,6 +185,9 @@ func _code_name(code: int) -> String:
 	if code < 0:
 		# The side buttons come after the four wheel directions.
 		return "Mouse %d" % (-code - 4)
+	# Test runs without a display cannot ask which keyboard this is.
+	if DisplayServer.get_name() == "headless":
+		return OS.get_keycode_string(code as Key)
 	# What is printed on that key on this keyboard.
 	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(code as Key))
 
