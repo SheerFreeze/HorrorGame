@@ -69,6 +69,8 @@ All run with `godot --headless --path <folder> <test>`. Import first in a new fo
 | the same with `-- --scene=res://scenes/<copy>.tscn` | The same, in a copy of the main scene with unsaved furniture |
 | `res://tests/doors_check.tscn`, `footsteps_check`, `rain_check`, `tv_sounds_check`, `clicks_check` | They end without errors |
 | `--quit-after 300` (main scene) and `res://scenes/ui/main_menu.tscn` | They start without errors |
+| `res://tests/door_hand_check.tscn` | On the entity branch only, until it is merged |
+| `--path . -s res://tests/ui/bag_check.gd` and the others in `tests/ui/` | On the UI branch until it is merged. They draw and press real keys: one at a time, without `--headless`, hands off the mouse |
 | `res://tests/route_check.tscn` | On the progression branch only, until it is merged |
 
 Run the whole entity check in one go as well as in parts: some faults only show that way.
@@ -79,7 +81,7 @@ Run the whole entity check in one go as well as in parts: some faults only show 
 - The entity with three hunting forms (Crawler, Tall One, Still One), copies of furniture, the hand from below, and the TV scare.
 - Doors, footsteps, rain, TV static, and flashlight, switch and lamp clicks.
 - Main menu, pause menu, settings with brightness and key bindings, bag, storage chest, pistol and clips as items.
-- The note page and the keys to shoot, aim and reload. Nothing uses them yet: that comes with the progression branch.
+- The note page and the keys to shoot, aim and reload. They get used once the progression branch is merged.
 - Story props in `scenes/props/clutter`, `closet`, `items` and `blood`. Built, not placed, and their look is not approved yet.
 
 ## On branches, not merged
@@ -88,17 +90,29 @@ Each waits for the user to try it and say it is ready.
 
 | Branch | Holds | Before merging |
 |---|---|---|
-| `claude/progression-690869` | The path from waking up to the end of the phone call, the pistol that shoots, checkpoints, and the opening's sounds. Play it in `res://scenes/test/route_test.tscn` | Conflicts with `main` in `scenes/player/player.tscn`: both add nodes, keep both. Notes still have to use the note page. Start in the main menu must also clear `Progress` |
-| `claude/entity-049148` | The figure in the hall, the footsteps that follow you, the hand that closes the bedroom door, `can_haunt` (switches off everything without a body), and a cheaper furniture copy | Merges cleanly |
+| `claude/progression-690869` | The path from waking up to the end of the phone call, with the real props, the note page and the entity's door hand; the pistol that shoots, checkpoints, and the opening's sounds. Play it in `res://scenes/test/route_test.tscn` | Merges cleanly. Start in the main menu must also clear `Progress` |
+| `claude/entity-049148` | The figure in the hall, the footsteps that follow you, the hand that closes the bedroom door, `can_haunt` (switches off everything without a body), a cheaper furniture copy, and `docs/entity_plan.md`: what is decided, suggested and open for the entity | Fits `main`. The user looks at the figure, the follower's face and the door hand first |
+| `claude/ui-settings-776d3c` | Nine checks for the menus, settings, bag and notes, in `tests/ui/` | Merges cleanly |
 | `claude/sound-clock` | The scripts that cut the sounds, in `scripts/tools/audio/` (they need Node.js). The clock's sounds are next | Merges cleanly |
 | `claude/sound-4b679d` | The opening's sounds. The progression branch already contains them | Do not merge it by itself |
 | `claude/sound-tv`, `claude/sound-clicks` | Already in `main` | - |
+
+**Shared pieces.** The progression branch carries exact copies of the entity's door hand (`scenes/enemies/door_hand.tscn` and its script).
+Change them on both branches, or merge one branch first.
+
+**The first enemy** is a stand-in on the progression branch (`scenes/progression/hall_thing.tscn`, `scripts/progression/hall_thing.gd`), with 5 body hits
+or 2 head hits. The entity session builds the real one. It must keep:
+- `start()`, `take_shot(point, direction)`, `died`, `caught_player` and `state`, on physics layer 4 (value 8).
+- On dying: `Progress.remember_place(&"hall_thing_dead", global_transform)` and `Progress.add(&"hall_thing_dead")`. If `Progress` already has that
+  name, it lies there dead from the start.
+
+A new entity session reads `docs/entity_plan.md` on its branch first.
 
 ## Next
 
 1. The user plays the route test. Then progression and entity are merged, one at a time.
 2. After the phone call: finding the way out of the house. Where the door key is and what guards it.
-3. The rest of the ten scares, then what a bullet does to the entity.
+3. Entity: the first enemy in the upstairs left hall, the remaining scares, what a shot does to it, then the stalker outside.
 4. Sounds: the clock, then the gun, the hanger, the tape and the TV scare's hit.
 5. Saving to disk, so Continue in the main menu can work.
 
@@ -147,6 +161,10 @@ Nobody has listened to the footsteps in the hidden passage, or the rain in the b
 
 Check the build doc first: some may have been answered since.
 - Is the door key in a box with a three-number lock, or in a locked study?
+- Does the first enemy walk slowly and then rush (suggested), or charge at once? Does it take 5 body hits or 2 head hits?
+- What does a hit do to the entity while it hunts? Suggested: it buys a few seconds.
+- Which events happen outside?
+- Do the figure, the follower's face and the door hand look right?
 - What happens if the stalker outside reaches the player unnoticed? Suggested: a chase with a second's head start.
 - Does the player see the rounds left only in the bag, or on the screen? Suggested: only in the bag.
 - Which bell for the clock, deep or off-key?
