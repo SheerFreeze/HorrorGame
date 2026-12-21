@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/setting_slider.tscn" id="3_slider"]
 [ext_resource type="PackedScene" path="res://scenes/ui/setting_choice.tscn" id="4_choice"]
+[ext_resource type="PackedScene" path="res://scenes/ui/setting_key.tscn" id="5_key"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_pages"]
 
@@ -183,6 +184,51 @@ group = "controls"
 key = "mouse_sensitivity"
 caption = "Mouse sensitivity"
 lowest = 5.0
+
+[node name="Forward" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "move_forward"
+caption = "Walk forward"
+
+[node name="Backward" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "move_back"
+caption = "Walk back"
+
+[node name="Left" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "move_left"
+caption = "Walk left"
+
+[node name="Right" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "move_right"
+caption = "Walk right"
+
+[node name="Run" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "sprint"
+caption = "Run"
+
+[node name="Crouch" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "crouch"
+caption = "Crouch"
+
+[node name="Crawl" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "crawl"
+caption = "Crawl"
+
+[node name="Use" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "interact"
+caption = "Use"
+
+[node name="Flashlight" parent="Pages/Controls" instance=ExtResource("5_key")]
+layout_mode = 2
+key = "flashlight"
+caption = "Flashlight"
 
 [node name="Gap" type="Control" parent="Pages/Controls"]
 custom_minimum_size = Vector2(0, 14)
