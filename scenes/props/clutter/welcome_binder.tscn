@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://cqumpmhs5pj7a"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.1, 0.19, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cover"]
+material = SubResource("Mat_1")
+size = Vector3(0.3, 0.012, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.72, 0.69, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Pages"]
+material = SubResource("Mat_2")
+size = Vector3(0.27, 0.034, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_Lid"]
+material = SubResource("Mat_1")
+size = Vector3(0.3, 0.012, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_Spine"]
+material = SubResource("Mat_1")
+size = Vector3(0.012, 0.058, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_Label"]
+material = SubResource("Mat_2")
+size = Vector3(0.18, 0.002, 0.1)
+
+[node name="WelcomeBinder" type="Node3D"]
+
+[node name="Cover" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Mesh_Cover")
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0.029, 0)
+mesh = SubResource("Mesh_Pages")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052, 0)
+mesh = SubResource("Mesh_Lid")
+
+[node name="Spine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.156, 0.029, 0)
+mesh = SubResource("Mesh_Spine")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.059, -0.05)
+mesh = SubResource("Mesh_Label")

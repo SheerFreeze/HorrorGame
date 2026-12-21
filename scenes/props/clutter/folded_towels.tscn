@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://c8fb6w1ad5jba"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.62, 0.59, 0.52, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Towel"]
+material = SubResource("Mat_1")
+size = Vector3(0.46, 0.066, 0.27)
+
+[sub_resource type="CylinderMesh" id="Mesh_Fold"]
+material = SubResource("Mat_1")
+top_radius = 0.033
+bottom_radius = 0.033
+height = 0.46
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="Mesh_Towel2"]
+material = SubResource("Mat_1")
+size = Vector3(0.445, 0.066, 0.27)
+
+[sub_resource type="CylinderMesh" id="Mesh_Fold2"]
+material = SubResource("Mat_1")
+top_radius = 0.033
+bottom_radius = 0.033
+height = 0.445
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.3, 0.38, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Towel3"]
+material = SubResource("Mat_2")
+size = Vector3(0.43, 0.066, 0.27)
+
+[sub_resource type="CylinderMesh" id="Mesh_Fold3"]
+material = SubResource("Mat_2")
+top_radius = 0.033
+bottom_radius = 0.033
+height = 0.43
+radial_segments = 16
+
+[node name="FoldedTowels" type="Node3D"]
+
+[node name="Towel" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99939, 0, -0.0349, 0, 1, 0, 0.0349, 0, 0.99939, 0, 0.04, -0.01)
+mesh = SubResource("Mesh_Towel")
+
+[node name="Fold" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.04, 0.125)
+mesh = SubResource("Mesh_Fold")
+
+[node name="Towel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99966, 0, 0.02618, 0, 1, 0, -0.02618, 0, 0.99966, 0.004, 0.12, -0.01)
+mesh = SubResource("Mesh_Towel2")
+
+[node name="Fold2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.004, 0.12, 0.125)
+mesh = SubResource("Mesh_Fold2")
+
+[node name="Towel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99985, 0, -0.01745, 0, 1, 0, 0.01745, 0, 0.99985, 0.008, 0.2, -0.01)
+mesh = SubResource("Mesh_Towel3")
+
+[node name="Fold3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.008, 0.2, 0.125)
+mesh = SubResource("Mesh_Fold3")

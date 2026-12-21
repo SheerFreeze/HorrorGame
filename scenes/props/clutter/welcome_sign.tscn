@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://cbhirkvd8yftf"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_Plank"]
+material = ExtResource("wood")
+size = Vector3(0.9, 0.1, 0.022)
+
+[sub_resource type="BoxMesh" id="Mesh_Plank2"]
+material = ExtResource("wood")
+size = Vector3(0.93, 0.1, 0.022)
+
+[sub_resource type="BoxMesh" id="Mesh_Plank3"]
+material = ExtResource("wood")
+size = Vector3(0.88, 0.1, 0.022)
+
+[node name="WelcomeSign" type="Node3D"]
+
+[node name="Plank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.105, 0.011)
+mesh = SubResource("Mesh_Plank")
+
+[node name="Plank2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0, 0.011)
+mesh = SubResource("Mesh_Plank2")
+
+[node name="Plank3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006, -0.105, 0.011)
+mesh = SubResource("Mesh_Plank3")
+
+[node name="Text" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.024)
+shaded = true
+pixel_size = 0.0016
+modulate = Color(0.75, 0.71, 0.6, 1)
+outline_size = 0
+text = "Welcome"
+font_size = 96

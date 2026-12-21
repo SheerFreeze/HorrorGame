@@ -81,6 +81,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   The TV (`furniture/living/tv_stand.tscn`, `scripts/props/television.gd`) is one of these lights too; its static is `resources/props/tv_static.gdshader`.
   `ceiling_light.tscn` (origin on the ceiling) has no switch of its own. `wall_switch.tscn` (`scripts/props/wall_switch.gd`) works every
   ceiling light and fan under the same room node, or the ones picked in its `Lights`. Switch height: Y 1.2 downstairs, 6.0 upstairs, -1.5 cellar.
+- `scenes/props/clutter/`: small rental things (books, mug, towels, pictures, suitcase, curtains). No scripts, and only the suitcase is solid.
+  Table things have their origin at the bottom; wall things at their middle, back on the wall, front +Z.
+  Curtains: origin on the floor under the middle of the window, `downstairs` for 2.6 m windows and `upstairs` for 2.0 m ones, each `open` or `closed`.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.

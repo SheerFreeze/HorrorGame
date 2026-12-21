@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://ccyicqqlfecy7"]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+
+[sub_resource type="CylinderMesh" id="Mesh_Rod"]
+material = ExtResource("dark")
+top_radius = 0.014
+bottom_radius = 0.014
+height = 2.5
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="Mesh_End"]
+material = ExtResource("dark")
+radius = 0.028
+height = 0.056
+radial_segments = 14
+rings = 7
+
+[sub_resource type="BoxMesh" id="Mesh_Bracket"]
+material = ExtResource("dark")
+size = Vector3(0.02, 0.02, 0.12)
+
+[sub_resource type="SphereMesh" id="Mesh_End2"]
+material = ExtResource("dark")
+radius = 0.028
+height = 0.056
+radial_segments = 14
+rings = 7
+
+[sub_resource type="BoxMesh" id="Mesh_Bracket2"]
+material = ExtResource("dark")
+size = Vector3(0.02, 0.02, 0.12)
+
+[sub_resource type="CylinderMesh" id="Mesh_fold"]
+material = ExtResource("linen")
+top_radius = 0.045
+bottom_radius = 0.056999999999999995
+height = 3.61
+radial_segments = 12
+rings = 1
+
+[sub_resource type="MultiMesh" id="Folds_Left"]
+transform_format = 1
+instance_count = 17
+mesh = SubResource("Mesh_fold")
+buffer = PackedFloat32Array(1.15, 0, 0, -0.03, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -0.10187, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -0.17375, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -0.24562, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -0.3175, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -0.38938, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -0.46125, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -0.53312, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -0.605, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -0.67688, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -0.74875, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -0.82062, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -0.8925, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -0.96437, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -1.03625, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, -1.10813, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, -1.18, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168)
+
+[sub_resource type="MultiMesh" id="Folds_Right"]
+transform_format = 1
+instance_count = 17
+mesh = SubResource("Mesh_fold")
+buffer = PackedFloat32Array(1.15, 0, 0, 0.03, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 0.10187, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 0.17375, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 0.24562, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 0.3175, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 0.38938, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 0.46125, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 0.53312, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 0.605, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 0.67688, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 0.74875, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 0.82062, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 0.8925, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 0.96437, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 1.03625, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168, 1.15, 0, 0, 1.10813, 0, 1, 0, 1.825, 0, 0, 0.75, 0.212, 1.15, 0, 0, 1.18, 0, 1, 0, 1.825, 0, 0, 0.75, 0.168)
+
+[node name="CurtainsDownstairsClosed" type="Node3D"]
+
+[node name="Rod" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 3.64, 0.19)
+mesh = SubResource("Mesh_Rod")
+
+[node name="End" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 3.64, 0.19)
+mesh = SubResource("Mesh_End")
+
+[node name="Bracket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.19, 3.64, 0.13)
+mesh = SubResource("Mesh_Bracket")
+
+[node name="End2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 3.64, 0.19)
+mesh = SubResource("Mesh_End2")
+
+[node name="Bracket2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.19, 3.64, 0.13)
+mesh = SubResource("Mesh_Bracket2")
+
+[node name="Left" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Folds_Left")
+
+[node name="Right" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Folds_Right")
