@@ -5,48 +5,42 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/house/upper_floor.tscn" id="3_d5hi7"]
 [ext_resource type="Material" path="res://resources/materials/graybox_ground.tres" id="4_ywdl5"]
 
-[node name="House" type="Node3D" unique_id=1176479811]
+[node name="House" type="Node3D" unique_id=1649843152]
 
-[node name="Cellar" parent="." unique_id=1466717415 instance=ExtResource("1_1dbvh")]
+[node name="Cellar" parent="." unique_id=899473048 instance=ExtResource("1_1dbvh")]
 
-[node name="GroundFloor" parent="." unique_id=935965730 instance=ExtResource("2_1doe2")]
+[node name="GroundFloor" parent="." unique_id=520515696 instance=ExtResource("2_1doe2")]
 
-[node name="UpperFloor" parent="." unique_id=1588958957 instance=ExtResource("3_d5hi7")]
+[node name="UpperFloor" parent="." unique_id=526990810 instance=ExtResource("3_d5hi7")]
 
-[node name="OutsideGround" type="CSGCombiner3D" parent="." unique_id=174389369]
+[node name="OutsideGround" type="CSGCombiner3D" parent="." unique_id=1294137950]
 use_collision = true
 
-[node name="Yard" type="CSGBox3D" parent="OutsideGround" unique_id=153882446]
+[node name="Yard" type="CSGBox3D" parent="OutsideGround" unique_id=1482768811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -0.12, 15)
 size = Vector3(160, 0.2, 160)
 material = ExtResource("4_ywdl5")
 
-[node name="Cut_KitchenEll" type="CSGBox3D" parent="OutsideGround" unique_id=1113009509]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.575, -0.15, 9)
+[node name="Cut_House" type="CSGBox3D" parent="OutsideGround" unique_id=390959112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8308, -0.15, 10.0584)
 operation = 2
-size = Vector3(20.25, 0.7, 18)
+size = Vector3(35.6616, 0.7, 20.1168)
 material = ExtResource("4_ywdl5")
 
-[node name="Cut_MainBlock" type="CSGBox3D" parent="OutsideGround" unique_id=768399286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.35, -0.15, 32.225)
+[node name="Cut_FrontPorch" type="CSGBox3D" parent="OutsideGround" unique_id=906158272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8308, -0.15, 22.4028)
 operation = 2
-size = Vector3(42.7, 0.7, 28.45)
+size = Vector3(44.8056, 0.7, 4.572)
 material = ExtResource("4_ywdl5")
 
-[node name="Cut_OwnersWing" type="CSGBox3D" parent="OutsideGround" unique_id=1373172325]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.15, 24)
+[node name="Cut_LeftPorch" type="CSGBox3D" parent="OutsideGround" unique_id=1992021722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.286, -0.15, 12.3444)
 operation = 2
-size = Vector3(16, 0.7, 12)
+size = Vector3(4.572, 0.7, 15.5448)
 material = ExtResource("4_ywdl5")
 
-[node name="Cut_Sunroom" type="CSGBox3D" parent="OutsideGround" unique_id=1919048328]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -0.15, 38.225)
+[node name="Cut_RightPorch" type="CSGBox3D" parent="OutsideGround" unique_id=1622424281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9476, -0.15, 12.3444)
 operation = 2
-size = Vector3(13, 0.7, 12.45)
-material = ExtResource("4_ywdl5")
-
-[node name="Cut_Porch" type="CSGBox3D" parent="OutsideGround" unique_id=1967512881]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.95, -0.15, 48.7)
-operation = 2
-size = Vector3(20.9, 0.7, 4.5)
+size = Vector3(4.572, 0.7, 15.5448)
 material = ExtResource("4_ywdl5")

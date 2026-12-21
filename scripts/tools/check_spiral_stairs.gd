@@ -19,19 +19,20 @@ func _initialize() -> void:
 	await physics_frame
 	var space: PhysicsDirectSpaceState3D = house.get_world_3d().direct_space_state
 	var problems: int = 0
-	for stair: Node in house.find_children("SpiralStair_*", "Node3D", true, false):
+	for stair: Node in house.find_children("SpiralStair_*", "Node3D", true, false) + house.find_children("CurvedStair_*", "Node3D", true, false):
 		var spiral: Node3D = stair
 		var inner: float = spiral.get("inner_radius")
 		var outer: float = spiral.get("outer_radius")
 		var rise: float = spiral.get("rise")
 		var turns: float = spiral.get("turns")
 		var start: float = spiral.get("start_angle")
+		var direction: float = -1.0 if spiral.get("clockwise") else 1.0
 		var radius: float = inner + (outer - inner) * WALK_RADIUS_SHARE
 		var sweep: float = 360.0 * turns
-		var samples: int = int(sweep / 15.0)
+		var samples: int = maxi(int(sweep / 15.0), 2)
 		print("%s: rise %.2f m over %.0f degrees" % [spiral.name, rise, sweep])
 		for i: int in range(1, samples):
-			var degrees: float = start + 15.0 * i
+			var degrees: float = start + direction * 15.0 * i
 			var expected: float = rise * (15.0 * i) / sweep
 			var angle: float = deg_to_rad(degrees)
 			var point: Vector3 = spiral.global_position + Vector3(cos(angle) * radius, expected, sin(angle) * radius)

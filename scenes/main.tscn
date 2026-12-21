@@ -22,4 +22,4 @@ shadow_enabled = true
 [node name="House" parent="." unique_id=2009716512 instance=ExtResource("1_house")]
 
 [node name="Player" parent="." unique_id=548707043 instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.78, 4.15, 40.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.77, 4.15, 4.2)
