@@ -26,6 +26,8 @@ signal put_down
 @export_group("Test text, until the sounds are there")
 @export var dead_tone_text: String = ""
 @export var growl_text: String = ""
+@export var ring_text: String = ""
+@export var ring_stopped_text: String = ""
 
 var is_ringing: bool = false
 ## The next one to pick it up hears what called.
@@ -70,6 +72,7 @@ func ring() -> void:
 	is_ringing = true
 	has_caller = true
 	ring_started.emit()
+	_say(ring_text)
 
 
 func stop_ringing() -> void:
@@ -77,6 +80,7 @@ func stop_ringing() -> void:
 		return
 	is_ringing = false
 	ring_stopped.emit()
+	_say(ring_stopped_text)
 
 
 func _say(text: String) -> void:
