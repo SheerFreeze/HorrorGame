@@ -163,8 +163,17 @@ func floor_offset() -> float:
 	return 0.0 if hit.is_empty() else (hit["position"] as Vector3).y - place.y
 
 
+## Nothing solid in between. Lamps are thin, so they never count as in the way.
 func _clear(from: Vector3, to: Vector3) -> bool:
-	return _ray(from, to, []).is_empty()
+	var skipped: Array[RID] = []
+	for _try: int in 4:
+		var hit: Dictionary = _ray(from, to, skipped)
+		if hit.is_empty():
+			return true
+		if not hit["collider"] is LightFixture:
+			return false
+		skipped.append(hit["rid"] as RID)
+	return false
 
 
 func _ray(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:

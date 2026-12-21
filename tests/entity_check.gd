@@ -69,6 +69,7 @@ func _run() -> void:
 	if part in ["", "haunt"]:
 		await _check_lamps()
 		await _check_presence()
+		await _check_other_lights()
 		await _check_starting_over()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -371,3 +372,42 @@ func _check_presence() -> void:
 	_log.clear()
 	await _frames(60 * 90)
 	_say(_log.count("jumped") >= 2, "jumps from place to place by itself (%d times in 90 s)" % _log.count("jumped"))
+
+
+## Every other kind of house light does the same as the table lamp.
+func _check_other_lights() -> void:
+	_lamp.set_on(false)
+	var spots: Dictionary[String, Vector3] = {
+		"res://scenes/props/furniture/living/floor_lamp.tscn": Vector3(8, 0.05, 24),
+		"res://scenes/props/lights/ceiling_fan.tscn": Vector3(8, 4.5, 24),
+		"res://scenes/props/lights/hanging_bulb.tscn": Vector3(8, 3.0, 24),
+	}
+	for path: String in spots:
+		var kind: String = path.get_file().get_basename()
+		var light: LightFixture = (load(path) as PackedScene).instantiate()
+		light.position = spots[path]
+		_level.add_child(light)
+		light.set_on(true)
+		await _place(Vector3(12.4, 4.85, 6.5), Vector3(8, 0, 26.0), Entity.State.WANDER)
+		await _frames(10)
+		_say(light.is_out, kind + ": goes out while it is close by")
+		_entity.fade_away()
+		_say(light.is_lit(), kind + ": comes back when it is gone")
+		await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 30.5), Entity.State.GONE)
+		_say(_entity._presence.hide_in(light), kind + ": it can hide in it")
+		for _i: int in 60 * 12:
+			if light.is_broken:
+				break
+			_look_at(light.light.global_position)
+			await get_tree().physics_frame
+		_say(light.is_broken, kind + ": blows when looked at for too long")
+		light.repair()
+		await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
+		_entity.lamp_pop_chance = 0.0
+		var held: float = await _wait_for("held_by_lamp", 10.0)
+		var blown: float = await _wait_for("lamp_blown", 10.0)
+		_say(held >= 0.0 and blown > 3.8 and blown < 4.3 and not _log.has("caught"), kind + ": stops the hunt until it blows (%.1f s)" % blown)
+		_entity.lamp_pop_chance = 0.3
+		_entity.fade_away()
+		light.queue_free()
+		await _frames(3)
