@@ -16,16 +16,40 @@ func _ready() -> void:
 
 func _run() -> void:
 	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	var entity: Entity = (load("res://scenes/enemies/entity.tscn") as PackedScene).instantiate()
+	var entity: Entity = level.get_node("Entity")
 	entity.restart_when_caught = false
 	entity.show_state = true
 	entity.first_form_seconds = 100000.0
-	level.add_child(entity)
+	var lamp: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+	lamp.position = Vector3(8, 0.8, 24)
+	level.add_child(lamp)
 	get_tree().current_scene = null
 	get_tree().root.add_child(level)
 	get_tree().current_scene = level
 	var player: PlayerController = level.get_node("Player")
 	await entity.get_node("Navigation").ready_to_walk
+	# The lamp it hides in, then eyes in the dark, without the flashlight.
+	lamp.set_on(true)
+	player.global_position = Vector3(8, 0.05, 20.5)
+	entity._presence.hide_in(lamp)
+	for frame: int in 150:
+		_aim(player, lamp.light.global_position)
+		await get_tree().process_frame
+		if frame == 60 or frame == 90:
+			await _save("5_lamp_%d" % frame)
+	entity._presence.leave()
+	lamp.set_on(false)
+	for _i: int in 300:
+		if entity._presence._show_eyes():
+			break
+		await get_tree().process_frame
+	for frame: int in 40:
+		# A little to the side, so the aiming dot does not cover them.
+		_aim(player, entity._presence.global_position + Vector3(0, 0.7, 0))
+		await get_tree().process_frame
+	await _save("6_eyes")
+	entity._presence.leave()
+	entity.set_physics_process(true)
 	player.flashlight._set_on(true)
 	entity.is_physical = true
 	# Held in the beam in the upstairs hall, then coming, then lit only from the edge.
@@ -50,11 +74,20 @@ func _shot(entity: Entity, player: PlayerController, from: Vector3, at: Vector3,
 			entity.global_position = entity._navigation.closest(at)
 			entity._mover.stop()
 			player.global_position = from
-		var head: Node3D = player.get_node("Head")
-		var gap: Vector3 = entity.global_position + Vector3.UP * 0.7 - head.global_position
-		player.rotation.y = atan2(-gap.x, -gap.z) + deg_to_rad(aside)
-		head.rotation.x = atan2(gap.y, Vector2(gap.x, gap.z).length())
+		_aim(player, entity.global_position + Vector3.UP * 0.7)
+		player.rotation.y += deg_to_rad(aside)
 		await get_tree().process_frame
 		if frame == 98 or frame == 150:
-			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [_out, name, frame])
+			await _save("%s_%d" % [name, frame])
+
+
+func _aim(player: PlayerController, point: Vector3) -> void:
+	var head: Node3D = player.get_node("Head")
+	var gap: Vector3 = point - head.global_position
+	player.rotation.y = atan2(-gap.x, -gap.z)
+	head.rotation.x = atan2(gap.y, Vector2(gap.x, gap.z).length())
+
+
+func _save(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, name])

@@ -3,6 +3,17 @@
 [ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 
+[ext_resource type="Script" path="res://scripts/props/television.gd" id="script"]
+[ext_resource type="Shader" path="res://resources/props/tv_static.gdshader" id="static"]
+
+[sub_resource type="QuadMesh" id="Mesh_Picture"]
+size = Vector2(1.44, 0.81)
+
+[sub_resource type="ShaderMaterial" id="Mat_picture"]
+resource_local_to_scene = true
+shader = ExtResource("static")
+shader_parameter/strength = 0.0
+
 [sub_resource type="BoxMesh" id="Mesh_Cabinet"]
 material = ExtResource("wood")
 size = Vector3(1.92, 0.6, 0.54)
@@ -24,7 +35,15 @@ size = Vector3(1.5, 0.864, 0.072)
 [sub_resource type="BoxShape3D" id="Shape_Screen"]
 size = Vector3(1.5, 0.864, 0.072)
 
-[node name="TvStand" type="StaticBody3D"]
+[node name="TvStand" type="StaticBody3D" node_paths=PackedStringArray("screen", "light")]
+script = ExtResource("script")
+screen = NodePath("Picture")
+brightness = 5.0
+reach = 11.0
+color = Color(0.62, 0.77, 1, 1)
+glow = 1.6
+broken_message = "The screen is dead"
+light = NodePath("Light")
 
 [node name="Cabinet" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
@@ -49,3 +68,26 @@ mesh = SubResource("Mesh_Screen")
 [node name="ScreenCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.104, 0)
 shape = SubResource("Shape_Screen")
+
+[node name="Picture" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.104, 0.038)
+cast_shadow = 0
+mesh = SubResource("Mesh_Picture")
+surface_material_override/0 = SubResource("Mat_picture")
+
+[node name="Light" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.104, 0.06)
+visible = false
+light_color = Color(0.62, 0.77, 1, 1)
+light_energy = 5.0
+light_size = 0.3
+shadow_enabled = true
+shadow_bias = 0.12
+shadow_normal_bias = 4.0
+shadow_blur = 2.0
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 25.0
+spot_range = 11.0
+spot_angle = 80.0
+spot_angle_attenuation = 0.7

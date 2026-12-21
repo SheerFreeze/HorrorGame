@@ -6,6 +6,7 @@ extends Node
 ## Walls, floors, doors and furniture.
 const WORLD_LAYER: int = 1
 const FURNITURE_FOLDER: String = "/props/furniture/"
+const LIGHTS_FOLDER: String = "/props/lights/"
 
 var _body: Node3D
 var _player: PlayerController
@@ -88,16 +89,58 @@ func hears(point: Vector3, carries: float) -> bool:
 
 ## Is the flashlight beam on it? A dying flashlight does not count.
 func is_lit(reach: float, beam_angle: float, weakest_charge: float) -> bool:
+	for up: float in [0.3, 0.9, 1.3]:
+		if is_light_on(_body.global_position + Vector3.UP * up, reach, beam_angle, weakest_charge):
+			return true
+	return false
+
+
+## Is the flashlight beam on this point?
+func is_light_on(point: Vector3, reach: float, beam_angle: float, weakest_charge: float) -> bool:
 	var light: Flashlight = _player.flashlight
 	if not light.is_on or light.charge <= weakest_charge:
 		return false
-	for up: float in [0.3, 0.9, 1.3]:
-		var point: Vector3 = _body.global_position + Vector3.UP * up
-		var toward: Vector3 = point - light.global_position
-		if toward.length() > reach:
-			continue
-		if rad_to_deg((-light.global_basis.z).angle_to(toward)) <= beam_angle and _clear(light.global_position, point):
+	var toward: Vector3 = point - light.global_position
+	return toward.length() <= reach \
+			and rad_to_deg((-light.global_basis.z).angle_to(toward)) <= beam_angle \
+			and _clear(light.global_position, point)
+
+
+func player_eyes() -> Vector3:
+	return _head.global_position
+
+
+func player_floor() -> Vector3:
+	return _player.global_position
+
+
+func is_clear_to_eyes(point: Vector3) -> bool:
+	return _clear(_head.global_position, point)
+
+
+## Does the player have light: the flashlight, or a lit lamp close by?
+func player_has_light(weakest_charge: float) -> bool:
+	if _player.flashlight.is_on and _player.flashlight.charge > weakest_charge:
+		return true
+	for node: Node in _player.get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		if lamp != null and lamp.is_lit() and lamp.light != null \
+				and lamp.light.global_position.distance_to(_head.global_position) < lamp.reach \
+				and _clear(_head.global_position, lamp.light.global_position):
 			return true
+	return false
+
+
+## Does the light of a lamp fall on this spot? Tables and the lamp itself do not count as in the way.
+func lamp_reaches(lamp_at: Vector3, spot: Vector3) -> bool:
+	var skipped: Array[RID] = []
+	for _try: int in 6:
+		var hit: Dictionary = _ray(lamp_at, spot + Vector3.UP * 0.9, skipped)
+		if hit.is_empty():
+			return true
+		if not _is_furniture(hit["collider"] as Node):
+			return false
+		skipped.append(hit["rid"] as RID)
 	return false
 
 
@@ -120,8 +163,17 @@ func floor_offset() -> float:
 	return 0.0 if hit.is_empty() else (hit["position"] as Vector3).y - place.y
 
 
+## Nothing solid in between. Lamps are thin, so they never count as in the way.
 func _clear(from: Vector3, to: Vector3) -> bool:
-	return _ray(from, to, []).is_empty()
+	var skipped: Array[RID] = []
+	for _try: int in 4:
+		var hit: Dictionary = _ray(from, to, skipped)
+		if hit.is_empty():
+			return true
+		if not hit["collider"] is LightFixture:
+			return false
+		skipped.append(hit["rid"] as RID)
+	return false
 
 
 func _ray(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
@@ -132,7 +184,7 @@ func _ray(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
 
 static func _is_furniture(node: Node) -> bool:
 	while node != null:
-		if node.scene_file_path.contains(FURNITURE_FOLDER):
+		if node.scene_file_path.contains(FURNITURE_FOLDER) or node.scene_file_path.contains(LIGHTS_FOLDER):
 			return true
 		node = node.get_parent()
 	return false

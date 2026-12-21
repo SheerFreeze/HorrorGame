@@ -37,7 +37,7 @@ milestones, decision log, open questions and session log.
 
 Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
 rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd`,
-`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd`, `scripts/props/light_fixture.gd`, `scripts/props/ceiling_fan.gd`, `scripts/props/hanging_bulb.gd`, `scripts/props/television.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
 - `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
@@ -70,15 +70,19 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Sizes are built in and a bit over real size to suit the big rooms: place them at scale 1, and change the piece itself if a size is wrong.
   The user places furniture, batteries and other props in `main.tscn`, not in the floor scenes.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
-- `scenes/props/lights/`: house lights with their light built in (so far `table_lamp.tscn`). All use `scripts/props/light_fixture.gd`:
+- `scenes/props/lights/`: house lights with their light built in (so far `table_lamp.tscn`; `floor_lamp.tscn` is in `furniture/living/`). All use `scripts/props/light_fixture.gd`:
   E switches them, and brightness, reach, color and Starts On are on the root. They are in the group `light_fixtures`; anything that
   disturbs them calls `flicker()`, `go_out()`, `come_back()`, `pop()` or `repair()`. Make new lights with the same script.
+  `ceiling_fan.tscn` hangs from its origin (Y 4.5 downstairs, 8.4 upstairs; Rod Length 1.25 or 0.35). Its script
+  `scripts/props/ceiling_fan.gd` builds on the light one and adds `disturb_fan()` and `calm_fan()`.
+  `hanging_bulb.tscn` also hangs from its origin (Y -0.3 in the cellar); `scripts/props/hanging_bulb.gd` swings it, harder with `push()`.
+  The TV (`furniture/living/tv_stand.tscn`, `scripts/props/television.gd`) is one of these lights too; its static is `resources/props/tv_static.gdshader`.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
-- `scenes/enemies/entity.tscn`: the entity, for now a tester that only hunts. Drop it anywhere in a level that has a Player.
+- `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.
   All its behaviour numbers are on its root, in groups; `Body` holds the look of the placeholder. `Show State` prints what it is doing.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
-  Other things can call `hear(point, metres)`, `take_form()` and `fade_away()` on it. `scenes/enemies/entity_test.tscn` is the whole level with the entity in it.
+  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
@@ -102,6 +106,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - Merging: the entity, sound and UI sessions merge their own branch into `main` only when `C:\horror-game` has no uncommitted
   changes. If there are any, or there is a conflict, they hand the merge to the main PC session.
 - Those sessions add only their own nodes to `main.tscn`, and ask the user before saving it.
+- Drawing tests: only one at a time across all sessions. A drawing test is any Godot run a session starts without `--headless`.
+  First make the folder `C:/horror-game/.godot/draw-test` with a `who.txt` (session name, time), always in the main folder. If it
+  already exists, wait. Give the run a time limit (300 seconds or less unless it truly needs more) and remove the folder when it
+  ends. Ask the owner before removing one older than 15 minutes.
 
 ## Quick standards
 

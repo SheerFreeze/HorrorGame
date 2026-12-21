@@ -28,6 +28,8 @@ func _ready() -> void:
 	NavigationServer3D.map_set_cell_height(_map, navigation_mesh.cell_height)
 	NavigationServer3D.map_set_active(_map, true)
 	set_navigation_map(_map)
+	# Its own copy: a level that starts again may still be working on the old one.
+	navigation_mesh = navigation_mesh.duplicate()
 	# The walls only have their shapes after the first physics frames.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
