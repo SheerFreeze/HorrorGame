@@ -342,6 +342,7 @@ message = "[test: this is as far as it goes for now]"
 [node name="StoryScreen" parent="." instance=ExtResource("story_screen")]
 
 [connection signal="triggered" from="LeftHall/PlayerComesOut" to="LeftHall/HallThing" method="start"]
+[connection signal="gave_up" from="LeftHall/HallThing" to="LeftHall/PlayerComesOut" method="set_physics_process" binds= [true]]
 
 [editable path="LockedRoom/ClothesOverHole"]
 [editable path="ChildsCloset/ClothesPile"]

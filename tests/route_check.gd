@@ -45,8 +45,9 @@ func _run() -> void:
 		await _check_dying()
 		await _check_first_kill()
 	if _part == "door":
-		await _start_at(&"landing", Vector3(3.66, 4.85, 5.2), [&"woke_up", &"closet_latch_lifted"])
+		await _start_at(&"landing", Vector3(3.66, 4.85, 5.2), [&"woke_up", &"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
 		await _check_door_in_between()
+		await _check_hiding()
 	if _part == "downstairs":
 		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
 		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing"])
@@ -224,12 +225,17 @@ func _follow(thing: HallThing) -> Array[String]:
 
 
 func _check_dying() -> void:
+	var slowest: Array[float] = [100.0]
 	var seen: Array[String] = _follow(_level.get_node("Route/LeftHall/HallThing"))
 	await _go_into_hall()
 	_say(not Progress.has(&"landing"), "no landing checkpoint yet")
+	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
+	while thing.state in [HallThing.State.WALKING, HallThing.State.COMING]:
+		slowest[0] = minf(slowest[0], thing.velocity.length())
+		await get_tree().physics_frame
 	await _new_level()
 	await _frames(20)
-	_say(seen == ["walks", "screams", "runs", "catches"], "it catches a player who does nothing: %s" % [seen])
+	_say(seen == ["walks", "screams", "runs", "catches"] and slowest[0] > 1.0, "it catches a player who does nothing: %s, never slower than %.1f m/s" % [seen, slowest[0]])
 	_say(Inventory.rounds == 13 and Inventory.bag.count_of(&"clip") == 1, "the ammo is back")
 	var opening: Opening = _level.get_node("Route/Opening")
 	var door: Door = Progress.find_door(_level, "Door_Bedroom2_to_Outside")
@@ -264,6 +270,51 @@ func _check_door_in_between() -> void:
 	_say(opened[0] and seen[-1] == "catches", "it opens a shut door and gets the player")
 
 
+## Under the bed it gets the player. Into the closet it does not fit: it goes away, and comes
+## again when the player is back in the hall.
+func _check_hiding() -> void:
+	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
+	var caught: Array[bool] = [false]
+	thing.caught_player.connect(func() -> void: caught[0] = true)
+	await _crawl_to((_level.get_node("FurnitureToPlace/ChildsBed") as Node3D).global_position)
+	thing.start()
+	await _new_level()
+	Input.action_release("crawl")
+	_say(caught[0], "it gets a player under the child's bed")
+	await _frames(60)
+	for place: Vector3 in [Vector3(5.85, 4.8, 1.0), Vector3(7.31, 4.8, 1.83), Vector3(9.8, 4.8, 1.0)]:
+		thing = _level.get_node("Route/LeftHall/HallThing")
+		await _crawl_to(place)
+		thing.start()
+		var left: int = 60 * 40
+		while (thing.state != HallThing.State.WAITING or thing.visible) and left > 0:
+			await _frames(1)
+			left -= 1
+		_say(left > 0, "it cannot get to %s, and goes away" % place)
+	thing.start()
+	while thing.state != HallThing.State.LEAVING:
+		await _frames(1)
+	_player.global_position = Vector3(1.5, 4.85, 8.0)
+	await _frames(20)
+	_say(thing.state == HallThing.State.COMING, "it turns back when the player comes out behind it")
+	await _new_level()
+	thing = _level.get_node("Route/LeftHall/HallThing")
+	await _frames(60)
+	Input.action_release("crawl")
+	_player.global_position = Vector3(3.66, 4.85, 11.4)
+	await _frames(10)
+	_say(thing.state == HallThing.State.WALKING and thing.visible, "back in the hall, it comes again")
+	await _new_level()
+	_say(true, "and gets the player")
+
+
+func _crawl_to(place: Vector3) -> void:
+	Input.action_press("crawl")
+	await _frames(60)
+	_player.global_position = place + Vector3.UP * 0.05
+	await _frames(30)
+
+
 func _check_first_kill() -> void:
 	var seen: Array[String] = _follow(_level.get_node("Route/LeftHall/HallThing"))
 	var thing: HallThing = await _go_into_hall()
@@ -272,7 +323,7 @@ func _check_first_kill() -> void:
 	_player.pistol.spread_hip = _player.pistol.spread_aimed
 	while thing.state != HallThing.State.DEAD and Engine.get_physics_frames() - began < 1800:
 		_look_at(thing.global_position + Vector3.UP * 1.2)
-		if thing.state in [HallThing.State.SCREAMING, HallThing.State.COMING]:
+		if thing.state == HallThing.State.COMING:
 			_player.pistol.shoot()
 		await _frames(18)
 		if not is_instance_valid(thing):

@@ -3,8 +3,10 @@ extends CharacterBody3D
 ## STAND-IN for the first enemy, the thing whose hand closed the bedroom door, until the entity
 ## session has made the real one. Same names, so it can be swapped: start(), take_shot(),
 ## `died`, `caught_player`. It waits out of sight. On start() heavy footsteps come around the
-## corner (the marker `corner`), then it turns to the player, screams and runs at them.
+## corner (the marker `corner`), and without stopping it charges at the player, screaming.
 ## It follows them into rooms and through doors, so it has to be shot, and fast.
+## Where it does not fit, such as the child's closet, it waits outside for a moment, goes back
+## around the corner, and start() brings it out again.
 
 ## It sets off, still out of sight.
 signal noticed_player
@@ -16,8 +18,10 @@ signal rushed
 signal was_hit(on_head: bool)
 signal died
 signal caught_player
+## It is back out of sight, still alive.
+signal gave_up
 
-enum State { WAITING, WALKING, TURNING, SCREAMING, COMING, DEAD }
+enum State { WAITING, WALKING, COMING, LEAVING, DEAD }
 
 @export var dead_id: StringName = &"hall_thing_dead"
 @export_range(1, 30) var health: int = 5
@@ -29,10 +33,8 @@ enum State { WAITING, WALKING, TURNING, SCREAMING, COMING, DEAD }
 ## It walks here first. Place it where the player can see it from the hall.
 @export var corner: Marker3D
 @export_range(0.2, 5.0, 0.1, "suffix:m/s") var walk_speed: float = 1.7
-## It turns to the player sooner when they are this close.
-@export_range(0.0, 20.0, 0.5, "suffix:m") var turn_sooner_distance: float = 5.0
-@export_range(0.05, 5.0, 0.05, "suffix:s") var turn_seconds: float = 0.45
-@export_range(0.0, 5.0, 0.05, "suffix:s") var scream_seconds: float = 1.0
+## It charges sooner when the player is this close.
+@export_range(0.0, 20.0, 0.5, "suffix:m") var charge_sooner_distance: float = 5.0
 @export_group("Running")
 ## The player sprints at 3.2.
 @export_range(1.0, 15.0, 0.1, "suffix:m/s") var rush_speed: float = 7.0
@@ -41,6 +43,8 @@ enum State { WAITING, WALKING, TURNING, SCREAMING, COMING, DEAD }
 @export_range(0.0, 1.0, 0.05) var hit_slows: float = 0.5
 ## A shut door holds it up for this long.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var door_seconds: float = 0.4
+## It waits this long outside a place it cannot get into.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var wait_outside_seconds: float = 3.0
 @export_group("Footsteps")
 @export_range(0.2, 3.0, 0.05, "suffix:m") var walk_step: float = 0.95
 @export_range(0.2, 4.0, 0.05, "suffix:m") var run_step: float = 1.7
@@ -57,6 +61,10 @@ var _door_left: float = 0.0
 var _speed: float = 0.0
 var _walked: float = 0.0
 var _layer: int = 0
+var _home: Transform3D
+## Where the way to the player ends. It can be short of them.
+var _way_end: Vector3
+var _outside: float = 0.0
 
 @onready var _body: Node3D = $Body
 @onready var _black: ColorRect = $Screen/Black
@@ -67,6 +75,7 @@ var _layer: int = 0
 func _ready() -> void:
 	_black.hide()
 	_layer = collision_layer
+	_home = global_transform
 	if Progress.has(dead_id):
 		_lie_down()
 		global_transform = Progress.place_of(dead_id)
@@ -110,44 +119,30 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.WALKING:
 			_walk(delta)
-		State.SCREAMING:
-			_body.rotation.z = randf_range(-0.05, 0.05)
 		State.COMING:
 			_run(delta)
+		State.LEAVING:
+			_leave(delta)
 
 
 func _walk(delta: float) -> void:
 	var gap: Vector3 = _flat(corner.global_position - global_position)
-	if gap.length() < 0.15 or _flat(_player.global_position - global_position).length() < turn_sooner_distance:
-		_turn()
+	if gap.length() < 0.15 or _flat(_player.global_position - global_position).length() < charge_sooner_distance:
+		_rush()
 		return
 	_go(gap.normalized(), walk_speed, delta)
 	_count_steps(walk_step)
 
 
-func _turn() -> void:
-	state = State.TURNING
-	velocity = Vector3.ZERO
-	var gap: Vector3 = _player.global_position - global_position
-	var goal: float = rotation.y + angle_difference(rotation.y, atan2(-gap.x, -gap.z))
-	var tween: Tween = create_tween()
-	tween.tween_property(self, "rotation:y", goal, turn_seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await tween.finished
-	if state != State.TURNING:
-		return
-	state = State.SCREAMING
-	_scream.play()
-	screamed.emit()
-	await get_tree().create_timer(scream_seconds, false, true).timeout
-	if state == State.SCREAMING:
-		_rush()
-
-
+## It goes on from the speed it had, so it never stands still.
 func _rush() -> void:
 	if not _scream.playing:
 		_scream.play()
 		screamed.emit()
+	_speed = _flat(velocity).length()
 	state = State.COMING
+	_outside = 0.0
+	_repath_left = 0.0
 	_body.rotation = Vector3(deg_to_rad(-14.0), 0.0, 0.0)
 	rushed.emit()
 
@@ -162,7 +157,17 @@ func _run(delta: float) -> void:
 		_speed = 0.0
 		return
 	_speed = move_toward(_speed, rush_speed, rush_acceleration * delta)
-	var way: Vector3 = _way_to_player(delta)
+	var way: Vector3 = _way_to(_player.global_position, delta)
+	if way.is_zero_approx():
+		# As far as it fits. It still reaches for a player under a bed.
+		_go(_flat(_player.global_position - global_position).normalized(), walk_speed, delta)
+		_outside += delta
+		if _outside >= wait_outside_seconds:
+			state = State.LEAVING
+			_repath_left = 0.0
+			_body.rotation = Vector3.ZERO
+			_speed = 0.0
+		return
 	_open_door(way)
 	if _door_left > 0.0:
 		return
@@ -171,17 +176,43 @@ func _run(delta: float) -> void:
 	_body.rotation.z = sin(_walked / run_step * PI) * 0.12
 
 
-## Along the paths the entity uses, or straight at the player while there are none.
-func _way_to_player(delta: float) -> Vector3:
+## Back around the corner. It turns on the player as soon as it can get to them.
+func _leave(delta: float) -> void:
+	# Looked at just before each new path.
+	if _repath_left <= delta and _can_reach_player():
+		_rush()
+		return
+	var way: Vector3 = _way_to(_home.origin, delta)
+	if way.is_zero_approx():
+		state = State.WAITING
+		global_transform = _home
+		hide()
+		collision_layer = 0
+		gave_up.emit()
+		return
+	_go(way, walk_speed, delta)
+	_count_steps(walk_step)
+
+
+func _can_reach_player() -> bool:
+	if _navigation == null:
+		return false
+	var points: PackedVector3Array = _navigation.path(global_position, _player.global_position)
+	return not points.is_empty() and _flat(points[-1] - _player.global_position).length() < catch_distance
+
+
+## Along the paths the entity uses, or straight there while there are none. Zero at the end.
+func _way_to(target: Vector3, delta: float) -> Vector3:
 	_repath_left -= delta
 	if _repath_left <= 0.0:
 		_repath_left = REPATH_SECONDS
-		_path = _navigation.path(global_position, _player.global_position) \
+		_path = _navigation.path(global_position, target) \
 				if _navigation != null and _navigation.is_ready else PackedVector3Array()
+		_way_end = target if _path.is_empty() else _path[-1]
 	while not _path.is_empty() and _flat(_path[0] - global_position).length() < 0.25:
 		_path.remove_at(0)
-	var goal: Vector3 = _player.global_position if _path.is_empty() else _path[0]
-	return _flat(goal - global_position).normalized()
+	var gap: Vector3 = _flat((_way_end if _path.is_empty() else _path[0]) - global_position)
+	return Vector3.ZERO if gap.length() < 0.25 else gap.normalized()
 
 
 func _go(way: Vector3, speed: float, delta: float) -> void:

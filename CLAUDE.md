@@ -111,7 +111,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
 - `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. So far it plays from waking up to the end of the phone call.
   Placeable pieces: `key_item.tscn`, `note.tscn` (opens the note page), `movable.tscn` (pushed aside once), `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door),
-  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is a stand-in for the first enemy: out of sight until `start()`, then footsteps around the corner (`LeftHall/Corner`), a turn, a scream and a run; its numbers are on its root.
+  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is a stand-in for the first enemy: out of sight until `start()`, then footsteps to the corner (`LeftHall/Corner`) and a screaming charge without a pause; its numbers are on its root. Where it does not fit (the closets) it waits outside, leaves, and comes again when the player is back in the hall.
   The nodes under `Locks` lock doors of the house by name, so locks never go in the floor scenes.
   The autoload `Progress` (`scripts/autoload/progress.gd`) is one list of names of what has been taken, read or happened, plus the last
   checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between.

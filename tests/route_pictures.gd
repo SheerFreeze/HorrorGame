@@ -82,10 +82,9 @@ func _run() -> void:
 	await _picture("14_empty_hall")
 	thing.start()
 	await thing.screamed
-	await _seconds(0.4)
-	await _picture("15_thing_screams")
-	await thing.rushed
-	await _seconds(1.1)
+	await _seconds(0.15)
+	await _picture("15_thing_charges")
+	await _seconds(0.9)
 	_look_at(thing.global_position + Vector3.UP * 1.3)
 	await _picture("15_thing_runs")
 	while thing.state != HallThing.State.DEAD:
