@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/dev_panel.gd" id="1_script"]
+
+[sub_resource type="Theme" id="Theme_dev"]
+default_font_size = 17
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.05, 0.055, 0.065, 0.88)
+
+[node name="DevPanel" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -600.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = SubResource("Theme_dev")
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Lines" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Stats" type="Label" parent="Panel/Lines"]
+layout_mode = 2
+text = "0 FPS"
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Lines"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Copy" type="Button" parent="Panel/Lines/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Copy changes"
+
+[node name="UndoAll" type="Button" parent="Panel/Lines/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Undo all"
+
+[node name="Hint" type="Label" parent="Panel/Lines/Buttons"]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
+text = "Click the game to walk, F1 for the mouse"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Lines"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Groups" type="VBoxContainer" parent="Panel/Lines/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
