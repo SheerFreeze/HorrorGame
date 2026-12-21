@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+[ext_resource type="PackedScene" path="res://scenes/audio/clock_sounds.tscn" id="sounds"]
 
 [sub_resource type="BoxMesh" id="Mesh_Base"]
 material = ExtResource("wood")
@@ -367,3 +368,5 @@ shape = SubResource("Shape_Case")
 [node name="HeadCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 shape = SubResource("Shape_Head")
+
+[node name="ClockSounds" parent="." instance=ExtResource("sounds")]
