@@ -1,0 +1,142 @@
+class_name EntityMover
+extends Node
+## Walks the entity along paths: rooms, stairs and doors. It stops at a closed
+## door for a while, then opens it and goes on.
+
+signal door_reached(door: Door)
+signal door_opened(door: Door)
+
+## How far ahead on its path it looks for a closed door.
+const DOOR_LOOKAHEAD: float = 0.8
+## How long it waits for an opened door to swing out of the way.
+const DOOR_SWING_TIME: float = 0.5
+const REPATH_TIME: float = 0.25
+
+## Seconds a closed door holds it. Set by the entity.
+var door_seconds: float = 3.0
+var is_at_door: bool = false
+
+var _body: Node3D
+var _navigation: EntityNavigation
+var _path: PackedVector3Array = []
+var _next: int = 0
+var _destination: Vector3 = Vector3.INF
+var _repath_left: float = 0.0
+var _door: Door
+var _door_left: float = 0.0
+var _swing_left: float = 0.0
+var _door_states: Dictionary[Door, bool] = {}
+
+
+func setup(body: Node3D, navigation: EntityNavigation) -> void:
+	_body = body
+	_navigation = navigation
+
+
+func stop() -> void:
+	_path = []
+	_next = 0
+	_destination = Vector3.INF
+	_door = null
+	is_at_door = false
+
+
+func has_arrived() -> bool:
+	return _next >= _path.size() and not is_at_door
+
+
+## Heads for a point. Fine to call every frame with a moving target.
+func go_to(point: Vector3) -> void:
+	if _destination.distance_squared_to(point) < 0.01:
+		return
+	if _repath_left > 0.0 and _next < _path.size():
+		return
+	_destination = point
+	_path = _navigation.path(_body.global_position, point)
+	_next = 1
+	_repath_left = REPATH_TIME
+
+
+## Moves one step. Returns the direction walked, or zero when standing still.
+func advance(delta: float, speed: float) -> Vector3:
+	_repath_left -= delta
+	_swing_left -= delta
+	if _swing_left > 0.0 or _wait_at_door(delta) or _next >= _path.size():
+		return Vector3.ZERO
+	var start: Vector3 = _body.global_position
+	var left: float = speed * delta
+	var here: Vector3 = start
+	while left > 0.0 and _next < _path.size():
+		var gap: float = here.distance_to(_path[_next])
+		if gap > left:
+			here = here.move_toward(_path[_next], left)
+			break
+		here = _path[_next]
+		left -= gap
+		_next += 1
+	_body.global_position = here
+	return start.direction_to(here)
+
+
+## Doors opened or closed by someone else since the last call.
+func doors_moved_by_others() -> Array[Door]:
+	var moved: Array[Door] = []
+	for door: Door in _navigation.doors:
+		if not is_instance_valid(door):
+			continue
+		if _door_states.get(door, door.is_open) != door.is_open:
+			moved.append(door)
+		_door_states[door] = door.is_open
+	return moved
+
+
+func _wait_at_door(delta: float) -> bool:
+	var ahead: Door = _closed_door_ahead()
+	if ahead == null:
+		_door = null
+		is_at_door = false
+		return false
+	if ahead != _door:
+		_door = ahead
+		_door_left = door_seconds
+		is_at_door = true
+		door_reached.emit(ahead)
+	_door_left -= delta
+	if _door_left <= 0.0 and not ahead.locked:
+		ahead.interact(_body)
+		_door_states[ahead] = ahead.is_open
+		_swing_left = DOOR_SWING_TIME
+		door_opened.emit(ahead)
+	return true
+
+
+func _closed_door_ahead() -> Door:
+	if _next >= _path.size():
+		return null
+	var points: PackedVector3Array = [_body.global_position]
+	var left: float = DOOR_LOOKAHEAD
+	for i: int in range(_next, _path.size()):
+		var last: Vector3 = points[points.size() - 1]
+		var gap: float = last.distance_to(_path[i])
+		points.append(last.move_toward(_path[i], left))
+		left -= gap
+		if left <= 0.0:
+			break
+	for door: Door in _navigation.doors:
+		if not is_instance_valid(door) or door.is_open:
+			continue
+		if door.global_position.distance_squared_to(_body.global_position) > 25.0:
+			continue
+		for i: int in range(1, points.size()):
+			if _crosses(door, points[i - 1], points[i]):
+				return door
+	return null
+
+
+static func _crosses(door: Door, from: Vector3, to: Vector3) -> bool:
+	var a: Vector3 = door.to_local(from)
+	var b: Vector3 = door.to_local(to)
+	if a.z * b.z > 0.0 or is_equal_approx(a.z, b.z):
+		return false
+	var at: Vector3 = a.lerp(b, a.z / (a.z - b.z))
+	return at.x > -0.1 and at.x < door.width + 0.1 and at.y > -0.5 and at.y < door.height
