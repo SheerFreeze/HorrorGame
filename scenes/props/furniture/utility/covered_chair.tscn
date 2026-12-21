@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+
+[sub_resource type="BoxMesh" id="Mesh_Seat"]
+material = ExtResource("linen")
+size = Vector3(1.06, 0.72, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_Seat"]
+size = Vector3(1.06, 0.72, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Back"]
+material = ExtResource("linen")
+size = Vector3(1.02, 0.56, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(1.02, 0.56, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_HemFront"]
+material = ExtResource("linen")
+size = Vector3(1.24, 0.04, 1.16)
+
+[node name="CoveredChair" type="StaticBody3D"]
+
+[node name="Seat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.05)
+mesh = SubResource("Mesh_Seat")
+
+[node name="SeatCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.05)
+shape = SubResource("Shape_Seat")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, -0.33)
+mesh = SubResource("Mesh_Back")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, -0.33)
+shape = SubResource("Shape_Back")
+
+[node name="HemFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.12)
+mesh = SubResource("Mesh_HemFront")

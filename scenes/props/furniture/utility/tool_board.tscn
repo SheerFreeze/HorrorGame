@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.2941, 0.251, 0.1922, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Board"]
+material = SubResource("Mat_1")
+size = Vector3(2, 1, 0.024)
+
+[sub_resource type="BoxMesh" id="Mesh_SawBlade"]
+material = ExtResource("metal")
+size = Vector3(0.5, 0.12, 0.006)
+
+[sub_resource type="BoxMesh" id="Mesh_SawGrip"]
+material = ExtResource("wood")
+size = Vector3(0.12, 0.16, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_HammerStick"]
+material = ExtResource("wood")
+size = Vector3(0.03, 0.4, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_HammerHead"]
+material = ExtResource("metal")
+size = Vector3(0.16, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Wrench1"]
+material = ExtResource("metal")
+size = Vector3(0.04, 0.34, 0.015)
+
+[sub_resource type="BoxMesh" id="Mesh_Wrench2"]
+material = ExtResource("metal")
+size = Vector3(0.035, 0.28, 0.015)
+
+[sub_resource type="BoxMesh" id="Mesh_Wrench3"]
+material = ExtResource("metal")
+size = Vector3(0.03, 0.22, 0.015)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.1647, 0.1412, 0.1098, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Missing"]
+material = SubResource("Mat_2")
+size = Vector3(0.14, 0.5, 0.004)
+
+[node name="ToolBoard" type="Node3D"]
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+mesh = SubResource("Mesh_Board")
+
+[node name="SawBlade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.1, 0.035)
+mesh = SubResource("Mesh_SawBlade")
+
+[node name="SawGrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0.1, 0.04)
+mesh = SubResource("Mesh_SawGrip")
+
+[node name="HammerStick" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 0.045)
+mesh = SubResource("Mesh_HammerStick")
+
+[node name="HammerHead" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.22, 0.05)
+mesh = SubResource("Mesh_HammerHead")
+
+[node name="Wrench1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.08, 0.035)
+mesh = SubResource("Mesh_Wrench1")
+
+[node name="Wrench2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.1, 0.035)
+mesh = SubResource("Mesh_Wrench2")
+
+[node name="Wrench3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 0.12, 0.035)
+mesh = SubResource("Mesh_Wrench3")
+
+[node name="Missing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.05, 0.026)
+mesh = SubResource("Mesh_Missing")
