@@ -33,6 +33,7 @@ enum Gait { CRAWL, CROUCH, WALK, SPRINT }
 
 var _capsule: CapsuleShape3D
 var _pitch: float = 0.0
+var _held_left: float = 0.0
 var _current_height: float = 1.8
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -85,9 +86,28 @@ func _physics_process(delta: float) -> void:
 	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 	var target_velocity: Vector3 = direction * _speed_for_height()
+	if _held_left > 0.0:
+		_held_left -= delta
+		target_velocity = Vector3.ZERO
+		velocity.x = 0.0
+		velocity.z = 0.0
 	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
 	move_and_slide()
+
+
+## Something has hold of the player: they can look around but not walk. It always ends
+## by itself after this many seconds.
+func hold_still(seconds: float) -> void:
+	_held_left = maxf(_held_left, seconds)
+
+
+func let_go() -> void:
+	_held_left = 0.0
+
+
+func is_held() -> bool:
+	return _held_left > 0.0
 
 
 func _wanted_stance() -> Stance:

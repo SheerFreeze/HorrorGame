@@ -19,6 +19,16 @@ signal seen(place: Vector3)
 signal shuffled(place: Vector3)
 ## The player's sanity ran out.
 signal mind_slipped
+## It stands somewhere as a copy of a piece of furniture.
+signal copy_appeared(place: Vector3)
+## At the edge of the player's view the copy has turned to face them.
+signal copy_turned(place: Vector3)
+## A hand shoots out from under the copy, takes hold of the player, and lets go.
+signal hand_reached(place: Vector3)
+signal hand_grabbed
+signal hand_let_go
+signal roaches_started(place: Vector3)
+signal copy_gone(place: Vector3)
 ## It saw or heard something and is on its way.
 signal noticed
 signal chasing
@@ -64,6 +74,33 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Seconds of looking at the eyes before they dart off.
 @export var eyes_look_seconds: float = 2.5
 @export var eyes_stay_seconds: float = 14.0
+
+@export_group("Copying furniture")
+@export var copies_furniture: bool = true
+## The scenes it can copy, by file name. A piece has to stand near the player already.
+@export var copied_pieces: PackedStringArray = ["dining_chair", "nightstand", "side_table", "floor_lamp", "coat_rack", "cardboard_box", "crate"]
+## Shortest and longest time between two copies, in seconds.
+@export var copy_shortest: float = 180.0
+@export var copy_longest: float = 300.0
+## Only while the player has less sanity than this.
+@export_range(0.0, 1.0) var copy_sanity_below: float = 0.8
+## It goes when the player has left it, or after this many seconds, always unseen.
+@export var copy_stay_seconds: float = 150.0
+## This far from the middle of the view it has turned to the player, in degrees.
+@export var copy_turn_angle: float = 24.0
+## Chance that a copy has a hand underneath.
+@export_range(0.0, 1.0) var hand_chance: float = 0.75
+## The hand comes out when the player is this close, in metres.
+@export var hand_distance: float = 1.2
+## Seconds it holds the player in place.
+@export var hand_hold_seconds: float = 1.0
+@export_range(0.0, 1.0) var sanity_lost_when_grabbed: float = 0.15
+## Chance that a copy has roaches inside.
+@export_range(0.0, 1.0) var roach_chance: float = 0.75
+## Seconds on the player's screen before they come out.
+@export var roach_look_seconds: float = 6.0
+## The most that are out at once.
+@export var roach_most: int = 70
 
 @export_group("Sanity (1 is steady, 0 is gone)")
 ## Lost each second while looking straight at it.
@@ -153,6 +190,12 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			take_form()
+## Tick it while the game runs to make it copy a piece of furniture near the player, as
+## soon as they look away.
+@export var copy_furniture_now: bool = false:
+	set(value):
+		if value:
+			copy_furniture()
 
 var state: State = State.WAITING
 ## The form it hunts in, or hunted in last.
@@ -206,6 +249,13 @@ func _ready() -> void:
 	_presence.seen.connect(seen.emit)
 	_presence.shuffled.connect(shuffled.emit)
 	_mind.slipped.connect(mind_slipped.emit)
+	_presence.mimic.appeared.connect(copy_appeared.emit)
+	_presence.mimic.turned.connect(copy_turned.emit)
+	_presence.mimic.hand_reached.connect(hand_reached.emit)
+	_presence.mimic.hand_grabbed.connect(hand_grabbed.emit)
+	_presence.mimic.hand_let_go.connect(hand_let_go.emit)
+	_presence.mimic.roaches_started.connect(roaches_started.emit)
+	_presence.mimic.gone.connect(copy_gone.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -216,7 +266,8 @@ func _physics_process(delta: float) -> void:
 	if state == State.GONE:
 		_mover.doors_moved_by_others()
 		_haunt(delta)
-		if _must_form or (can_hunt and _state_time >= 0.0 and _mind.is_gone()):
+		# A hunt waits until the hand under the furniture has let go.
+		if not _presence.is_grabbing() and (_must_form or (can_hunt and _state_time >= 0.0 and _mind.is_gone())):
 			_try_to_form()
 		return
 	_listen()
@@ -263,8 +314,8 @@ func _process(_delta: float) -> void:
 		if _mover.is_at_door:
 			parts.append("at a door")
 	else:
-		parts = [["nowhere", "hiding in a lamp", "eyes in the dark"][_presence.place]]
-		if _presence.gaze > 0.0:
+		parts = [["nowhere", "hiding in a lamp", "eyes in the dark", _presence.mimic.describe()][_presence.place]]
+		if _presence.gaze > 0.0 and _presence.place != EntityPresence.Place.FURNITURE:
 			parts.append("looked at for %.1f s" % _presence.looked)
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
 	_state_label.text = "Entity: " + ", ".join(parts)
@@ -299,6 +350,17 @@ func take_form(form_name: StringName = &"") -> void:
 	if state == State.GONE:
 		_must_form = true
 		_asked_form = form_name
+
+
+## Makes it copy a piece of furniture near the player as soon as that goes unseen,
+## whatever the player's sanity. For story moments and testing.
+func copy_furniture() -> void:
+	if state == State.GONE:
+		_presence.copy_furniture()
+
+
+func player() -> PlayerController:
+	return _player
 
 
 ## Hunting, and nothing holds it: no light, no lamp and no closed door.

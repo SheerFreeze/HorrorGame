@@ -75,7 +75,7 @@ func is_under_furniture() -> bool:
 	if player_height() > 0.7:
 		return false
 	var hit: Dictionary = _ray(_head.global_position, _head.global_position + Vector3.UP * 0.8, [])
-	return not hit.is_empty() and _is_furniture(hit["collider"] as Node)
+	return not hit.is_empty() and is_furniture(hit["collider"] as Node)
 
 
 ## Whether it could reach in and take the player: furniture does not stop it, walls do.
@@ -88,7 +88,7 @@ func can_grab(reach: float) -> bool:
 		var hit: Dictionary = _ray(eyes(), _player.global_position + Vector3.UP * player_height() * 0.5, skipped)
 		if hit.is_empty():
 			return true
-		if not _is_furniture(hit["collider"] as Node):
+		if not is_furniture(hit["collider"] as Node):
 			return false
 		skipped.append(hit["rid"] as RID)
 	return false
@@ -180,7 +180,7 @@ func lamp_reaches(lamp_at: Vector3, spot: Vector3) -> bool:
 		var hit: Dictionary = _ray(lamp_at, spot + Vector3.UP * 0.9, skipped)
 		if hit.is_empty():
 			return true
-		if not _is_furniture(hit["collider"] as Node):
+		if not is_furniture(hit["collider"] as Node):
 			return false
 		skipped.append(hit["rid"] as RID)
 	return false
@@ -199,7 +199,7 @@ func is_on_floor_with(light_at: Vector3, feet_height: float) -> bool:
 		var hit: Dictionary = _ray(light_at, low, skipped)
 		if hit.is_empty():
 			return true
-		if not _is_furniture(hit["collider"] as Node):
+		if not is_furniture(hit["collider"] as Node):
 			return false
 		skipped.append(hit["rid"] as RID)
 	return false
@@ -236,7 +236,7 @@ func ceiling_at(point: Vector3) -> float:
 	if not floor_hit.is_empty():
 		low = (floor_hit["position"] as Vector3) + Vector3.UP * 0.2
 	var hit: Dictionary = _ray(low, low + Vector3.UP * 6.0, [])
-	if hit.is_empty() or _is_furniture(hit["collider"] as Node):
+	if hit.is_empty() or is_furniture(hit["collider"] as Node):
 		return INF
 	return (hit["position"] as Vector3).y
 
@@ -251,6 +251,11 @@ func floor_offset() -> float:
 	var place: Vector3 = _body.global_position
 	var hit: Dictionary = _ray(place + Vector3.UP * 0.5, place + Vector3.DOWN * 0.6, [])
 	return 0.0 if hit.is_empty() else (hit["position"] as Vector3).y - place.y
+
+
+## The first solid thing between two points: walls, floors, doors and furniture.
+func first_hit(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
+	return _ray(from, to, skipped)
 
 
 ## Nothing solid in between. Lamps are thin, so they never count as in the way.
@@ -272,7 +277,7 @@ func _ray(from: Vector3, to: Vector3, skipped: Array[RID]) -> Dictionary:
 	return _body.get_world_3d().direct_space_state.intersect_ray(query)
 
 
-static func _is_furniture(node: Node) -> bool:
+static func is_furniture(node: Node) -> bool:
 	while node != null:
 		if node.scene_file_path.contains(FURNITURE_FOLDER) or node.scene_file_path.contains(LIGHTS_FOLDER):
 			return true

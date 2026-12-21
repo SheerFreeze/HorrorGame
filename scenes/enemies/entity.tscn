@@ -14,6 +14,9 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_tall_body.gd" id="12_tall_body"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_still_one.gd" id="13_still"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_still_body.gd" id="14_still_body"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_mimic.gd" id="15_mimic"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/entity_hand.tscn" id="16_hand"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/entity_roaches.tscn" id="17_roaches"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
@@ -125,6 +128,13 @@ mesh = SubResource("SphereMesh_eye")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.056, 0.008, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_eye")
+
+[node name="Mimic" type="Node3D" parent="Presence"]
+script = ExtResource("15_mimic")
+
+[node name="Hand" parent="Presence/Mimic" instance=ExtResource("16_hand")]
+
+[node name="Roaches" parent="Presence/Mimic" instance=ExtResource("17_roaches")]
 
 [node name="Forms" type="Node" parent="."]
 
