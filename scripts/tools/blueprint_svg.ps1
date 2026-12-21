@@ -1,14 +1,14 @@
 # Draws the farmhouse floor plans as blueprint-style SVG from the same plan
-# numbers (in feet) as scripts/tools/build_house_scenes.gd. Writes one SVG per
+# numbers (in feet) the house scenes were first built from. Writes one SVG per
 # floor into the folder given as the first argument.
 #   powershell -File scripts/tools/blueprint_svg.ps1 <out-folder>
 #
-# Keep in step with the build tool: the layout is drawn in plan feet and labelled
-# at the grown size ($GROW, the tool's GROW). Doors and windows keep real sizes, so
+# The layout is drawn in plan feet and labelled
+# at the grown size ($GROW = 1.6; 1 plan ft = 0.7315 m in the game). Doors and windows keep real sizes, so
 # they are drawn at width / $GROW. Wide openings grow with the walls.
 param([string]$OutDir = ".")
 
-$GROW = 1.6           # the build tool's GROW
+$GROW = 1.6           # the layout's growth over the concept board
 $S = 10             # pixels per plan foot
 $BG = "#10284a"     # paper
 $WALL = "#e3ecfb"   # walls

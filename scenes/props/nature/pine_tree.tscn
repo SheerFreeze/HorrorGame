@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="CylinderMesh" path="res://resources/nature/pine_trunk.res" id="1_8mobd"]
+[ext_resource type="CylinderMesh" path="res://resources/nature/pine_canopy.res" id="2_ny0h8"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_la53e"]
+height = 3.0
+radius = 0.3
+
+[node name="PineTree" type="Node3D" unique_id=1473565129]
+
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=977965557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+mesh = ExtResource("1_8mobd")
+
+[node name="Canopy" type="MeshInstance3D" parent="." unique_id=1552848768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.6, 0)
+mesh = ExtResource("2_ny0h8")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=880564205]
+
+[node name="Collision" type="CollisionShape3D" parent="Body" unique_id=1848631404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_la53e")

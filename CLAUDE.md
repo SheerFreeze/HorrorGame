@@ -33,17 +33,31 @@ milestones, decision log, open questions and session log.
 - Exported builds go to `builds/` here (git-ignored).
 - Before any file write, check the working directory is `C:\horror-game` (or a worktree of it).
 
-## How the house is built
+## How the world is built: scenes, not code
 
-- The house is normal, editable scenes: `scenes/levels/house/house.tscn` instances `cellar.tscn`,
-  `ground_floor.tscn` and `upper_floor.tscn`. In each: `Floors` and `Walls` (CSGCombiner3D, one named
-  CSGBox3D per wall, slab and opening), `Doors` (instances of `scenes/props/door.tscn`), `Stairs`
-  (`Stair` nodes from `scripts/props/stair.gd`, with a "Rebuild steps" button) and `RoomLabels`.
-- Edit those scenes in the editor. They are the source of truth.
-- `scripts/tools/build_house_scenes.gd` made them once from the plan in the build doc. Running it again
-  with `-- --force` OVERWRITES all four floor scenes and loses hand edits: only do that on purpose.
-- `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb` as a reference for
+Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
+rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd` and
+`scripts/props/door.gd`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+
+- `scenes/main.tscn` (the main scene) holds the environment, the sun, `Property`, `House` and `Player`.
+- `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn` and `upper_floor.tscn`.
+  In each: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
+  `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
+  `Collision` and `Glass`), `Stairs` (step meshes plus an invisible `Ramp` you walk on) and `RoomLabels`.
+- `scenes/levels/property/property.tscn` holds `Ground` (the house's footprint cut out), `Roads`
+  (`Path3D` curves: drag the points to reshape), `Buildings`, `Nature` and `Boundary`.
+  - `Nature/Woods`: one `scenes/props/nature/pine_tree.tscn` per tree you can reach. Move, copy or delete them.
+  - `Nature/WoodsBackdrop`: the woods past the boundary, as two MultiMeshes (look only, no collision).
+  - `Nature/Orchard`: one `apple_tree.tscn` per tree.
+  - `Nature/TallGrass`: 25 m tiles of grass clumps (MultiMeshInstance3D, data in `resources/nature/tall_grass/`).
+    Move or delete whole tiles; for new grass, use the editor's MultiMesh "Populate Surface" with
+    `resources/nature/tall_grass_clump.res`.
+  - `Boundary`: invisible walls 45 m into the woods.
+- New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.
+- `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb`, the reference for
   modelling the real house in Blender.
+- Blueprints in `docs/blueprints/` are drawn by `scripts/tools/blueprint_svg.ps1` and `site_svg.ps1`.
+  They are drawings only: if you move something in a scene, update the drawing's numbers too.
 
 ## Quick standards
 
@@ -51,13 +65,3 @@ milestones, decision log, open questions and session log.
 - Signals up, method calls down. Shared state only in autoloads. Tunables are `@export`.
 - All input through InputMap actions.
 - Keep the game runnable after every session; commit after each working step.
-
-## How the property is built
-
-- `scenes/levels/property/property.tscn` (instanced in `scenes/main.tscn`) holds the ground (with the
-  house's footprint cut out), gravel roads (`Path3D` curves: drag the points to reshape), the outbuildings,
-  the woods, the orchard, the tall grass and the invisible boundary. Edit it in the editor.
-- The woods and orchard are `TreeScatter` nodes, the field a `GrassField` node: change their settings in the
-  Inspector and they regenerate. Their trees and grass are never saved into the scene.
-- `scripts/tools/build_property_scene.gd` made it once from the site plan; `-- --force` overwrites it.
-  `scripts/tools/site_svg.ps1` draws the site plan from the same numbers.

@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://bbns0not148fp"]
-
-[ext_resource type="Script" path="res://scripts/levels/house_builder.gd" id="1_builder"]
-
-[node name="HouseGraybox" type="Node3D" unique_id=1659392119]
-script = ExtResource("1_builder")

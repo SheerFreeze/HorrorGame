@@ -3,9 +3,113 @@
 [ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="1_x4do5"]
 [ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="2_4nke1"]
 [ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="3_yu5lt"]
-[ext_resource type="PackedScene" path="res://scenes/props/window.tscn" id="4_t8arb"]
-[ext_resource type="Script" path="res://scripts/props/stair.gd" id="5_q2dc8"]
+[ext_resource type="Material" path="res://resources/materials/graybox_glass.tres" id="4_nurip"]
 [ext_resource type="Material" path="res://resources/materials/graybox_stair.tres" id="6_suox5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x4do5"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4nke1"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yu5lt"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t8arb"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q2dc8"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_suox5"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8dhl2"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wrln5"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tc7t6"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1pjv5"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hk060"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gopw0"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8a6sq"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iq4nu"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ifq2u"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iswu7"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qytvx"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rwt0f"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1mnt8"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hkiyi"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8pb8e"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e886d"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g3ys6"]
+size = Vector3(1.3716, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jpgl8"]
+material = ExtResource("4_nurip")
+size = Vector3(1.3716, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ybowx"]
+size = Vector3(1.3716, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pkqxa"]
+material = ExtResource("4_nurip")
+size = Vector3(1.3716, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8eccv"]
+size = Vector3(1.3716, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4xibv"]
+material = ExtResource("4_nurip")
+size = Vector3(1.3716, 2.6, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3odhi"]
+size = Vector3(1.6002, 2.6, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r2n2j"]
+material = ExtResource("4_nurip")
+size = Vector3(1.6002, 2.6, 0.03)
 
 [sub_resource type="BoxMesh" id="BoxMesh_8dhl2"]
 material = ExtResource("6_suox5")
@@ -932,90 +1036,175 @@ swing_direction = -1
 
 [node name="Windows" type="Node3D" parent="." unique_id=458006123]
 
-[node name="Window_Study" parent="Windows" unique_id=802746899 instance=ExtResource("4_t8arb")]
+[node name="Window_Study" type="StaticBody3D" parent="Windows" unique_id=29062051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.12064, 0.9, 0)
-width = 1.6002
-height = 2.6
 
-[node name="Window_Study_2" parent="Windows" unique_id=296826801 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_Study" unique_id=98460012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_x4do5")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_Study" unique_id=850968735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_4nke1")
+
+[node name="Window_Study_2" type="StaticBody3D" parent="Windows" unique_id=1730625148]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.9, 5.85216)
-width = 1.6002
-height = 2.6
 
-[node name="Window_DiningRoom" parent="Windows" unique_id=790329557 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_Study_2" unique_id=1351814103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_yu5lt")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_Study_2" unique_id=632850915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_t8arb")
+
+[node name="Window_DiningRoom" type="StaticBody3D" parent="Windows" unique_id=458390309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.79776, 0.9, 0)
-width = 1.6002
-height = 2.6
 
-[node name="Window_DiningRoom_2" parent="Windows" unique_id=627837180 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_DiningRoom" unique_id=110884902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_q2dc8")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_DiningRoom" unique_id=56835211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_suox5")
+
+[node name="Window_DiningRoom_2" type="StaticBody3D" parent="Windows" unique_id=1406569983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.64992, 0.9, 0)
-width = 1.6002
-height = 2.6
 
-[node name="Window_Kitchen" parent="Windows" unique_id=133916689 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_DiningRoom_2" unique_id=1856495820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_8dhl2")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_DiningRoom_2" unique_id=1867513125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_wrln5")
+
+[node name="Window_Kitchen" type="StaticBody3D" parent="Windows" unique_id=558781234]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.42816, 0.9, 0)
-width = 1.6002
-height = 2.6
 
-[node name="Window_Kitchen_2" parent="Windows" unique_id=2131375273 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_Kitchen" unique_id=1939754189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_tc7t6")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_Kitchen" unique_id=866210548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_1pjv5")
+
+[node name="Window_Kitchen_2" type="StaticBody3D" parent="Windows" unique_id=1374874292]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.2064, 0.9, 0)
-width = 1.6002
-height = 2.6
 
-[node name="Window_Kitchen_3" parent="Windows" unique_id=885359333 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_Kitchen_2" unique_id=1750242255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_hk060")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_Kitchen_2" unique_id=312075457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_gopw0")
+
+[node name="Window_Kitchen_3" type="StaticBody3D" parent="Windows" unique_id=1398846718]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 57.05856, 0.9, 5.85216)
-width = 1.6002
-height = 2.6
 
-[node name="Window_GreatRoom" parent="Windows" unique_id=2049488917 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_Kitchen_3" unique_id=901171548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_8a6sq")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_Kitchen_3" unique_id=387931643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_iq4nu")
+
+[node name="Window_GreatRoom" type="StaticBody3D" parent="Windows" unique_id=367057301]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.9, 17.55648)
-width = 1.6002
-height = 2.6
 
-[node name="Window_GreatRoom_2" parent="Windows" unique_id=812687967 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_GreatRoom" unique_id=1486784773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_ifq2u")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_GreatRoom" unique_id=772779173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_iswu7")
+
+[node name="Window_GreatRoom_2" type="StaticBody3D" parent="Windows" unique_id=1724942812]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.9, 26.33472)
-width = 1.6002
-height = 2.6
 
-[node name="Window_GreatRoom_3" parent="Windows" unique_id=2070007345 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_GreatRoom_2" unique_id=1307826307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_qytvx")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_GreatRoom_2" unique_id=151999155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_rwt0f")
+
+[node name="Window_GreatRoom_3" type="StaticBody3D" parent="Windows" unique_id=1150715478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85216, 0.9, 32.18688)
-width = 1.6002
-height = 2.6
 
-[node name="Window_GreatRoom_4" parent="Windows" unique_id=1085286033 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_GreatRoom_3" unique_id=1420732551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_1mnt8")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_GreatRoom_3" unique_id=2075750616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_hkiyi")
+
+[node name="Window_GreatRoom_4" type="StaticBody3D" parent="Windows" unique_id=1868838795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.09344, 0.9, 32.18688)
-width = 1.6002
-height = 2.6
 
-[node name="Window_EntranceHall" parent="Windows" unique_id=2142067589 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_GreatRoom_4" unique_id=41251848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_8pb8e")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_GreatRoom_4" unique_id=1092592117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_e886d")
+
+[node name="Window_EntranceHall" type="StaticBody3D" parent="Windows" unique_id=1618897628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.96896, 0.9, 32.18688)
-width = 1.3716000000000002
-height = 2.6
 
-[node name="Window_EntranceHall_2" parent="Windows" unique_id=1737076480 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_EntranceHall" unique_id=172122899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_g3ys6")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_EntranceHall" unique_id=721812515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_jpgl8")
+
+[node name="Window_EntranceHall_2" type="StaticBody3D" parent="Windows" unique_id=1514415681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.47872, 0.9, 32.18688)
-width = 1.3716000000000002
-height = 2.6
 
-[node name="Window_Laundry" parent="Windows" unique_id=788241559 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_EntranceHall_2" unique_id=760814103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_ybowx")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_EntranceHall_2" unique_id=57400755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_pkqxa")
+
+[node name="Window_Laundry" type="StaticBody3D" parent="Windows" unique_id=432549122]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 57.05856, 0.9, 20.48256)
-width = 1.3716000000000002
-height = 2.6
 
-[node name="Window_Mudroom" parent="Windows" unique_id=1667364720 instance=ExtResource("4_t8arb")]
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_Laundry" unique_id=676291085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_8eccv")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_Laundry" unique_id=711712116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_4xibv")
+
+[node name="Window_Mudroom" type="StaticBody3D" parent="Windows" unique_id=477692556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.2064, 0.9, 32.18688)
-width = 1.6002
-height = 2.6
+
+[node name="Collision" type="CollisionShape3D" parent="Windows/Window_Mudroom" unique_id=1787281217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_3odhi")
+
+[node name="Glass" type="MeshInstance3D" parent="Windows/Window_Mudroom" unique_id=725087352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_r2n2j")
 
 [node name="Stairs" type="Node3D" parent="." unique_id=11815562]
 
 [node name="Stair_EntryLeft" type="Node3D" parent="Stairs" unique_id=1267610929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9456, 0, 21.9456)
-script = ExtResource("5_q2dc8")
-width = 2.926079999999999
-run_length = 10.241280000000003
-rise = 4.8
-steps = 28
 
 [node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_EntryLeft" unique_id=300213957]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.46304, 0.060714286, -0.18288)
@@ -1137,11 +1326,6 @@ shape = SubResource("BoxShape3D_wrln5")
 
 [node name="Stair_EntryRight" type="Node3D" parent="Stairs" unique_id=119110935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.576, 0, 21.9456)
-script = ExtResource("5_q2dc8")
-width = 2.926079999999999
-run_length = 10.241280000000003
-rise = 4.8
-steps = 28
 
 [node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_EntryRight" unique_id=909488350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.46304, 0.060714286, -0.18288)
@@ -1263,11 +1447,6 @@ shape = SubResource("BoxShape3D_1pjv5")
 
 [node name="Stair_Cellar" type="Node3D" parent="Stairs" unique_id=229562755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.15968, -2.7, 26.33472)
-script = ExtResource("5_q2dc8")
-width = 2.1945600000000027
-run_length = 10.972800000000001
-rise = 2.7
-steps = 15
 
 [node name="Step01" type="MeshInstance3D" parent="Stairs/Stair_Cellar" unique_id=982486224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.09728, 0.065, -0.36576)

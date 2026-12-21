@@ -1,5 +1,5 @@
-# Draws the property's site plan as a blueprint-style SVG from the same site
-# numbers (in metres) as scripts/tools/build_property_scene.gd. North is up
+# Draws the property's site plan as a blueprint-style SVG. The numbers match
+# scenes/levels/property/property.tscn (metres); update both together. North is up
 # (-Z in the game); the house's front door faces south (+Z).
 #   powershell -File scripts/tools/site_svg.ps1 <out-folder>
 param([string]$OutDir = ".")
@@ -36,12 +36,12 @@ $s += "<rect x='0' y='0' width='$(Round-Px ($SPAN*$K))' height='$(Round-Px ($SPA
 # Forest: everything between the boundary and the clearing.
 $s += "<path fill-rule='evenodd' fill='url(#trees)' stroke='none' d='M$(Get-X (-290)) $(Get-Y (-310)) H$(Get-X 370) V$(Get-Y 350) H$(Get-X (-290)) Z M$(Get-X (-170)) $(Get-Y (-140)) V$(Get-Y 230) H$(Get-X 250) V$(Get-Y (-140)) Z'/>"
 $s += Rect (-170) (-140) 250 230 $THIN 1.2 "none" "stroke-dasharray='10 6'"
-$s += Rect (-290) (-310) 370 350 $WALL 2 "none" "stroke-dasharray='3 5'"
+$s += Rect (-215) (-185) 295 275 $WALL 2 "none" "stroke-dasharray='3 5'"
 $s += Label 40 (-225) "THE WOODS" 30 $TEXT
 $s += Small 40 (-210) "DENSE, DARK, DEEPEST BEHIND THE HOUSE"
 $s += Label (-230) 20 "WOODS" 22 $TEXT
 $s += Label 310 20 "WOODS" 22 $TEXT
-$s += Small 40 (-300) "BOUNDARY: THE WOODS GO ON, YOU CANNOT LEAVE"
+$s += Small 40 (-191) "BOUNDARY: THE WOODS GO ON, YOU CANNOT LEAVE"
 
 # Tall grass field.
 $s += Rect 88 20 235 215 $THIN 1.5 "url(#grass)"
