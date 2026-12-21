@@ -21,9 +21,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.44, 4.8500037, 5.12)
 [node name="RainShelter" parent="Night" index="3" unique_id=1001251946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 10, 5)
 
-[node name="House" parent="Night/IndoorDark" parent_id_path=PackedInt32Array(45890959, 993515581) index="0" unique_id=2021339534]
-ambient_color_energy = 0.0
-
 [node name="Property" parent="." unique_id=2073268895 instance=ExtResource("3_property")]
 
 [node name="House" parent="." unique_id=2009716512 instance=ExtResource("1_house")]
