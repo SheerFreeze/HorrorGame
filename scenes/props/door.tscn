@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/props/door.gd" id="1_door"]
+[ext_resource type="PackedScene" path="res://scenes/audio/door_sounds.tscn" id="2_sounds"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
 resource_local_to_scene = true
@@ -28,3 +29,5 @@ shape = SubResource("BoxShape3D_panel")
 [node name="Mesh" type="MeshInstance3D" parent="Hinge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, 0)
 mesh = SubResource("BoxMesh_panel")
+
+[node name="DoorSounds" parent="." instance=ExtResource("2_sounds")]

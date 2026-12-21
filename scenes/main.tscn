@@ -65,7 +65,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.229451, 5.7027583, 0.32893
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.648518, 5.696711, 0.38328955)
 
 [node name="Wardrobe" parent="Rooms/Bedroom2" unique_id=1854994729 instance=ExtResource("6_jkv2x")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.741363, 4.8, 9.673816)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.741363, 4.8, 9.673816)
 
 [node name="Bedroom3" type="Node3D" parent="Rooms"]
 

@@ -7,6 +7,13 @@ extends Node3D
 ## swings away from the player. Width, height and thickness resize the panel in
 ## the editor too.
 
+## Someone starts to open or close it. `from_shut` is true when the latch had to be turned.
+signal swing_started(from_shut: bool)
+## It stopped moving. `is_shut` is true when it met its frame.
+signal swing_ended(is_shut: bool)
+## Someone tried it while it was locked.
+signal rattled
+
 @export var width: float = 0.9:
 	set(value):
 		width = value
@@ -26,12 +33,15 @@ extends Node3D
 ## Degrees per second.
 @export var swing_speed: float = 150.0
 @export var locked: bool = false
+## A solid outside door: it closes with a heavier sound.
+@export var heavy: bool = false
 @export var locked_message: String = "Locked"
 
 var is_open: bool = false
 
 var _angle: float = 0.0
 var _target_angle: float = 0.0
+var _is_swinging: bool = false
 
 @onready var _hinge: AnimatableBody3D = $Hinge
 
@@ -45,6 +55,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_angle = move_toward(_angle, _target_angle, swing_speed * delta)
 	_hinge.rotation.y = deg_to_rad(_angle)
+	if _is_swinging and is_equal_approx(_angle, _target_angle):
+		_is_swinging = false
+		swing_ended.emit(not is_open)
 
 
 func get_prompt() -> String:
@@ -57,7 +70,9 @@ func interact(user: Node3D) -> void:
 	if locked:
 		# A short rattle against the frame.
 		_angle = 2.0
+		rattled.emit()
 		return
+	var from_shut: bool = is_zero_approx(_angle)
 	if is_open:
 		_target_angle = 0.0
 		is_open = false
@@ -68,6 +83,8 @@ func interact(user: Node3D) -> void:
 			side = 1.0 if to_local(user.global_position).z > 0.0 else -1.0
 		_target_angle = open_angle * side
 		is_open = true
+	_is_swinging = true
+	swing_started.emit(from_shut)
 
 
 func _apply_size() -> void:
