@@ -1,0 +1,257 @@
+extends SceneTree
+## Tries the entity in the real level without anyone playing.
+## Run: godot --headless --path . --script res://tests/entity_check.gd
+
+var _level: Node3D
+var _entity: Entity
+var _player: PlayerController
+var _log: Array[String] = []
+var _failed: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_level = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_entity = (load("res://scenes/enemies/entity.tscn") as PackedScene).instantiate()
+	_entity.restart_when_caught = false
+	_entity.first_form_seconds = 100000.0
+	_level.add_child(_entity)
+	# A wardrobe against the back wall of the great room, doors toward the room.
+	var wardrobe: Node3D = (load("res://scenes/props/furniture/bedroom/wardrobe.tscn") as PackedScene).instantiate()
+	wardrobe.name = "Wardrobe"
+	wardrobe.position = Vector3(8, 0, 14)
+	_level.add_child(wardrobe)
+	root.add_child(_level)
+	current_scene = _level
+	_player = _level.get_node("Player")
+	for name: String in ["took_form", "noticed", "chasing", "lost", "faded", "caught", "driven_back"]:
+		_entity.connect(name, func() -> void: _log.append(name))
+	_entity.door_reached.connect(func(_d: Door) -> void: _log.append("door_reached"))
+	_entity.door_opened.connect(func(_d: Door) -> void: _log.append("door_opened"))
+	var began: int = Time.get_ticks_msec()
+	await _entity.get_node("Navigation").ready_to_walk
+	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
+	await _frames(5)
+	_check_routes()
+	await _check_forming()
+	await _check_door_and_catch()
+	await _check_stairs()
+	await _check_light()
+	await _check_hiding()
+	await _check_wardrobe()
+	await _check_noise()
+	await _check_starting_over()
+	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+	quit(_failed)
+
+
+func _say(ok: bool, what: String) -> void:
+	print(("ok    " if ok else "FAIL  ") + what)
+	if not ok:
+		_failed += 1
+
+
+func _frames(count: int) -> void:
+	for _i: int in count:
+		await physics_frame
+
+
+## Waits until a signal shows up in the log. Returns the seconds it took, or -1.
+func _wait_for(what: String, seconds: float) -> float:
+	var ticks: int = 0
+	while ticks < seconds * 60.0:
+		if _log.has(what):
+			return ticks / 60.0
+		await physics_frame
+		ticks += 1
+	return -1.0
+
+
+func _place(player_at: Vector3, entity_at: Vector3, state: Entity.State) -> void:
+	_close_doors()
+	for action: String in ["crawl", "crouch", "sprint", "move_forward"]:
+		Input.action_release(action)
+	_player.flashlight._set_on(false)
+	_player.flashlight.charge = 1.0
+	_player.velocity = Vector3.ZERO
+	_player.global_position = player_at
+	_entity.fade_away()
+	_entity.state = Entity.State.GONE
+	_entity._state_time = -100000.0
+	await _frames(20)
+	_entity._mover.stop()
+	_entity.global_position = _entity._navigation.closest(entity_at)
+	_entity.is_physical = true
+	_entity._fear_left = 0.0
+	_entity._awareness = 0.0
+	_entity._body.gather()
+	_entity._mover.doors_moved_by_others()
+	_log.clear()
+	if state == Entity.State.CHASE:
+		_entity._start_chase()
+	else:
+		_entity._change_state(state)
+		if state == Entity.State.GONE:
+			_entity._state_time = -100000.0
+
+
+func _close_doors() -> void:
+	for door: Door in _entity._navigation.doors:
+		door.is_open = false
+		door._target_angle = 0.0
+		door._angle = 0.0
+
+
+func _look_at(point: Vector3) -> void:
+	var gap: Vector3 = point - _player.get_node("Head").global_position
+	_player.rotation.y = atan2(-gap.x, -gap.z)
+	_player.get_node("Head").rotation.x = atan2(gap.y, Vector2(gap.x, gap.z).length())
+
+
+func _check_routes() -> void:
+	var from := Vector3(28.5, 0.0, 22.0)
+	var rooms: Dictionary[String, Vector3] = {
+		"study": Vector3(5.1, 0, 6), "great room": Vector3(8, 0, 20), "back hall": Vector3(19.7, 0, 5.8),
+		"dining room": Vector3(30, 0, 5), "kitchen": Vector3(47, 0, 9), "pantry": Vector3(48.5, 0, 14),
+		"laundry": Vector3(51, 0, 20), "mudroom": Vector3(51, 0, 28), "back porch side": Vector3(60, 0, 27),
+		"cellar": Vector3(28, -2.7, 24), "storage": Vector3(6, -2.7, 5), "mechanical room": Vector3(47, -2.7, 4),
+		"bedroom 2": Vector3(12.4, 4.8, 6), "child's room": Vector3(4, 4.8, 7), "bedroom 1": Vector3(8, 4.8, 22),
+		"bedroom 3": Vector3(48, 4.8, 5), "bedroom 4": Vector3(50, 4.8, 24), "hall bath": Vector3(20.5, 4.8, 3),
+	}
+	for room: String in rooms:
+		var goal: Vector3 = _entity._navigation.closest(rooms[room])
+		var points: PackedVector3Array = _entity._navigation.path(from, goal)
+		var ends: float = INF if points.is_empty() else points[points.size() - 1].distance_to(goal)
+		_say(goal.distance_to(rooms[room]) < 1.0 and ends < 0.6, "can walk from the entrance hall to the %s (%.0f m, misses by %.2f)" % [room, EntityNavigation.path_length(points), ends])
+
+
+func _check_forming() -> void:
+	_player.global_position = Vector3(28.5, 0.05, 25)
+	_entity._state_time = 0.0
+	_log.clear()
+	var took: float = await _wait_for("took_form", 5.0)
+	_say(took >= 0.0, "takes form by itself (%.1f s)" % took)
+	if took >= 0.0:
+		_say(not _entity._senses.player_could_see(_entity.global_position), "forms out of sight, %.1f m away" % _entity._senses.distance_to_player())
+
+
+func _check_door_and_catch() -> void:
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.CHASE)
+	var reached: float = await _wait_for("door_reached", 10.0)
+	var opened: float = await _wait_for("door_opened", 10.0)
+	_say(reached >= 0.0 and opened >= 2.8, "a closed bedroom door holds it (reached after %.1f s, held %.1f s)" % [reached, opened])
+	var caught: float = await _wait_for("caught", 15.0)
+	_say(caught >= 0.0, "comes in and catches the player %.1f s later" % caught)
+
+
+func _check_stairs() -> void:
+	await _place(Vector3(23.4, 4.85, 8), Vector3(29, 0, 28), Entity.State.CHASE)
+	var highest_gap: float = 0.0
+	var ticks: int = 0
+	while ticks < 1800 and not _log.has("caught"):
+		await physics_frame
+		ticks += 1
+		var query := PhysicsRayQueryParameters3D.create(_entity.global_position + Vector3.UP * 0.6, _entity.global_position + Vector3.DOWN, 1)
+		var hit: Dictionary = _entity.get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			highest_gap = maxf(highest_gap, absf((hit["position"] as Vector3).y - _entity._body.global_position.y))
+	_say(_log.has("caught"), "climbs the entry stairs and catches the player (%.1f s, feet at most %.2f m off the floor)" % [ticks / 60.0, highest_gap])
+	await _place(Vector3(28, -2.65, 24), Vector3(40, 0, 20), Entity.State.CHASE)
+	_say(await _wait_for("caught", 40.0) >= 0.0, "goes down the cellar stairs and catches the player")
+
+
+func _check_light() -> void:
+	await _place(Vector3(8, 0.05, 20), Vector3(8, 0, 28), Entity.State.CHASE)
+	_player.flashlight._set_on(true)
+	var nearest: float = INF
+	for _i: int in 60 * 12:
+		_look_at(_entity.global_position + Vector3.UP * 0.8)
+		await physics_frame
+		nearest = minf(nearest, _entity._senses.distance_to_player())
+	_say(not _log.has("caught") and _log.has("driven_back"), "a flashlight kept on it holds it off for 12 s (nearest %.1f m, charge left %.2f)" % [nearest, _player.flashlight.charge])
+	var back: float = 0.0
+	_look_at(Vector3(8, 1, 10))
+	_log.clear()
+	back = await _wait_for("caught", 25.0)
+	_say(back >= 0.0, "with the light aimed the wrong way it comes round and catches the player (%.1f s)" % back)
+	await _place(Vector3(8, 0.05, 20), Vector3(8, 0, 28), Entity.State.CHASE)
+	_player.flashlight._set_on(true)
+	_player.flashlight.charge = 0.05
+	for _i: int in 60 * 10:
+		_look_at(_entity.global_position + Vector3.UP * 0.8)
+		await physics_frame
+	_say(_log.has("caught"), "a dying flashlight does not stop it")
+
+
+func _check_hiding() -> void:
+	# Under the first bed (at 13.9, 1.74 in bedroom 2), and it never saw the player go in.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(20, 4.8, 9), Entity.State.GONE)
+	await _crawl_under_bed()
+	_say(_entity._senses.is_under_furniture(), "the player fits under the bed")
+	_entity._last_seen = _entity._navigation.closest(Vector3(12.4, 4.8, 6.5))
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+	var gone: float = await _wait_for("lost", 60.0)
+	_say(gone >= 0.0 and not _log.has("caught"), "searches the room, does not find a player hidden under the bed, gives up (%.1f s) %s" % [gone, _log])
+	# This time it watches the player crawl in.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(11.5, 4.8, 5.5), Entity.State.GONE)
+	await _crawl_under_bed()
+	_entity._start_chase()
+	_say(await _wait_for("caught", 10.0) >= 0.0, "when it saw the player go under the bed, it takes them")
+	Input.action_release("crawl")
+
+
+## Lies down first, then goes under: a standing player does not fit.
+func _crawl_under_bed() -> void:
+	Input.action_press("crawl")
+	await _frames(60)
+	_player.global_position = Vector3(13.9, 4.85, 1.9)
+	await _frames(30)
+
+
+func _check_noise() -> void:
+	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.WANDER)
+	_entity._mover.stop()
+	_entity.hear(Vector3(47, 0, 9), 15.0)
+	_say(_log.has("noticed") and _entity.state == Entity.State.INVESTIGATE, "goes to look at a sound")
+	var ticks: int = 0
+	while ticks < 1200 and _entity.state == Entity.State.INVESTIGATE:
+		await physics_frame
+		ticks += 1
+	_say(_entity.global_position.distance_to(Vector3(47, 0, 9)) < 1.5, "reaches the place the sound came from")
+	await _place(Vector3(20, 0.05, 28), Vector3(47, 0, 9), Entity.State.WANDER)
+	_entity.hear(Vector3(8, 4.8, 22), 15.0)
+	_say(not _log.has("noticed"), "does not hear the same sound on another floor far away")
+
+
+func _check_wardrobe() -> void:
+	var inside := Vector3(8, 0.08, 14)
+	await _place(inside, Vector3(20, 0, 26), Entity.State.GONE)
+	await _frames(30)
+	_entity._last_seen = _entity._navigation.closest(Vector3(8, 0, 18))
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+	var gone: float = await _wait_for("lost", 60.0)
+	_say(gone >= 0.0 and not _log.has("caught"), "does not find a player shut in the wardrobe (%.1f s) %s" % [gone, _log])
+	await _place(inside, Vector3(8, 0, 19), Entity.State.GONE)
+	await _frames(30)
+	_entity._start_chase()
+	_say(await _wait_for("caught", 10.0) >= 0.0, "when it saw the player get into the wardrobe, it takes them")
+
+
+func _check_starting_over() -> void:
+	# The level is started again from its scene file, so give it one with the entity in it.
+	change_scene_to_file("res://scenes/enemies/entity_test.tscn")
+	_level.queue_free()
+	await _frames(10)
+	var entity: Entity = current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(2)
+	entity._catch()
+	await create_timer(3.5).timeout
+	await _frames(30)
+	var again: Entity = current_scene.get_node_or_null("Entity") if current_scene != null else null
+	_say(again != null and not is_instance_valid(entity) and again._player != null and again.state == Entity.State.GONE, "being caught starts the level again and the new entity works")

@@ -37,7 +37,7 @@ milestones, decision log, open questions and session log.
 
 Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
 rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd`,
-`scripts/player/flashlight.gd`, `scripts/props/door.gd` and `scripts/props/battery.gd`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+`scripts/player/flashlight.gd`, `scripts/props/door.gd`, `scripts/props/battery.gd` and the entity in `scripts/enemies/`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
 - `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
@@ -70,6 +70,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
+- `scenes/enemies/entity.tscn`: the entity, for now a tester that only hunts. Drop it anywhere in a level that has a Player.
+  All its behaviour numbers are on its root, in groups; `Body` holds the look of the placeholder. `Show State` prints what it is doing.
+  It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
+  Other things can call `hear(point, metres)`, `take_form()` and `fade_away()` on it. `scenes/enemies/entity_test.tscn` is the whole level with the entity in it.
+  Check it with `tests/entity_check.gd` after any change to it, the player, the doors or the house.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.
 - `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb`, the reference for
   modelling the real house in Blender.
