@@ -2,14 +2,15 @@
 
 [ext_resource type="PackedScene" path="res://scenes/levels/house/house.tscn" id="1_house"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://scenes/levels/property/property.tscn" id="3_property"]
+[ext_resource type="PackedScene" uid="uid://bhpcfre2tt3hc" path="res://scenes/levels/property/property.tscn" id="3_property"]
 [ext_resource type="PackedScene" path="res://scenes/levels/property/night.tscn" id="4_night"]
 
 [node name="Main" type="Node3D" unique_id=275800120]
 
-[node name="Night" parent="." instance=ExtResource("4_night")]
+[node name="Night" parent="." unique_id=45890959 instance=ExtResource("4_night")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8146973e-06, 0)
 
-[node name="Property" parent="." instance=ExtResource("3_property")]
+[node name="Property" parent="." unique_id=2073268895 instance=ExtResource("3_property")]
 
 [node name="House" parent="." unique_id=2009716512 instance=ExtResource("1_house")]
 
