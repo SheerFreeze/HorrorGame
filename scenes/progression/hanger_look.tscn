@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wire"]
+albedo_color = Color(0.55, 0.55, 0.57, 1)
+roughness = 0.8
+metallic = 0.6
+
+[sub_resource type="CylinderMesh" id="Mesh_rod"]
+material = SubResource("Mat_wire")
+top_radius = 0.0028
+bottom_radius = 0.0028
+height = 1.0
+radial_segments = 20
+rings = 0
+
+[node name="HangerLook" type="Node3D"]
+
+[node name="Rod1" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.1232e-17, 0.4, 0, 0, 0, -1, -1, 2.4493e-17, 0, 0, 0.004, 0.06)
+mesh = SubResource("Mesh_rod")
+
+[node name="Rod2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.48192, 0.2, 0, 0, 0, -1, -0.87622, -0.11, 0, -0.1, 0.004, 0.005)
+mesh = SubResource("Mesh_rod")
+
+[node name="Rod3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.48192, -0.2, 0, 0, 0, -1, 0.87622, -0.11, 0, 0.1, 0.004, 0.005)
+mesh = SubResource("Mesh_rod")
+
+[node name="Rod4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 4.8986e-18, 0, 0, 0, -1, -1.2246e-16, -0.04, 0, 0, 0.004, -0.07)
+mesh = SubResource("Mesh_rod")
+
+[node name="Rod5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.70711, 0.025, 0, 0, 0, -1, -0.70711, -0.025, 0, 0.0125, 0.004, -0.1025)
+mesh = SubResource("Mesh_rod")
+
+[node name="Rod6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.70711, -0.025, 0, 0, 0, -1, 0.70711, -0.025, 0, 0.0125, 0.004, -0.1275)
+mesh = SubResource("Mesh_rod")
+
+[node name="Rod7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6247, -0.025, 0, 0, 0, -1, 0.78087, 0.02, 0, -0.0125, 0.004, -0.13)
+mesh = SubResource("Mesh_rod")
+

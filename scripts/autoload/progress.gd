@@ -16,6 +16,8 @@ signal note_opened(title: String, text: String)
 signal message_shown(text: String)
 
 var _done: Dictionary[StringName, bool] = {}
+## Where things ended up, such as a body on the floor.
+var _places: Dictionary[StringName, Transform3D] = {}
 ## Empty until the first checkpoint.
 var _checkpoint: Dictionary = {}
 
@@ -38,7 +40,16 @@ func has_checkpoint() -> bool:
 ## A new game.
 func clear() -> void:
 	_done.clear()
+	_places.clear()
 	_checkpoint.clear()
+
+
+func remember_place(id: StringName, place: Transform3D) -> void:
+	_places[id] = place
+
+
+func place_of(id: StringName) -> Transform3D:
+	return _places.get(id, Transform3D.IDENTITY)
 
 
 ## Keeps what the player carries and where they come back. What they have done is not

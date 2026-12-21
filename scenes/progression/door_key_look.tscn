@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.72, 0.55, 0.28, 1)
+roughness = 0.8
+metallic = 0.5
+
+[sub_resource type="TorusMesh" id="Mesh_bow"]
+material = SubResource("Mat_brass")
+inner_radius = 0.011
+outer_radius = 0.019
+
+[sub_resource type="BoxMesh" id="Mesh_shaft"]
+material = SubResource("Mat_brass")
+size = Vector3(0.007, 0.007, 0.05)
+
+[node name="DoorKeyLook" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = SubResource("Mesh_shaft")
+
+[node name="Bow" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0.06)
+mesh = SubResource("Mesh_bow")
+

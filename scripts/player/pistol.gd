@@ -74,7 +74,8 @@ func _process(delta: float) -> void:
 	_raised = move_toward(_raised, 1.0 if held else 0.0, delta * 2.5)
 	visible = _raised > 0.0
 	var ease_in: float = 1.0 - exp(-aim_speed * delta)
-	_camera.fov = lerpf(_camera.fov, aim_fov if is_aiming else _fov, ease_in)
+	if visible:
+		_camera.fov = lerpf(_camera.fov, aim_fov if is_aiming else _fov, ease_in)
 	var wanted: Vector3 = aim_position if is_aiming else _rest
 	wanted += Vector3.DOWN * (0.3 * (1.0 - _raised) + (0.12 if is_reloading else 0.0)) + Vector3.BACK * 0.05 * _recoil
 	position = position.lerp(wanted, ease_in)

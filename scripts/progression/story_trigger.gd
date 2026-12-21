@@ -1,13 +1,17 @@
 class_name StoryTrigger
 extends Area3D
-## Something happens once when the player is here. Scene: scenes/progression/story_trigger.tscn.
+## Something happens once when the player is here, or anywhere once everything it needs is done. Scene: scenes/progression/story_trigger.tscn.
 ## Connect `triggered` to whatever should happen, or let it move a door by itself.
 
 signal triggered
 
+## Remembered under this name. Empty: it happens again after the player dies.
 @export var id: StringName = &"trigger"
 ## Only works once this has been done. Empty: always.
 @export var needs: StringName = &""
+@export var also_needs: StringName = &""
+## The player does not have to be here.
+@export var anywhere: bool = false
 ## The player has to stay this long first.
 @export_range(0.0, 60.0, 0.1, "suffix:s") var stay_seconds: float = 0.0
 @export var message: String = ""
@@ -25,12 +29,16 @@ func _physics_process(delta: float) -> void:
 	if Progress.has(id):
 		set_physics_process(false)
 		return
-	if (needs != &"" and not Progress.has(needs)) or not _player_is_here():
+	if not _is_ready_for_it() or not (anywhere or _player_is_here()):
 		_stayed = 0.0
 		return
 	_stayed += delta
 	if _stayed >= stay_seconds:
 		_trigger()
+
+
+func _is_ready_for_it() -> bool:
+	return [needs, also_needs].all(func(step: StringName) -> bool: return step == &"" or Progress.has(step))
 
 
 func _player_is_here() -> bool:

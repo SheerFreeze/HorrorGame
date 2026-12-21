@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/movable.gd" id="1_movable"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.4, 0.4)
+
+[node name="Movable" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_movable")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("Shape_reach")
+
