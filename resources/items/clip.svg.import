@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtbi1r7p6ty0b"
-path="res://.godot/imported/revolver.svg-ee23b2ed3b14242fea3148f8e27237e1.ctex"
+uid="uid://ct1n74slybixq"
+path="res://.godot/imported/clip.svg-11cd09fccaa02db60738f6c544481933.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/items/revolver.svg"
-dest_files=["res://.godot/imported/revolver.svg-ee23b2ed3b14242fea3148f8e27237e1.ctex"]
+source_file="res://resources/items/clip.svg"
+dest_files=["res://.godot/imported/clip.svg-11cd09fccaa02db60738f6c544481933.ctex"]
 
 [params]
 
