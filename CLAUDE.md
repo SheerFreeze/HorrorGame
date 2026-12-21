@@ -91,9 +91,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.
-  All its behaviour numbers are on its root, in groups; `Body` holds the look of the placeholder. `Show State` prints what it is doing.
+  Its behaviour numbers are on its root, in groups. Each hunt it takes one of its forms, the nodes under `Forms` (`Crawler`, `TallOne` and `StillOne`; it may change form where the player cannot see it once it has lost them):
+  what differs per form (speed, sight, hearing, doors, light, lunges) is set on that node, with Enabled and Chance. `Only Form` on the root always takes
+  one form, and `take_form("Crawler")` or ticking Take Form Now in the running game makes it come at once. `Body` holds the look of the placeholder. `Show State` prints what it is doing.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
-  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`.
+  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/ui/` holds the menus (`pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
