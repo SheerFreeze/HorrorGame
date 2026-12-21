@@ -37,7 +37,7 @@ milestones, decision log, open questions and session log.
 
 Everything in the world is plain nodes saved in scenes. Edit it in the editor; no script builds or
 rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd`,
-`scripts/player/flashlight.gd` and `scripts/props/door.gd`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
+`scripts/player/flashlight.gd`, `scripts/props/door.gd` and `scripts/props/battery.gd`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
 - `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
 - `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
@@ -67,6 +67,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes at real size (origin on the floor, front facing +Z).
   Placed pieces go under the `Furniture` node in `cellar.tscn`, `ground_floor.tscn` or `upper_floor.tscn`. The user places them.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
+- `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
+  so the player can use them but not trip over them.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.
 - `scripts/tools/export_house_glb.gd` writes `assets/models/house_graybox.glb`, the reference for
   modelling the real house in Blender.

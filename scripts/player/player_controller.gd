@@ -21,6 +21,9 @@ enum Stance { STAND, CROUCH, CRAWL }
 @export var eye_offset: float = 0.15
 @export var stance_change_speed: float = 4.0
 
+## The hand-held light. Batteries refill it.
+@onready var flashlight: Flashlight = $Head/Camera/Flashlight
+
 @onready var _head: Node3D = $Head
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _interact_ray: RayCast3D = $Head/Camera/InteractRay
