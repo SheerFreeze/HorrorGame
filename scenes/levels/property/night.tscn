@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://resources/environment/night_sky.gdshader" id="1_sky"]
+[ext_resource type="Shader" path="res://resources/environment/drifting_mist.gdshader" id="2_mist"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_clouds"]
+noise_type = 3
+frequency = 0.006
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_clouds"]
+width = 1024
+height = 1024
+seamless = true
+noise = SubResource("FastNoiseLite_clouds")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("1_sky")
+shader_parameter/cloud_noise = SubResource("NoiseTexture2D_clouds")
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_night"]
+background_mode = 2
+sky = SubResource("Sky_night")
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.6, 0.78, 1)
+ambient_light_energy = 0.18
+reflected_light_source = 2
+tonemap_mode = 4
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.03
+ssao_enabled = true
+ssao_radius = 1.5
+fog_enabled = true
+fog_light_color = Color(0.1, 0.12, 0.16, 1)
+fog_density = 0.0035
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0
+volumetric_fog_albedo = Color(0.78, 0.85, 1, 1)
+volumetric_fog_anisotropy = 0.45
+volumetric_fog_length = 160.0
+volumetric_fog_ambient_inject = 0.5
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_mist"]
+noise_type = 3
+frequency = 0.05
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_mist"]
+width = 64
+height = 64
+depth = 64
+seamless = true
+noise = SubResource("FastNoiseLite_mist")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mist_woods"]
+shader = ExtResource("2_mist")
+shader_parameter/density = 0.05
+shader_parameter/height_falloff = 0.32
+shader_parameter/mist_noise = SubResource("NoiseTexture3D_mist")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mist_field"]
+shader = ExtResource("2_mist")
+shader_parameter/density = 0.04
+shader_parameter/height_falloff = 0.4
+shader_parameter/mist_noise = SubResource("NoiseTexture3D_mist")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mist_lawn"]
+shader = ExtResource("2_mist")
+shader_parameter/density = 0.022
+shader_parameter/height_falloff = 0.6
+shader_parameter/mist_noise = SubResource("NoiseTexture3D_mist")
+
+[node name="Night" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_night")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.882948, 0.234736, -0.406574, 0, 0.866025, 0.5, 0.469472, 0.441474, -0.764655, 0, 60, 0)
+light_color = Color(0.76, 0.85, 1, 1)
+light_energy = 0.55
+light_volumetric_fog_energy = 1.5
+light_angular_distance = 0.5
+shadow_enabled = true
+directional_shadow_split_1 = 0.05
+directional_shadow_split_2 = 0.15
+directional_shadow_split_3 = 0.4
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 220.0
+
+[node name="Mist" type="Node3D" parent="."]
+
+[node name="WoodsNorth" type="FogVolume" parent="Mist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1, -102)
+size = Vector3(560, 12, 180)
+material = SubResource("ShaderMaterial_mist_woods")
+
+[node name="WoodsWest" type="FogVolume" parent="Mist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 1, 45)
+size = Vector3(110, 12, 480)
+material = SubResource("ShaderMaterial_mist_woods")
+
+[node name="TallGrass" type="FogVolume" parent="Mist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 1, 120)
+size = Vector3(230, 12, 240)
+material = SubResource("ShaderMaterial_mist_field")
+
+[node name="Orchard" type="FogVolume" parent="Mist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -105, 1, 140)
+size = Vector3(130, 12, 170)
+material = SubResource("ShaderMaterial_mist_field")
+
+[node name="FrontLawn" type="FogVolume" parent="Mist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1, 150)
+size = Vector3(230, 8, 215)
+material = SubResource("ShaderMaterial_mist_lawn")

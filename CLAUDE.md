@@ -39,7 +39,10 @@ Everything in the world is plain nodes saved in scenes. Edit it in the editor; n
 rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.gd` and
 `scripts/props/door.gd`. Keep it that way: add parts as nodes and scene instances, not generator scripts.
 
-- `scenes/main.tscn` (the main scene) holds the environment, the sun, `Property`, `House` and `Player`.
+- `scenes/main.tscn` (the main scene) holds `Night`, `Property`, `House` and `Player`.
+- `scenes/levels/property/night.tscn` is the night look: `WorldEnvironment` (sky, dim light, fog), `Moon`
+  (turn it to move the moon in the sky too) and `Mist` (one `FogVolume` per area; move or resize them).
+  Its two shaders are in `resources/environment/`; their settings show in the Inspector.
 - `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn` and `upper_floor.tscn`.
   In each: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
