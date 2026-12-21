@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/flashlight.tscn" id="2_flashlight"]
 [ext_resource type="PackedScene" path="res://scenes/audio/footsteps.tscn" id="3_footsteps"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bag_screen.tscn" id="4_bag"]
+[ext_resource type="PackedScene" path="res://scenes/ui/note_page.tscn" id="5_note"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.2
@@ -64,3 +65,5 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BagScreen" parent="." instance=ExtResource("4_bag")]
+
+[node name="NotePage" parent="." instance=ExtResource("5_note")]
