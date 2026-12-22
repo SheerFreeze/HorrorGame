@@ -78,6 +78,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   While it is on the flat at the bottom, the stairs' ceiling hides all but its legs from a player on the last flight. Pictures of the fight: `tests/descent_pictures.tscn` (a drawing test, stops itself).
   `Checkpoint` (the progression session's `checkpoint.tscn`, id `descent_mouth`) is in the mouth: dying on the stairs brings the player back there. Move or turn the whole node; its -Z is where the player looks.
   `EndWall` closes the bottom until the realm is in. The realm so far is two stand-ins in `scenes/levels/realm/`. Play it in `scenes/test/descent_test.tscn`; check: `tests/descent_check.tscn` (headless).
+- `scenes/levels/realm/realm_vista.tscn`: the first stand-in for the realm's look (the user's picture: a lava floor like the earth's mantle, seen from 30,000 ft, under the crust). Origin on the floor where the stairs will come out; the path leads -X. Not joined to the stairs yet.
+  `LavaFloor` (9,144 m down), `CrustCeiling`, `HazeHigh` and `HazeLow` are huge flat sheets; their looks are `resources/environment/realm_lava.gdshader` (plate size, how much crust, rivers, brightness) and `realm_haze.gdshader`, set in the Inspector.
+  `Path` is the stone walkway (CSG slabs, solid), `Pillars` hold it up, and `BrokenPath`, `Spires`, `Mesas` and `Stalactites` are plain cones and boxes, one node each: move, copy or delete them. Rock is `resources/materials/realm_rock.tres`.
+  `LavaGlow` is a light that shines upward and only lights things on visual layer 10, so it leaves the stairs dark: give realm rock layers 1 and 10. Its `WorldEnvironment` holds the haze (fog) and the glow.
+  The player's camera must see 200 km there (`far`); nothing sets that yet outside the picture run `tests/realm_pictures.tscn` (a drawing test, stops itself).
 - `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes (origin on the floor, front facing +Z).
   Sizes are built in and a bit over real size to suit the big rooms: place them at scale 1, and change the piece itself if a size is wrong.
   The user places furniture, batteries and other props in `main.tscn`, not in the floor scenes.
