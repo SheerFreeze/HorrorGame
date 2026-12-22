@@ -56,6 +56,21 @@ signal follower_creaked(place: Vector3)
 signal follower_gone(place: Vector3)
 ## It is in the player's face. `caught` comes when they are dead, about 0.6 s later.
 signal follower_struck(place: Vector3)
+## Outside. It shows itself from cover: `cover` is Trees, Grass, Corner, Open or Decoy
+## (a decoy is only a post, and nothing else follows from it).
+signal stalker_appeared(place: Vector3, cover: StringName)
+## Unseen, it has come nearer, to the next cover.
+signal stalker_moved(place: Vector3, cover: StringName)
+## The player has looked at it; it stays about 1 s.
+signal stalker_spotted(place: Vector3)
+## It is back out of sight after being looked at.
+signal stalker_slipped_back(place: Vector3)
+## It moves through the tall grass, about every 1.5 m.
+signal stalker_grass_parted(place: Vector3)
+## It reached the player in the open. `caught` comes when they are dead, about 0.6 s later.
+signal stalker_struck(place: Vector3)
+## It is not out there any more.
+signal stalker_gone(place: Vector3)
 ## It saw or heard something and is on its way.
 ## The house joins in. A closed door opens slowly by itself.
 signal house_door_opened(door: Door)
@@ -316,6 +331,77 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## What the player has left after getting away from a hunt.
 @export_range(0.05, 1.0) var sanity_after_hunt: float = 0.6
 
+@export_group("Outside")
+## While the player is outside it watches them from cover: tree trunks, the tall grass, the
+## corners of buildings. It comes nearer only where they cannot see it, and reaching a
+## player in the open it kills them. Off: nothing of it outside (Stalk Now still works).
+@export var uses_stalker: bool = true
+## Shortest and longest time the player is outside before it comes, and from one time to
+## the next, in seconds.
+@export var stalk_shortest: float = 20.0
+@export var stalk_longest: float = 50.0
+## It starts this far from the player, in cover that hides it.
+@export var stalk_start_nearest: float = 40.0
+@export var stalk_start_farthest: float = 60.0
+## Metres per second from cover to cover. It only moves while the player cannot see it.
+@export var stalk_speed: float = 3.0
+## The longest way from one cover to the next, in metres (twice that where there is nothing
+## nearer), and how much nearer to the player the next one has to be at least.
+@export var stalk_hop_farthest: float = 30.0
+@export var stalk_step_least: float = 3.0
+## Shortest and longest time it stays in one cover, in seconds.
+@export var stalk_pause_shortest: float = 2.0
+@export var stalk_pause_longest: float = 6.0
+## Chance in each cover that it lets itself be seen: leans out, stands by the trunk, or
+## raises its head over the grass. And for how long, in seconds.
+@export_range(0.0, 1.0) var stalk_show_chance: float = 0.4
+@export var stalk_show_seconds: float = 6.0
+## Further away than this the player cannot make it out in the dark.
+@export var stalk_sight_distance: float = 55.0
+## Degrees past the edge of the screen that still count as seen, when it wants to move.
+@export var stalk_view_margin: float = 12.0
+## Spotted: the player has it within this many degrees of the middle of the screen for
+## this long.
+@export var stalk_spot_angle: float = 35.0
+@export var stalk_spot_seconds: float = 0.4
+## Seconds it stays after being spotted, before it slips back.
+@export var stalk_stay_seconds: float = 1.0
+## Metres per second back into cover, and how far away that cover may be. With nothing
+## there, it sinks into the ground in this many seconds.
+@export var stalk_slip_speed: float = 4.0
+@export var stalk_slip_farthest: float = 8.0
+@export var stalk_sink_seconds: float = 0.5
+## Shortest and longest time after slipping back before it starts again, further off and
+## from another side.
+@export var stalk_back_shortest: float = 8.0
+@export var stalk_back_longest: float = 20.0
+## The first time it comes this near and goes again. Each time it is not spotted it comes
+## this much nearer; spotted, it keeps one step further off again.
+@export var stalk_first_reach: float = 22.0
+@export var stalk_closer_metres: float = 7.0
+## Allowed this near to a player in the open, beside or behind them, it kills.
+@export var stalk_strike_distance: float = 2.0
+## Seconds before it gives up a time that leads nowhere, and seconds it waits in cover
+## while the player keeps looking at where it wants to go next. Then it goes, and the next
+## time it starts somewhere else.
+@export var stalk_give_up_seconds: float = 150.0
+@export var stalk_stuck_seconds: float = 12.0
+## In the tall grass, or this near to a building, the player is not in the open: there it
+## does not kill by reaching them. It begins a hunt from cover this near instead.
+@export var stalk_hunts_from_cover: bool = true
+@export var stalk_close_cover: float = 10.0
+@export var stalk_hunt_distance: float = 14.0
+## Chance that what comes is only a decoy: a post where no post was. It does nothing and
+## goes when the player has looked at it and away again, or after so many seconds.
+@export_range(0.0, 1.0) var stalk_decoy_chance: float = 0.2
+@export var stalk_decoy_nearest: float = 18.0
+@export var stalk_decoy_farthest: float = 40.0
+@export var stalk_decoy_seconds: float = 60.0
+## Sanity lost per second while it is somewhere the player could see it, and while they
+## look at it.
+@export_range(0.0, 1.0) var sanity_lost_by_stalker: float = 0.004
+@export_range(0.0, 1.0) var sanity_lost_by_seeing_stalker: float = 0.03
+
 @export_group("Coming and going")
 ## Off: presence only. It still haunts and wears down sanity, but never hunts by
 ## itself, even when sanity is gone. Turning it off ends a hunt. take_form() still works.
@@ -325,7 +411,7 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		if not can_hunt and is_node_ready():
 			fade_away()
 ## Off: nothing of it while it has no body. No lamps, eyes, copied furniture, TV,
-## figure, follower or house joining in, and no sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
+## figure, follower, house joining in or watcher outside, and no sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
 ## that is Can Hunt. Turning it on again starts all the waits from the beginning.
 @export var can_haunt: bool = true:
 	set(value):
@@ -341,12 +427,14 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 			_figure.start_afresh()
 			_follower.start_afresh()
 			_house.start_afresh()
+			_stalker.start_afresh()
 		else:
 			_presence.vanish()
 			_tv.vanish()
 			_figure.vanish()
 			_follower.vanish()
 			_house.vanish()
+			_stalker.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -457,6 +545,16 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		if value:
 			stir_house(house_kind_now)
 @export var house_kind_now: StringName = &""
+## Tick it while the game runs to be watched as soon as you are outside.
+@export var stalk_now: bool = false:
+	set(value):
+		if value:
+			stalk_player()
+## The same, but this time it comes all the way: in the open it kills unless you spot it.
+@export var stalk_and_reach_now: bool = false:
+	set(value):
+		if value:
+			stalk_player(true)
 
 var state: State = State.WAITING
 ## The form it hunts in, or hunted in last.
@@ -471,6 +569,7 @@ var _body: EntityBody
 var _state_time: float = 0.0
 var _must_form: bool = false
 var _asked_form: StringName = &""
+var _asked_spot: Vector3 = Vector3.INF
 var _change_left: float = 0.0
 var _awareness: float = 0.0
 var _last_seen: Vector3 = Vector3.ZERO
@@ -492,6 +591,7 @@ var _retreat_point: Vector3 = Vector3.ZERO
 @onready var _figure: EntityFigure = $Figure
 @onready var _follower: EntityFollower = $Follower
 @onready var _house: EntityHouse = $House
+@onready var _stalker: EntityStalker = $Stalker
 @onready var _forms: Node = $Forms
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -545,6 +645,13 @@ func _ready() -> void:
 	_house.lamp_went_out.connect(house_lamp_went_out.emit)
 	_house.lamps_came_back.connect(house_lamps_came_back.emit)
 	_house.seen.connect(house_seen.emit)
+	_stalker.appeared.connect(stalker_appeared.emit)
+	_stalker.moved.connect(stalker_moved.emit)
+	_stalker.spotted.connect(stalker_spotted.emit)
+	_stalker.slipped_back.connect(stalker_slipped_back.emit)
+	_stalker.grass_parted.connect(stalker_grass_parted.emit)
+	_stalker.struck.connect(stalker_struck.emit)
+	_stalker.gone.connect(stalker_gone.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -611,8 +718,9 @@ func _process(_delta: float) -> void:
 		parts.append(_figure.describe())
 		parts.append(_follower.describe())
 		parts.append(_house.describe())
+		parts.append(_stalker.describe())
 	if not can_haunt:
-		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV, figure, follower and house do nothing")
+		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV, figure, follower, house and stalking do nothing")
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
 	_state_label.text = "Entity: " + ", ".join(parts)
 
@@ -646,6 +754,15 @@ func take_form(form_name: StringName = &"") -> void:
 	if state == State.GONE:
 		_must_form = true
 		_asked_form = form_name
+		_asked_spot = Vector3.INF
+
+
+## The same, but at this place if it can walk from there to the player. Whoever asks has
+## made sure that the player does not see the place.
+func take_form_at(spot: Vector3, form_name: StringName = &"") -> void:
+	if state == State.GONE:
+		take_form(form_name)
+		_asked_spot = spot
 
 
 ## Makes it copy a piece of furniture near the player as soon as that goes unseen,
@@ -655,6 +772,7 @@ func copy_furniture() -> void:
 		_figure.leave(&"Sent")
 		_follower.vanish()
 		_house.stop()
+		_stalker.vanish()
 		_presence.copy_furniture()
 
 
@@ -665,6 +783,7 @@ func scare_with_tv() -> void:
 		_figure.leave(&"Sent")
 		_follower.vanish()
 		_house.stop()
+		_stalker.vanish()
 		_tv.scare_soon()
 
 
@@ -675,6 +794,7 @@ func show_figure(stays: bool = false) -> void:
 	if state == State.GONE and can_haunt:
 		_follower.vanish()
 		_house.stop()
+		_stalker.vanish()
 		_figure.appear_soon(stays)
 
 
@@ -684,6 +804,7 @@ func follow_player(kills: bool = false) -> void:
 	if state == State.GONE and can_haunt:
 		_figure.leave(&"Sent")
 		_house.stop()
+		_stalker.vanish()
 		_follower.follow_soon(kills)
 
 
@@ -695,17 +816,41 @@ func stir_house(kind: StringName = &"") -> void:
 		_house.stir(kind)
 
 
+## It watches the player from cover as soon as they are outside, whatever else is due.
+## `reaches`: this time it comes all the way, and in the open it kills unless they spot
+## it. For story moments and testing.
+func stalk_player(reaches: bool = false) -> void:
+	if state == State.GONE and can_haunt:
+		_figure.leave(&"Sent")
+		_follower.vanish()
+		_house.stop()
+		_stalker.come_soon(reaches)
+
+
 ## The player dies here and now, the same way as when a hunt catches them.
 func kill_player() -> void:
 	if state == State.GONE:
 		_catch(true)
 
 
+## It is in the player's face, and they die a moment later: the end of the follower, and
+## of what reaches them outside.
+func strike_player() -> void:
+	if state == State.GONE:
+		_follower.strike()
+
+
+## No roof over the player: not in a building and not on a porch.
+func is_player_outdoors() -> bool:
+	return _stalker.is_player_outdoors
+
+
 ## A copy of furniture stands somewhere, or a TV is on by its doing, or there is a figure
 ## or a follower: nothing new now.
 func is_other_trick_on() -> bool:
 	return _presence.place == EntityPresence.Place.FURNITURE or _presence.mimic.copy != null or _presence.gaze > 0.0 \
-			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following() or _house.is_busy()
+			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following() or _house.is_busy() \
+			or _stalker.is_out()
 
 
 ## The player's flashlight fails for this many seconds.
@@ -855,6 +1000,7 @@ func _on_ready_to_walk() -> void:
 	_figure.setup(self, _senses, _navigation)
 	_follower.setup(self, _player, _senses)
 	_house.setup(self, _senses, _navigation)
+	_stalker.setup(self, _player, _senses, _navigation)
 	_mover.doors_moved_by_others()
 	_change_state(State.GONE)
 	_state_time = -first_form_seconds
@@ -877,6 +1023,7 @@ func _haunt(delta: float) -> void:
 	if state != State.GONE:
 		# It just killed the player.
 		return
+	_update_stalker(delta)
 	if not _follower.is_following():
 		_update_figure(delta)
 	# One trick at a time: while the figure stands or it follows, it is nowhere else.
@@ -908,6 +1055,15 @@ func _update_follower(delta: float) -> void:
 	var followed: bool = _follower.is_following()
 	_follower.update(delta)
 	if _follower.is_following() and not followed:
+		_presence.leave()
+
+
+func _update_stalker(delta: float) -> void:
+	if _follower.is_striking() and not _stalker.is_striking():
+		return
+	var was_out: bool = _stalker.is_out()
+	_stalker.update(delta)
+	if _stalker.is_out() and not was_out:
 		_presence.leave()
 
 
@@ -1002,12 +1158,20 @@ func _is_out_of_sight() -> bool:
 
 ## Looks for a place to appear: near enough to matter, reachable, out of sight.
 func _try_to_form() -> void:
-	for _try: int in 6:
-		var spot: Vector3 = _navigation.random_point()
+	var outdoors: bool = _navigation.is_on_outdoor_map(_player.global_position)
+	for try: int in 6:
+		# Asked for at one place: that first, and whoever asked knows it is out of sight.
+		var is_asked: bool = try == 0 and _asked_spot != Vector3.INF
+		var spot: Vector3 = _navigation.random_point_near(_player.global_position, form_farthest) if outdoors else _navigation.random_point()
+		if is_asked:
+			spot = _navigation.closest(_asked_spot)
+			_asked_spot = Vector3.INF
 		var distance: float = spot.distance_to(_player.global_position)
-		if distance < form_nearest or distance > form_farthest:
+		if not is_asked and (distance < form_nearest or distance > form_farthest):
 			continue
-		if _senses.player_could_see(spot) or not _can_reach_player_from(spot):
+		# In the open nothing is ever hidden: there, out of sight is behind the player.
+		var is_seen: bool = _stalker.would_be_seen(spot) if outdoors else _senses.player_could_see(spot)
+		if (not is_asked and is_seen) or not _can_reach_player_from(spot):
 			continue
 		var next_form: EntityForm = _pick_form()
 		_must_form = false
@@ -1022,6 +1186,7 @@ func _try_to_form() -> void:
 		_figure.leave(&"Hunt")
 		_follower.vanish()
 		_house.vanish()
+		_stalker.vanish()
 		is_physical = true
 		_awareness = 0.0
 		_fear_left = 0.0
@@ -1139,6 +1304,8 @@ func _wander() -> void:
 	if not _mover.has_arrived():
 		return
 	var spot: Vector3 = _navigation.random_point()
+	if _navigation.is_on_outdoor_map(_player.global_position):
+		spot = _navigation.random_point_near(_player.global_position, form_farthest)
 	if spot.distance_to(_player.global_position) < form_farthest and _can_reach_player_from(spot):
 		_mover.go_to(spot)
 
@@ -1283,6 +1450,7 @@ func _nearest_to_player(points: PackedVector3Array) -> float:
 func _catch(at_once: bool = false) -> void:
 	_change_state(State.CAUGHT)
 	_mover.stop()
+	_stalker.vanish()
 	caught.emit()
 	if not restart_when_caught:
 		return

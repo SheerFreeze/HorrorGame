@@ -39,6 +39,7 @@ func _run() -> void:
 	_entity.uses_figure = false
 	_entity.uses_follower = false
 	_entity.uses_house = false
+	_entity.uses_stalker = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -84,7 +85,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, placed or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -139,6 +140,8 @@ func _run() -> void:
 		await _check_follower()
 	if part in ["", "house"]:
 		await _check_house()
+	if part in ["", "outside"]:
+		await _check_outside()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -148,6 +151,8 @@ func _run() -> void:
 		await _check_starting_over()
 	if part in ["", "follow"]:
 		await _check_dying_by_follower()
+	if part in ["", "outside"]:
+		await _check_dying_outside()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -3851,3 +3856,609 @@ func _check_house_placed() -> void:
 	_entity.copies_furniture = uses[0]
 	_entity.uses_tv = uses[1]
 
+# Outside.
+
+## Open ground west of the house: the orchard on one side, the garage on another.
+const OUT_OPEN: Vector3 = Vector3(-95, 0.05, 50)
+## Open ground with the woods to the north.
+const OUT_WOODS: Vector3 = Vector3(20, 0.05, -112)
+const OUT_GRASS: Vector3 = Vector3(150, 0.05, 100)
+const OUT_BARN: Vector3 = Vector3(100, 0.05, -55)
+
+var _stalk_last: Vector3 = Vector3.INF
+var _stalk_seen_moving: int = 0
+var _stalk_seen_arriving: int = 0
+var _stalk_nearest: float = INF
+var _stalk_was_out: bool = false
+var _stalk_starts: PackedVector3Array = []
+var _stalk_start_gaps: PackedFloat32Array = []
+var _stalk_kinds: Dictionary[String, int] = {}
+
+
+## The player stands outside, nothing is out there yet, and nothing comes by itself.
+func _begin_outside(at: Vector3, look: Vector3) -> void:
+	var stalker: EntityStalker = _entity._stalker
+	stalker.vanish()
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	stalker.wait_left = 100000.0
+	stalker.unnoticed = 0
+	stalker._last_side = Vector3.ZERO
+	stalker._starts_far = false
+	_look_at(look)
+	await _frames(90)
+	_stalk_last = Vector3.INF
+	_stalk_seen_moving = 0
+	_stalk_seen_arriving = 0
+	_stalk_nearest = INF
+	_stalk_was_out = false
+	_stalk_starts.clear()
+	_stalk_start_gaps.clear()
+	_log.clear()
+
+
+## Is any of it on the player's screen right now, near enough and with nothing in the way?
+func _stalker_on_screen(stalker: EntityStalker) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	# Further off than it can be made out in the dark, measured to its middle.
+	if camera.global_position.distance_to(stalker.place + Vector3.UP * stalker.stance * 0.5) > _entity.stalk_sight_distance:
+		return false
+	for up: float in [0.2, stalker.stance * 0.5, stalker.stance - 0.08]:
+		var point: Vector3 = stalker.place + Vector3.UP * up
+		if camera.is_position_in_frustum(point) \
+				and _entity._senses.is_clear_to_eyes(point) and stalker._grass_between(camera.global_position, stalker.place + Vector3.UP * (stalker.stance - 0.08)) < 2.5:
+			return true
+	return false
+
+
+## One frame of the game, and what the watcher did in it.
+func _outside_frame() -> void:
+	await get_tree().physics_frame
+	var stalker: EntityStalker = _entity._stalker
+	var is_out: bool = stalker.is_out() and stalker.phase != EntityStalker.Phase.DECOY and stalker.phase != EntityStalker.Phase.STRIKING
+	if not is_out:
+		_stalk_last = Vector3.INF
+		_stalk_was_out = false
+		return
+	var on_screen: bool = _stalker_on_screen(stalker)
+	if not _stalk_was_out:
+		_stalk_was_out = true
+		_stalk_starts.append(stalker.place)
+		_stalk_start_gaps.append(stalker.place.distance_to(_player.global_position))
+		if on_screen:
+			_stalk_seen_arriving += 1
+			print("      turned up in view: ", stalker.describe(), " at ", stalker.place, ", player at ", _player.global_position)
+	var moved: bool = _stalk_last != Vector3.INF and stalker.place.distance_to(_stalk_last) > 0.001
+	_stalk_last = stalker.place
+	_stalk_nearest = minf(_stalk_nearest, stalker.place.distance_to(_player.global_position))
+	_stalk_kinds[String(EntityStalker.KIND_NAMES[stalker.kind])] = 1
+	if moved and on_screen and (stalker.phase == EntityStalker.Phase.HIDING or stalker.phase == EntityStalker.Phase.MOVING):
+		_stalk_seen_moving += 1
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		print("      seen moving: ", stalker.describe(), " at ", stalker.place, ", player at ", _player.global_position, ", %.1f degrees off the middle of the screen" % rad_to_deg((-camera.global_basis.z).angle_to(stalker.place + Vector3.UP - camera.global_position)))
+
+
+func _outside_frames(count: int) -> void:
+	for _i: int in count:
+		await _outside_frame()
+
+
+## Until a signal shows up in the log. Returns the seconds it took, or -1.
+func _outside_until(what: String, seconds: float) -> float:
+	for i: int in int(seconds * 60.0):
+		if _log.has(what):
+			return i / 60.0
+		await _outside_frame()
+	return -1.0
+
+
+## Keeps asking it to come all the way, until `what` is in the log or it is within
+## `metres` of the player. Returns the seconds the last time took, or -1.
+func _outside_reach(what: String, metres: float, seconds: float) -> float:
+	var stalker: EntityStalker = _entity._stalker
+	var began: int = 0
+	for i: int in int(seconds * 60.0):
+		if what != "" and _log.has(what):
+			return (i - began) / 60.0
+		if metres > 0.0 and stalker.is_out() and stalker.place.distance_to(_player.global_position) < metres:
+			return (i - began) / 60.0
+		if not stalker.is_out() and not stalker.is_wanted() and _entity.state == Entity.State.GONE:
+			_entity.stalk_and_reach_now = true
+			began = i
+		await _outside_frame()
+	return -1.0
+
+
+## The player keeps looking round, as someone on their guard would, and may walk.
+func _look_round(seconds: float, walks: bool, until: String = "") -> void:
+	var rate: float = 1.0
+	var left: int = 0
+	if walks:
+		Input.action_press("move_forward")
+	for _i: int in int(seconds * 60.0):
+		if until != "" and _log.has(until):
+			break
+		if left <= 0:
+			left = randi_range(40, 200)
+			rate = randf_range(0.4, 1.5) * (1.0 if randf() < 0.5 else -1.0)
+			if randf() < 0.15:
+				rate *= 4.0
+				left = randi_range(8, 20)
+		left -= 1
+		# Someone who sees a shape looks at it for a moment.
+		var stalker: EntityStalker = _entity._stalker
+		if stalker.is_out() and _stalker_on_screen(stalker) and stalker.phase != EntityStalker.Phase.DECOY:
+			var camera: Camera3D = get_viewport().get_camera_3d()
+			var gap: Vector3 = stalker.place - camera.global_position
+			var wanted: float = atan2(-gap.x, -gap.z)
+			_player.rotation.y += clampf(angle_difference(_player.rotation.y, wanted), -0.05, 0.05)
+		else:
+			_player.rotation.y += deg_to_rad(rate)
+		await _outside_frame()
+	Input.action_release("move_forward")
+
+
+func _quick_stalker() -> void:
+	_entity.stalk_shortest = 0.0
+	_entity.stalk_longest = 0.0
+	_entity.stalk_back_shortest = 0.5
+	_entity.stalk_back_longest = 1.0
+	_entity.stalk_pause_shortest = 0.2
+	_entity.stalk_pause_longest = 0.6
+	_entity.stalk_speed = 8.0
+	_entity.stalk_show_seconds = 2.0
+	_entity.stalk_decoy_chance = 0.0
+
+
+func _check_outside() -> void:
+	var stalker: EntityStalker = _entity._stalker
+	var navigation: EntityNavigation = _entity._navigation
+	var defaults: Dictionary[String, Variant] = {}
+	for name: String in ["stalk_shortest", "stalk_longest", "stalk_back_shortest", "stalk_back_longest", "stalk_pause_shortest", "stalk_pause_longest",
+			"stalk_speed", "stalk_show_seconds", "stalk_show_chance", "stalk_decoy_chance", "stalk_give_up_seconds", "stalk_first_reach"]:
+		defaults[name] = _entity.get(name)
+	# That takes its time on the clock, however fast the frames go here.
+	var waited: int = Time.get_ticks_msec()
+	while not navigation.is_outdoors_ready and Time.get_ticks_msec() - waited < 30000:
+		await get_tree().physics_frame
+	_say(navigation.is_outdoors_ready and navigation.bake_seconds < 3.0 and navigation.outdoor_bake_seconds < 6.0,
+			"outside: the land round the house can be walked on %.2f s after the house (which took %.2f s)" % [navigation.outdoor_bake_seconds, navigation.bake_seconds])
+	var ways: int = 0
+	for spot: Vector3 in [OUT_OPEN, OUT_WOODS, OUT_GRASS, OUT_BARN, Vector3(-34, 0, 62), Vector3(34, 0, 72), Vector3(-110, 0, 130), Vector3(122, 0, -55)]:
+		var goal: Vector3 = navigation.closest(Vector3(20, 0, 20))
+		var points: PackedVector3Array = navigation.path(navigation.closest(spot), goal)
+		if navigation.is_on_outdoor_map(spot) and points.size() > 1 and points[points.size() - 1].distance_to(goal) < 0.6:
+			ways += 1
+	_say(ways == 8 and not navigation.is_on_outdoor_map(Vector3(20, 0, 20)), "outside: it can walk from the orchard, the woods, the grass, the barn and the garage into the house (%d of 8)" % ways)
+	var kinds: Dictionary[int, int] = {}
+	var round_ones: int = 0
+	for cover: EntityStalker.Cover in stalker._covers:
+		kinds[cover.kind] = kinds.get(cover.kind, 0) + 1
+		round_ones += int(cover.is_round and cover.kind == EntityStalker.Kind.CORNER)
+	print("      cover: %d trunks, %d corners and %d round things, %d tiles of grass, %d buildings" % [kinds.get(EntityStalker.Kind.TREES, 0),
+			kinds.get(EntityStalker.Kind.CORNER, 0) - round_ones, round_ones, stalker._grass.size(), stalker._buildings.size()])
+	_say(kinds.get(EntityStalker.Kind.TREES, 0) > 1000 and stalker._grass.size() == 48 and stalker._buildings.size() >= 6 and round_ones >= 2
+			and stalker._is_in_grass(OUT_GRASS) and not stalker._is_in_grass(OUT_OPEN) and stalker._is_close_country(OUT_BARN) and not stalker._is_close_country(OUT_OPEN),
+			"outside: it finds its cover in the level by itself: trunks, grass, buildings")
+	for name: String in ["stalker_spotted", "stalker_slipped_back", "stalker_grass_parted", "stalker_struck", "stalker_gone"]:
+		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
+	_entity.stalker_appeared.connect(func(_p: Vector3, cover: StringName) -> void: _log.append("stalker_appeared"); _log.append("appeared " + cover))
+	_entity.stalker_moved.connect(func(_p: Vector3, _c: StringName) -> void: _log.append("stalker_moved"))
+	_entity.uses_stalker = true
+	await _check_outside_where(stalker)
+	await _check_outside_looking(stalker)
+	await _check_outside_unnoticed(stalker)
+	await _check_outside_saved(stalker)
+	await _check_outside_decoy(stalker)
+	await _check_outside_grass(stalker)
+	await _check_outside_barn(stalker)
+	await _check_outside_off(stalker)
+	for name: String in defaults:
+		_entity.set(name, defaults[name])
+	await _check_outside_default(stalker)
+	stalker.vanish()
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	_entity.uses_stalker = false
+	_release_keys()
+	_player.let_go()
+	await _frames(5)
+	_say(not stalker.is_out() and not stalker.get_node("Shape").visible and not stalker.get_node("Decoy").visible and not stalker.get_node("Grass").visible
+			and not _player.is_held(), "outside: nothing of it is left in the level")
+
+
+## Only outside, and gone when the player goes in.
+func _check_outside_where(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	var where: Array[bool] = []
+	for spot: Vector3 in [OUT_OPEN, OUT_GRASS, Vector3(20, 0.2, 20), Vector3(13.9, 5.0, 4.0), Vector3(20, 0.3, 36), Vector3(-34, 0.05, 52), Vector3(122, 0.05, -55)]:
+		await _begin_outside(spot, spot + Vector3(0, 1.6, -5))
+		where.append(stalker.is_player_outdoors)
+	_say(where == [true, true, false, false, false, false, false], "outside: it knows the open from the house, the upper floor, the porch, the garage and the barn %s" % [where])
+	# Indoors nothing comes, even when asked.
+	await _begin_outside(Vector3(20, 0.2, 20), Vector3(20, 1.6, 10))
+	_entity.stalk_now = true
+	stalker.wait_left = 0.0
+	await _outside_frames(240)
+	_say(not stalker.is_out() and stalker.is_wanted(), "outside: nothing while the player is indoors, and it waits for them to come out")
+	# Out there, then the player goes in.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_now = true
+	_entity.stalk_pause_shortest = 3.0
+	_entity.stalk_pause_longest = 3.0
+	await _outside_frames(120)
+	var was_out: bool = stalker.is_out()
+	var gap: float = stalker.place.distance_to(_player.global_position)
+	var kind: String = String(EntityStalker.KIND_NAMES[stalker.kind])
+	_say(was_out and (gap >= 39.0 and gap <= 61.0 or (gap > _entity.stalk_sight_distance and kind == "Open")) and _stalk_seen_arriving == 0 and _entity.is_other_trick_on(),
+			"outside: it starts %.0f m away (%s), where the player does not see it" % [gap, kind.to_lower()])
+	_player.global_position = Vector3(20, 0.2, 20)
+	await _outside_frames(150)
+	_say(was_out and not stalker.is_out() and _log.has("stalker_gone") and _stalk_seen_moving == 0, "outside: when the player goes in, it goes")
+
+
+## Someone who keeps looking round: it is never seen moving, and it never gets them.
+func _check_outside_looking(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.3
+	_entity.stalk_give_up_seconds = 40.0
+	var seen_moving: int = 0
+	var arriving: int = 0
+	var times: int = 0
+	var spotted: int = 0
+	var slipped: int = 0
+	var sides_ok: bool = true
+	var nearest: float = INF
+	_stalk_kinds.clear()
+	for spot: Vector3 in [OUT_OPEN, OUT_WOODS, Vector3(60, 0.05, 80)]:
+		await _begin_outside(spot, spot + Vector3(0, 1.6, -5))
+		stalker.wait_left = 0.0
+		var sanity: float = _entity.get_sanity()
+		await _look_round(45.0, spot == OUT_OPEN)
+		seen_moving += _stalk_seen_moving
+		arriving += _stalk_seen_arriving
+		times += _stalk_starts.size()
+		spotted += _log.count("stalker_spotted")
+		slipped += _log.count("stalker_slipped_back")
+		nearest = minf(nearest, _stalk_nearest)
+		if _log.has("stalker_spotted") and _entity.get_sanity() >= sanity:
+			sides_ok = false
+	print("      looking round: %d times out, %d spotted, %d slipped back, nearest %.1f m, cover %s" % [times, spotted, slipped, nearest, _stalk_kinds.keys()])
+	_say(times >= 6 and seen_moving == 0 and arriving == 0, "outside: over %d times it is never seen moving and never turns up in view (%d, %d)" % [times, seen_moving, arriving])
+	_say(spotted >= 3 and slipped >= spotted - 3 and sides_ok, "outside: looked at, it is spotted (%d times), slips back (%d), and it costs sanity" % [spotted, slipped])
+	_say(not _log.has("stalker_struck") and not _log.has("caught") and _entity.state == Entity.State.GONE, "outside: a player who keeps looking round is never reached")
+	_say(_stalk_kinds.size() >= 2, "outside: it uses what is there: %s" % [_stalk_kinds.keys()])
+	# Spotted: it stays a moment, slips back, and starts again further off on another side.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 30.0
+	_entity.stalk_back_shortest = 0.5
+	_entity.stalk_now = true
+	var shown: bool = await _outside_until("stalker_appeared", 40.0) >= 0.0
+	await _outside_frames(90)
+	var shape: Node3D = stalker.get_node("Shape")
+	var from: Vector3 = stalker.place
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	var took: float = await _outside_until("stalker_spotted", 3.0)
+	var stayed: float = await _outside_until("stalker_slipped_back", 6.0)
+	var first: Vector3 = (from - _player.global_position).normalized()
+	_say(shown and shape != null and took >= 0.3 and took < 1.0 and stayed >= _entity.stalk_stay_seconds and stayed < _entity.stalk_stay_seconds + 2.5,
+			"outside: looked at for %.2f s it is spotted, and %.2f s later it is out of sight again" % [took, stayed])
+	_entity.stalk_show_chance = 0.0
+	_stalk_starts.clear()
+	_stalk_start_gaps.clear()
+	_look_at(_player.global_position + first * 5.0 + Vector3.UP * 1.6)
+	await _outside_frames(240)
+	var again: bool = _stalk_starts.size() >= 1
+	var other: float = first.dot((_stalk_starts[0] - _player.global_position).normalized()) if again else 1.0
+	_say(again and other < 0.5 and _stalk_start_gaps[0] >= 51.0, "outside: then it starts again on another side (%.2f) and further off (%.0f m)" % [other, _stalk_start_gaps[0] if again else 0.0])
+
+
+## Not looked at, it comes nearer each time, and in the end it kills.
+func _check_outside_unnoticed(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	stalker.wait_left = 0.0
+	var reached: PackedFloat32Array = []
+	for i: int in 10:
+		# One that gives up, because the player looks where it wants to go, does not count.
+		if reached.size() == 3:
+			break
+		_log.clear()
+		_stalk_nearest = INF
+		var before: int = stalker.unnoticed
+		stalker.wait_left = 0.0
+		await _outside_until("stalker_gone", 60.0)
+		if stalker.unnoticed > before:
+			reached.append(_stalk_nearest)
+	reached.resize(3)
+	_say( absf(reached[0] - 22.0) < 2.5 and absf(reached[1] - 15.0) < 2.5 and absf(reached[2] - 8.0) < 2.5 and stalker.unnoticed == 3 and not _log.has("stalker_struck"),
+			"outside: not looked at, it comes to %.0f, %.0f and %.0f m and goes again" % [reached[0], reached[1], reached[2]])
+	_log.clear()
+	_stalk_nearest = INF
+	var took: float = await _outside_until("stalker_struck", 120.0)
+	var held: bool = _player.is_held()
+	var body: Node3D = _entity._follower.get_node("Body")
+	await get_tree().process_frame
+	var in_face: bool = body.is_visible_in_tree() and get_viewport().get_camera_3d().is_position_in_frustum(body.global_position)
+	var gap: float = _stalk_nearest
+	var died: float = await _outside_until("caught", 3.0)
+	_say(took >= 0.0 and held and in_face and gap < 2.6 and died > 0.3 and died < 0.8 and _log.count("caught") == 1 and not _entity.is_physical and _stalk_seen_moving == 0,
+			"outside: the fourth time it reaches them from %.1f m unseen, is in their face, and %.2f s later they are dead" % [gap, died])
+	await _outside_frames(30)
+	_say(not body.visible and not stalker.is_out() and _entity.state == Entity.State.CAUGHT and not _log.has("follower_struck") and not _log.has("follower_gone"),
+			"outside: dead the same way as in a hunt, and the follower says nothing")
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+
+
+## Seeing it in time saves the player, however near it is.
+func _check_outside_saved(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	_entity.stalk_speed = 4.0
+	var saved: int = 0
+	var nearest: float = INF
+	for at: float in [10.0, 5.0, 2.6]:
+		await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+		await _outside_reach("", at, 120.0)
+		_log.clear()
+		nearest = minf(nearest, stalker.place.distance_to(_player.global_position))
+		_look_at(stalker.place + Vector3.UP * 1.2)
+		var spotted: bool = await _outside_until("stalker_spotted", 2.0) >= 0.0
+		var slipped: bool = await _outside_until("stalker_slipped_back", 5.0) >= 0.0
+		await _outside_frames(60)
+		if spotted and slipped and not _log.has("stalker_struck") and not _log.has("caught") and stalker.unnoticed == 0:
+			saved += 1
+		else:
+			print("      not saved at %.1f: spotted %s slipped %s struck %s caught %s unnoticed %d" % [at, spotted, slipped, _log.has("stalker_struck"), _log.has("caught"), stalker.unnoticed])
+	_say(saved == 3 and nearest < 3.2 and _stalk_seen_moving == 0, "outside: turning to look saves the player every time, even with it %.1f m behind them (%d of 3)" % [nearest, saved])
+	# Standing right beside them it does nothing while they have it on the screen.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_spot_seconds = 100000.0
+	await _outside_reach("", 4.0, 120.0)
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	_player.rotation.y += deg_to_rad(45.0)
+	await _outside_frames(240)
+	var waited: bool = stalker.is_out() and not _log.has("stalker_struck") and _stalk_seen_moving == 0
+	_entity.stalk_spot_seconds = 0.4
+	_say(waited, "outside: seen from the corner of the eye it stands still and does not strike")
+	stalker.vanish()
+
+
+func _check_outside_decoy(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_decoy_chance = 1.0
+	_entity.stalk_decoy_seconds = 100000.0
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	stalker.wait_left = 0.0
+	await _outside_until("appeared Decoy", 10.0)
+	var decoy: Node3D = stalker.get_node("Decoy")
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var gap: float = stalker.place.distance_to(_player.global_position)
+	var unseen: bool = not camera.is_position_in_frustum(stalker.place + Vector3.UP) or not _entity._senses.is_clear_to_eyes(stalker.place + Vector3.UP)
+	await _outside_frames(120)
+	_say(stalker.phase == EntityStalker.Phase.DECOY and decoy.is_visible_in_tree() and not stalker.get_node("Shape").visible and gap >= 17.0 and gap <= 41.0 and unseen,
+			"outside: a decoy stands %.0f m away, put there while the player did not look" % gap)
+	var sanity: float = _entity.get_sanity()
+	_entity.sanity_lost_in_dark = 0.0
+	var at: Vector3 = stalker.place
+	_look_at(at + Vector3.UP * 1.2)
+	await _outside_frames(180)
+	var stays: bool = stalker.phase == EntityStalker.Phase.DECOY and stalker.place == at and not _log.has("stalker_spotted") and is_equal_approx(_entity.get_sanity(), sanity)
+	_look_at(_player.global_position * 2.0 - at + Vector3.UP * 1.6)
+	await _outside_frames(30)
+	_say(stays and not stalker.is_out() and not decoy.visible and not _log.has("stalker_struck"), "outside: looked at it does nothing and costs nothing; looked away from, it is gone")
+	_entity.stalk_decoy_chance = 0.0
+	_entity.stalk_show_chance = 0.0
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_now = true
+	await _outside_frames(120)
+	_say(stalker.is_out() and stalker.phase != EntityStalker.Phase.DECOY, "outside: asked for, it is never a decoy")
+	stalker.vanish()
+
+
+## In the tall grass it does not kill by reaching the player: it begins a hunt from close by.
+func _check_outside_grass(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_speed = 5.0
+	_entity.stalk_show_chance = 0.0
+	_entity.only_form = &"Crawler"
+	await _begin_outside(OUT_GRASS, OUT_GRASS + Vector3(0, 1.6, -5))
+	Input.action_press("move_forward")
+	var took: float = await _outside_reach("took_form", 0.0, 120.0)
+	Input.action_release("move_forward")
+	var gap: float = _entity.global_position.distance_to(_player.global_position)
+	var parted: int = _log.count("stalker_grass_parted")
+	_say(took >= 0.0 and _entity.is_physical and gap <= _entity.stalk_hunt_distance + 3.0 and not stalker.is_out() and not _log.has("stalker_struck") and _stalk_seen_moving == 0,
+			"outside: in the tall grass it takes form %.0f m from the player after %.0f s and hunts" % [gap, took])
+	_say(parted >= 3 and _stalk_kinds.has("Grass"), "outside: the grass parts where it moves (%d times)" % parted)
+	# The hunt gets to them through the grass.
+	_entity._start_chase()
+	var caught: float = await _wait_for("caught", 40.0)
+	_say(caught >= 0.0, "outside: a hunt in the grass reaches the player (%.1f s)" % caught)
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# A hunt that begins by itself outside finds a place out there, and gets through the orchard.
+	await _place(Vector3(-110, 0.05, 130), Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_log.clear()
+	_entity.take_form()
+	var formed: float = await _wait_for("took_form", 10.0)
+	var from: float = _entity.global_position.distance_to(_player.global_position)
+	_entity._start_chase()
+	var got: float = await _wait_for("caught", 40.0)
+	_say(formed >= 0.0 and from >= _entity.form_nearest - 0.5 and from <= _entity.form_farthest + 0.5 and got >= 0.0, "outside: a hunt among the apple trees starts %.0f m off and gets to the player in %.1f s" % [from, got])
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# Indoors it still takes form indoors.
+	await _place(Vector3(20, 0.2, 20), Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_log.clear()
+	_entity.take_form()
+	await _wait_for("took_form", 10.0)
+	_say(_entity.is_physical and _entity._navigation.walk_area.has_point(_entity.global_position), "outside: with the player indoors it still takes form in the house")
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+
+
+func _check_outside_barn(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	await _begin_outside(OUT_BARN, OUT_BARN + Vector3(0, 1.6, 5))
+	_stalk_kinds.clear()
+	var took: float = await _outside_reach("took_form", 0.0, 120.0)
+	var gap: float = _entity.global_position.distance_to(_player.global_position)
+	_say(took >= 0.0 and _entity.is_physical and gap <= _entity.stalk_hunt_distance + 3.0 and not _log.has("stalker_struck") and _stalk_seen_moving == 0,
+			"outside: by the barn it comes round the buildings and takes form %.0f m away after %.0f s (cover %s)" % [gap, took, _stalk_kinds.keys()])
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# With no hunting allowed it only watches there.
+	_entity.can_hunt = false
+	await _begin_outside(OUT_BARN, OUT_BARN + Vector3(0, 1.6, 5))
+	_entity.stalk_and_reach_now = true
+	await _outside_until("stalker_gone", 60.0)
+	_say(not _log.has("took_form") and not _log.has("stalker_struck") and not _entity.is_physical, "outside: with Can Hunt off it only watches by the barn, and does not kill there")
+	_entity.can_hunt = true
+	# It leans out from a corner, and what it leans out from is really between them.
+	await _begin_outside(OUT_BARN, OUT_BARN + Vector3(0, 1.6, 5))
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 4.0
+	_entity.stalk_hunts_from_cover = false
+	var leaned: bool = false
+	var hidden_before: bool = false
+	for _i: int in 7200:
+		await _outside_frame()
+		if not stalker.is_out() and not stalker.is_wanted():
+			_entity.stalk_and_reach_now = true
+		if stalker.phase == EntityStalker.Phase.HIDING and stalker.kind == EntityStalker.Kind.CORNER and stalker._cover != null and not stalker._cover.is_round:
+			hidden_before = not stalker._is_in_sight(stalker.place, stalker.stance, _entity._senses.player_eyes(), 0.11)
+		if stalker.phase == EntityStalker.Phase.SHOWING and stalker.kind == EntityStalker.Kind.CORNER and not stalker._cover.is_round and stalker._show_left < 2.5:
+			leaned = stalker._is_in_sight(stalker.place, stalker.stance, _entity._senses.player_eyes(), 0.11)
+			break
+	_say(hidden_before and leaned, "outside: at a corner it is out of sight, then leans out into sight")
+	_entity.stalk_hunts_from_cover = true
+	stalker.vanish()
+
+
+func _check_outside_off(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	# By itself only with Uses Stalker.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.uses_stalker = false
+	stalker.wait_left = 0.0
+	await _outside_frames(180)
+	var none: bool = not stalker.is_out()
+	_entity.stalk_now = true
+	await _outside_frames(120)
+	_say(none and stalker.is_out(), "outside: with Uses Stalker off nothing comes by itself, and Stalk Now still works")
+	_entity.uses_stalker = true
+	# Can Haunt off in the middle of it.
+	_log.clear()
+	var sanity: float = _entity.get_sanity()
+	_entity.can_haunt = false
+	var gone: bool = not stalker.is_out() and not stalker.get_node("Shape").visible and _log.has("stalker_gone")
+	_entity.stalk_now = true
+	_entity.stalk_and_reach_now = true
+	stalker.wait_left = 0.0
+	await _outside_frames(300)
+	_say(gone and not stalker.is_out() and not stalker.is_wanted() and _entity.get_sanity() >= sanity and not _log.has("stalker_struck"),
+			"outside: with Can Haunt off it is gone at once, and the Testing ticks do nothing")
+	_entity.can_haunt = true
+	# A hunt takes it away.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_now = true
+	await _outside_frames(120)
+	var was_out: bool = stalker.is_out()
+	_entity.take_form()
+	await _wait_for("took_form", 10.0)
+	await _frames(120)
+	_say(was_out and _entity.is_physical and not stalker.is_out() and not stalker.get_node("Shape").visible, "outside: when a hunt begins it is not out there as well")
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# Sanity: none while it is hidden, a little where it could be seen, more looked at.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.sanity_lost_in_dark = 0.0
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 100000.0
+	_entity.stalk_spot_seconds = 100000.0
+	_entity.stalk_pause_shortest = 3.0
+	_entity.stalk_pause_longest = 3.0
+	_entity.stalk_now = true
+	await _outside_frames(100)
+	var hidden: float = _entity.get_sanity()
+	await _outside_frames(60)
+	hidden -= _entity.get_sanity()
+	await _outside_until("stalker_appeared", 30.0)
+	await _outside_frames(120)
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	_player.rotation.y += deg_to_rad(50.0)
+	await _outside_frames(5)
+	var aside: float = _entity.get_sanity()
+	await _outside_frames(60)
+	aside -= _entity.get_sanity()
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	await _outside_frames(5)
+	var looked: float = _entity.get_sanity()
+	await _outside_frames(60)
+	looked -= _entity.get_sanity()
+	_say(is_zero_approx(hidden) and absf(aside - _entity.sanity_lost_by_stalker) < 0.001 and absf(looked - _entity.sanity_lost_by_seeing_stalker) < 0.003,
+			"outside: sanity lost in a second: %.3f hidden, %.3f where it could be seen, %.3f looked at" % [hidden, aside, looked])
+	_entity.stalk_spot_seconds = 0.4
+	stalker.vanish()
+
+
+## With the numbers as they are in the Inspector: how long one time takes.
+func _check_outside_default(stalker: EntityStalker) -> void:
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	var took: float = await _outside_reach("stalker_struck", 0.0, 400.0)
+	print("      with the numbers as they are, coming all the way to a player who never looks round took %.0f s" % took)
+	_say(took > 15.0 and _stalk_seen_moving == 0, "outside: at its own pace it takes %.0f s from 40 to 60 m off to the player's back" % took)
+	await _outside_until("caught", 3.0)
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+
+
+func _check_dying_outside() -> void:
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(2)
+	var died: Array[bool] = [false]
+	entity.caught.connect(func() -> void: died[0] = true)
+	var player: PlayerController = entity._player
+	player.global_position = OUT_OPEN
+	entity.stalk_speed = 8.0
+	entity.stalk_pause_shortest = 0.2
+	entity.stalk_pause_longest = 0.4
+	entity.stalk_show_chance = 0.0
+	entity.stalk_and_reach_now = true
+	for _i: int in 3600:
+		await get_tree().physics_frame
+		if died[0]:
+			break
+	await _frames(10)
+	var black: bool = (entity.get_node("Screen/Black") as ColorRect).color.a == 1.0
+	await get_tree().create_timer(3.0).timeout
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again != null and not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+		await _frames(2)
+	player = again._player if again != null else null
+	_say(died[0] and black and player != null and not is_instance_valid(entity) and again.state == Entity.State.GONE and not again._stalker.is_out()
+			and again._stalker.visits == 0 and again._stalker.unnoticed == 0 and not player.is_held() and player.is_physics_processing(), "outside: its kill starts the level again, clean")

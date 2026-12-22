@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/entity_stalker.gd" id="1_stalker"]
+[ext_resource type="Shader" path="res://resources/enemies/entity_figure.gdshader" id="2_shader"]
+[ext_resource type="ArrayMesh" path="res://resources/nature/tall_grass_clump.res" id="3_clump"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stalker"]
+shader = ExtResource("2_shader")
+shader_parameter/body_color = Color(0.03, 0.033, 0.04, 1)
+shader_parameter/edge_color = Color(0.1, 0.11, 0.13, 1)
+shader_parameter/edge_width = 1.5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_Trunk"]
+material = SubResource("ShaderMaterial_stalker")
+radius = 0.11
+height = 1.75
+
+[sub_resource type="SphereMesh" id="SphereMesh_Head"]
+material = SubResource("ShaderMaterial_stalker")
+radius = 0.1
+height = 0.3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_Arm"]
+material = SubResource("ShaderMaterial_stalker")
+radius = 0.035
+height = 1.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_Post"]
+material = SubResource("ShaderMaterial_stalker")
+size = Vector3(0.16, 1.9, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Cap"]
+material = SubResource("ShaderMaterial_stalker")
+size = Vector3(0.21, 0.24, 0.2)
+
+[node name="Stalker" type="Node3D"]
+script = ExtResource("1_stalker")
+
+[node name="Shape" type="Node3D" parent="."]
+visible = false
+
+[node name="Trunk" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_Trunk")
+
+[node name="Head" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9928, -0.1197, 0, 0.1197, 0.9928, 0, 0, 0, 1, 0.01, 1.93, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_Head")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9994, 0.035, 0, -0.035, 0.9994, 0, 0, 0, 1, -0.135, 0.98, 0)
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_Arm")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9994, -0.035, 0, 0.035, 0.9994, 0, 0, 0, 1, 0.135, 0.94, 0)
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_Arm")
+
+[node name="Decoy" type="Node3D" parent="."]
+visible = false
+
+[node name="Post" type="MeshInstance3D" parent="Decoy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Post")
+
+[node name="Cap" type="MeshInstance3D" parent="Decoy"]
+transform = Transform3D(0.9962, -0.0872, 0, 0.0872, 0.9962, 0, 0, 0, 1, 0.01, 1.98, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_Cap")
+
+[node name="Grass" type="Node3D" parent="."]
+visible = false
+
+[node name="Clump1" type="MeshInstance3D" parent="Grass"]
+transform = Transform3D(1, 0, 0, 0, 2.7, 0, 0, 0, 1, 0.55, 0, 0.1)
+cast_shadow = 0
+mesh = ExtResource("3_clump")
+
+[node name="Clump2" type="MeshInstance3D" parent="Grass"]
+transform = Transform3D(0.6, 0, 0.8, 0, 2.6, 0, -0.8, 0, 0.6, -0.5, 0, 0.3)
+cast_shadow = 0
+mesh = ExtResource("3_clump")
+
+[node name="Clump3" type="MeshInstance3D" parent="Grass"]
+transform = Transform3D(-0.4, 0, 0.92, 0, 2.8, 0, -0.92, 0, -0.4, 0.1, 0, -0.6)
+cast_shadow = 0
+mesh = ExtResource("3_clump")
+
+[node name="Clump4" type="MeshInstance3D" parent="Grass"]
+transform = Transform3D(0.2, 0, -0.98, 0, 2.65, 0, 0.98, 0, 0.2, -0.3, 0, -0.45)
+cast_shadow = 0
+mesh = ExtResource("3_clump")
+
+[node name="Clump5" type="MeshInstance3D" parent="Grass"]
+transform = Transform3D(0.9, 0, 0.43, 0, 2.75, 0, -0.43, 0, 0.9, 0.2, 0, 0.6)
+cast_shadow = 0
+mesh = ExtResource("3_clump")
