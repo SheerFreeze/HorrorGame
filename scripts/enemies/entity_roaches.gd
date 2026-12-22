@@ -67,6 +67,14 @@ func stop() -> void:
 	is_pouring = false
 
 
+## All of them are gone this instant.
+func clear() -> void:
+	stop()
+	for list: Array in [_at, _normal, _heading, _speed, _life, _size]:
+		list.clear()
+	multimesh.visible_instance_count = 0
+
+
 func _physics_process(delta: float) -> void:
 	if is_pouring:
 		_owed += per_second * delta

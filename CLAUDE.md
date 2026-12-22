@@ -94,6 +94,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   To put `blood_spatter.tscn` on a wall, turn it 90 degrees around X. Change the size on the `Decal`, or scale the root.
 - `furniture/kitchen/fridge.tscn` (`scripts/props/fridge.gd`) opens with E and is one of the lights: its light shines while the door is open. It is hollow, so things can stand on the shelves.
   `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
+- `storage/key_box.tscn` (`scripts/props/key_box.gd`): a key box for the wall (origin at its middle, back on the wall, front +Z) with three number wheels. E turns a wheel one number on;
+  when they show `Code` the door opens and the node `Key` inside can be taken (it gives `outside_key`; swap it for anything else). `Open Id` keeps it open after dying: give each box its own.
+  Its signals `dial_turned`, `opened` and `rattled` are for sounds. Check it with `tests/key_box_check.tscn` (headless).
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
   Those sounds are `scenes/audio/clock_sounds.tscn`, inside the clock; an empty slot is silent. Check: `tests/clock_sounds_check.tscn` (headless).
@@ -104,12 +107,20 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   what differs per form (speed, sight, hearing, doors, light, lunges) is set on that node, with Enabled and Chance. `Only Form` on the root always takes
   one form, and `take_form("Crawler")` or ticking Take Form Now in the running game makes it come at once. `Body` holds the look of the placeholder. `Show State` prints what it is doing.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
-  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only.
+  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, sanity lost in the dark), and whatever shows goes at once.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.
   It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
+  Now and then a figure (`entity_figure.tscn`, `Figure` on its root) stands down a hall, in a doorway, up the stairs or outside a window. It works out
+  the places itself, so nothing has to be placed; the flashlight makes it go, and 1 time in 8 it stays and the flashlight fails.
+  Now and then footsteps follow the player indoors (`entity_follower.tscn`, `Follower` on its root) and stop a step after theirs. Standing still is always safe;
+  turning round 120 degrees kills 1 time in 8. Nothing in the game may say or hint so: no text, no sound when it goes. `follow_player()` starts it; its steps are the signal `follower_stepped`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
+- `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
+  and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
+- `scenes/enemies/hall_enemy_body.tscn` (`scripts/enemies/hall_enemy_body.gd`): the look of the first enemy (upstairs left hall), origin on the floor, front -Z. Only the look: move its parent and call
+  `walk()`, `run()` (it screams as it runs), `fall()`, `lie_down()`, `flinch()` and `foot_down()` at each footstep sound. Its behaviour is `scenes/progression/hall_thing.tscn`. Check: `tests/hall_enemy_body_check.tscn`; with a window and `-- --out=<folder>` it draws pictures.
 - `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. So far it plays from waking up to the end of the phone call.
   Placeable pieces: `key_item.tscn`, `note.tscn` (opens the note page), `movable.tscn` (pushed aside once), `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door),
   `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is the first enemy (its look is `scenes/enemies/hall_enemy_body.tscn`, made on the entity branch: change it on both): out of sight until `start()`, then footsteps to the corner (`LeftHall/Corner`) and a screaming charge without a pause; its numbers are on its root. Where it does not fit (the hole between the closets) it waits outside, leaves, and comes again when the player is back in the hall.
@@ -120,15 +131,16 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight`, `door` and `downstairs`
   can run side by side, `--tape-first` tries the other order. `tests/route_pictures.tscn` draws it.
 - `scenes/player/pistol.tscn` (`scripts/player/pistol.gd`): the pistol in the player's hand. It shoots on layers 1 and 4; anything with `take_shot(point, direction)` can be hit.
-  Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; it reloads only when empty, so no round is lost. Bullets leave holes, also on the far side of a door.
+  Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; R takes the clip out and loads loose rounds from the box of ammo (`ammo.tres`) one by one; the trigger breaks it off. Times are on its root. Bullets leave holes, also on the far side of a door.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
-  `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. A new kind of item is an `Item` file in `resources/items/`; put it in the
+  `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. Ammo is the item `ammo`, counted in loose rounds; the gun's own rounds are `Inventory.rounds`. A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
 - Notes to read: `NotePage` on the player (`scenes/ui/note_page.tscn`); `open(title, text)` shows one, about 15 lines at most. The game keeps running behind it too.
   A screen that does not pause the game joins the group `open_screen` and has `close()`, so Esc closes it before pausing.
+- Checks for the menus, settings, bag, chest and notes are in `tests/ui/`, each with its run line at the top. They draw, press real keys, and put the player's settings back at the end.
 - `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
   only and removes itself from exported releases. Add a slider as one line in `SLIDERS` in `scripts/dev/dev_panel.gd`.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.

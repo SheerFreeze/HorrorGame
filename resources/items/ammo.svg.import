@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct1n74slybixq"
-path="res://.godot/imported/clip.svg-11cd09fccaa02db60738f6c544481933.ctex"
+uid="uid://ccruxldyh3i67"
+path="res://.godot/imported/ammo.svg-7997ea5d8727e9ff41177dbd608d2453.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/items/clip.svg"
-dest_files=["res://.godot/imported/clip.svg-11cd09fccaa02db60738f6c544481933.ctex"]
+source_file="res://resources/items/ammo.svg"
+dest_files=["res://.godot/imported/ammo.svg-7997ea5d8727e9ff41177dbd608d2453.ctex"]
 
 [params]
 

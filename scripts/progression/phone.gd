@@ -5,6 +5,8 @@ extends StaticBody3D
 
 ## The handset was picked up and there is only the dead tone.
 signal dead_tone_started
+## The handset was lifted.
+signal picked_up
 signal ring_started
 ## It stopped in the middle of a ring.
 signal ring_stopped
@@ -46,6 +48,7 @@ func interact(_user: Node3D) -> void:
 		return
 	is_up = true
 	stop_ringing()
+	picked_up.emit()
 	Progress.add(tried_id)
 	var rest: Transform3D = _handset.transform
 	create_tween().tween_property(_handset, "transform", rest.translated_local(Vector3(0.0, 0.12, 0.16)), 0.35)

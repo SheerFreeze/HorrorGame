@@ -38,6 +38,14 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `opening/floorboard/` | [Floorboard creak](https://freesound.org/people/kbnevel/sounds/119837/) | kbnevel | CC0 1.0 | The first two creaks, high-pass 100 Hz, low-pass 2.5 kHz |
 | `hall_enemy/big_step_01` to `03` | The wood footsteps (Phil25), played at about half speed, with a generated thud under them | Phil25 | CC0 1.0 | Stand-ins, made by `scripts/tools/audio/hall_enemy_sounds.py` |
 | `hall_enemy/scream_01.wav` | Made for this game from generated noise and tones, by the same script | - | Ours | Stand-in |
+| `pistol/shot/` | [Small pistol gunshot indoors](https://freesound.org/people/acidsnowflake/sounds/402789/) | acidsnowflake | CC0 1.0 | One shot, mono, high-pass 60 Hz, 0.15 s fade out |
+| `pistol/dry/` | [Dry Fire](https://freesound.org/people/brianhanson2nd/sounds/171211/) | brianhanson2nd | CC0 1.0 | One click, high-pass 150 Hz |
+| `pistol/clip_out/`, `pistol/clip_in/` (3 takes each) | [Browning Hi-Power handgun having its magazine removed and replaced](https://freesound.org/s/674743/) | serøutōnin--deprivəd | CC0 1.0 | Cut to single moves, high-pass 120 Hz |
+| `pistol/round/` (6 takes) | [Loading bullets into Sauer 404 mag](https://freesound.org/people/moosegravy/sounds/431830/) | moosegravy | CC0 1.0 | Cut to single rounds, mono, high-pass 150 Hz |
+| `pistol/hit_flesh/` (5 takes) | [VisceralBulletImpacts](https://freesound.org/people/u1769092/sounds/423301/) | u1769092 | CC0 1.0 | The impacts without most of the whizz before them, mono, high-pass 80 Hz |
+| `phone/ring/` | [Rotary Phone Ring loopable](https://freesound.org/people/cookies+policy/sounds/556499/) | cookies+policy | CC0 1.0 | 96 to 48 kHz, high-pass 150 Hz, one ring and its pause, looped |
+| `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |
+| `phone/line_dead.wav` | Made for this game from generated noise and tones (`make_phone_line.js`) | - | Ours | None |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.

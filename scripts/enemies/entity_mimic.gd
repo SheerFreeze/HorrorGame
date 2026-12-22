@@ -20,8 +20,13 @@ const TURN_BACK_MARGIN: float = 5.0
 ## Degrees from the middle of the view that count as seen when it comes or goes; a bit
 ## more than the corners of the screen.
 const VIEW_ANGLE: float = 63.0
-## Metres between the points that are checked for sight when it comes or goes.
+## Metres between the points along its edges that are checked for sight when it comes or
+## goes. Inside the edges they are twice as far apart.
 const SEEN_STEP: float = 0.05
+## Frames between two looks whether it can go.
+const GO_EVERY: int = 4
+## Places it tries beside one piece before it takes another.
+const TRIES: int = 10
 ## How far the player must be when it appears.
 const APPEAR_NEAREST: float = 2.5
 const DOOR_CLEARANCE: float = 1.6
@@ -47,8 +52,15 @@ var has_roaches: bool = false
 var _entity: Entity
 var _senses: EntitySenses
 var _navigation: EntityNavigation
-var _pieces: Array[Node3D] = []
+var _pieces: Dictionary = {}
+var _scenes: Dictionary[String, PackedScene] = {}
 var _box: AABB = AABB()
+## The next copy, made ahead and not in the level yet.
+var _spare: Node3D
+var _tries_left: int = 0
+## Where it will stand, when there is a place and only the player's view is left to check.
+var _there: Transform3D
+var _place_found: bool = false
 var _normal_yaw: float = 0.0
 var _age: float = 0.0
 var _unseen: float = 0.0
@@ -66,18 +78,25 @@ func _ready() -> void:
 	hand.let_go.connect(hand_let_go.emit)
 
 
+func _notification(what: int) -> void:
+	# The spare is not in the level, so nothing else frees it.
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_spare):
+		_spare.free()
+
+
 func setup(entity: Entity, senses: EntitySenses, navigation: EntityNavigation) -> void:
 	_entity = entity
 	_senses = senses
 	_navigation = navigation
 	roaches.setup(senses)
+	_find_pieces()
 
 
 func _physics_process(_delta: float) -> void:
 	# The entity has gone elsewhere: what is left is a plain piece of furniture.
 	if copy == null or is_active or hand.is_out():
 		return
-	if not is_in_view():
+	if Engine.get_physics_frames() % GO_EVERY == 0 and not is_in_view():
 		_remove()
 	elif is_turned and _angle_from_view(get_viewport().get_camera_3d()) < _entity.copy_turn_angle - TURN_BACK_MARGIN:
 		is_turned = false
@@ -106,19 +125,29 @@ func update(delta: float) -> void:
 		return
 	_unseen = 0.0 if _is_open_to_player() else _unseen + delta
 	var player_left: bool = _was_seen and _unseen > 3.0
-	if (player_left or _age > _entity.copy_stay_seconds) and not is_in_view():
+	if (player_left or _age > _entity.copy_stay_seconds) and Engine.get_physics_frames() % GO_EVERY == 0 and not is_in_view():
 		_remove()
 
 
-## Turns up beside a piece near the player. Returns false when there is no good place.
+## Turns up beside a piece near the player. To cost no hitch it does a little each time,
+## first making the copy, then finding a place, then looking whether the player sees it.
+## Call it again until it is true.
 func appear() -> bool:
 	if copy != null or _senses == null:
 		return false
-	_find_pieces()
-	_pieces.shuffle()
-	for piece: Node3D in _pieces:
-		if _is_near_player(piece) and _appear_beside(piece):
-			return true
+	if _spare != null and (_tries_left <= 0 or not is_instance_valid(original) or not _is_near_player(original)):
+		_drop_spare()
+	if _spare == null:
+		_make_spare()
+		return false
+	if _place_found:
+		_place_found = false
+		if _would_be_seen(_there):
+			return false
+		_put()
+		return true
+	_tries_left -= 1
+	_place_found = _find_place_beside(original)
 	return false
 
 
@@ -127,6 +156,16 @@ func let_be() -> void:
 	is_active = false
 	gaze = 0.0
 	roaches.stop()
+
+
+## Gone this instant, even in plain view: the hand lets go and no roach is left.
+func vanish() -> void:
+	let_be()
+	hand.vanish()
+	roaches.clear()
+	if copy != null:
+		_remove()
+	_drop_spare()
 
 
 ## Holds or is about to hold the player.
@@ -155,49 +194,88 @@ func describe() -> String:
 	return ", ".join(parts)
 
 
+## Everything that could be copied: what is in the level now, and what comes in later.
 func _find_pieces() -> void:
-	_pieces.clear()
 	var level: Node = _entity
 	while level.get_parent() != null and level.get_parent() != get_tree().root:
 		level = level.get_parent()
 	for node: Node in level.find_children("*", "Node3D", true, false):
-		if node.scene_file_path != "" and _entity.copied_pieces.has(node.scene_file_path.get_file().get_basename()) \
-				and not is_ancestor_of(node):
-			_pieces.append(node as Node3D)
+		_note_piece(node)
+	if not get_tree().node_added.is_connected(_note_piece):
+		get_tree().node_added.connect(_note_piece)
+
+
+## Makes a copy of a piece near the player, not in the level yet.
+func _make_spare() -> void:
+	var near: Array[Node3D] = []
+	for piece: Variant in _pieces.keys():
+		if not is_instance_valid(piece):
+			_pieces.erase(piece)
+		elif _is_near_player(piece as Node3D):
+			near.append(piece as Node3D)
+	if near.is_empty():
+		return
+	original = near.pick_random()
+	_tries_left = TRIES
+	_place_found = false
+	_box = _box_of(original)
+	_spare = _scene_of(original.scene_file_path).instantiate()
+	if _spare is LightFixture:
+		# A lamp that is not a lamp: no switch, no light, and nothing counts it as one.
+		_spare.set_script(null)
+		for light: Node in _spare.find_children("*", "Light3D", true, false):
+			light.free()
+		# Its sounds belong to the real one, and need the script that is gone.
+		for sound: Node in _spare.get_children():
+			if sound.scene_file_path.begins_with("res://scenes/audio/"):
+				sound.free()
+
+
+## Kept once it is loaded: loading it again from the disk costs a hitch.
+func _scene_of(path: String) -> PackedScene:
+	if not _scenes.has(path):
+		_scenes[path] = load(path)
+	return _scenes[path]
+
+
+func _drop_spare() -> void:
+	if _spare != null:
+		_let_go_of_materials(_spare)
+		_spare.free()
+		_spare = null
+	original = null
+
+
+func _note_piece(node: Node) -> void:
+	if node is Node3D and node.scene_file_path.contains("/props/") \
+			and not node.scene_file_path.contains("/nature/") and not is_ancestor_of(node):
+		_pieces[node] = true
+		if _entity.copied_pieces.has(node.scene_file_path.get_file().get_basename()):
+			_scene_of(node.scene_file_path)
 
 
 func _is_near_player(piece: Node3D) -> bool:
-	if not piece.is_visible_in_tree():
+	if not piece.is_inside_tree() or not piece.is_visible_in_tree() \
+			or not _entity.copied_pieces.has(piece.scene_file_path.get_file().get_basename()):
 		return false
 	var gap: Vector3 = piece.global_position - _senses.player_floor()
 	return absf(gap.y) < 1.2 and gap.length() < _entity.haunt_distance
 
 
-func _appear_beside(piece: Node3D) -> bool:
-	_box = _box_of(piece)
+func _find_place_beside(piece: Node3D) -> bool:
 	var radius: float = _radius()
-	for _try: int in 16:
-		var offset: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * (radius * 2.0 + randf_range(0.15, 1.3))
-		var place: Vector3 = piece.global_position + offset
-		var yaw: float = piece.global_rotation.y + deg_to_rad(randf_range(-9.0, 9.0))
-		var there := Transform3D(Basis(Vector3.UP, yaw).scaled_local(piece.global_basis.get_scale()), place)
-		if _is_good_place(place, piece, radius) and not _would_be_seen(there):
-			_put(piece, there, yaw)
-			return true
-	return false
+	var offset: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * (radius * 2.0 + randf_range(0.15, 1.3))
+	var place: Vector3 = piece.global_position + offset
+	_normal_yaw = piece.global_rotation.y + deg_to_rad(randf_range(-9.0, 9.0))
+	_there = Transform3D(Basis(Vector3.UP, _normal_yaw).scaled_local(piece.global_basis.get_scale()), place)
+	return _is_good_place(place, piece, radius)
 
 
-func _put(piece: Node3D, there: Transform3D, yaw: float) -> void:
-	original = piece
-	copy = (load(piece.scene_file_path) as PackedScene).instantiate()
-	if copy is LightFixture:
-		# A lamp that is not a lamp: no switch, no light, and nothing counts it as one.
-		copy.set_script(null)
-		for light: Node in copy.find_children("*", "Light3D", true, false):
-			light.free()
-	copy.transform = there
+func _put() -> void:
+	copy = _spare
+	_spare = null
+	copy.transform = _there
 	add_child(copy)
-	_normal_yaw = yaw
 	is_active = true
 	is_turned = false
 	watched = 0.0
@@ -208,23 +286,27 @@ func _put(piece: Node3D, there: Transform3D, yaw: float) -> void:
 	_hand_used = false
 	has_hand = randf() < _entity.hand_chance
 	has_roaches = randf() < _entity.roach_chance
-	appeared.emit(there.origin)
+	appeared.emit(_there.origin)
 
 
 func _remove() -> void:
 	var place: Vector3 = copy.global_position
 	roaches.stop()
-	# Materials of its own go first, or the renderer still asks for them while it goes.
-	for node: Node in copy.find_children("*", "MeshInstance3D", true, false):
-		var mesh: MeshInstance3D = node as MeshInstance3D
-		for surface: int in mesh.get_surface_override_material_count():
-			mesh.set_surface_override_material(surface, null)
+	_let_go_of_materials(copy)
 	copy.queue_free()
 	copy = null
 	original = null
 	is_active = false
 	gaze = 0.0
 	gone.emit(place)
+
+
+## Materials of its own go first, or the renderer still asks for them while it goes.
+func _let_go_of_materials(piece: Node3D) -> void:
+	for node: Node in piece.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		for surface: int in mesh.get_surface_override_material_count():
+			mesh.set_surface_override_material(surface, null)
 
 
 ## Free floor beside the piece, in the same room, not at a door or in a passage.
@@ -368,16 +450,34 @@ func _is_on_screen(camera: Camera3D) -> bool:
 	return false
 
 
-## Is any bit of it in view? A corner past the arm of a sofa is enough, so after its
-## corners it looks at the whole of every side that faces the player.
+## Is any bit of it in view? A corner past the arm of a sofa is enough, so it looks
+## along every edge that faces the player, and across the sides in between.
 func _would_be_seen(there: Transform3D) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return true
-	for point: Vector3 in _points(there):
-		if _is_point_seen(camera, point):
-			return true
-	var from: Vector3 = there.affine_inverse() * camera.global_position
+	var eye: Vector3 = camera.global_position
+	var forward: Vector3 = -camera.global_basis.z
+	var toward: Vector3 = there * _box.get_center() - eye
+	var size: float = _box.size.length() * 0.5
+	if toward.length() > size and rad_to_deg(forward.angle_to(toward)) - rad_to_deg(asin(size / toward.length())) > VIEW_ANGLE:
+		# All of it is off the screen.
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var query: PhysicsRayQueryParameters3D = _senses.sight_query(_rids())
+	var least: float = cos(deg_to_rad(VIEW_ANGLE))
+	for point: Vector3 in _points(there) + _facing_points(there, eye):
+		if forward.dot((point - eye).normalized()) > least:
+			query.to = point
+			if space.intersect_ray(query).is_empty():
+				return true
+	return false
+
+
+## Points on the sides that face the eye: close together on the edges, wider inside.
+func _facing_points(there: Transform3D, eye: Vector3) -> PackedVector3Array:
+	var points: PackedVector3Array = []
+	var from: Vector3 = there.affine_inverse() * eye
 	for axis: int in 3:
 		var side: float
 		if from[axis] > _box.end[axis]:
@@ -391,18 +491,16 @@ func _would_be_seen(there: Transform3D) -> bool:
 		var columns: int = maxi(ceili(_box.size[across] / SEEN_STEP), 1)
 		var rows: int = maxi(ceili(_box.size[along] / SEEN_STEP), 1)
 		for column: int in columns + 1:
+			var is_edge: bool = column == 0 or column == columns
 			for row: int in rows + 1:
+				if not is_edge and row > 0 and row < rows and (column % 2 == 1 or row % 2 == 1):
+					continue
 				var point := Vector3.ZERO
 				point[axis] = side
 				point[across] = _box.position[across] + _box.size[across] * column / columns
 				point[along] = _box.position[along] + _box.size[along] * row / rows
-				if _is_point_seen(camera, there * point):
-					return true
-	return false
-
-
-func _is_point_seen(camera: Camera3D, point: Vector3) -> bool:
-	return rad_to_deg((-camera.global_basis.z).angle_to(point - camera.global_position)) < VIEW_ANGLE and _is_clear(point)
+				points.append(there * point)
+	return points
 
 
 ## In the open for the player, whichever way they look.
