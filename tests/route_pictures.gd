@@ -153,7 +153,8 @@ func _run() -> void:
 	await _picture("32_well")
 	var run: StormRun = _level.get_node("Route/Outside/StormRun")
 	run.restart_when_caught = false
-	(_level.get_node("Route/Outside/Well") as WellDraw).interact(_player)
+	run.uses_entity = false
+	(_level.get_node("Route/Outside/WellDraw") as WellDraw).interact(_player)
 	await _seconds(6.0)
 	_look_at(run.chaser_position() + Vector3.UP * 1.3)
 	await _seconds(0.4)

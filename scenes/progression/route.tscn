@@ -568,13 +568,13 @@ visible = false
 [node name="Look" type="MeshInstance3D" parent="Outside/Bucket"]
 mesh = SubResource("Mesh_barn_bucket")
 
-[node name="Well" parent="Outside" instance=ExtResource("well_draw")]
+[node name="WellDraw" parent="Outside" instance=ExtResource("well_draw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 135)
 no_bucket_message = "[test: an empty hook on the rope. something glints far down]"
 drawn_message = "[test: a key in the bucket. one of the cellar keys]"
 
 [node name="StormRun" parent="Outside" instance=ExtResource("storm_run")]
-rises_from = NodePath("../Well")
+rises_from = NodePath("../WellDraw")
 shut_message = "[test: not in that storm]"
 
 [node name="EndForNow" parent="." instance=ExtResource("story_trigger")]

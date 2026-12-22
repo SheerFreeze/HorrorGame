@@ -4,8 +4,10 @@ extends Node3D
 ## faster and faster. It ends only when the player is inside (`Inside`) with every outside
 ## door shut; then those doors stay shut for the rest of the night.
 ## Scene: scenes/progression/storm_run.tscn, once in the route, after `Locks`.
-## `Chaser` is a stand-in that goes straight through everything. The real one, the storm
-## and the sounds hang on the signals.
+## What comes is the entity (`chase_from_well()`), which climbs out, runs him down and bangs
+## on the door. Without an entity in the level, or with `Uses Entity` off, the stand-in
+## `Chaser` comes instead, straight through everything. The storm and the sounds hang on
+## the signals here and on the entity's own.
 
 signal started
 ## The stand-in has left the well and is coming.
@@ -26,8 +28,13 @@ signal ended
 @export var shut_message: String = "Locked"
 ## A new checkpoint the moment the run is over.
 @export var checkpoint_id: StringName = &"after_storm"
+## Off: the stand-in below comes, not the entity.
+@export var uses_entity: bool = true
+## How long the entity gets to begin, such as just after the level has started.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var waits_for_entity: float = 4.0
+@export_group("Stand-in")
+## Only for the stand-in: the entity restarts the level itself.
 @export var restart_when_caught: bool = true
-@export_group("Chaser")
 ## How long it takes to rise before it comes.
 @export_range(0.0, 20.0, 0.1, "suffix:s") var head_start: float = 2.5
 @export_range(0.5, 10.0, 0.05, "suffix:m/s") var speed_at_first: float = 2.9
@@ -37,8 +44,11 @@ signal ended
 @export_range(0.3, 4.0, 0.05, "suffix:m") var catch_distance: float = 1.1
 
 var is_running: bool = false
+## True while the entity does the chasing, false while the stand-in does.
+var is_entity_chasing: bool = false
 
 var _time: float = 0.0
+var _asking_left: float = 0.0
 var _player: PlayerController
 
 @onready var _chaser: Node3D = $Chaser
@@ -66,12 +76,12 @@ func start() -> void:
 	_player = Progress.find_player(Progress.level_of(self))
 	if _player == null:
 		return
-	var from: Node3D = get_node_or_null(rises_from) as Node3D
-	_chaser.global_position = (from.global_position if from != null else global_position) + Vector3.DOWN * 2.5
-	_chaser.show()
-	_time = 0.0
+	_chaser.hide()
+	is_entity_chasing = false
+	_asking_left = waits_for_entity if uses_entity and _entity() != null else 0.0
 	is_running = true
-	_set_entity(false)
+	if _asking_left <= 0.0:
+		_send_stand_in()
 	started.emit()
 
 
@@ -87,6 +97,50 @@ func chaser_position() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if not is_running:
 		return
+	if _is_inside() and _doors().all(_is_shut):
+		_end()
+	elif _asking_left > 0.0:
+		_ask_entity(delta)
+	elif not is_entity_chasing:
+		_move_stand_in(delta)
+
+
+## The entity cannot always begin at once, so it is asked until it does.
+func _ask_entity(delta: float) -> void:
+	var entity: Node = _entity()
+	if entity != null and entity.has_method(&"chase_from_well") and entity.call(&"chase_from_well"):
+		_asking_left = 0.0
+		is_entity_chasing = true
+		if not entity.is_connected(&"came_out_of_well", _on_entity_came_out):
+			entity.connect(&"came_out_of_well", _on_entity_came_out)
+			entity.connect(&"well_chase_over", _on_entity_gave_up)
+		return
+	_asking_left -= delta
+	if _asking_left <= 0.0:
+		_send_stand_in()
+
+
+func _on_entity_came_out(_place: Vector3) -> void:
+	if is_running:
+		chase_began.emit()
+
+
+## It left a door, or was called off, and the player is still not safe: it comes again.
+func _on_entity_gave_up() -> void:
+	if is_running and is_entity_chasing:
+		is_entity_chasing = false
+		_asking_left = waits_for_entity
+
+
+func _send_stand_in() -> void:
+	var from: Node3D = get_node_or_null(rises_from) as Node3D
+	_chaser.global_position = (from.global_position if from != null else global_position) + Vector3.DOWN * 2.5
+	_chaser.show()
+	_time = 0.0
+	_set_entity(false)
+
+
+func _move_stand_in(delta: float) -> void:
 	var was_rising: bool = _time < head_start
 	_time += delta
 	var place: Vector3 = _chaser.global_position
@@ -101,8 +155,6 @@ func _physics_process(delta: float) -> void:
 	_chaser.global_position = place
 	if _time >= head_start and place.distance_to(_player.global_position) <= catch_distance:
 		_catch()
-	elif _is_inside() and _doors().all(_is_shut):
-		_end()
 
 
 func _catch() -> void:
@@ -124,7 +176,8 @@ func _end() -> void:
 	door_hit.emit()
 	Progress.add(checkpoint_id)
 	Progress.save_checkpoint(checkpoint_id, _player.global_transform, Progress.level_of(self))
-	_set_entity(true)
+	if not is_entity_chasing:
+		_set_entity(true)
 	ended.emit()
 
 
@@ -160,8 +213,14 @@ func _is_shut(door: Door) -> bool:
 	return not door.is_open and door.degrees_left() < 0.5
 
 
-## The entity keeps out of this moment.
+func _entity() -> Node:
+	var found: Array[Node] = Progress.level_of(self).find_children("*", "Entity", true, false)
+	return null if found.is_empty() else found[0]
+
+
+## The entity keeps out of it while the stand-in runs.
 func _set_entity(is_there: bool) -> void:
-	for node: Node in Progress.level_of(self).find_children("*", "Entity", true, false):
-		node.set("can_hunt", is_there)
-		node.set("can_haunt", is_there)
+	var entity: Node = _entity()
+	if entity != null:
+		entity.set("can_hunt", is_there)
+		entity.set("can_haunt", is_there)
