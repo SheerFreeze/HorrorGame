@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/opening_sounds.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/opening/floorboard/floorboard_01.wav" id="2"]
+
+[node name="OpeningSounds" type="AudioStreamPlayer3D"]
+stream = ExtResource("2")
+volume_db = 7.0
+unit_size = 6.0
+max_distance = 70.0
+bus = &"Effects"
+script = ExtResource("1")

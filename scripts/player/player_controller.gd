@@ -25,6 +25,8 @@ enum Gait { CRAWL, CROUCH, WALK, SPRINT }
 
 ## The hand-held light. Batteries refill it.
 @onready var flashlight: Flashlight = $Head/Camera/Flashlight
+## The gun in the hand. It only shows and works while the Inventory's weapon is a pistol.
+@onready var pistol: Pistol = $Head/Camera/Pistol
 
 @onready var _head: Node3D = $Head
 @onready var _collision: CollisionShape3D = $Collision
@@ -109,6 +111,19 @@ func let_go() -> void:
 
 func is_held() -> bool:
 	return _held_left > 0.0
+
+
+## Turns the view, for a moment the story takes over. Angles in radians.
+func set_view(yaw: float, pitch: float) -> void:
+	rotation.y = yaw
+	_pitch = clampf(pitch, deg_to_rad(-85.0), deg_to_rad(85.0))
+	_head.rotation.x = _pitch
+
+
+## The yaw (x) and pitch (y) that look at a point from where the eyes are now.
+func view_toward(point: Vector3) -> Vector2:
+	var gap: Vector3 = point - _head.global_position
+	return Vector2(atan2(-gap.x, -gap.z), atan2(gap.y, Vector2(gap.x, gap.z).length()))
 
 
 func _wanted_stance() -> Stance:

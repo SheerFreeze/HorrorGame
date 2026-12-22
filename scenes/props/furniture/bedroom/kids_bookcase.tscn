@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.4157, 0.3882, 0.3255, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_SideLeft"]
+material = SubResource("Mat_1")
+size = Vector3(0.04, 1.1, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape_SideLeft"]
+size = Vector3(0.04, 1.1, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_SideRight"]
+material = SubResource("Mat_1")
+size = Vector3(0.04, 1.1, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape_SideRight"]
+size = Vector3(0.04, 1.1, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf1"]
+material = SubResource("Mat_1")
+size = Vector3(1.1, 0.04, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf1"]
+size = Vector3(1.1, 0.04, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf2"]
+material = SubResource("Mat_1")
+size = Vector3(1.1, 0.04, 0.34)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf2"]
+size = Vector3(1.1, 0.04, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_Top"]
+material = SubResource("Mat_1")
+size = Vector3(1.18, 0.04, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_Top"]
+size = Vector3(1.18, 0.04, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_Back"]
+material = SubResource("Mat_1")
+size = Vector3(1.1, 1.1, 0.02)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(1.1, 1.1, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.2902, 0.149, 0.1333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Books1"]
+material = SubResource("Mat_2")
+size = Vector3(0.3, 0.28, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_3"]
+albedo_color = Color(0.1569, 0.2196, 0.2902, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Books2"]
+material = SubResource("Mat_3")
+size = Vector3(0.24, 0.24, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Mat_4"]
+albedo_color = Color(0.2471, 0.2706, 0.1529, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Books3"]
+material = SubResource("Mat_4")
+size = Vector3(0.36, 0.28, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_5"]
+albedo_color = Color(0.349, 0.2706, 0.1725, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Box"]
+material = SubResource("Mat_5")
+size = Vector3(0.36, 0.2, 0.24)
+
+[node name="KidsBookcase" type="StaticBody3D"]
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.55, 0)
+mesh = SubResource("Mesh_SideLeft")
+
+[node name="SideLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.55, 0)
+shape = SubResource("Shape_SideLeft")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0.55, 0)
+mesh = SubResource("Mesh_SideRight")
+
+[node name="SideRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0.55, 0)
+shape = SubResource("Shape_SideRight")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("Mesh_Shelf1")
+
+[node name="Shelf1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("Shape_Shelf1")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_Shelf2")
+
+[node name="Shelf2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("Shape_Shelf2")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
+mesh = SubResource("Mesh_Top")
+
+[node name="TopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
+shape = SubResource("Shape_Top")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.16)
+mesh = SubResource("Mesh_Back")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.16)
+shape = SubResource("Shape_Back")
+
+[node name="Books1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.25, 0)
+mesh = SubResource("Mesh_Books1")
+
+[node name="Books2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.23, 0)
+mesh = SubResource("Mesh_Books2")
+
+[node name="Books3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.72, 0)
+mesh = SubResource("Mesh_Books3")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.68, 0)
+mesh = SubResource("Mesh_Box")

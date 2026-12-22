@@ -1,0 +1,25 @@
+// Finds, cleans and levels the footsteps in the five recordings.
+// Run: node cut_footsteps.js <folder with the downloads> <output folder>
+const l=require('./lib.js'),fs=require('fs'),path=require('path');const d=process.argv[2],out=process.argv[3];
+function fft(re,im,inv){const N=re.length;for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}for(let M=2;M<=N;M<<=1){const w=(inv?2:-2)*Math.PI/M;for(let k=0;k<M/2;k++){const c=Math.cos(w*k),q=Math.sin(w*k);for(let i=k;i<N;i+=M){const j=i+M/2,tr=re[j]*c-im[j]*q,ti=re[j]*q+im[j]*c;re[j]=re[i]-tr;im[j]=im[i]-ti;re[i]+=tr;im[i]+=ti}}}}
+function denoise(x,floorGain){const N=1024,H=256,nf=Math.floor((x.length-N)/H),win=Float64Array.from({length:N},(_,i)=>Math.sqrt(.5-.5*Math.cos(2*Math.PI*i/N)));const en=[];for(let f=0;f<nf;f++){let q=0;for(let i=0;i<N;i++)q+=x[f*H+i]**2;en.push(q)}
+ const th=[...en].sort((a,b)=>a-b)[nf*.2|0];const P=new Float64Array(N/2+1);let c=0;const st=f=>{const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=x[f*H+i]*win[i];fft(re,im);return[re,im]};
+ for(let f=0;f<nf;f++)if(en[f]<=th&&en[f]>0){const[r,m]=st(f);for(let i=0;i<=N/2;i++)P[i]+=r[i]**2+m[i]**2;c++}for(let i=0;i<=N/2;i++)P[i]/=c;
+ const y=new Float64Array(x.length);let prev=new Float64Array(N/2+1).fill(floorGain);for(let f=0;f<nf;f++){const[r,m]=st(f);const g=new Float64Array(N/2+1);for(let i=0;i<=N/2;i++){const s=(r[i]**2+m[i]**2);let v=Math.sqrt(Math.max(0,1-2.2*P[i]/(s+1e-20)));v=Math.max(floorGain,v);g[i]=Math.max(v,prev[i]*.6)}const h=g.map((v,i)=>(g[Math.max(0,i-1)]+v+g[Math.min(N/2,i+1)])/3);prev=g;for(let i=0;i<=N/2;i++){r[i]*=h[i];m[i]*=h[i];if(i&&i<N/2){r[N-i]*=h[i];m[N-i]*=h[i]}}fft(r,m,true);for(let i=0;i<N;i++)y[f*H+i]+=r[i]/N*win[i]/2}return y}
+// BS.1770 K-weighting: +4 dB shelf near 1.7 kHz, then high-pass near 38 Hz
+const kwt=(x,sr)=>{const G=4,f0=1682,A=10**(G/40),w=2*Math.PI*f0/sr,c=Math.cos(w),q=2*Math.sqrt(A)*Math.sin(w)/2/.7072;const a0=(A+1)-(A-1)*c+q,b=[A*((A+1)+(A-1)*c+q)/a0,-2*A*((A-1)+(A+1)*c)/a0,A*((A+1)+(A-1)*c-q)/a0],a=[2*((A-1)-(A+1)*c)/a0,((A+1)-(A-1)*c-q)/a0];let x1=0,x2=0,y1=0,y2=0;return l.hp(x.map(v=>{const y=b[0]*v+b[1]*x1+b[2]*x2-a[0]*y1-a[1]*y2;x2=x1;x1=v;y2=y1;y1=y;return y}),sr,38)};
+const shelf=(x,sr,f0,g)=>{const A=10**(g/40),w=2*Math.PI*f0/sr,c=Math.cos(w),q=2*Math.sqrt(A)*Math.sin(w)/2*Math.SQRT2;const a0=(A+1)-(A-1)*c+q,b0=A*((A+1)+(A-1)*c+q)/a0,b1=-2*A*((A-1)+(A+1)*c)/a0,b2=A*((A+1)+(A-1)*c-q)/a0,a1=2*((A-1)-(A+1)*c)/a0,a2=((A+1)-(A-1)*c-q)/a0;let x1=0,x2=0,y1=0,y2=0;return x.map(v=>{const y=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=y;return y})};
+const S=[// name,id,denoise,gap,from,to,level range,count,max ms,tail ms
+ ['wood','208104',0,.25,13.9,29,[-13,0],12,320,130],['stone','456428',.12,.25,5.5,36,[-46,-33],12,330,60],['gravel','352870',.15,.25,0,33,[-51.5,-36],10,520,60],['grass','880335',.2,.25,0,39,[-37,-22],12,520,60],['crawl','389794',.15,.45,0,17,[-49.5,-40],10,700,80]];
+for(const[n,id,dn,gap,t0,t1,[lo,hi],cnt,mx,tail]of S){const f=fs.readdirSync(d).find(f=>f.startsWith(id+'_'));const w=l.read(d+'/'+f),sr=w.sr;let m=w.c.length>1?w.c[0].map((v,i)=>(v+w.c[1][i])/2):w.c[0];m=l.hp(m,sr,n=='crawl'?50:60);if(n=='wood')m=shelf(shelf(m,sr,180,9),sr,900,10);if(dn)m=denoise(m,dn);
+ const q0=l.steps(m,sr,gap);console.log(n,'after clean: floor',q0.fl.toFixed(0),'top',q0.top.toFixed(0));
+ let r=l.steps(m,sr,gap).r.filter(s=>s.p*.005>=t0&&s.p*.005<=t1&&s.lv>=lo&&s.lv<=hi);
+ r.forEach(s=>{const c=m.slice(Math.max(0,Math.round((s.p*.005-.06)*sr)),Math.round((s.p*.005+.14)*sr));const pre=l.hp(c,sr,1500);let a=0,b=0;for(let i=0;i<c.length;i++){a+=c[i]**2;b+=pre[i]**2}s.br=l.db(b/a)});
+ const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];const ml=med(r.map(s=>s.lv)),mb=med(r.map(s=>s.br));r.forEach(s=>s.bad=Math.abs(s.lv-ml)/4+Math.abs(s.br-mb)/3+((s.b-s.a)*5>mx?.7:0));
+ r=r.sort((a,b)=>a.bad-b.bad).slice(0,cnt).sort((a,b)=>a.p-b.p);
+ const dir=out+'/'+n;fs.mkdirSync(dir,{recursive:true});const info=[];
+ r.forEach((s,i)=>{const sa=Math.max(s.a,s.p-(n=='crawl'?70:36));s.a=sa;let a=Math.max(0,Math.round((sa*.005-.008)*sr)),b=Math.min(m.length,Math.round(Math.min(s.b*.005+tail/1000,s.a*.005+mx/1000)*sr));let c=m.slice(a,b);
+  const fi=Math.round(.004*sr),fo=Math.round(Math.min(.09,c.length/sr*.35)*sr);for(let k=0;k<fi;k++)c[k]*=k/fi;for(let k=0;k<fo;k++)c[c.length-1-k]*=.5-.5*Math.cos(Math.PI*k/fo);
+  const W=Math.round(.08*sr),kw=kwt(c,sr);let e=0,best=0;for(let k=0;k<c.length;k++){e+=kw[k]**2;if(k>=W)e-=kw[k-W]**2;best=Math.max(best,e)}let g=10**(-18/20)/Math.sqrt(best/Math.min(W,c.length));let pk=0,lim=0;c=c.map(v=>{v*=g;const q=Math.abs(v);pk=Math.max(pk,q);if(q>.5){lim++;v=Math.sign(v)*(.5+.39*Math.tanh((q-.5)/.39))}return v});
+  l.write(`${dir}/${n}_${String(i+1).padStart(2,'0')}.wav`,[c],sr);info.push(`${(s.p*.005).toFixed(1)}s ${(c.length/sr*1000).toFixed(0)}ms g${(20*Math.log10(g)).toFixed(0)} pk${pk.toFixed(1)} br${s.br.toFixed(0)}`)});
+ console.log('\n'+n,sr,'kept',r.length,'\n '+info.join(' | '))}

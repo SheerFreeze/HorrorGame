@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_Back"]
+material = ExtResource("wood")
+size = Vector3(1.6, 1, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(1.6, 1, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Left"]
+material = ExtResource("wood")
+size = Vector3(0.05, 0.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Left"]
+size = Vector3(0.05, 0.8, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Right"]
+material = ExtResource("wood")
+size = Vector3(0.05, 0.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Right"]
+size = Vector3(0.05, 0.8, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Front"]
+material = ExtResource("wood")
+size = Vector3(1.6, 0.5, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_Front"]
+size = Vector3(1.6, 0.5, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Coal"]
+material = ExtResource("dark")
+size = Vector3(1.5, 0.5, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Coal"]
+size = Vector3(1.5, 0.5, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_CoalHeap"]
+material = ExtResource("dark")
+size = Vector3(1.1, 0.14, 0.7)
+
+[sub_resource type="BoxShape3D" id="Shape_CoalHeap"]
+size = Vector3(1.1, 0.14, 0.7)
+
+[node name="CoalBin" type="StaticBody3D"]
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.58)
+mesh = SubResource("Mesh_Back")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.58)
+shape = SubResource("Shape_Back")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.4, 0)
+mesh = SubResource("Mesh_Left")
+
+[node name="LeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.4, 0)
+shape = SubResource("Shape_Left")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.4, 0)
+mesh = SubResource("Mesh_Right")
+
+[node name="RightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.4, 0)
+shape = SubResource("Shape_Right")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.58)
+mesh = SubResource("Mesh_Front")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.58)
+shape = SubResource("Shape_Front")
+
+[node name="Coal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("Mesh_Coal")
+
+[node name="CoalCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Shape_Coal")
+
+[node name="CoalHeap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.56, -0.15)
+mesh = SubResource("Mesh_CoalHeap")
+
+[node name="CoalHeapCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.56, -0.15)
+shape = SubResource("Shape_CoalHeap")

@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_SideLeft"]
+material = ExtResource("wood")
+size = Vector3(0.05, 1.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_SideLeft"]
+size = Vector3(0.05, 1.7, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_SideRight"]
+material = ExtResource("wood")
+size = Vector3(0.05, 1.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_SideRight"]
+size = Vector3(0.05, 1.7, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf1"]
+material = ExtResource("wood")
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf1"]
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf2"]
+material = ExtResource("wood")
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf2"]
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf3"]
+material = ExtResource("wood")
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf3"]
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf4"]
+material = ExtResource("wood")
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf4"]
+size = Vector3(1.2, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Top"]
+material = ExtResource("wood")
+size = Vector3(1.3, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Top"]
+size = Vector3(1.3, 0.04, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.0863, 0.1255, 0.102, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle1"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle2"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle3"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle4"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle5"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle6"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle7"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Bottle8"]
+material = SubResource("Mat_1")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.34
+radial_segments = 20
+rings = 0
+
+[node name="WineRack" type="StaticBody3D"]
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.85, 0)
+mesh = SubResource("Mesh_SideLeft")
+
+[node name="SideLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.85, 0)
+shape = SubResource("Shape_SideLeft")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.85, 0)
+mesh = SubResource("Mesh_SideRight")
+
+[node name="SideRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.85, 0)
+shape = SubResource("Shape_SideRight")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("Mesh_Shelf1")
+
+[node name="Shelf1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+shape = SubResource("Shape_Shelf1")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("Mesh_Shelf2")
+
+[node name="Shelf2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+shape = SubResource("Shape_Shelf2")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+mesh = SubResource("Mesh_Shelf3")
+
+[node name="Shelf3Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+shape = SubResource("Shape_Shelf3")
+
+[node name="Shelf4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
+mesh = SubResource("Mesh_Shelf4")
+
+[node name="Shelf4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
+shape = SubResource("Shape_Shelf4")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+mesh = SubResource("Mesh_Top")
+
+[node name="TopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+shape = SubResource("Shape_Top")
+
+[node name="Bottle1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.4, 0.185, 0.02)
+mesh = SubResource("Mesh_Bottle1")
+
+[node name="Bottle2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.15, 0.185, 0.02)
+mesh = SubResource("Mesh_Bottle2")
+
+[node name="Bottle3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.35, 0.185, 0.02)
+mesh = SubResource("Mesh_Bottle3")
+
+[node name="Bottle4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.45, 0.585, 0.02)
+mesh = SubResource("Mesh_Bottle4")
+
+[node name="Bottle5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, 0.585, 0.02)
+mesh = SubResource("Mesh_Bottle5")
+
+[node name="Bottle6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.25, 0.985, 0.02)
+mesh = SubResource("Mesh_Bottle6")
+
+[node name="Bottle7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.3, 0.985, 0.02)
+mesh = SubResource("Mesh_Bottle7")
+
+[node name="Bottle8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.45, 1.385, 0.02)
+mesh = SubResource("Mesh_Bottle8")

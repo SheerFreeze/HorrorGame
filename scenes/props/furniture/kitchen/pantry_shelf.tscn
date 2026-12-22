@@ -1,0 +1,321 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_SideLeft"]
+material = ExtResource("wood")
+size = Vector3(0.05, 2.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_SideLeft"]
+size = Vector3(0.05, 2.2, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_SideRight"]
+material = ExtResource("wood")
+size = Vector3(0.05, 2.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_SideRight"]
+size = Vector3(0.05, 2.2, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf1"]
+material = ExtResource("wood")
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf1"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf2"]
+material = ExtResource("wood")
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf2"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf3"]
+material = ExtResource("wood")
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf3"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf4"]
+material = ExtResource("wood")
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf4"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf5"]
+material = ExtResource("wood")
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf5"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_Sack"]
+material = ExtResource("linen")
+size = Vector3(0.48, 0.38, 0.3)
+
+[sub_resource type="CylinderMesh" id="Mesh_Pot"]
+material = ExtResource("metal")
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.24
+radial_segments = 20
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.2431, 0.102, 0.0706, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar1"]
+material = SubResource("Mat_1")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.2
+radial_segments = 20
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.302, 0.2275, 0.0784, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar2"]
+material = SubResource("Mat_2")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.2
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar3"]
+material = SubResource("Mat_1")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.2
+radial_segments = 20
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_3"]
+albedo_color = Color(0.1725, 0.2, 0.0863, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar4"]
+material = SubResource("Mat_3")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.2
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar5"]
+material = SubResource("Mat_2")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.2
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Jar6"]
+material = SubResource("Mat_3")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.2
+radial_segments = 20
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_4"]
+albedo_color = Color(0.2902, 0.2314, 0.1647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Boxes"]
+material = SubResource("Mat_4")
+size = Vector3(0.4, 0.28, 0.24)
+
+[sub_resource type="CylinderMesh" id="Mesh_Tin1"]
+material = ExtResource("metal")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.16
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Tin2"]
+material = ExtResource("metal")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.16
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Tin3"]
+material = ExtResource("metal")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.16
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Tin4"]
+material = ExtResource("metal")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.16
+radial_segments = 20
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_5"]
+albedo_color = Color(0.4157, 0.2902, 0.1333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cereal1"]
+material = SubResource("Mat_5")
+size = Vector3(0.24, 0.32, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="Mat_6"]
+albedo_color = Color(0.1961, 0.2745, 0.3059, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Cereal2"]
+material = SubResource("Mat_6")
+size = Vector3(0.24, 0.32, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate"]
+material = ExtResource("wood")
+size = Vector3(0.7, 0.2, 0.32)
+
+[sub_resource type="CylinderMesh" id="Mesh_Crock"]
+material = ExtResource("stone")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.26
+radial_segments = 20
+rings = 0
+
+[node name="PantryShelf" type="StaticBody3D"]
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.1, 0)
+mesh = SubResource("Mesh_SideLeft")
+
+[node name="SideLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.1, 0)
+shape = SubResource("Shape_SideLeft")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 0)
+mesh = SubResource("Mesh_SideRight")
+
+[node name="SideRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 0)
+shape = SubResource("Shape_SideRight")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Mesh_Shelf1")
+
+[node name="Shelf1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("Shape_Shelf1")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+mesh = SubResource("Mesh_Shelf2")
+
+[node name="Shelf2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+shape = SubResource("Shape_Shelf2")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+mesh = SubResource("Mesh_Shelf3")
+
+[node name="Shelf3Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+shape = SubResource("Shape_Shelf3")
+
+[node name="Shelf4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+mesh = SubResource("Mesh_Shelf4")
+
+[node name="Shelf4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+shape = SubResource("Shape_Shelf4")
+
+[node name="Shelf5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, 0)
+mesh = SubResource("Mesh_Shelf5")
+
+[node name="Shelf5Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, 0)
+shape = SubResource("Shape_Shelf5")
+
+[node name="Sack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.36, 0)
+mesh = SubResource("Mesh_Sack")
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.29, 0)
+mesh = SubResource("Mesh_Pot")
+
+[node name="Jar1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.8, 0.02)
+mesh = SubResource("Mesh_Jar1")
+
+[node name="Jar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.8, 0.02)
+mesh = SubResource("Mesh_Jar2")
+
+[node name="Jar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41, 0.8, 0.02)
+mesh = SubResource("Mesh_Jar3")
+
+[node name="Jar4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.8, 0.02)
+mesh = SubResource("Mesh_Jar4")
+
+[node name="Jar5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.8, 0.02)
+mesh = SubResource("Mesh_Jar5")
+
+[node name="Jar6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.8, 0.02)
+mesh = SubResource("Mesh_Jar6")
+
+[node name="Boxes" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.84, 0)
+mesh = SubResource("Mesh_Boxes")
+
+[node name="Tin1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 1.28, 0)
+mesh = SubResource("Mesh_Tin1")
+
+[node name="Tin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.28, 0)
+mesh = SubResource("Mesh_Tin2")
+
+[node name="Tin3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 1.28, 0)
+mesh = SubResource("Mesh_Tin3")
+
+[node name="Tin4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.28, 0)
+mesh = SubResource("Mesh_Tin4")
+
+[node name="Cereal1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.36, 0)
+mesh = SubResource("Mesh_Cereal1")
+
+[node name="Cereal2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.36, 0)
+mesh = SubResource("Mesh_Cereal2")
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.78, 0)
+mesh = SubResource("Mesh_Crate")
+
+[node name="Crock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.81, 0)
+mesh = SubResource("Mesh_Crock")

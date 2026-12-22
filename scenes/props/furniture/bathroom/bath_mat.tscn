@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+
+[sub_resource type="BoxMesh" id="Mesh_Mat"]
+material = ExtResource("linen")
+size = Vector3(1.1, 0.024, 0.7)
+
+[node name="BathMat" type="Node3D"]
+
+[node name="Mat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+mesh = SubResource("Mesh_Mat")
