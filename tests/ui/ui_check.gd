@@ -99,6 +99,9 @@ func _too_long() -> void:
 func _wait(n: int) -> void:
 	for i in n: await process_frame
 func _snap(n: String) -> void:
+	# Without a window nothing is drawn, so there is no picture to wait for.
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OUT + n + ".png")
 func _key(code: Key, down: bool) -> void:
