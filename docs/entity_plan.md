@@ -3,7 +3,10 @@
 Decisions are in the build doc's Decision log; they win over this file. Numbers here are suggested starting values
 unless marked **decided**. Every number should be an `@export`.
 
-## Built, waiting for the user to approve the look
+## Built as stand-ins
+
+The user accepted these as stand-ins on 22 December 2026: at this stage the looks are placeholders everywhere, and the
+mechanics are what counts. Final looks are approved later, with the real models.
 
 On `claude/entity-049148`, not in `main`: the figure, the follower and `can_haunt`. The hand at the bedroom door
 (`scenes/enemies/door_hand.tscn`) and the first enemy's body (`scenes/enemies/hall_enemy_body.tscn`) are in `main` too,
@@ -95,4 +98,3 @@ Notes:
 2. Outside: if it reaches the player unnoticed in the open, does a chase start (suggested), or does it kill?
 3. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
 4. Which events happen outside?
-5. Are the looks of the figure, the follower's face and the door hand right?
