@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/progression/journal.gd" id="1_journal"]
 [ext_resource type="Script" path="res://scripts/progression/journal_line.gd" id="2_line"]
 [ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="3_theme"]
+[ext_resource type="PackedScene" path="res://scenes/audio/journal_sounds.tscn" id="journal_sounds"]
 
 [node name="Journal" type="CanvasLayer"]
 layer = 2
@@ -203,3 +204,5 @@ theme = ExtResource("3_theme")
 theme_override_font_sizes/font_size = 22
 text = "J   Journal"
 horizontal_alignment = 2
+
+[node name="JournalSounds" parent="." instance=ExtResource("journal_sounds")]

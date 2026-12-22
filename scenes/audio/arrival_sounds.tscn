@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/arrival_sounds.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/drive/drive_01.wav" id="Drive"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/car_rain_loop.wav" id="CarRain"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/engine_off/engine_off_01.wav" id="EngineOff"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/car_door/car_door_01.wav" id="CarDoor"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/keys_hook/keys_hook_01.wav" id="Keys"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/bag_down/bag_down_01.wav" id="Bag"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/sheets/sheets_01.wav" id="Sheets"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrival/sigh/sigh_01.wav" id="Sigh"]
+
+[node name="ArrivalSounds" type="Node"]
+script = ExtResource("script")
+
+[node name="Drive" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Drive")
+bus = &"Effects"
+
+[node name="CarRain" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("CarRain")
+bus = &"Ambience"
+
+[node name="EngineOff" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("EngineOff")
+bus = &"Effects"
+
+[node name="CarDoor" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("CarDoor")
+bus = &"Effects"
+
+[node name="Keys" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Keys")
+bus = &"Effects"
+
+[node name="Bag" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Bag")
+bus = &"Effects"
+
+[node name="Sheets" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Sheets")
+bus = &"Effects"
+
+[node name="Sigh" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Sigh")
+bus = &"Effects"
