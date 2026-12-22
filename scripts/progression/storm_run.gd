@@ -1,8 +1,9 @@
 class_name StormRun
 extends Node3D
-## The run back to the house: something rises from the well and comes after the player,
-## faster and faster. It ends only when the player is inside (`Inside`) with every outside
-## door shut; then those doors stay shut for the rest of the night.
+## The run back to the house: something rises from the well and comes after the player.
+## It ends when the player is inside (`Inside`) and has shut the door behind them: with the
+## entity, the moment it hits that door; with the stand-in, once every outside door is shut.
+## Then all the outside doors are shut and stay shut for the rest of the night.
 ## Scene: scenes/progression/storm_run.tscn, once in the route, after `Locks`.
 ## What comes is the entity (`chase_from_well()`), which climbs out, runs him down and bangs
 ## on the door. Without an entity in the level, or with `Uses Entity` off, the stand-in
@@ -26,6 +27,8 @@ signal ended
 @export var door_names: Array[String] = ["Door_EntranceHall_to_Outside", "Door_Outside_to_BackHall", "Door_Mudroom_to_Outside"]
 ## Said by those doors afterwards.
 @export var shut_message: String = "Locked"
+## How fast an outside door that still stands open slams shut at the end.
+@export_range(20.0, 600.0, 5.0, "suffix:°/s") var slam_speed: float = 300.0
 ## A new checkpoint the moment the run is over.
 @export var checkpoint_id: StringName = &"after_storm"
 ## Off: the stand-in below comes, not the entity.
@@ -97,7 +100,7 @@ func chaser_position() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if not is_running:
 		return
-	if _is_inside() and _doors().all(_is_shut):
+	if not is_entity_chasing and _is_inside() and _doors().all(_is_shut):
 		_end()
 	elif _asking_left > 0.0:
 		_ask_entity(delta)
@@ -114,6 +117,7 @@ func _ask_entity(delta: float) -> void:
 		if not entity.is_connected(&"came_out_of_well", _on_entity_came_out):
 			entity.connect(&"came_out_of_well", _on_entity_came_out)
 			entity.connect(&"well_chase_over", _on_entity_gave_up)
+			entity.connect(&"door_hit", _on_entity_hit_door)
 		return
 	_asking_left -= delta
 	if _asking_left <= 0.0:
@@ -125,11 +129,21 @@ func _on_entity_came_out(_place: Vector3) -> void:
 		chase_began.emit()
 
 
+## The door was shut in its face with the player inside: that is the end of it.
+func _on_entity_hit_door(_door: Door) -> void:
+	if is_running and is_entity_chasing and _is_inside():
+		_end()
+
+
 ## It left a door, or was called off, and the player is still not safe: it comes again.
 func _on_entity_gave_up() -> void:
-	if is_running and is_entity_chasing:
-		is_entity_chasing = false
+	if not is_running or not is_entity_chasing:
+		return
+	is_entity_chasing = false
+	if uses_entity:
 		_asking_left = waits_for_entity
+	else:
+		_send_stand_in()
 
 
 func _send_stand_in() -> void:
@@ -197,6 +211,9 @@ func _seal_doors(at_once: bool) -> void:
 		if at_once:
 			door.place(0.0, true)
 		else:
+			# One that still stands open slams, and locks as it shuts.
+			if not _is_shut(door):
+				door.shut(slam_speed)
 			door.lock_door()
 
 

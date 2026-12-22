@@ -638,6 +638,7 @@ func _check_outside() -> void:
 	await _frames(60)
 	_say(run.is_entity_chasing, "this time it is the entity that climbs out")
 	var side: Door = Progress.find_door(_level, "Door_Mudroom_to_Outside")
+	var front: Door
 	_player.global_position = Vector3(58.6, 0.1, 27.8)
 	await _frames(5)
 	if side.locked:
@@ -650,10 +651,17 @@ func _check_outside() -> void:
 	_say(await _walk([Vector3(54.6, 0, 27.8)]), "runs in through the side door")
 	await _frames(30)
 	_say(run.is_running and not Progress.has(&"storm_run_done"), "inside is not enough with the door open")
+	front = Progress.find_door(_level, "Door_EntranceHall_to_Outside")
+	front.unlock_door()
+	front.interact(_player)
 	side.interact(_player)
 	await _frames(120)
-	_say(not run.is_running and Progress.has(&"storm_run_done"), "shutting the door himself ends it")
-	var front: Door = Progress.find_door(_level, "Door_EntranceHall_to_Outside")
+	_say(run.is_running and not side.is_open, "the door is shut, and it is still coming")
+	# The entity is still far off in the grass; this is the blow it gives the door when it gets there.
+	_entity.door_hit.emit(side)
+	await _frames(120)
+	_say(not run.is_running and Progress.has(&"storm_run_done"), "it hits the door he shut himself, and that ends it")
+	_say(not front.is_open, "a door left open elsewhere slams shut")
 	_say(side.locked and front.locked and front.key_id == &"" and side.key_id == &"", "the outside doors stay shut, key or no key")
 	_say(Progress.checkpoint_id() == &"after_storm", "the game is saved inside")
 	cellar = Progress.find_door(_level, "Door_RearHall_to_CellarStair")
