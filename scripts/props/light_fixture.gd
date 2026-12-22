@@ -30,6 +30,9 @@ const POP_FLASH_TIME: float = 0.07
 		_refresh_in_editor()
 ## Off for lights with no switch of their own.
 @export var can_switch: bool = true
+## On for a lamp plugged into an outlet that the wall switch of its room works.
+## Its own switch still works too.
+@export var on_wall_switch: bool = false
 @export_range(0.0, 20.0, 0.1) var brightness: float = 2.0:
 	set(value):
 		brightness = value
