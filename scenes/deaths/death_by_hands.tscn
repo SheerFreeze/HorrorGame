@@ -1,0 +1,517 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/deaths/death_scene.gd" id="1_fp8ny"]
+[ext_resource type="PackedScene" path="res://scenes/deaths/stand_in_killer.tscn" id="2_q0bxq"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_body.tscn" id="3_f3cp5"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vwhyl"]
+albedo_color = Color(0.28, 0.01, 0.01, 1)
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="SphereMesh_40m47"]
+radius = 0.07
+height = 0.14
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_rd0a2"]
+material = SubResource("StandardMaterial3D_vwhyl")
+radius = 0.012
+height = 0.024
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="Gradient_dt4xb"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.4, 0, 0, 0, 0.35, 0, 0, 0.25, 0.2, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_5i8ey"]
+gradient = SubResource("Gradient_dt4xb")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="SphereMesh" id="SphereMesh_ee8ir"]
+radius = 0.25
+height = 0.5
+radial_segments = 12
+rings = 6
+
+[sub_resource type="Animation" id="Animation_68t1a"]
+length = 6.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Killer:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 1.8, 2.05, 2.4, 2.9, 5.3, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -1.25), Vector3(0, 0, -0.72), Vector3(0, 0, -0.72), Vector3(0, 0, -0.5), Vector3(0, 0, -0.45), Vector3(0, 0, 0.1), Vector3(0, 0, 0.1), Vector3(0, 0, 0.75)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Killer/Legs:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.4, 2.9),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 0.4, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Killer/Legs/LegLeft:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(2.4, 2.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-0.09, 0.475, 0), Vector3(-0.3, 0.475, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Killer/Legs/LegRight:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(2.4, 2.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.09, 0.475, 0), Vector3(0.3, 0.475, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Killer/Upper:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.9, 2.05, 2.4, 2.9, 3.52, 3.75, 3.97, 4.2, 4.4, 5.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.95, 0), Vector3(0, 0.9, 0), Vector3(0, 0.95, 0), Vector3(0, 0.8, 0), Vector3(0, 0.95, 0), Vector3(0, 0.42, 0), Vector3(0, 0.39, 0), Vector3(0, 0.42, 0), Vector3(0, 0.39, 0), Vector3(0, 0.42, 0), Vector3(0, 0.38, 0), Vector3(0, 0.42, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Killer/Upper:rotation_degrees")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.3, 1.8, 2.05, 2.4, 2.9, 3.3, 3.52, 3.75, 3.97, 4.2, 4.4, 4.7, 5, 5.3, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(12, 0, 0), Vector3(6, 0, 0), Vector3(-4, 0, 0), Vector3(52, 0, 0), Vector3(15, 0, 0), Vector3(70, 0, 0), Vector3(62, 0, -6), Vector3(72, 0, 4), Vector3(66, 0, -4), Vector3(73, 0, 4), Vector3(66, 0, -4), Vector3(74, 0, 5), Vector3(70, 0, -3), Vector3(72, 0, 4), Vector3(68, 0, 0), Vector3(62, 0, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Killer/Upper/Head:rotation_degrees")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.9, 1.3, 1.8, 2.05, 2.4, 2.9, 3.3, 3.52, 4.4, 5, 5.3, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-8, 0, 0), Vector3(0, 0, 6), Vector3(-14, 0, -8), Vector3(-20, 0, 10), Vector3(-18, 0, -6), Vector3(25, 0, 0), Vector3(30, 0, 0), Vector3(-30, 0, 10), Vector3(-52, 0, -8), Vector3(-20, 0, 0), Vector3(-18, 6, -10), Vector3(-22, -5, 8), Vector3(-52, 0, 14), Vector3(26, 0, -18)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Killer/Upper/Head/Jaw:rotation_degrees")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.9, 1.3, 1.8, 2.4, 3.3, 3.52, 4.6, 5.3, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(8, 0, 0), Vector3(42, 0, 0), Vector3(30, 0, 0), Vector3(58, 0, 0), Vector3(50, 0, 0), Vector3(15, 0, 0), Vector3(22, 0, 0), Vector3(55, 0, 0), Vector3(30, 0, 0), Vector3(18, 0, 0), Vector3(68, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Killer/Upper/ArmLeft:rotation_degrees")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.9, 1.3, 1.8, 2.05, 2.4, 2.9, 5.3, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-25, 0, 0), Vector3(-98, 12, 0), Vector3(-100, 12, 0), Vector3(-122, 11, 0), Vector3(-120, 11, 0), Vector3(-48, 10, 0), Vector3(-20, 0, 8), Vector3(-128, 7, 0), Vector3(-128, 7, 0), Vector3(-150, 14, 0)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Killer/Upper/ArmLeft/Fore:rotation_degrees")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.3, 2.05, 2.4, 2.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-30, 0, 0), Vector3(-14, 0, 0), Vector3(-8, 0, 0), Vector3(-25, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Killer/Upper/ArmRight:rotation_degrees")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.9, 1.3, 1.8, 2.05, 2.4, 2.9, 3.3, 3.42, 3.52, 3.75, 3.88, 3.97, 4.2, 4.32, 4.4, 4.6, 4.8, 5, 5.2, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-25, 0, 0), Vector3(-98, -12, 0), Vector3(-100, -12, 0), Vector3(-122, -11, 0), Vector3(-120, -11, 0), Vector3(-48, -10, 0), Vector3(-20, 0, -8), Vector3(-110, -10, 0), Vector3(-287, 0, 0), Vector3(-292, 0, 0), Vector3(-119, -22, 0), Vector3(-215, -10, 0), Vector3(-225, -10, 0), Vector3(-119, -22, 0), Vector3(-215, -10, 0), Vector3(-225, -10, 0), Vector3(-119, -22, 0), Vector3(-117, -27, 0), Vector3(-121, -17, 0), Vector3(-117, -26, 0), Vector3(-119, -22, 0), Vector3(-200, -10, 0), Vector3(-150, -14, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Killer/Upper/ArmRight/Fore:rotation_degrees")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.3, 2.05, 2.4, 3.3, 3.52, 3.75, 3.97, 4.2, 4.4, 5.2, 5.5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-30, 0, 0), Vector3(-14, 0, 0), Vector3(-8, 0, 0), Vector3(-25, 0, 0), Vector3(-35, 0, 0), Vector3(0, 0, 0), Vector3(-40, 0, 0), Vector3(0, 0, 0), Vector3(-40, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(-50, 0, 0), Vector3(-10, 0, 0)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Killer/Upper/ArmRight/Fore/Hand:rotation_degrees")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(4.4, 4.6, 4.8, 5, 5.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 50, 0), Vector3(0, -40, 0), Vector3(0, 45, 0), Vector3(0, 0, 0)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Victim:position")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.9, 1.3, 1.8, 2.05, 3.5, 3.54, 3.7, 3.97, 4.15, 4.4, 4.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0.42, 0), Vector3(0, 0.4, 0), Vector3(0, 0.12, 0), Vector3(0, 0.12, 0), Vector3(0, 0.1, 0), Vector3(0, 0.13, 0), Vector3(0, 0.1, 0), Vector3(0, 0.13, 0), Vector3(0, 0.1, 0), Vector3(0, 0.12, 0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Victim:rotation_degrees")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.4, 1.8, 2.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(4, 0, 0), Vector3(8, 0, 0), Vector3(90, 0, 0)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Victim/Eyes:position")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 2, 2.05, 3.44, 3.6, 4.9, 5.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.66, -0.14), Vector3(0, 1.66, -0.14), Vector3(0, 1.66, -0.1), Vector3(0, 1.66, -0.1), Vector3(0, 1.6, -0.34), Vector3(0, 1.6, -0.34), Vector3(0, 1.66, -0.1)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Victim/Eyes:rotation_degrees")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.42, 0.54, 0.66, 0.8, 0.9, 1.3, 1.42, 1.62, 1.76, 1.85, 2.05, 2.09, 2.22, 2.5, 2.9, 3.3, 3.44, 3.6, 3.72, 3.9, 3.99, 4.2, 4.42, 4.8, 5.3, 5.7, 6.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(13, 0, 0), Vector3(11, 3, -5), Vector3(14, -3, 4), Vector3(10, 2, -3), Vector3(13, -2, 5), Vector3(6, 0, 0), Vector3(-16, 0, 3), Vector3(-64, 4, 6), Vector3(-62, -3, -4), Vector3(-14, 0, 2), Vector3(-10, 0, 0), Vector3(2, 0, 0), Vector3(9, 2, 12), Vector3(-5, 3, -7), Vector3(-34, -4, 4), Vector3(-60, 0, 2), Vector3(-58, -6, 0), Vector3(-58, -6, 0), Vector3(-92, 0, 0), Vector3(-87, 3, -4), Vector3(-90, 2, -3), Vector3(-96, -2, 6), Vector3(-89, 0, 3), Vector3(-97, 2, -7), Vector3(-88, -2, 9), Vector3(-22, 0, 13), Vector3(-14, 0, 7), Vector3(-8, 0, 4)]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Victim/ArmLeft:rotation_degrees")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.9, 1.1, 1.4, 1.6, 1.8, 2.05, 2.4, 3, 3.5, 3.56, 3.8, 3.99, 4.25, 4.42, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(40, 0, 0), Vector3(84, 0, 14), Vector3(78, 0, 12), Vector3(96, 0, 16), Vector3(74, 0, 10), Vector3(98, 0, 16), Vector3(80, 0, 12), Vector3(150, 0, -28), Vector3(30, 0, -30), Vector3(64, 0, 6), Vector3(60, 0, 4), Vector3(84, 0, -14), Vector3(58, 0, 8), Vector3(82, 0, -12), Vector3(52, 0, 4), Vector3(78, 0, -16), Vector3(36, 0, -22), Vector3(8, 0, -32)]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Victim/ArmLeft/Fore:rotation_degrees")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 0.5, 2.05, 2.4, 3, 3.56, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(35, 0, 0), Vector3(10, 0, 0), Vector3(50, 0, 0), Vector3(40, 0, 0), Vector3(70, 0, 0), Vector3(30, 0, 0), Vector3(6, 0, 0)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Victim/LegLeft:rotation_degrees")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 0.9, 1.05, 1.2, 1.35, 1.5, 1.65, 1.8, 2.05, 2.3, 3, 3.56, 3.8, 3.99, 4.2, 4.42, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(-28, 0, 0), Vector3(22, 0, 0), Vector3(-32, 0, 0), Vector3(18, 0, 0), Vector3(-26, 0, 0), Vector3(10, 0, 0), Vector3(18, 0, 0), Vector3(4, 0, -6), Vector3(6, 0, -7), Vector3(22, 0, -8), Vector3(8, 0, -8), Vector3(24, 0, -8), Vector3(8, 0, -8), Vector3(20, 0, -8), Vector3(8, 0, -9), Vector3(3, 0, -10)]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Victim/LegLeft/Shin:rotation_degrees")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0, 1.05, 1.8, 2.05, 3, 3.56, 3.8, 3.99, 4.2, 4.42, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-20, 0, 0), Vector3(-30, 0, 0), Vector3(-5, 0, 0), Vector3(-8, 0, 0), Vector3(-36, 0, 0), Vector3(-12, 0, 0), Vector3(-38, 0, 0), Vector3(-12, 0, 0), Vector3(-32, 0, 0), Vector3(-10, 0, 0), Vector3(-4, 0, 0)]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Victim/ArmRight:rotation_degrees")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.57, 0.9, 1.17, 1.4, 1.67, 1.8, 2.05, 2.4, 3.07, 3.5, 3.56, 3.87, 3.99, 4.32, 4.42, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(40, 0, 0), Vector3(84, 0, -14), Vector3(78, 0, -12), Vector3(96, 0, -16), Vector3(74, 0, -10), Vector3(98, 0, -16), Vector3(80, 0, -12), Vector3(150, 0, 28), Vector3(30, 0, 30), Vector3(64, 0, -6), Vector3(60, 0, -4), Vector3(84, 0, 14), Vector3(58, 0, -8), Vector3(82, 0, 12), Vector3(52, 0, -4), Vector3(78, 0, 16), Vector3(36, 0, 22), Vector3(8, 0, 32)]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Victim/ArmRight/Fore:rotation_degrees")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(0, 0.5, 2.05, 2.4, 3, 3.56, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(35, 0, 0), Vector3(10, 0, 0), Vector3(50, 0, 0), Vector3(40, 0, 0), Vector3(70, 0, 0), Vector3(30, 0, 0), Vector3(6, 0, 0)]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("Victim/LegRight:rotation_degrees")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0, 0.9, 1.12, 1.27, 1.42, 1.57, 1.72, 1.8, 2.05, 2.3, 3, 3.56, 3.8, 3.99, 4.2, 4.42, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(28, 0, 0), Vector3(-22, 0, 0), Vector3(32, 0, 0), Vector3(-18, 0, 0), Vector3(26, 0, 0), Vector3(10, 0, 0), Vector3(18, 0, 0), Vector3(4, 0, 6), Vector3(6, 0, 7), Vector3(22, 0, 8), Vector3(8, 0, 8), Vector3(24, 0, 8), Vector3(8, 0, 8), Vector3(20, 0, 8), Vector3(8, 0, 9), Vector3(3, 0, 10)]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Victim/LegRight/Shin:rotation_degrees")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0, 1.05, 1.8, 2.05, 3, 3.56, 3.8, 3.99, 4.2, 4.42, 4.9, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-20, 0, 0), Vector3(-30, 0, 0), Vector3(-5, 0, 0), Vector3(-8, 0, 0), Vector3(-36, 0, 0), Vector3(-12, 0, 0), Vector3(-38, 0, 0), Vector3(-12, 0, 0), Vector3(-32, 0, 0), Vector3(-10, 0, 0), Vector3(-4, 0, 0)]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Victim/Wound:scale")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0, 3.5, 3.56, 3.97, 4.4, 5.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.001, 0.001, 0.001), Vector3(0.001, 0.001, 0.001), Vector3(1.2, 1.2, 0.3), Vector3(1.5, 1.6, 0.3), Vector3(2.1, 2.4, 0.32), Vector3(2.7, 3.2, 0.34)]
+}
+tracks/26/type = "value"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("Pool:scale")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"times": PackedFloat32Array(0, 3.9, 4.4, 6.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.001, 0.001, 0.001), Vector3(0.001, 0.001, 0.001), Vector3(0.9, 0.02, 1), Vector3(1.7, 0.02, 2)]
+}
+tracks/27/type = "method"
+tracks/27/imported = false
+tracks/27/enabled = true
+tracks/27/path = NodePath("Victim/Spray")
+tracks/27/interp = 1
+tracks/27/loop_wrap = true
+tracks/27/keys = {
+"times": PackedFloat32Array(3.52, 3.97, 4.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"values": [{
+"args": [],
+"method": &"restart"
+}, {
+"args": [],
+"method": &"restart"
+}, {
+"args": [],
+"method": &"restart"
+}]
+}
+tracks/28/type = "value"
+tracks/28/imported = false
+tracks/28/enabled = true
+tracks/28/path = NodePath("Screen/Red:modulate")
+tracks/28/interp = 1
+tracks/28/loop_wrap = true
+tracks/28/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.4, 0.9, 1.8, 2.07, 2.7, 3.5, 3.54, 3.85, 3.99, 4.25, 4.42, 5.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0.2), Color(1, 1, 1, 0.2), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.7)]
+}
+tracks/29/type = "value"
+tracks/29/imported = false
+tracks/29/enabled = true
+tracks/29/path = NodePath("Screen/Black:color")
+tracks/29/interp = 1
+tracks/29/loop_wrap = true
+tracks/29/keys = {
+"times": PackedFloat32Array(0, 2.04, 2.07, 2.3, 4.9, 5.3, 5.6, 6.15, 6.2, 6.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.9), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0.3), Color(0, 0, 0, 0.8), Color(0, 0, 0, 1), Color(0, 0, 0, 1)]
+}
+tracks/30/type = "method"
+tracks/30/imported = false
+tracks/30/enabled = true
+tracks/30/path = NodePath(".")
+tracks/30/interp = 1
+tracks/30/loop_wrap = true
+tracks/30/keys = {
+"times": PackedFloat32Array(0, 0.32, 0.9, 2.05, 3.52, 3.97, 4.4, 6.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"values": [{
+"args": [&"lunge"],
+"method": &"mark"
+}, {
+"args": [&"grab"],
+"method": &"mark"
+}, {
+"args": [&"lift"],
+"method": &"mark"
+}, {
+"args": [&"slam"],
+"method": &"mark"
+}, {
+"args": [&"stab"],
+"method": &"mark"
+}, {
+"args": [&"stab"],
+"method": &"mark"
+}, {
+"args": [&"stab"],
+"method": &"mark"
+}, {
+"args": [&"end"],
+"method": &"mark"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_d7ou0"]
+_data = {
+&"kill": SubResource("Animation_68t1a")
+}
+
+[node name="DeathByHands" type="Node3D" unique_id=1744781340]
+script = ExtResource("1_fp8ny")
+killers = PackedStringArray()
+
+[node name="Killer" parent="." unique_id=869449634 instance=ExtResource("2_q0bxq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.25)
+
+[node name="Victim" parent="." unique_id=1504699229 instance=ExtResource("3_f3cp5")]
+
+[node name="Eyes" type="Marker3D" parent="Victim" unique_id=1049394244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, -0.14)
+
+[node name="DimLight" type="OmniLight3D" parent="Victim/Eyes" unique_id=540498475]
+light_color = Color(0.7, 0.78, 0.9, 1)
+light_energy = 0.3
+omni_range = 3.5
+
+[node name="Wound" type="MeshInstance3D" parent="Victim" unique_id=1398488525]
+transform = Transform3D(0.001, 0, 0, 0, 0.001, 0, 0, 0, 0.001, 0, 1.12, -0.122)
+material_override = SubResource("StandardMaterial3D_vwhyl")
+mesh = SubResource("SphereMesh_40m47")
+
+[node name="Spray" type="CPUParticles3D" parent="Victim" unique_id=426658799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, -0.14)
+emitting = false
+amount = 48
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.92
+mesh = SubResource("SphereMesh_rd0a2")
+direction = Vector3(0, 0.25, -1)
+spread = 38.0
+initial_velocity_min = 1.6
+initial_velocity_max = 3.6
+scale_amount_min = 0.6
+scale_amount_max = 1.6
+
+[node name="Screen" type="CanvasLayer" parent="." unique_id=1287112267]
+layer = 5
+
+[node name="Red" type="TextureRect" parent="Screen" unique_id=1357049859]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_5i8ey")
+
+[node name="Black" type="ColorRect" parent="Screen" unique_id=1569444731]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Pool" type="MeshInstance3D" parent="." unique_id=1498344956]
+transform = Transform3D(0.001, 0, 0, 0, 0.001, 0, 0, 0, 0.001, 0, 0.012, 1.05)
+material_override = SubResource("StandardMaterial3D_vwhyl")
+mesh = SubResource("SphereMesh_ee8ir")
+
+[node name="Animation" type="AnimationPlayer" parent="." unique_id=1591204613]
+libraries/ = SubResource("AnimationLibrary_d7ou0")
+
+[editable path="Killer"]
+[editable path="Victim"]
