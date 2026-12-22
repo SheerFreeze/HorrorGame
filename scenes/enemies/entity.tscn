@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_stalker.tscn" id="22_stalker"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
+[ext_resource type="PackedScene" path="res://scenes/audio/chase_drone.tscn" id="chase_drone"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
 shading_mode = 0
@@ -394,3 +395,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
+
+[node name="ChaseDrone" parent="." instance=ExtResource("chase_drone")]

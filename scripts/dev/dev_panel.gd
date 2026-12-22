@@ -23,6 +23,13 @@ const SLIDERS: Dictionary[String, Array] = {
 		["Softens above", "RainSound", "softness_above_hz", 1000.0, 10000.0, 50.0, "Hz"],
 		["Time to change", "RainSound", "blend_time", 0.05, 6.0, 0.05, "s"],
 		["Upstairs rain, heard downstairs", "RainSound/Zones/MainFloor", "blend", 0.0, 1.0, 0.01, ""],
+		["Chase drone, near", "ChaseDrone", "near_db", -60.0, 12.0, 0.5, "dB"],
+		["Chase drone, far", "ChaseDrone", "far_db", -60.0, 12.0, 0.5, "dB"],
+		["Chase filter, far", "ChaseDrone", "far_hz", 20.0, 2000.0, 5.0, "Hz"],
+		["Chase filter, near", "ChaseDrone", "near_hz", 200.0, 20000.0, 50.0, "Hz"],
+		["Chase filter, peak", "ChaseDrone", "resonance", 0.1, 1.0, 0.01, ""],
+		["Chase drone, near at", "ChaseDrone", "near_metres", 0.0, 20.0, 0.5, "m"],
+		["Chase drone, far at", "ChaseDrone", "far_metres", 5.0, 80.0, 0.5, "m"],
 	],
 	# These belong to the rain zone the player stands in.
 	ZONE_GROUP: [
