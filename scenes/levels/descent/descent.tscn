@@ -897,5 +897,3 @@ color = Color(0, 0, 0, 1)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.5, 0.05, 0)
 id = &"descent_mouth"
 
-[connection signal="way_back_closed" from="." to="Ambush" method="fail_flashlight"]
-[connection signal="attack_point_reached" from="." to="Ambush" method="send_creature"]
