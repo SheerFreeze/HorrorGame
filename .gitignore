@@ -24,3 +24,9 @@ desktop.ini
 # Claude session files
 .claude/worktrees/
 .claude/settings.local.json
+
+# Blender: backup copies, and the .blend of a model that a build script makes.
+# Blender writes this PC's user folder into every .blend, and the repository is public.
+# Rebuild one with: blender --background --factory-startup --python assets/models/src/<name>/build_<name>.py
+*.blend1
+assets/models/src/**/*.blend
