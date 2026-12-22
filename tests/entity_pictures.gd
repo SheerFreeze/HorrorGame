@@ -17,6 +17,7 @@ var _only_figure: bool = false
 var _only_cost: bool = false
 var _only_follow: bool = false
 var _only_house: bool = false
+var _only_lamp: bool = false
 
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func _ready() -> void:
 		_only_cost = _only_cost or argument == "--tv-cost"
 		_only_follow = _only_follow or argument == "--follow"
 		_only_house = _only_house or argument == "--house"
+		_only_lamp = _only_lamp or argument == "--lamp"
 	_run.call_deferred()
 
 
@@ -63,6 +65,24 @@ func _run() -> void:
 			await _tv_cost(level, entity, player)
 		else:
 			await _tv_pictures(level, entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
+	if _only_lamp:
+		# The lamp before and while it hides in it.
+		entity.uses_house = false
+		lamp.set_on(true)
+		player.global_position = Vector3(8, 0.05, 20.5)
+		for frame: int in 40:
+			_aim(player, lamp.light.global_position)
+			await get_tree().process_frame
+		await _save("50_lamp_before")
+		entity._presence.hide_in(lamp)
+		for frame: int in 150:
+			_aim(player, lamp.light.global_position)
+			await get_tree().process_frame
+			if frame == 140:
+				await _save("51_lamp_red")
 		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
 		get_tree().quit()
 		return

@@ -115,6 +115,12 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export var lamp_look_seconds: float = 9.0
 ## Seconds it stays in a lamp nobody looks at.
 @export var lamp_stay_seconds: float = 25.0
+## The colour a lamp's light turns while it hides in it.
+@export var lamp_tint: Color = Color(1.0, 0.08, 0.05)
+## How far the light goes toward that colour: 0 not at all, 1 all the way.
+@export_range(0.0, 1.0) var lamp_tint_amount: float = 0.85
+## Seconds the colour takes to come.
+@export var lamp_tint_seconds: float = 1.5
 ## Seconds of looking at the eyes before they dart off.
 @export var eyes_look_seconds: float = 2.5
 @export var eyes_stay_seconds: float = 14.0

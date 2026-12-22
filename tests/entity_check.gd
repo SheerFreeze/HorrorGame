@@ -2811,8 +2811,13 @@ func _check_off_with_lamp_and_eyes() -> void:
 	_look_at(_lamp.light.global_position)
 	await _frames(120)
 	var hidden: bool = _entity._presence.place == EntityPresence.Place.LAMP and _lamp.flicker_step != steady
+	var warm: Color = Color(1.0, 0.72, 0.42)
+	var red: Color = _lamp.light.light_color
+	_say(hidden and red.g < 0.25 and red.b < 0.2 and red.r > 0.9, "in a lamp its light turns red %s" % red)
 	_entity.can_haunt = false
 	var gone: bool = _entity._presence.place == EntityPresence.Place.NOWHERE and _lamp.flicker_step == steady
+	await _frames(2)
+	_say(_lamp.color.is_equal_approx(warm) and _lamp.light.light_color.is_equal_approx(warm), "and is its own colour again when it leaves %s" % _lamp.light.light_color)
 	await _frames(20)
 	var energy: float = _lamp.light.light_energy
 	var steady_light: bool = true
