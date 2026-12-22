@@ -146,11 +146,19 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Its behaviour numbers are on its root, in groups. Each hunt it takes one of its forms, the nodes under `Forms` (`Crawler`, `TallOne` and `StillOne`; it may change form where the player cannot see it once it has lost them):
   what differs per form (speed, sight, hearing, doors, light, lunges) is set on that node, with Enabled and Chance. `Only Form` on the root always takes
   one form, and `take_form("Crawler")` or ticking Take Form Now in the running game makes it come at once. `Body` holds the look of the placeholder; the Crawler shows its real model instead (`Body/Model`, the Blender session's `scenes/enemies/crawler_body.tscn`: change that only there), and `Use Model` on `Forms/Crawler` switches back to the placeholder. `Show State` prints what it is doing.
+  The lamp it hides in (it turns red) gives no sanity back: standing in that lamp's light counts as looking straight at it, so sanity goes and after 9 s the bulb blows for good.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
   The land round the house (`Outdoor Walk Area`, up to the woods) is worked out more roughly right after, so hunts work outside too; no size there keeps it in the house.
+  The attic is no safe place: in a level with an attic hatch it also works out the ladder and the attic (`Attic Height` on `Navigation`, in the background, so the level starts no later; whatever stands up there is walked round).
+  It knows them only while the hatch is down or the player is up there. A shut hatch in its way holds it as long as a door, then it pulls it down (`hatch_reached`); the Tall One bends under the roof.
+  It remembers where the player hides in a hunt (`Hiding memory` on its root, `scripts/enemies/entity_hiding.gd`, kept in `Progress` through a death): a wardrobe or bed is searched harder each time it is used
+  (2nd time it searches there first, 3rd it stops and checks, from the 4th it goes straight there and opens a wardrobe; under a bed lying still without a light always saves the player). Hiding somewhere else makes it forget one time.
+  A wardrobe used 3 times has scratch marks inside (`entity_scratches.tscn`), and without a hunt it stands inside 1 time in 5 (`entity_waiting.tscn`): the doors slam, 20% sanity, never a kill.
+  `remember_hiding_place(place, times)` and `wait_inside(place)` are for story moments; its signals are `hiding_place_searched`, `waited_inside` and `hiding_door_slammed`. `uses_hiding_memory` off means none of it.
   Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, house, the watcher outside, sanity lost in the dark), and whatever shows goes at once.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.
+  A copy never comes or goes where any strip of it shows, down to half a pixel through the crack round a shut door (how it looks is in `docs/entity_plan.md`).
   It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
   Now and then a figure (`entity_figure.tscn`, `Figure` on its root) stands down a hall, in a doorway, up the stairs or outside a window. It works out
   the places itself, so nothing has to be placed; the flashlight makes it go, and 1 time in 8 it stays and the flashlight fails.
