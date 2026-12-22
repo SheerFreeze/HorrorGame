@@ -90,6 +90,8 @@ func _run() -> void:
 	var packed: PackedScene = load(LEVELS[level_name])
 	var loaded: int = Time.get_ticks_usec()
 	_level = packed.instantiate()
+	for extra: String in _argument("add", "").split(",", false):
+		_level.add_child((load(extra) as PackedScene).instantiate())
 	var made: int = Time.get_ticks_usec()
 	get_tree().root.add_child(_level)
 	var added: int = Time.get_ticks_usec()
@@ -356,6 +358,19 @@ func _toggles() -> Array[Array]:
 			for piece: GeometryInstance3D in pieces:
 				piece.visibility_range_end = 45.0 if on else 0.0
 		list.append(["furniture_gone_past_45m", far_off])
+	var skip: MoonShadowSkip = _level.get_node_or_null("MoonShadowSkip")
+	if skip != null and moon != null:
+		var bit: int = 1 << (skip.render_layer - 1)
+		var moved: Array[GeometryInstance3D] = []
+		for node: Node in _level.find_children("*", "GeometryInstance3D", true, false):
+			if (node as GeometryInstance3D).layers == bit:
+				moved.append(node)
+		_say("moon shadow skip: %d meshes moved to layer %d" % [moved.size(), skip.render_layer])
+		# Here "off" is the game as it was before the fix.
+		list.append(["undo_moon_skip", func(on: bool) -> void:
+			for piece: GeometryInstance3D in moved:
+				piece.layers = 1 if on else bit
+			moon.shadow_caster_mask = 0xFFFFFFFF if on else (0xFFFFFFFF & ~bit)])
 	var backdrop: Node = _level.get_node_or_null("Property/Nature/WoodsBackdrop")
 	if backdrop != null:
 		list.append(["backdrop_woods_no_shadow", func(on: bool) -> void:
