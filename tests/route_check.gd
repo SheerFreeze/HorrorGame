@@ -282,7 +282,7 @@ func _check_hiding() -> void:
 	var caught: Array[bool] = [false]
 	thing.caught_player.connect(func() -> void: caught[0] = true)
 	var places: Dictionary[String, Vector3] = {
-		"under the child's bed": (_level.get_node("FurnitureToPlace/ChildsBed") as Node3D).global_position,
+		"under the child's bed": (_level.get_node("Rooms/ChildsRoom/ChildsBed") as Node3D).global_position,
 		"in the child's closet": Vector3(5.85, 4.8, 1.0),
 		"in the corner of it": Vector3(4.8, 4.8, 0.5),
 		"in the hole behind it": Vector3(7.31, 4.8, 1.83),
