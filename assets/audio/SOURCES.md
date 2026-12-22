@@ -55,6 +55,10 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `closet/clothes/` (2 takes) | [Clothing Ruffle 02](https://freesound.org/people/WhiteFire43/sounds/641382/) | WhiteFire43 | CC0 1.0 | Two rustles, high-pass 120 Hz |
 | `closet/lid/` | [Opening a Shoe Box](https://freesound.org/people/DexD73/sounds/583718/) | DexD73 | CC0 1.0 | Whole file, mono |
 | `closet/blanket/` | [Fluffing Blanket](https://freesound.org/people/mlestn1/sounds/83235/) | mlestn1 | CC0 1.0 | One move of 0.58 s, mono |
+| `pickup/keys/`, `pickup/keys_b/` | [Picking Up Keys](https://freesound.org/people/WeeJee_vdH/sounds/267711/), [Pick Up Keys 1](https://freesound.org/people/sophiehall3535/sounds/248037/) | WeeJee_vdH, sophiehall3535 | CC0 1.0 | One pickup each, mono |
+| `pickup/paper/` (2 takes), `pickup/paper_b/`, `pickup/paper_c/` | [pickup_paper](https://freesound.org/people/slamaxu/sounds/509878/), [Grab_Paper](https://freesound.org/people/Harrisando/sounds/496460/), [Paper_Grab_2](https://freesound.org/people/Harrisando/sounds/496468/) | slamaxu, Harrisando | CC0 1.0 | Single grabs; Harrisando's raised 39 and 49 dB |
+| `pickup/bag/` (2 takes) | [Grab_From_Bag](https://freesound.org/people/Harrisando/sounds/496461/) | Harrisando | CC0 1.0 | Two moves, raised 41 and 51 dB |
+| `pickup/gun/` (4 takes) | [Foley pick up gun on wood 02](https://freesound.org/people/martian/sounds/19289/) | martian | CC0 1.0 | Four pickups, the clipped one left out |
 | `phone/ring/` | [Rotary Phone Ring loopable](https://freesound.org/people/cookies+policy/sounds/556499/) | cookies+policy | CC0 1.0 | 96 to 48 kHz, high-pass 150 Hz, one ring and its pause, looped |
 | `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |
 | `phone/line_dead.wav` | Made for this game from generated noise and tones (`make_phone_line.js`) | - | Ours | None |

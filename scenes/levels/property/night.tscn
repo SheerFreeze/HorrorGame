@@ -191,6 +191,17 @@ ambient_mode = 2
 ambient_color = Color(0.52, 0.6, 0.78, 1)
 ambient_color_energy = 0.0
 
+[node name="Attic" type="ReflectionProbe" parent="IndoorDark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.52928, 11.9, 16.09344)
+blend_distance = 0.02
+max_distance = 1.0
+size = Vector3(57.1, 6.86, 32.23)
+interior = true
+cull_mask = 0
+ambient_mode = 2
+ambient_color = Color(0.52, 0.6, 0.78, 1)
+ambient_color_energy = 0.0
+
 [node name="Mist" type="Node3D" parent="." unique_id=1688733927]
 
 [node name="WoodsNorth" type="FogVolume" parent="Mist" unique_id=1610771961]
