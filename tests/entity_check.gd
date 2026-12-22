@@ -735,7 +735,7 @@ func _check_lunges() -> void:
 	_say(absf(rushes.min() - 0.8) < 0.05 and absf(rushes.max() - 0.8) < 0.05, "rushes for %.2f s" % rushes.max())
 	chase.sort()
 	fast.sort()
-	_say(absf(chase[chase.size() / 2] - 2.6) < 0.05 and absf(fast[fast.size() / 2] - 4.2) < 0.05, "chases at %.2f m/s and rushes at %.2f m/s" % [chase[chase.size() / 2], fast[fast.size() / 2]])
+	_say(absf(chase[chase.size() / 2] - 3.0) < 0.05 and absf(fast[fast.size() / 2] - 4.2) < 0.05, "chases at %.2f m/s and rushes at %.2f m/s" % [chase[chase.size() / 2], fast[fast.size() / 2]])
 	_say(travelled / 60.0 < 3.0, "a sprinting player outruns it: it averages %.2f m/s against 3.2" % (travelled / 60.0))
 	# Light in the middle of a rush. The player already looks its way with the light off.
 	crawler.lunge_wait_shortest = 1.0
@@ -4752,7 +4752,8 @@ func _check_shot() -> void:
 	# Just up again, hits do not count for a while.
 	_entity.shot_stagger_seconds = 1.0
 	_entity.shot_immune_seconds = 2.0
-	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	# Further off: at 3 m/s it would have the player before the two seconds are over.
+	await _place_to_shoot(player_at, entity_at + Vector3(0, 0, 2.5), Entity.State.CHASE)
 	await _frames(3)
 	_shots.clear()
 	_entity.stagger()

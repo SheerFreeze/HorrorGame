@@ -127,6 +127,10 @@ Notes:
   worked up while a lamp or a door holds it, jerking at each bullet, and sunk down and shaking while staggered. The climb
   out of the well is the crawl moved up the shaft. It never tips forward as the placeholder did when staggered: its head
   would go into the floor.
+- **Decided:** the Crawler chases at 3.0 m/s ("Raise it to 3.0"), just under the player's sprint of 3.2: the speed the
+  model's scuttle was made for. A sprinting player gains 0.2 m/s on it in a straight line (0.25 with its lunges counted:
+  it averages 2.95 m/s); a walking one (1.8) loses 1.2 m/s. The lunge (4.2 m/s for 0.8 s) and the well chase's own
+  speeds are unchanged.
 - Wanted from the model later: a fade value of its own, a flinch, a stagger, a lunge, a clawing pose and a climb.
 
 ### What a shot does to the entity (built)
