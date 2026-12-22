@@ -448,8 +448,16 @@ for o in PARTS:
     print("PART", o.name, sum(len(p.vertices) - 2 for p in o.data.polygons),
           [round(min(v[i] for v in bb), 4) for i in range(3)], [round(max(v[i] for v in bb), 4) for i in range(3)])
 
+# Nothing in the saved file may name this computer's folders: pictures are packed and get relative
+# paths, no backup copy (.blend1) is written, and the render output path is cleared.
 bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "pistol.blend"))
+bpy.context.preferences.filepaths.save_version = 0
+scene.render.filepath = "//"
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "pistol.blend"), relative_remap=True)
+for img in bpy.data.images:
+    if img.filepath:
+        img.filepath = "//textures/" + os.path.basename(img.filepath)
+bpy.ops.wm.save_mainfile()
 os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
 for o in bpy.context.selected_objects:
     o.select_set(False)
