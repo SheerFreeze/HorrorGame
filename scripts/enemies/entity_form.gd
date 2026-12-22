@@ -58,6 +58,8 @@ extends Node
 ## How high and how wide the part of it is that a bullet can hit, in metres.
 @export var hit_height: float = 1.1
 @export var hit_radius: float = 0.6
+## Metres that part sits ahead of its middle, for a body that reaches far forward.
+@export var hit_forward: float = 0.0
 ## The hits that stagger it (Shot Hits Needed on the entity), times this.
 @export_range(0.1, 10.0, 0.1) var hits_needed_times: float = 1.0
 
