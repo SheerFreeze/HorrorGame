@@ -101,7 +101,10 @@ func _describe() -> void:
 		action = "Click to hold it."
 	elif slot.item.charge > 0.0:
 		action = "Click to put them in the flashlight."
-	_about.text = "%s  %s" % [slot.item.description, action]
+	var about: String = slot.item.description
+	if slot.item.rounds > 0:
+		about = "%d of %d rounds left." % [Inventory.rounds, slot.item.rounds]
+	_about.text = "%s  %s" % [about, action]
 
 
 func _on_hand_pressed() -> void:

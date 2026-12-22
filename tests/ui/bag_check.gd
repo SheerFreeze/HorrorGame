@@ -54,6 +54,13 @@ func _run() -> void:
 	fl.charge = 0.3
 	await _tap(KEY_TAB)
 	_check("Tab opens, game runs, mouse free", bs.visible and not paused and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
+	var hand: Control = bs.get_node("Screen/Sides/Hand/Slot")
+	_check("a new pistol shows 13", hand.get_node("Count").text == "13")
+	inv.rounds = 8
+	await _move(_at(hand))
+	_check("after 5 shots it shows 8, and says so", hand.get_node("Count").text == "8" and _about().contains("8 of 13 rounds left"))
+	await _wait(10)
+	await _snap("i_gun")
 	await _move(_at(_slot("Bag", 0)))
 	print("about: ", _about())
 	await _wait(10)
@@ -65,6 +72,10 @@ func _run() -> void:
 	_check("full flashlight: battery kept", inv.bag.count_of("battery") == 1 and _about().contains("already full"))
 	await _click(_at(bs.get_node("Screen/Sides/Hand/Slot")))
 	_check("weapon put in the bag", inv.weapon == null and inv.bag.count_of("pistol") == 1)
+	_check("the count goes with it", _slot("Bag", 4).get_node("Count").text == "8" and hand.get_node("Count").text == "")
+	inv.rounds = 0
+	_check("an empty gun shows 0", _slot("Bag", 4).get_node("Count").text == "0")
+	inv.rounds = 8
 	await _click(_at(_slot("Bag", 4)))
 	_check("and held again", inv.weapon != null and inv.bag.count_of("pistol") == 0)
 	var pos := player.global_position
