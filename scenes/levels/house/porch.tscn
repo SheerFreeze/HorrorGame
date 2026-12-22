@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://resources/materials/graybox_roof.tres" id="roof"]
 [ext_resource type="PackedScene" uid="uid://ba5h0jcihoijc" path="res://scenes/props/porch/porch_post.tscn" id="post"]
 [ext_resource type="PackedScene" uid="uid://bdio381nfhb0v" path="res://scenes/props/porch/porch_rail.tscn" id="rail"]
+[ext_resource type="PackedScene" path="res://assets/models/house/porch_structure.glb" id="structure"]
 
 [sub_resource type="BoxMesh" id="Mesh_BeamFront"]
 material = ExtResource("siding")
@@ -65,7 +66,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5293, 4, -33.0848)
 size = Vector3(140, 6, 80)
 material = ExtResource("roof")
 
+[node name="Structure" parent="." instance=ExtResource("structure")]
+
 [node name="Beams" type="Node3D" parent="."]
+visible = false
 
 [node name="BeamFront" type="MeshInstance3D" parent="Beams"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5293, 3.58, 39.2021)

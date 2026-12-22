@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_mover.gd" id="3_mover"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_senses.gd" id="4_senses"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_body.gd" id="5_body"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/crawler_body.tscn" id="26_crawler_body"]
 [ext_resource type="Shader" path="res://resources/enemies/entity_shape.gdshader" id="6_shape"]
 
 [ext_resource type="Script" path="res://scripts/enemies/entity_lamps.gd" id="7_lamps"]
@@ -25,7 +26,9 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_hit.gd" id="23_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_well_chase.gd" id="24_well"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_false_catch.gd" id="25_false"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
+[ext_resource type="PackedScene" path="res://scenes/audio/chase_drone.tscn" id="chase_drone"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
 shading_mode = 0
@@ -171,12 +174,18 @@ disabled = true
 [node name="WellChase" type="Node" parent="."]
 script = ExtResource("24_well")
 
+[node name="FalseCatch" type="Node" parent="."]
+script = ExtResource("25_false")
+
 [node name="Forms" type="Node" parent="."]
 
 [node name="Crawler" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
 script = ExtResource("10_crawler")
 body = NodePath("../../Body")
-chase_speed = 2.6
+chase_speed = 3.0
+hit_height = 0.9
+hit_radius = 0.75
+hit_forward = 0.3
 door_seconds = 2.0
 search_seconds = 15.0
 
@@ -224,8 +233,12 @@ light_slowdown = 1.0
 door_seconds = 4.0
 search_seconds = 25.0
 
-[node name="Body" type="Node3D" parent="."]
+[node name="Body" type="Node3D" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("5_body")
+model = NodePath("Model")
+
+[node name="Model" parent="Body" instance=ExtResource("26_crawler_body")]
+visible = false
 
 [node name="Torso" type="Node3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
@@ -417,3 +430,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
+
+[node name="ChaseDrone" parent="." instance=ExtResource("chase_drone")]

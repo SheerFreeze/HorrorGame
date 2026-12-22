@@ -104,11 +104,40 @@ Notes:
 - Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
   the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
 
+### Sanity and light (built)
+- **Decided:** "the flashlight should not give you sanity back"; a lit house lamp does ("Yes, lamps do").
+- Without any light the player loses 0.3% a second. With only the flashlight on (charge above Light Weakest Charge) nothing
+  changes at all. In the light of a lit house light they regain 0.4% a second (`sanity_regained_in_light`), flashlight or not.
+- A house light is any light fixture that is lit: table and floor lamps, ceiling lights and fans, a TV, the open fridge,
+  the cellar bulb. It counts when its light is within its own Reach of the player's head with no wall in between: the same
+  test as before, only the flashlight no longer passes it. A lamp that is out, blown or switched off gives nothing.
+- Looking at the entity costs as before, whatever the light. The entity's own TV still takes sanity in its light.
+- With `can_haunt` off nothing takes sanity; a lit lamp still gives it back, the flashlight does nothing.
+- What follows: sanity now only comes back at lamps and after a hunt (60% once it is escaped); the 40% after a false catch
+  stays 40% until the player finds a lit lamp. Blown bulbs and the house putting lamps out matter more than before.
+
+### The Crawler's real model (built)
+- `Forms/Crawler` shows the Blender session's model (`scenes/enemies/crawler_body.tscn`, placed as `Body/Model`) in place of
+  the placeholder shapes. `Use Model` on the Crawler form (group Look) switches back to the placeholder; on by default.
+- The model has only a crawl, a scuttle and standing still. Our side (`scripts/enemies/entity_body.gd`) feeds it the speed
+  the body really moves at every frame (so its hands and knees keep pace with the floor), changes to the scuttle from
+  1.6 m/s, and stops it mid-step below 0.08 m/s.
+- What it has no pose for is done by moving the whole model, as stand-ins: forming and fading (the meshes fade over 1.2 s),
+  shaking before a lunge and in the light, low and drawn out in the rush, the front rearing up for each scratch at a door,
+  worked up while a lamp or a door holds it, jerking at each bullet, and sunk down and shaking while staggered. The climb
+  out of the well is the crawl moved up the shaft. It never tips forward as the placeholder did when staggered: its head
+  would go into the floor.
+- **Decided:** the Crawler chases at 3.0 m/s ("Raise it to 3.0"), just under the player's sprint of 3.2: the speed the
+  model's scuttle was made for. A sprinting player gains 0.2 m/s on it in a straight line (0.25 with its lunges counted:
+  it averages 2.95 m/s); a walking one (1.8) loses 1.2 m/s. The lunge (4.2 m/s for 0.8 s) and the well chase's own
+  speeds are unchanged.
+- Wanted from the model later: a fade value of its own, a flinch, a stagger, a lunge, a clawing pose and a climb.
+
 ### What a shot does to the entity (built)
 - **Decided:** the gun is very limited and hardly helps. "Several hits should just buy about 5 seconds": a shot never
   ends a hunt and never hurts it for good.
 - Its hunting body can be hit: the node `Hit` under the entity, one upright shape on layer 4, as high and wide as the
-  form says (Crawler 1.1 m high and 0.6 m round, Tall One up to 3.5 m and no taller than it stands under a low ceiling,
+  form says (Crawler 0.9 m high, 0.75 m round and 0.3 m ahead of its middle, to fit the model, Tall One up to 3.5 m and no taller than it stands under a low ceiling,
   Still One 1.9 m). Walls and doors stop a bullet first. The player still walks through it as before.
 - 3 hits within 6 seconds stagger it for 5 seconds: it stays where it is, bowed over and shaking, and cannot catch,
   lunge, look under a bed or work on a door. It still sees and hears, and hunts on from there.
@@ -159,14 +188,31 @@ Notes:
   degrees, 3.5 for a bang). A real `shake()` on the door would be cleaner; that file is not the entity's.
 - Not built: what is needed at the well and the trigger, the storm, the trees and debris, the windmill, the sounds.
 
-## Not built yet
 
-### The false catch
+### The false catch (built)
 - **Decided:** black screen as in a real death, then the player wakes up alone somewhere else in the house, in a place
-  they have already been.
-- About 1 catch in 6, at most once an hour, never the first catch. Black for 2 seconds longer than a real death.
-- The hunt is over, the flashlight is off, doors nearby stand open, sanity is 40%.
-- Never past a locked door or ahead of the route.
+  they have already been. The places they have been are remembered after a real death too ("Yes, remember them").
+- Only a catch by a hunting body can be false. A kill by the follower or by the watcher outside, `kill_player()` and a
+  catch in the chase from the well are always real.
+- About 1 catch in 6, at most once an hour, never the first catch of a game. It is decided at the moment of the catch
+  and stays the same until the player is awake; `caught` comes as ever, so nothing can tell it from a death before
+  the black lifts. Black for 2 seconds longer than a real death.
+- With the death scene on the player (`Death`, the UI session's): the whole kill and the dark play as for a death.
+  Then `Death` asks `is_catch_false()` and, in the dark, waits for `wake_elsewhere()` instead of starting the level
+  again. Without one, the entity uses its own black the same way.
+- Where they wake: a place they have stood in before (one is kept for every 2 m of floor, up to 400, kept in
+  `Progress` so it lasts the whole game and through a death), indoors, at least 12 m of walking from where they were
+  caught, on another floor when there is one, never with a locked door on the way there, never inside a wardrobe or
+  against furniture. They face the longest clear way into the room. With no such place the catch is real.
+- After waking: the hunt is over and the entity gone, the flashlight is off (the player can switch it on), the doors
+  within 6 m stand open (never locked ones, the story's, or ones the house leaves alone), sanity is 40% unless it was
+  lower, and nothing of the entity shows for 45 seconds. Nothing carried or done changes; the level is not started
+  again and the checkpoint is not touched.
+- Numbers: group `False catch` on the entity root. `Uses False Catch` off, or any node in the group
+  `no_false_catch_here`, means never. Testing: False Catch Next makes the next catch by a hunt a false one.
+- For sound: `false_catch_began(place)` with the catch, `woke_elsewhere(place)` when they stand there, still in the dark.
+
+## Not built yet
 
 ### It remembers where the player hides
 - **Decided:** it searches a place harder each time it is used. Rarely it already waits inside a place used too often:

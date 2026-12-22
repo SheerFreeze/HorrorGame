@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/progression/closet_hints.gd" id="hints"]
 [ext_resource type="Script" path="res://scripts/progression/shown_when.gd" id="shown"]
 [ext_resource type="PackedScene" path="res://scenes/progression/opening.tscn" id="opening"]
+[ext_resource type="PackedScene" path="res://scenes/progression/arrival.tscn" id="arrival"]
+[ext_resource type="PackedScene" path="res://scenes/progression/journal.tscn" id="journal"]
 [ext_resource type="PackedScene" path="res://scenes/progression/story_trigger.tscn" id="story_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/progression/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/progression/story_screen.tscn" id="story_screen"]
@@ -35,7 +37,19 @@
 [ext_resource type="PackedScene" path="res://scenes/props/closet/toy_rabbit.tscn" id="rabbit"]
 [ext_resource type="ArrayMesh" path="res://resources/props/meshes/child_clothes_rail_dress_cloth.res" id="mesh_dress"]
 [ext_resource type="ArrayMesh" path="res://resources/props/meshes/child_clothes_rail_shirt_cloth.res" id="mesh_shirt"]
+[ext_resource type="PackedScene" path="res://scenes/audio/moved_sound.tscn" id="moved_sound"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/closet/rail_takes.tres" id="snd_rail"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/closet/clothes_takes.tres" id="snd_clothes"]
+[ext_resource type="AudioStream" path="res://assets/audio/closet/lid/lid_01.wav" id="snd_lid"]
+[ext_resource type="AudioStream" path="res://assets/audio/closet/blanket/blanket_01.wav" id="snd_blanket"]
 
+[ext_resource type="PackedScene" path="res://scenes/progression/tried_thing.tscn" id="tried_thing"]
+[ext_resource type="PackedScene" path="res://scenes/progression/multi_lock.tscn" id="multi_lock"]
+[ext_resource type="PackedScene" path="res://scenes/progression/well_draw.tscn" id="well_draw"]
+[ext_resource type="PackedScene" path="res://scenes/progression/storm_run.tscn" id="storm_run"]
+[ext_resource type="PackedScene" path="res://scenes/progression/note.tscn" id="note"]
+[ext_resource type="PackedScene" path="res://scenes/props/mud/mud_smear.tscn" id="mud_smear"]
+[ext_resource type="PackedScene" path="res://scenes/props/mud/mud_handprint.tscn" id="mud_hand"]
 [sub_resource type="BoxShape3D" id="Shape_closet"]
 size = Vector3(2.7, 2, 3.4)
 
@@ -67,6 +81,45 @@ roughness = 0.95
 [sub_resource type="StandardMaterial3D" id="Mat_dress"]
 albedo_color = Color(0.24, 0.1, 0.1, 1)
 roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="Shape_rack"]
+size = Vector3(0.7, 0.5, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rack_wood"]
+albedo_color = Color(0.3, 0.2, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_rack_board"]
+material = SubResource("Mat_rack_wood")
+size = Vector3(0.5, 0.12, 0.025)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rack_metal"]
+albedo_color = Color(0.7, 0.7, 0.72, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="Mesh_rack_hook"]
+material = SubResource("Mat_rack_metal")
+size = Vector3(0.012, 0.012, 0.045)
+
+[sub_resource type="BoxMesh" id="Mesh_car_key"]
+material = SubResource("Mat_rack_metal")
+size = Vector3(0.03, 0.09, 0.008)
+
+[sub_resource type="BoxMesh" id="Mesh_car_fob"]
+size = Vector3(0.04, 0.06, 0.014)
+
+[sub_resource type="BoxShape3D" id="Shape_car"]
+size = Vector3(2.3, 1.7, 5.0)
+
+[sub_resource type="BoxShape3D" id="Shape_bucket"]
+size = Vector3(0.45, 0.45, 0.45)
+
+[sub_resource type="CylinderMesh" id="Mesh_barn_bucket"]
+material = SubResource("Mat_rack_metal")
+top_radius = 0.17
+bottom_radius = 0.13
+height = 0.3
 
 [node name="Route" type="Node3D"]
 script = ExtResource("route")
@@ -111,7 +164,6 @@ key_id = &"outside_key"
 script = ExtResource("lock")
 door_name = "Door_RearHall_to_CellarStair"
 locked_message = "Locked"
-key_id = &"cellar_key"
 
 [node name="StudyDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
@@ -121,7 +173,14 @@ key_id = &"study_key"
 
 [node name="LockedRoom" type="Node3D" parent="."]
 
+[node name="Journal" parent="." instance=ExtResource("journal")]
+
+[node name="Arrival" parent="." instance=ExtResource("arrival")]
+keys = NodePath("../CarKeys/KeyRack/Keys")
+bag = NodePath("../Opening/Bag")
+
 [node name="Opening" parent="." instance=ExtResource("opening")]
+arrival = NodePath("../Arrival")
 
 [node name="NoSignal" parent="LockedRoom" instance=ExtResource("story_trigger")]
 id = &"no_signal"
@@ -363,9 +422,178 @@ taken_message = "A small key. STUDY is scratched into it."
 [node name="KeyBox" parent="WayOut" instance=ExtResource("key_box")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.98, 1.4, 28.95)
 
+[node name="CarKeys" type="Node3D" parent="."]
+
+[node name="KeyRack" parent="CarKeys" instance=ExtResource("tried_thing")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.55, 1.55, 32.12)
+id = &"car_keys_gone"
+prompt = "The key rack"
+message = "[test: your car keys are gone]"
+needs = &"outside_key"
+prompt_before = "The key rack"
+message_before = "[test: your car keys hang here. no use while the doors are locked]"
+
+[node name="Reach" parent="CarKeys/KeyRack" index="0"]
+shape = SubResource("Shape_rack")
+
+[node name="Board" type="MeshInstance3D" parent="CarKeys/KeyRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.013)
+mesh = SubResource("Mesh_rack_board")
+
+[node name="Hook1" type="MeshInstance3D" parent="CarKeys/KeyRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, -0.02, 0.045)
+mesh = SubResource("Mesh_rack_hook")
+
+[node name="Hook2" type="MeshInstance3D" parent="CarKeys/KeyRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.045)
+mesh = SubResource("Mesh_rack_hook")
+
+[node name="Hook3" type="MeshInstance3D" parent="CarKeys/KeyRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.02, 0.045)
+mesh = SubResource("Mesh_rack_hook")
+
+[node name="Keys" type="Node3D" parent="CarKeys/KeyRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0.05)
+script = ExtResource("shown")
+until = &"outside_key"
+
+[node name="Key" type="MeshInstance3D" parent="CarKeys/KeyRack/Keys"]
+mesh = SubResource("Mesh_car_key")
+
+[node name="Fob" type="MeshInstance3D" parent="CarKeys/KeyRack/Keys"]
+transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0.03, -0.03, 0.01)
+mesh = SubResource("Mesh_car_fob")
+
+[node name="Car" parent="CarKeys" instance=ExtResource("tried_thing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.95, 0.9, 66)
+id = &"car_tried"
+prompt = "Try the car door"
+message = "Locked"
+
+[node name="Reach" parent="CarKeys/Car" index="0"]
+shape = SubResource("Shape_car")
+
+[node name="MudTrail" type="Node3D" parent="."]
+script = ExtResource("shown")
+needs = &"outside_key"
+
+[node name="Smear01" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.85169, 0, 0.52404, 0, 1, 0, -0.52404, 0, -0.85169, 33.080, 0.000, 30.450)
+
+[node name="Smear02" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.64361, 0, 0.76535, 0, 1, 0, -0.76535, 0, -0.64361, 34.550, 0.000, 28.800)
+
+[node name="Smear03" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.21498, 0, 0.97662, 0, 1, 0, -0.97662, 0, -0.21498, 32.500, 0.000, 29.050)
+
+[node name="Smear04" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.33035, 0, 0.94386, 0, 1, 0, -0.94386, 0, -0.33035, 34.500, 0.000, 28.350)
+
+[node name="Smear05" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.31209, 0, 0.95005, 0, 1, 0, -0.95005, 0, -0.31209, 36.500, 0.000, 27.800)
+
+[node name="Smear06" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.07732, 0, 0.99701, 0, 1, 0, -0.99701, 0, -0.07732, 38.500, 0.000, 27.400)
+
+[node name="Smear07" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.83205, 0, 0.55470, 0, 1, 0, -0.55470, 0, -0.83205, 39.950, 0.000, 26.525)
+
+[node name="Smear08" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.89247, 0, 0.45110, 0, 1, 0, -0.45110, 0, -0.89247, 40.850, 0.000, 25.175)
+
+[node name="Smear09" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.99281, 0, 0.11971, 0, 1, 0, -0.11971, 0, -0.99281, 41.300, 0.000, 23.500)
+
+[node name="Smear10" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, -1.00000, 41.300, 0.000, 21.500)
+
+[node name="Smear11" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.99281, 0, -0.11971, 0, 1, 0, 0.11971, 0, -0.99281, 41.300, 0.000, 19.500)
+
+[node name="Smear12" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.99281, 0, 0.11971, 0, 1, 0, -0.11971, 0, -0.99281, 41.300, 0.000, 17.500)
+
+[node name="Smear13" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.98058, 0, 0.19612, 0, 1, 0, -0.19612, 0, -0.98058, 41.450, 0.000, 15.750)
+
+[node name="Smear14" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(-0.99701, 0, 0.07732, 0, 1, 0, -0.07732, 0, -0.99701, 41.750, 0.000, 14.250)
+
+[node name="Smear15" parent="MudTrail" instance=ExtResource("mud_smear")]
+transform = Transform3D(0.11971, 0, 0.99281, 0, 1, 0, -0.99281, 0, 0.11971, 42.950, 0.000, 13.500)
+
+[node name="HandUnderRack" parent="MudTrail" instance=ExtResource("mud_hand")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 32.42, 1.05, 32.12)
+
+[node name="HandUnderRack2" parent="MudTrail" instance=ExtResource("mud_hand")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 32.72, 0.62, 32.12)
+
+[node name="HandByCellarDoor" parent="MudTrail" instance=ExtResource("mud_hand")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 43.38, 0.9, 14.56)
+
+[node name="HandOnFloor" parent="MudTrail" instance=ExtResource("mud_hand")]
+transform = Transform3D(-0.41615, 0, 0.90930, 0, 1, 0, -0.90930, 0, -0.41615, 43.200, 0.000, 13.700)
+
+[node name="HandOnFloor2" parent="MudTrail" instance=ExtResource("mud_hand")]
+transform = Transform3D(-0.73739, 0, 0.67546, 0, 1, 0, -0.67546, 0, -0.73739, 42.500, 0.000, 13.300)
+
+[node name="Cellar" type="Node3D" parent="."]
+
+[node name="Locks" parent="Cellar" instance=ExtResource("multi_lock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 44.257, 0, 14.55)
+door_name = "Door_RearHall_to_CellarStair"
+key_ids = Array[StringName]([&"cellar_key_well", &"cellar_key_house_1", &"cellar_key_house_2"])
+seen_id = &"cellar_locks_seen"
+
+[node name="KeysNote" parent="Cellar" instance=ExtResource("note")]
+transform = Transform3D(0.97, 0, 0.26, 0, 1, 0, -0.26, 0, 0.97, 4.85, 1.127, 0.72)
+id = &"cellar_keys_note"
+title = "[test] The cellar door"
+text = "[test: this note is still to be written]
+
+Three locks on the cellar door, three keys.
+
+One is down the well, out in the tall grass. The bucket is kept in the barn.
+
+One is [a place in the house, not decided yet].
+
+One is [a place in the house, not decided yet]."
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="Bucket" parent="Outside" instance=ExtResource("key_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137.3, 1.1, -55)
+id = &"well_bucket"
+prompt = "Take the bucket"
+
+[node name="Reach" parent="Outside/Bucket" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("Shape_bucket")
+
+[node name="Bow" parent="Outside/Bucket" index="1"]
+visible = false
+
+[node name="Shaft" parent="Outside/Bucket" index="2"]
+visible = false
+
+[node name="Bit" parent="Outside/Bucket" index="3"]
+visible = false
+
+[node name="Look" type="MeshInstance3D" parent="Outside/Bucket"]
+mesh = SubResource("Mesh_barn_bucket")
+
+[node name="WellDraw" parent="Outside" instance=ExtResource("well_draw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 135)
+no_bucket_message = "[test: an empty hook on the rope. something glints far down]"
+drawn_message = "[test: a key in the bucket. one of the cellar keys]"
+
+[node name="StormRun" parent="Outside" instance=ExtResource("storm_run")]
+rises_from = NodePath("../WellDraw")
+shut_message = "[test: not in that storm]"
+
 [node name="EndForNow" parent="." instance=ExtResource("story_trigger")]
 id = &"end_for_now"
-needs = &"outside_key"
+needs = &"storm_run_done"
 anywhere = true
 stay_seconds = 5.0
 message = "[test: this is as far as it goes for now]"
@@ -374,6 +602,22 @@ message = "[test: this is as far as it goes for now]"
 
 [connection signal="triggered" from="LeftHall/PlayerComesOut" to="LeftHall/HallThing" method="start"]
 [connection signal="gave_up" from="LeftHall/HallThing" to="LeftHall/PlayerComesOut" method="set_physics_process" binds= [true]]
+
+[node name="MovedSound" parent="LockedRoom/ClothesOverHole" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_rail")
+volume_db = -6.0
+
+[node name="MovedSound" parent="ChildsCloset/ClothesPile" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_clothes")
+volume_db = -6.0
+
+[node name="MovedSound" parent="ChildsCloset/Shoebox/Lid" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_lid")
+volume_db = -8.0
+
+[node name="MovedSound" parent="ChildsCloset/Blanket" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_blanket")
+volume_db = -6.0
 
 [editable path="LockedRoom/ClothesOverHole"]
 [editable path="ChildsCloset/ClothesPile"]

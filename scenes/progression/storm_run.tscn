@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/storm_run.gd" id="1_run"]
+
+[sub_resource type="BoxShape3D" id="Shape_inside"]
+size = Vector3(56.3, 10, 31.4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.02, 0.02, 0.025, 1)
+roughness = 1.0
+
+[sub_resource type="CapsuleMesh" id="Mesh_chaser"]
+material = SubResource("Mat_dark")
+radius = 0.4
+height = 2.6
+
+[node name="StormRun" type="Node3D"]
+script = ExtResource("1_run")
+
+[node name="Chaser" type="Node3D" parent="."]
+
+[node name="Look" type="MeshInstance3D" parent="Chaser"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("Mesh_chaser")
+
+[node name="Inside" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.55, 4.5, 16.1)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Zone" type="CollisionShape3D" parent="Inside"]
+shape = SubResource("Shape_inside")
+
+[node name="Black" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Rect" type="ColorRect" parent="Black"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

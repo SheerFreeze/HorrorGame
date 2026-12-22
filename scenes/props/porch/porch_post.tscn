@@ -1,21 +1,9 @@
 [gd_scene format=3 uid="uid://ba5h0jcihoijc"]
 
-[ext_resource type="Material" path="res://resources/materials/graybox_siding.tres" id="siding"]
-
-[sub_resource type="BoxMesh" id="Mesh_Shaft"]
-material = ExtResource("siding")
-size = Vector3(0.2, 3.45, 0.2)
-
-[sub_resource type="BoxMesh" id="Mesh_Foot"]
-material = ExtResource("siding")
-size = Vector3(0.3, 0.25, 0.3)
-
-[sub_resource type="BoxMesh" id="Mesh_Cap"]
-material = ExtResource("siding")
-size = Vector3(0.3, 0.15, 0.3)
+[ext_resource type="PackedScene" path="res://assets/models/house/porch_post.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="Shape_post"]
-size = Vector3(0.24, 3.45, 0.24)
+size = Vector3(0.3, 3.45, 0.3)
 
 [node name="PorchPost" type="StaticBody3D"]
 
@@ -23,14 +11,4 @@ size = Vector3(0.24, 3.45, 0.24)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.725, 0)
 shape = SubResource("Shape_post")
 
-[node name="Shaft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.725, 0)
-mesh = SubResource("Mesh_Shaft")
-
-[node name="Foot" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
-mesh = SubResource("Mesh_Foot")
-
-[node name="Cap" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.375, 0)
-mesh = SubResource("Mesh_Cap")
+[node name="Model" parent="." instance=ExtResource("model")]

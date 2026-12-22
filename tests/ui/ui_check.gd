@@ -50,6 +50,8 @@ func _run() -> void:
 func _begin() -> bool:
 	await _wait(10)
 	DirAccess.make_dir_recursive_absolute(OUT)
+	# Never the player's own saved game.
+	root.get_node("SaveGame").path = OUT + "save_test.dat"
 	if OS.get_cmdline_user_args().has("again"):
 		return true
 	if not FileAccess.file_exists(KEPT):
@@ -97,6 +99,9 @@ func _too_long() -> void:
 func _wait(n: int) -> void:
 	for i in n: await process_frame
 func _snap(n: String) -> void:
+	# Without a window nothing is drawn, so there is no picture to wait for.
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OUT + n + ".png")
 func _key(code: Key, down: bool) -> void:

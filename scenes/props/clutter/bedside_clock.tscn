@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/bedside_clock.gd" id="1_clock"]
+
+[sub_resource type="StandardMaterial3D" id="body"]
+albedo_color = Color(0.06, 0.06, 0.065, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="box"]
+material = SubResource("body")
+size = Vector3(0.26, 0.12, 0.1)
+
+[node name="BedsideClock" type="Node3D"]
+script = ExtResource("1_clock")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("box")
+
+[node name="Digits" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.052)
+pixel_size = 0.001
+modulate = Color(1, 0.12, 0.08, 1)
+outline_modulate = Color(0.25, 0, 0, 1)
+text = "2:30"
+font_size = 80
+outline_size = 4

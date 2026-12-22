@@ -108,6 +108,11 @@ signal door_hit(door: Door)
 signal door_banged(door: Door, strength: float)
 ## It has gone from the door, or the chase was called off. Not sent when it catches the player.
 signal well_chase_over
+## A hunt has caught the player, but this catch is not a death: they will wake up
+## somewhere else. Comes together with `caught`, which looks the same as ever.
+signal false_catch_began(place: Vector3)
+## They are standing where they wake, still in the dark.
+signal woke_elsewhere(place: Vector3)
 signal noticed
 signal chasing
 ## It gave up after a chase.
@@ -343,9 +348,9 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Lost each second while looking straight at it.
 @export var sanity_lost_looking: float = 0.045
 @export var sanity_lost_when_lamp_blows: float = 0.12
-## Lost each second without any light.
+## Lost each second without any light. The flashlight stops this, but gives nothing back.
 @export var sanity_lost_in_dark: float = 0.003
-## Regained each second in light, while not looking at it.
+## Regained each second in the light of a lit lamp, while not looking at it.
 @export var sanity_regained_in_light: float = 0.004
 ## What the player has left after getting away from a hunt.
 @export_range(0.05, 1.0) var sanity_after_hunt: float = 0.6
@@ -567,6 +572,27 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## ground with Outside in their name.
 @export var well_chase_doors: Array[StringName] = []
 
+@export_group("False catch")
+## Now and then a hunt that catches the player does not kill them: black as for a death,
+## then they wake up alone somewhere else in the house. Off for a part of the story that
+## must not have it; a node in the group no_false_catch_here does the same.
+@export var uses_false_catch: bool = true
+## The chance that a catch by a hunt is a false one.
+@export_range(0.0, 1.0, 0.01) var false_catch_chance: float = 1.0 / 6.0
+## Seconds at least between two of them.
+@export var false_catch_least_seconds: float = 3600.0
+## Seconds the black lasts longer than for a real death.
+@export var false_catch_extra_seconds: float = 2.0
+## Sanity they wake with, 0 to 1. Lower than that already stays as it is.
+@export_range(0.0, 1.0, 0.01) var false_catch_sanity: float = 0.4
+## How far they wake from where they were caught at least, in metres of walking.
+@export var false_catch_least_metres: float = 12.0
+## Doors this near to where they wake stand open, in metres. Never locked ones or the
+## story's.
+@export var false_catch_door_distance: float = 6.0
+## Seconds after waking in which nothing of the entity shows at all.
+@export var false_catch_quiet_seconds: float = 45.0
+
 @export_group("Testing")
 ## Shows on screen what it is doing, where it hides and how much sanity is left.
 @export var show_state: bool = false
@@ -624,6 +650,8 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			stagger()
+## Tick it to make the next catch by a hunt a false one, whatever the chance and the wait.
+@export var false_catch_next: bool = false
 ## Tick it while the game runs to make it climb out of the well and chase you to the house.
 @export var chase_from_well_now: bool = false:
 	set(value):
@@ -666,6 +694,7 @@ var _retreat_left: float = 0.0
 var _retreat_point: Vector3 = Vector3.ZERO
 var _hit_ages: Array[float] = []
 var _stagger_left: float = 0.0
+var _catch_is_false: bool = false
 var _immune_left: float = 0.0
 var _flinch_left: float = 0.0
 var _bow: float = 0.0
@@ -684,6 +713,7 @@ var _bow: float = 0.0
 @onready var _forms: Node = $Forms
 @onready var _hit: EntityHit = $Hit
 @onready var _well: EntityWellChase = $WellChase
+@onready var _false: EntityFalseCatch = $FalseCatch
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
 
@@ -750,6 +780,8 @@ func _ready() -> void:
 	_well.door_hit.connect(door_hit.emit)
 	_well.door_banged.connect(door_banged.emit)
 	_well.over.connect(well_chase_over.emit)
+	_false.began.connect(false_catch_began.emit)
+	_false.woke.connect(woke_elsewhere.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -757,6 +789,7 @@ func _physics_process(delta: float) -> void:
 	_update_hit(delta)
 	if _player == null or state == State.WAITING or state == State.CAUGHT:
 		return
+	_false.update(delta)
 	if _well.is_on():
 		# The chase from the well is a story of its own: nothing else of it goes on.
 		_well.update(delta)
@@ -764,6 +797,9 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 	if state == State.GONE:
 		_mover.doors_moved_by_others()
+		if _false.is_quiet():
+			# Just woken somewhere else: nothing of it shows for a while.
+			return
 		_haunt(delta)
 		# A hunt waits until the hand under the furniture has let go, and until a scare
 		# on a TV is over.
@@ -804,6 +840,8 @@ func _process(_delta: float) -> void:
 	if not show_state:
 		return
 	var parts: PackedStringArray = [State.keys()[state]]
+	if _false.describe() != "":
+		parts.append(_false.describe())
 	if _well.is_on():
 		parts.append(_well.describe())
 	elif is_physical:
@@ -1138,6 +1176,10 @@ func get_sanity() -> float:
 func fade_away() -> void:
 	if not is_physical or state == State.CAUGHT:
 		return
+	_leave()
+
+
+func _leave() -> void:
 	_well.cancel()
 	is_physical = false
 	is_lit = false
@@ -1168,6 +1210,7 @@ func _on_ready_to_walk() -> void:
 	_figure.setup(self, _senses, _navigation)
 	_follower.setup(self, _player, _senses)
 	_well.setup(self, _player, _senses, _navigation, _mover)
+	_false.setup(self, _player, _navigation)
 	_house.setup(self, _senses, _navigation)
 	_stalker.setup(self, _player, _senses, _navigation)
 	_mover.doors_moved_by_others()
@@ -1184,9 +1227,9 @@ func _change_state(new_state: State) -> void:
 ## Without a body: hides here and there, and works on the player's mind.
 func _haunt(delta: float) -> void:
 	if not can_haunt:
-		# Light still steadies the player; nothing takes sanity away.
-		if not _is_hunt_due() and _senses.player_has_light(light_weakest_charge):
-			_mind.update(delta, 0.0, true, self)
+		# A lit lamp still steadies the player; nothing takes sanity away.
+		if not _is_hunt_due() and _senses.player_is_in_house_light():
+			_mind.update(delta, 0.0, true, true, self)
 		return
 	_update_follower(delta)
 	if state != State.GONE:
@@ -1214,7 +1257,8 @@ func _haunt(delta: float) -> void:
 		# Too late: light does not call off a hunt that only waits to begin.
 		return
 	if not in_tv_light or gaze > 0.0:
-		_mind.update(delta, gaze, _senses.player_has_light(light_weakest_charge), self)
+		var by_lamp: bool = _senses.player_is_in_house_light()
+		_mind.update(delta, gaze, by_lamp or _senses.player_has_light(light_weakest_charge), by_lamp, self)
 
 
 func _update_follower(delta: float) -> void:
@@ -1279,6 +1323,8 @@ func _use_form(new_form: EntityForm) -> void:
 	# Never two bodies at once.
 	if _body != null:
 		_body.rotation = Vector3.ZERO
+		_body.reel = 0.0
+		_body.jerk = 0.0
 	if _body != null and _body != new_form.body:
 		_body.come_apart()
 	form = new_form
@@ -1510,7 +1556,7 @@ func _try_to_catch(sees: bool) -> bool:
 		return false
 	if not (sees or _saw_player_hide) or not _senses.can_grab(form.catch_distance if sees else form.catch_distance + 0.9):
 		return false
-	_catch()
+	_catch(false, true)
 	return true
 
 
@@ -1614,7 +1660,7 @@ func _update_hit(delta: float) -> void:
 		# Folded up under a low ceiling it is no taller than it looks.
 		height = minf(height, (_body as EntityTallBody)._height)
 	_hit.fit(height, form.hit_radius)
-	_hit.position.y = _body.position.y
+	_hit.position = Vector3(0.0, _body.position.y, -form.hit_forward)
 	_flinch_left -= delta
 	if _stagger_left <= 0.0:
 		_immune_left -= delta
@@ -1622,10 +1668,10 @@ func _update_hit(delta: float) -> void:
 		_hit_ages[index] += delta
 		if _hit_ages[index] > shot_window_seconds:
 			_hit_ages.remove_at(index)
-	# The stand-in look: it doubles over and shakes, and straightens when it comes on.
+	# How that looks is the body's: it doubles over or sinks down, and shakes.
 	_bow = move_toward(_bow, 1.0 if _stagger_left > 0.0 else 0.0, delta * (6.0 if _stagger_left > 0.0 else 2.0))
-	var jerk: float = _bow * 0.12 + (0.25 if _flinch_left > 0.0 else 0.0)
-	_body.rotation = Vector3(-0.55 * _bow + randf_range(-jerk, jerk), 0.0, randf_range(-jerk, jerk))
+	_body.reel = _bow
+	_body.jerk = _bow * 0.12 + (0.25 if _flinch_left > 0.0 else 0.0)
 
 
 ## Staggered: it keeps its place and does nothing, but still sees and hears.
@@ -1655,6 +1701,8 @@ func _forget_shots() -> void:
 	_bow = 0.0
 	if _body != null:
 		_body.rotation = Vector3.ZERO
+		_body.reel = 0.0
+		_body.jerk = 0.0
 
 
 ## Keeps its place and turns to the player, while its form does something of its own.
@@ -1721,10 +1769,14 @@ func _nearest_to_player(points: PackedVector3Array) -> float:
 
 
 ## `at_once`: the screen is black immediately, instead of fading.
-func _catch(at_once: bool = false) -> void:
+## `by_hunt`: its hunting body got them, the one catch that can be a false one.
+func _catch(at_once: bool = false, by_hunt: bool = false) -> void:
 	_change_state(State.CAUGHT)
 	_mover.stop()
 	_stalker.vanish()
+	# Decided now, and the same for the whole catch: whoever shows the death asks later.
+	_catch_is_false = by_hunt and _false.decide()
+	_false.count_catch()
 	caught.emit()
 	if not restart_when_caught:
 		return
@@ -1735,4 +1787,44 @@ func _catch(at_once: bool = false) -> void:
 	var tween: Tween = create_tween()
 	tween.tween_property(_black, "color:a", 1.0, 0.5)
 	tween.tween_interval(1.5)
-	tween.tween_callback(get_tree().reload_current_scene)
+	if _catch_is_false:
+		tween.tween_callback(_wake_by_itself)
+	else:
+		tween.tween_callback(get_tree().reload_current_scene)
+
+
+## Without a death scene on the player: its own black, and its own way back.
+func _wake_by_itself() -> void:
+	await wake_elsewhere()
+	_player.set_physics_process(true)
+	_player.set_process_unhandled_input(true)
+	create_tween().tween_property(_black, "color:a", 0.0, 1.0)
+
+
+## Is the catch that is going on not a real death? The same answer from the catch until
+## `wake_elsewhere()` is done. The death scene on the player asks this.
+func is_catch_false() -> bool:
+	return state == State.CAUGHT and _catch_is_false
+
+
+## Call it in the dark after a false catch, and wait for it: the dark lasts a little
+## longer, the hunt is over, and the player stands where they wake. Does nothing after a
+## real catch.
+func wake_elsewhere() -> void:
+	if not is_catch_false():
+		return
+	# Gone by the time the dark lifts, should the player wake within sight of the place.
+	_body.come_apart()
+	if false_catch_extra_seconds > 0.0:
+		await get_tree().create_timer(false_catch_extra_seconds, false).timeout
+	if not is_catch_false():
+		return
+	_catch_is_false = false
+	if is_physical:
+		_leave()
+	else:
+		_change_state(State.GONE)
+	_clear_tricks()
+	_presence.vanish()
+	show()
+	_false.wake()

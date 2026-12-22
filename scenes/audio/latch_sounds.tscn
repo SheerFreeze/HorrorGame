@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/latch_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/wire_takes.tres" id="Wire"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/slip_takes.tres" id="Slip"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/caught_takes.tres" id="Caught"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/dropped_takes.tres" id="Dropped"]
+[ext_resource type="AudioStream" path="res://assets/audio/latch/yank/yank_01.wav" id="Yank"]
+[ext_resource type="AudioStream" path="res://assets/audio/latch/clack/clack_01.wav" id="Clack"]
+
+[node name="LatchSounds" type="Node"]
+script = ExtResource("script")
+
+[node name="Wire" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Wire")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Slip" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Slip")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Caught" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Caught")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Dropped" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Dropped")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Yank" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Yank")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Clack" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Clack")
+max_polyphony = 2
+bus = &"Effects"
