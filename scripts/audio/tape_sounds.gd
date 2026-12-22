@@ -7,6 +7,9 @@ extends Node3D
 
 ## What is on the tape. It goes on the recorder's own `Tape` player.
 @export var recording: AudioStream
+## On while `recording` is not the real thing yet: the recorder's test lines, which say in words what
+## will be on the tape, are still shown.
+@export var still_a_stand_in: bool = false
 @export_group("The machine")
 ## Empty slots are silent.
 @export var button: AudioStream
@@ -63,6 +66,7 @@ func _ready() -> void:
 	_noise.frequency = 1.0
 	_recorder.play_pressed.connect(_on_play_pressed)
 	_recorder.cut_off.connect(_on_cut_off)
+	_recorder.slowing_down.connect(_say.bind(1))
 	_recorder.clicked.connect(_one_shot.bind(&"click", &"click_db"))
 
 
@@ -82,11 +86,17 @@ func _on_play_pressed() -> void:
 	_tape.volume_db = tape_db
 	_tape.pitch_scale = 1.0
 	_one_shot(&"button", &"button_db")
+	_say(0)
 	if motor != null:
 		_motor.stream = motor
 		_motor.volume_db = motor_db
 		_motor.pitch_scale = 1.0
 		_motor.play()
+
+
+func _say(line: int) -> void:
+	if still_a_stand_in and recording != null and line < _recorder.stand_in.size():
+		Progress.message_shown.emit(_recorder.stand_in[line])
 
 
 func _on_cut_off() -> void:

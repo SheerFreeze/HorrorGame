@@ -20,6 +20,8 @@ func _ready() -> void:
 	var length: float = _tape.stream.get_length()
 	_say(_tape.bus == &"Tape" and length > 5.0, "the recording is on the recorder, on the bus Tape (%.1f s)" % length)
 	_say(await _hear(0.5) < -70.0, "silent before play")
+	var lines: Array[String] = []
+	Progress.message_shown.connect(func(text: String) -> void: lines.append(text))
 	_recorder.click()
 	_say(await _hear(0.4) > -60.0, "its click to be found by is heard")
 	_capture.clear_buffer()
@@ -40,6 +42,7 @@ func _ready() -> void:
 	_say(not _recorder.is_playing and not _tape.playing and not ($TapePlayer/TapeSounds/Motor as AudioStreamPlayer3D).playing, "it has cut off, the motor too")
 	await get_tree().create_timer(1.0).timeout
 	_say(await _hear(0.5) < -70.0, "silent after the cut-off")
+	_say(lines.size() == 2 and lines[0].contains("family") and lines[1].contains("slows"), "both test lines about the family were shown (%d)" % lines.size())
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 
