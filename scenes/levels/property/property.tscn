@@ -4103,9 +4103,11 @@ transform = Transform3D(0.7140268, 0, -0.6446584, 0, 0.96198684, 0, 0.6446584, 0
 [node name="WoodsBackdrop" type="Node3D" parent="Nature" unique_id=2105594515]
 
 [node name="Trunks" type="MultiMeshInstance3D" parent="Nature/WoodsBackdrop" unique_id=475771586]
+cast_shadow = 0
 multimesh = ExtResource("12_1fgnf")
 
 [node name="Canopies" type="MultiMeshInstance3D" parent="Nature/WoodsBackdrop" unique_id=1992822491]
+cast_shadow = 0
 multimesh = ExtResource("13_rioxb")
 
 [node name="Orchard" type="Node3D" parent="Nature" unique_id=872442501]
