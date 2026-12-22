@@ -18,6 +18,8 @@ signal door_started_closing
 signal hand_let_go
 signal door_shut
 signal door_locked
+## He takes the flashlight out of the bag and switches it on. Until then he has none.
+signal flashlight_taken
 signal gun_taken
 ## Waking up again after dying.
 signal woke_again
@@ -32,6 +34,9 @@ signal finished
 ## What every clock says when he wakes.
 @export_range(1, 12) var wake_hour: int = 2
 @export_range(0, 59) var wake_minute: int = 30
+## A light in the hall behind the door while the hand is there. Off: the hall is dark, and
+## the hand is only just seen (how well is `HandLight`).
+@export var hall_light_on: bool = false
 @export_group("Timing")
 ## Black before the noise.
 @export_range(0.0, 20.0, 0.1, "suffix:s") var asleep_seconds: float = 2.0
@@ -44,8 +49,10 @@ signal finished
 @export_range(0.0, 10.0, 0.1, "suffix:s") var lock_delay: float = 1.4
 @export_range(0.0, 10.0, 0.1, "suffix:s") var get_up_delay: float = 0.2
 @export_range(0.1, 10.0, 0.1, "suffix:s") var get_up_seconds: float = 1.1
-## Looking into the bag before the gun comes out.
+## Looking into the bag before the flashlight comes out.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var bag_seconds: float = 0.6
+## From the flashlight to the gun.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var gun_seconds: float = 0.7
 @export_group("In the bag")
 @export var gun: Item
 @export var ammo: Item
@@ -123,9 +130,11 @@ func _play() -> void:
 		await before.play(player)
 		_black.color.a = 1.0
 		Arrival.set_clocks(level, wake_hour, wake_minute)
-	_hall_light.show()
+	_hall_light.visible = hall_light_on
 	_hand_light.show()
 	_lie_down(player)
+	# His flashlight is still in the bag.
+	player.flashlight.set_process_unhandled_input(false)
 	# He fell asleep looking at the clock, and that is what he wakes to.
 	if _clock != null:
 		var at_clock: Vector2 = player.view_toward(_clock.to_global(Vector3(0.0, 0.06, 0.0)))
@@ -169,10 +178,12 @@ func _play() -> void:
 	await _wait(get_up_delay)
 	# From here the story has the player's head too.
 	is_staring = false
-	player.flashlight.turn_on()
 	# A little past it, so the flashlight in the right hand falls on the bag.
 	await _get_up(player, _bag.to_global(Vector3(-0.17, 0.15, -0.17)))
 	await _wait(bag_seconds)
+	player.flashlight.turn_on()
+	flashlight_taken.emit()
+	await _wait(gun_seconds)
 	Inventory.pick_up(gun)
 	Inventory.pick_up(ammo, spare_rounds)
 	gun_taken.emit()
@@ -275,6 +286,7 @@ func _give_back(player: PlayerController) -> void:
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(true)
 	player.set_process_unhandled_input(true)
+	player.flashlight.set_process_unhandled_input(true)
 	player.pistol.can_shoot = true
 	is_playing = false
 	finished.emit()

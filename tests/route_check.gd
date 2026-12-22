@@ -114,10 +114,21 @@ func _check_opening() -> void:
 	door.swing_started.connect(func(_shut: bool) -> void: heard.append("swing_started"))
 	door.swing_ended.connect(func(is_shut: bool) -> void: heard.append("shut" if is_shut else "stopped"))
 	door.locked_shut.connect(func() -> void: heard.append("locked"))
-	opening.gun_taken.connect(func() -> void: heard.append("gun"))
+	opening.flashlight_taken.connect(func() -> void: heard.append("flashlight"))
+	opening.gun_taken.connect(func() -> void:
+		heard.append("gun")
+		_say(_player.flashlight.is_on, "the flashlight is on by the time the gun comes out"))
 	await opening.woke_up
 	await _frames(120)
 	_say(door.is_open and heard.is_empty(), "nothing happens until the door is looked at")
+	_say(not (opening.get_node("HallLight") as Light3D).visible, "the hall behind the door is dark")
+	_say((opening.get_node("HandLight") as Light3D).visible, "only the faint light on the hand's place is there")
+	var press: InputEventAction = InputEventAction.new()
+	press.action = &"flashlight"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _frames(3)
+	_say(not _player.flashlight.is_on, "in bed he has no flashlight: its key does nothing")
 	var clock: Node3D = opening.get_node("Clock")
 	var camera: Camera3D = _player.get_node("Head/Camera")
 	_say((clock.global_position - camera.global_position).angle_to(-camera.global_basis.z) < deg_to_rad(6.0), "he wakes looking at the clock")
@@ -140,7 +151,7 @@ func _check_opening() -> void:
 	await opening.finished
 	_say(not opening.is_staring and _player.is_processing_unhandled_input(), "then the player looks around freely again")
 	print("      from the look to walking: %.1f s" % ((Engine.get_physics_frames() - began) / 60.0))
-	_say(heard == ["hand", "creaking", "let go", "shut", "locked", "gun"], "in this order: %s" % [heard])
+	_say(heard == ["hand", "creaking", "let go", "shut", "locked", "flashlight", "gun"], "in this order: %s" % [heard])
 	_say(Inventory.weapon != null and Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == 13, "thirteen rounds and a box of thirteen more")
 	_say(absf((_player.get_node("Head/Camera") as Camera3D).fov - 70.0) < 1.5, "the view is wide again")
 	_say(Progress.checkpoint_id() == &"start", "this is the first checkpoint")
