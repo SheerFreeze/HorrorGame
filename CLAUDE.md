@@ -116,6 +116,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Now and then footsteps follow the player indoors (`entity_follower.tscn`, `Follower` on its root) and stop a step after theirs. Standing still is always safe;
   turning round 120 degrees kills 1 time in 8. Nothing in the game may say or hint so: no text, no sound when it goes. `follow_player()` starts it; its steps are the signal `follower_stepped`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
+- `scenes/effects/shadow_swirl.tscn` (`scripts/effects/shadow_swirl.gd`): dark smoke that swirls around a body. Put it under any monster node with its origin on the floor at the feet;
+  it needs nothing from that node's script. It gives off no light: unseen in the dark, a darker torn shape in the flashlight. Strength, Radius, Height, Puff Size, Swirl Speed, Rise and Colour are on its root
+  (read when the game runs); the number of puffs is `Amount` on `Smoke`. `gather(seconds)` and `come_apart(seconds)` bring it and send it away, with the signals `gathered` and `came_apart`.
+  Its shaders are in `resources/effects/`. Check: `tests/shadow_swirl_check.tscn` (headless); with a window and `-- --out=<folder>` it draws pictures.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
