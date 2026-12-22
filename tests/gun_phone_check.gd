@@ -23,6 +23,11 @@ func _ready() -> void:
 	for i: int in 3:
 		_expect(await _hear("round %d" % (i + 1), _pistol.round_loaded.emit, 0.6), true)
 	_expect(await _hear("clip in", _pistol.clip_going_in.emit, 0.9), true)
+	# The clip going in may still be ringing out when the computer is busy: it is not what is asked here.
+	for player: Node in $Camera/Pistol/PistolSounds.get_children():
+		if player.has_method(&"stop"):
+			player.stop()
+	await get_tree().create_timer(0.2).timeout
 	_expect(await _hear("ready", _pistol.reloaded.emit, 0.3), false)
 	var wall := Node3D.new()
 	add_child(wall)
