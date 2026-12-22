@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/levels/house/house.tscn" id="1_house"]
+[ext_resource type="PackedScene" uid="uid://dh66y05ow1x86" path="res://scenes/levels/house/house.tscn" id="1_house"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://bhpcfre2tt3hc" path="res://scenes/levels/property/property.tscn" id="3_property"]
 [ext_resource type="PackedScene" uid="uid://bt4lamp7k2wq5" path="res://scenes/props/lights/table_lamp.tscn" id="4_a8y0u"]
@@ -32,6 +32,9 @@
 [ext_resource type="PackedScene" uid="uid://caxmstnlqywj" path="res://scenes/props/furniture/kitchen/kitchen_island.tscn" id="24_c6pm6"]
 [ext_resource type="PackedScene" uid="uid://bbpb2fn2o6ptv" path="res://scenes/props/furniture/kitchen/stove.tscn" id="25_5he1u"]
 [ext_resource type="PackedScene" uid="uid://bbmk12sj82sp" path="res://scenes/props/furniture/kitchen/wall_cabinet.tscn" id="26_5poiv"]
+[ext_resource type="PackedScene" uid="uid://c76d5gjt8fb6w" path="res://scenes/props/furniture/bedroom/bed_single.tscn" id="29_j8jky"]
+[ext_resource type="PackedScene" path="res://scenes/audio/ambience.tscn" id="34_kmb1v"]
+[ext_resource type="PackedScene" path="res://scenes/progression/route.tscn" id="35_fuf3a"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/office/executive_desk.tscn" id="f_1"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/office/office_chair.tscn" id="f_2"]
 [ext_resource type="PackedScene" uid="uid://dqlfecy7el5nu" path="res://scenes/props/furniture/living/bookshelf.tscn" id="f_3"]
@@ -92,7 +95,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/laundry_basket.tscn" id="f_58"]
 [ext_resource type="PackedScene" uid="uid://c8fb6w1ad5jba" path="res://scenes/props/clutter/folded_towels.tscn" id="f_59"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/hall_tree.tscn" id="f_60"]
-[ext_resource type="PackedScene" uid="uid://c76d5gjt8fb6w" path="res://scenes/props/furniture/bedroom/bed_single.tscn" id="f_61"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/bedroom/kids_bookcase.tscn" id="f_62"]
 [ext_resource type="PackedScene" uid="uid://bgys460m2qsf8" path="res://scenes/props/furniture/bedroom/toy_chest.tscn" id="f_63"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/bedroom/kids_table.tscn" id="f_64"]
@@ -120,6 +122,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/root_bin.tscn" id="f_86"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/boiler.tscn" id="f_87"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/coal_bin.tscn" id="f_88"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_pibwh"]
+size = Vector3(0.8, 0.12, 0.45)
 
 [node name="Main" type="Node3D" unique_id=275800120]
 
@@ -177,6 +182,111 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.7
 [node name="BedDouble2" parent="Rooms/Bedroom3" unique_id=193634943 instance=ExtResource("5_85g3d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.55139, 4.8, 1.5490417)
 
+[node name="LeftHall" type="Node3D" parent="Rooms" unique_id=182872052]
+
+[node name="RightHall" type="Node3D" parent="Rooms" unique_id=1869593261]
+
+[node name="EntranceHall" type="Node3D" parent="Rooms" unique_id=1883720823]
+
+[node name="CoatRack" parent="Rooms/EntranceHall" unique_id=970319434 instance=ExtResource("13_jscy8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.674154, 0, 31.680794)
+
+[node name="GreatRoom" type="Node3D" parent="Rooms" unique_id=1115368250]
+
+[node name="Rug" parent="Rooms/GreatRoom" unique_id=1584582459 instance=ExtResource("14_qkpxi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.143394, 0, 21.585585)
+
+[node name="Fireplace" parent="Rooms/GreatRoom" unique_id=473714050 instance=ExtResource("15_5q0nq")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.44332, 0, 31.726)
+
+[node name="CoffeeTable" parent="Rooms/GreatRoom" unique_id=1434536084 instance=ExtResource("16_dgi5k")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.175141, 0, 21.6788)
+
+[node name="Armchair" parent="Rooms/GreatRoom" unique_id=1176925009 instance=ExtResource("17_j8jky")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 6.5103183, 0, 17.044117)
+
+[node name="Sofa" parent="Rooms/GreatRoom" unique_id=2028217355 instance=ExtResource("18_kmb1v")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.174057, -1.1920929e-07, 21.600697)
+
+[node name="SideTable" parent="Rooms/GreatRoom" unique_id=1705380043 instance=ExtResource("19_fuf3a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.966746, 2.3841858e-07, 19.893991)
+
+[node name="SideTable2" parent="Rooms/GreatRoom" unique_id=236597920 instance=ExtResource("19_fuf3a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.966746, 2.3841858e-07, 23.327908)
+
+[node name="TvStand" parent="Rooms/GreatRoom" unique_id=563068105 instance=ExtResource("20_pibwh")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.42078662, 0, 21.655159)
+
+[node name="DiningRoom" type="Node3D" parent="Rooms" unique_id=1043046077]
+
+[node name="Kitchen" type="Node3D" parent="Rooms" unique_id=858336445]
+
+[node name="Counter" parent="Rooms/Kitchen" unique_id=314303489 instance=ExtResource("14_pm3ni")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.559505, -1.1920929e-07, 7.0139556)
+
+[node name="Counter2" parent="Rooms/Kitchen" unique_id=234293799 instance=ExtResource("14_pm3ni")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.559505, -1.1920929e-07, 4.5829897)
+
+[node name="CounterSink" parent="Rooms/Kitchen" unique_id=1280568020 instance=ExtResource("15_y6deb")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.56, 0, 5.8034472)
+
+[node name="Fridge" parent="Rooms/Kitchen" unique_id=910745197 instance=ExtResource("16_og1vs")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 50.371334, 1.1920929e-07, 11.201342)
+
+[node name="KitchenIsland" parent="Rooms/Kitchen" unique_id=577947074 instance=ExtResource("24_c6pm6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.48186, 0, 6.647908)
+
+[node name="Stove" parent="Rooms/Kitchen" unique_id=237590411 instance=ExtResource("25_5he1u")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.507698, -4.7683716e-07, 3.4499574)
+
+[node name="WallCabinet" parent="Rooms/Kitchen" unique_id=1972975482 instance=ExtResource("26_5poiv")]
+transform = Transform3D(2.9802322e-08, 0, -1, 0, 1, 0, 1, 0, 2.9802322e-08, 56.758316, 0, 3.506371)
+
+[node name="WallCabinet2" parent="Rooms/Kitchen" unique_id=1451334042 instance=ExtResource("26_5poiv")]
+transform = Transform3D(2.9802322e-08, 0, -1, 0, 1, 0, 1, 0, 2.9802322e-08, 56.758316, 0, 8.238594)
+
+[node name="Study" type="Node3D" parent="Rooms" unique_id=814101123]
+
+[node name="Desk" parent="Rooms/Study" unique_id=2112619412 instance=ExtResource("6_choun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.12, 0, 0.75)
+
+[node name="Cellar" type="Node3D" parent="Rooms" unique_id=468862221]
+
+[node name="Laundry" type="Node3D" parent="Rooms" unique_id=1357921417]
+
+[node name="WaterHeater" parent="Rooms/Laundry" unique_id=354559556 instance=ExtResource("17_2wyq8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.15984, -2.3841858e-07, 22.874079)
+
+[node name="Washer" parent="Rooms/Laundry" unique_id=1911821259 instance=ExtResource("18_vxglm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.84941, 0, 18.07)
+
+[node name="ChildsRoom" type="Node3D" parent="Rooms" unique_id=963505565]
+
+[node name="ChildsBed" parent="Rooms/ChildsRoom" unique_id=1456928780 instance=ExtResource("29_j8jky")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 4.8, 1.8)
+
+[node name="Pillow" type="MeshInstance3D" parent="Rooms/ChildsRoom" unique_id=236293430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 5.8, 0.95)
+mesh = SubResource("BoxMesh_pibwh")
+
+[node name="Bedroom1" type="Node3D" parent="Rooms" unique_id=103157055]
+
+[node name="PhoneNightstand" parent="Rooms/Bedroom1" unique_id=892607311 instance=ExtResource("8_eb6dy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 4.8, 16.52)
+
+[node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
+
+[node name="DevPanel" parent="." unique_id=504869078 instance=ExtResource("12_dev")]
+
+[node name="Entity" parent="." unique_id=628430895 instance=ExtResource("20_entity")]
+show_state = true
+
+[node name="FootstepZones" parent="." unique_id=1331568588 instance=ExtResource("14_a8y0u")]
+
+[node name="Ambience" parent="." unique_id=1368569062 instance=ExtResource("34_kmb1v")]
+
+[node name="Route" parent="." unique_id=1168281101 instance=ExtResource("35_fuf3a")]
+
 [node name="Nightstand" parent="Rooms/Bedroom3" instance=ExtResource("8_eb6dy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.15, 4.8, 0.534)
 
@@ -222,8 +332,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.55, 4.8, 0)
 [node name="Curtains2" parent="Rooms/Bedroom3" instance=ExtResource("f_70")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.06, 4.8, 6.58)
 
-[node name="LeftHall" type="Node3D" parent="Rooms" unique_id=182872052]
-
 [node name="Console" parent="Rooms/LeftHall" instance=ExtResource("f_24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 4.8, 10.554)
 
@@ -251,8 +359,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 4.8, 13.17)
 [node name="Runner2" parent="Rooms/LeftHall" instance=ExtResource("f_27")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 4.8, 13.17)
 
-[node name="RightHall" type="Node3D" parent="Rooms" unique_id=1869593261]
-
 [node name="Console" parent="Rooms/RightHall" instance=ExtResource("f_24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 4.8, 10.554)
 
@@ -276,11 +382,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 4.8, 13.17)
 
 [node name="Runner2" parent="Rooms/RightHall" instance=ExtResource("f_27")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 53.6, 4.8, 13.17)
-
-[node name="EntranceHall" type="Node3D" parent="Rooms" unique_id=1883720823]
-
-[node name="CoatRack" parent="Rooms/EntranceHall" unique_id=970319434 instance=ExtResource("13_jscy8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.674154, 0, 31.680794)
 
 [node name="HallTable" parent="Rooms/EntranceHall" instance=ExtResource("f_34")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72, 0, 23.5)
@@ -314,32 +415,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.97, 0, 32.19)
 
 [node name="Curtains2" parent="Rooms/EntranceHall" instance=ExtResource("f_32")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35.48, 0, 32.19)
-
-[node name="GreatRoom" type="Node3D" parent="Rooms" unique_id=1115368250]
-
-[node name="Rug" parent="Rooms/GreatRoom" unique_id=1584582459 instance=ExtResource("14_qkpxi")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.143394, 0, 21.585585)
-
-[node name="Fireplace" parent="Rooms/GreatRoom" unique_id=473714050 instance=ExtResource("15_5q0nq")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.44332, 0, 31.726)
-
-[node name="CoffeeTable" parent="Rooms/GreatRoom" unique_id=1434536084 instance=ExtResource("16_dgi5k")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.175141, 0, 21.6788)
-
-[node name="Armchair" parent="Rooms/GreatRoom" unique_id=1176925009 instance=ExtResource("17_j8jky")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 6.5103183, 0, 17.044117)
-
-[node name="Sofa" parent="Rooms/GreatRoom" unique_id=2028217355 instance=ExtResource("18_kmb1v")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.174057, -1.1920929e-07, 21.600697)
-
-[node name="SideTable" parent="Rooms/GreatRoom" unique_id=1705380043 instance=ExtResource("19_fuf3a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.966746, 2.3841858e-07, 19.893991)
-
-[node name="SideTable2" parent="Rooms/GreatRoom" unique_id=236597920 instance=ExtResource("19_fuf3a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.966746, 2.3841858e-07, 23.327908)
-
-[node name="TvStand" parent="Rooms/GreatRoom" unique_id=563068105 instance=ExtResource("20_pibwh")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.42078662, 0, 21.655159)
 
 [node name="Bookshelf" parent="Rooms/GreatRoom" instance=ExtResource("f_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 11.984)
@@ -446,8 +521,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.85, 0, 32.19)
 [node name="Curtains4" parent="Rooms/GreatRoom" instance=ExtResource("f_10")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.09, 0, 32.19)
 
-[node name="DiningRoom" type="Node3D" parent="Rooms" unique_id=1043046077]
-
 [node name="Table" parent="Rooms/DiningRoom" instance=ExtResource("f_28")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.16, 0, 5.4)
 
@@ -517,32 +590,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.8, 0, 0)
 [node name="Curtains2" parent="Rooms/DiningRoom" instance=ExtResource("f_10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.65, 0, 0)
 
-[node name="Kitchen" type="Node3D" parent="Rooms" unique_id=858336445]
-
-[node name="Counter" parent="Rooms/Kitchen" unique_id=314303489 instance=ExtResource("14_pm3ni")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.559505, -1.1920929e-07, 7.0139556)
-
-[node name="Counter2" parent="Rooms/Kitchen" unique_id=234293799 instance=ExtResource("14_pm3ni")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.559505, -1.1920929e-07, 4.5829897)
-
-[node name="CounterSink" parent="Rooms/Kitchen" unique_id=1280568020 instance=ExtResource("15_y6deb")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.56, 0, 5.8034472)
-
-[node name="Fridge" parent="Rooms/Kitchen" unique_id=910745197 instance=ExtResource("16_og1vs")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 50.371334, 1.1920929e-07, 11.201342)
-
-[node name="KitchenIsland" parent="Rooms/Kitchen" unique_id=577947074 instance=ExtResource("24_c6pm6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.48186, 0, 6.647908)
-
-[node name="Stove" parent="Rooms/Kitchen" unique_id=237590411 instance=ExtResource("25_5he1u")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56.507698, -4.7683716e-07, 3.4499574)
-
-[node name="WallCabinet" parent="Rooms/Kitchen" unique_id=1972975482 instance=ExtResource("26_5poiv")]
-transform = Transform3D(2.9802322e-08, 0, -1, 0, 1, 0, 1, 0, 2.9802322e-08, 56.758316, 0, 3.506371)
-
-[node name="WallCabinet2" parent="Rooms/Kitchen" unique_id=1451334042 instance=ExtResource("26_5poiv")]
-transform = Transform3D(2.9802322e-08, 0, -1, 0, 1, 0, 1, 0, 2.9802322e-08, 56.758316, 0, 8.238594)
-
 [node name="Counter3" parent="Rooms/Kitchen" instance=ExtResource("14_pm3ni")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.7, 0, 0.494)
 
@@ -600,9 +647,7 @@ transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, 
 [node name="Mug2" parent="Rooms/Kitchen" instance=ExtResource("f_39")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.1, 0.96, 5.1)
 
-[node name="Study" type="Node3D" parent="Rooms" unique_id=814101123]
-
-[node name="Desk" parent="Rooms/Study" instance=ExtResource("f_1")]
+[node name="ExecutiveDesk" parent="Rooms/Study" instance=ExtResource("f_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0, 4.5)
 
 [node name="OfficeChair" parent="Rooms/Study" instance=ExtResource("f_2")]
@@ -668,8 +713,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.12, 0, 0)
 [node name="Curtains2" parent="Rooms/Study" instance=ExtResource("f_10")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.85)
 
-[node name="Cellar" type="Node3D" parent="Rooms" unique_id=468862221]
-
 [node name="MetalShelf" parent="Rooms/Cellar" instance=ExtResource("f_52")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, -2.7, 31.836)
 
@@ -712,7 +755,7 @@ transform = Transform3D(0.996195, 0, -0.087156, 0, 1, 0, 0.087156, 0, 0.996195, 
 [node name="Crate3" parent="Rooms/Cellar" instance=ExtResource("f_49")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, -1.98, 12.4)
 
-[node name="OldBed" parent="Rooms/Cellar" instance=ExtResource("f_61")]
+[node name="OldBed" parent="Rooms/Cellar" instance=ExtResource("29_j8jky")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.9, -2.7, 17.2)
 
 [node name="Pallet2" parent="Rooms/Cellar" instance=ExtResource("f_79")]
@@ -765,14 +808,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, -0.3, 3.8)
 
 [node name="HangingBulb4" parent="Rooms/Cellar" instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -0.3, 15.2)
-
-[node name="Laundry" type="Node3D" parent="Rooms" unique_id=1357921417]
-
-[node name="WaterHeater" parent="Rooms/Laundry" unique_id=354559556 instance=ExtResource("17_2wyq8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.15984, -2.3841858e-07, 22.874079)
-
-[node name="Washer" parent="Rooms/Laundry" unique_id=1911821259 instance=ExtResource("18_vxglm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.84941, 0, 18.07)
 
 [node name="Dryer" parent="Rooms/Laundry" instance=ExtResource("f_54")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.85, 0, 18.064)
@@ -977,11 +1012,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.3, 0, 24)
 [node name="Curtains" parent="Rooms/Mudroom" instance=ExtResource("f_10")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.21, 0, 32.19)
 
-[node name="ChildsRoom" type="Node3D" parent="Rooms"]
-
-[node name="ChildsBed" parent="Rooms/ChildsRoom" instance=ExtResource("f_61")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 4.8, 1.8)
-
 [node name="Nightstand" parent="Rooms/ChildsRoom" instance=ExtResource("8_eb6dy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 4.8, 0.534)
 
@@ -1024,13 +1054,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19, 4.8, 0)
 [node name="Curtains2" parent="Rooms/ChildsRoom" instance=ExtResource("f_70")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 4.8, 6.58)
 
-[node name="Bedroom1" type="Node3D" parent="Rooms"]
-
 [node name="Bed" parent="Rooms/Bedroom1" instance=ExtResource("5_85g3d")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.146, 4.8, 27.8)
-
-[node name="PhoneNightstand" parent="Rooms/Bedroom1" instance=ExtResource("8_eb6dy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 4.8, 16.52)
 
 [node name="Nightstand" parent="Rooms/Bedroom1" instance=ExtResource("8_eb6dy")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.166, 4.8, 26.2)
@@ -1576,15 +1601,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.9, -2.7, 8.1)
 
 [node name="HangingBulb" parent="Rooms/MechanicalRoom" instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, -0.3, 4.4)
-
-[node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
-
-[node name="DevPanel" parent="." unique_id=504869078 instance=ExtResource("12_dev")]
-
-[node name="Entity" parent="." unique_id=628430895 instance=ExtResource("20_entity")]
-show_state = true
-
-[node name="FootstepZones" parent="." unique_id=1331568588 instance=ExtResource("14_a8y0u")]
 
 [editable path="Night"]
 [editable path="Player"]
