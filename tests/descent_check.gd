@@ -81,13 +81,27 @@ func _ready() -> void:
 	_check("it went a few pieces at a time", _most_gone <= 12 and _frames_going >= 10, "%d at most in a frame, over %d frames, %d nodes" % [_most_gone, _frames_going, pieces])
 	_check("walks out onto the realm's floor", await _walk([realm.to_global(Vector3(-4.0, 0, 0))], 12.0), "at %s" % _player.global_position)
 	_check("stands on it", _player.is_on_floor() and absf(_player.global_position.y - realm.global_position.y) < 0.2, str(_player.global_position.y))
+	# The path: one horseshoe, down to the door. Every slab in turn, at a sprint.
+	var entry: Node3D = realm.get_node("RealmEntry")
+	var door: Node3D = entry.get_node("ExitDoor")
+	_check("the door is off to the side of the start and below it", absf(realm.to_local(door.global_position).z) > 30.0 and realm.to_local(door.global_position).y < -20.0 and absf(realm.to_local(door.global_position).x) < 15.0, str(realm.to_local(door.global_position)))
 	var along: Array[Vector3] = []
-	for metres: int in range(8, 64, 4):
-		along.append(realm.to_global(Vector3(-float(metres), 0, _path_z(realm, -float(metres)))))
-	_check("the path carries the player 60 m out over the drop", await _walk(along, 12.0) and _player.is_on_floor(), "at %s" % realm.to_local(_player.global_position))
-	along.reverse()
-	along.append(realm.to_global(Vector3(-2.0, 0, 0)))
-	_check("and back to the stairs", await _walk(along, 12.0), "at %s" % realm.to_local(_player.global_position))
+	for slab: Node3D in entry.get_node("Path").get_children():
+		if slab.name.begins_with("Slab_"):
+			along.append(slab.to_global(Vector3(0, 0.35, 0)))
+	var frames: int = Engine.get_physics_frames()
+	(_player.get_node("Death") as Death).restart = false
+	var reached: int = 0
+	for stop: Vector3 in along:
+		if not await _walk([stop], 12.0):
+			break
+		reached += 1
+	_check("the path carries the player all the way round and down", reached == along.size() and _player.is_on_floor(), "slab %d of %d, at %s" % [reached + 1, along.size(), realm.to_local(_player.global_position)])
+	print("      the run took %.1f s at a sprint" % (float(Engine.get_physics_frames() - frames) / Engine.physics_ticks_per_second))
+	_check("it ends at the door", _player.global_position.distance_to(door.global_position) < 5.0, "%.1f m away" % _player.global_position.distance_to(door.global_position))
+	_check("the door is shut and solid", not await _walk([door.global_position + Vector3(0, 0, 2.0)], 2.0))
+	_player.global_position = realm.to_global(Vector3(-2.0, 0.1, 0))
+	await _wait(0.3)
 	_check("cannot go back up past the seal", not await _walk([landing_2, landing_1, top], 45.0))
 	Input.action_release("move_forward")
 	Input.action_release("sprint")
@@ -96,7 +110,7 @@ func _ready() -> void:
 	death.restart = false
 	var fell: Array[bool] = [false]
 	(realm.get_node("RealmEntry/Fall") as FallZone).player_fell.connect(func() -> void: fell[0] = true)
-	_player.global_position = realm.to_global(Vector3(-30.0, 1.0, 14.0))
+	_player.global_position = realm.to_global(Vector3(-30.0, 1.0, 20.0))
 	var falling: float = 0.0
 	while not death.is_dying and falling < 12.0:
 		await _wait(0.2)
@@ -252,19 +266,6 @@ func _press(action: StringName) -> void:
 	await get_tree().process_frame
 	Input.action_release(action)
 	await get_tree().process_frame
-
-
-## The middle of the path at this X of the realm, found by feeling for the slabs from above.
-func _path_z(realm: Node3D, x: float) -> float:
-	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
-	var found: Array[float] = []
-	var z: float = -6.0
-	while z < 6.0:
-		var from: Vector3 = realm.to_global(Vector3(x, 2.0, z))
-		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0)).is_empty():
-			found.append(z)
-		z += 0.1
-	return (found[0] + found[-1]) / 2.0 if not found.is_empty() else 0.0
 
 
 ## Counts, every frame, how much came and went.

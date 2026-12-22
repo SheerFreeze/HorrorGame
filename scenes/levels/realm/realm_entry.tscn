@@ -6,6 +6,16 @@
 [sub_resource type="BoxShape3D" id="FallShape"]
 size = Vector3(6000, 40, 6000)
 
+[sub_resource type="StandardMaterial3D" id="DoorGlow"]
+albedo_color = Color(0.5, 0.6, 0.66, 1)
+emission_enabled = true
+emission = Color(0.75, 0.9, 1, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="DoorLeaf"]
+albedo_color = Color(0.07, 0.06, 0.06, 1)
+roughness = 0.9
+
 [sub_resource type="CylinderMesh" id="Spire5"]
 top_radius = 0.0
 bottom_radius = 1.0
@@ -66,13 +76,13 @@ light_energy = 2.4
 light_cull_mask = 512
 
 [node name="CrustGlow" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.94, 0.2, -0.28, 0, 0.82, 0.57, 0.34, -0.54, 0.77, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 light_color = Color(1, 0.36, 0.14, 1)
-light_energy = 0.3
+light_energy = 0.45
 light_cull_mask = 512
 
 [node name="Fall" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -90, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -130, 0)
 collision_layer = 0
 monitorable = false
 script = ExtResource("fall")
@@ -88,6 +98,7 @@ mesh = SubResource("Root")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Path" type="CSGCombiner3D" parent="."]
+layers = 513
 use_collision = true
 
 [node name="Pillars" type="Node3D" parent="."]
@@ -95,193 +106,688 @@ use_collision = true
 [node name="BrokenPath" type="Node3D" parent="."]
 
 [node name="Slab_01" type="CSGBox3D" parent="Path"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, -0.35, 0)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.5, -0.35, 0)
 layers = 513
 size = Vector3(9.00, 0.7, 5.00)
 material = ExtResource("rock")
 
 [node name="Slab_02" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.999966, 0, -0.00824389, 0, 1, 0, 0.00824389, 0, 0.999966, -11.2417, -0.35, 0.933263)
+transform = Transform3D(-0.978113, -0.206893, 0.0221381, -0.20684, 0.978364, 0.00468151, -0.0226277, 0, -0.999744, -10.8235, -0.954814, -0.124704)
 layers = 513
-size = Vector3(8.08, 0.7, 2.76)
+size = Vector3(5.92, 0.7, 2.49)
+material = ExtResource("rock")
+
+[node name="Shard_02_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.977741, -0.206893, -0.0349043, -0.206761, 0.978364, -0.00738114, 0.0356762, 0, -0.999363, -11.2466, -1.0443, -1.27628)
+layers = 513
+size = Vector3(1.82, 0.7, 1.50)
 material = ExtResource("rock")
 
 [node name="Slab_03" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.999996, 0, 0.00285807, 0, 1, 0, -0.00285807, 0, 0.999996, -18.2221, -0.35, 0.239516)
+transform = Transform3D(-0.977095, -0.202691, 0.0648256, -0.202247, 0.979243, 0.0134181, -0.0661997, 0, -0.997806, -16.2396, -2.08536, -0.161833)
 layers = 513
-size = Vector3(8.28, 0.7, 2.79)
+size = Vector3(6.74, 0.7, 2.14)
+material = ExtResource("rock")
+
+[node name="Shard_03_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.973397, -0.202691, 0.106837, -0.201481, 0.979243, 0.022114, -0.109102, 0, -0.994031, -15.7272, -1.9793, 1.06151)
+layers = 513
+size = Vector3(1.52, 0.7, 1.31)
+material = ExtResource("rock")
+
+[node name="Shard_03_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.857393, -0.202691, 0.473069, -0.17747, 0.979243, 0.0979195, -0.483097, 0, -0.875567, -15.3144, -1.89385, 1.1528)
+layers = 513
+size = Vector3(1.88, 0.7, 1.18)
+material = ExtResource("rock")
+
+[node name="Shard_03_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.848487, -0.202691, 0.488862, -0.175626, 0.979243, 0.101189, -0.499225, 0, -0.866472, -15.7164, -1.97706, -1.2193)
+layers = 513
+size = Vector3(2.84, 0.7, 1.06)
 material = ExtResource("rock")
 
 [node name="Slab_04" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.998887, 0, -0.0471662, 0, 1, 0, 0.0471662, 0, 0.998887, -25.5131, -0.35, -0.653412)
+transform = Transform3D(-0.962051, -0.272646, -0.0110553, -0.272628, 0.962115, -0.00313286, 0.0114906, 0, -0.999934, -21.3838, -3.35169, -0.558576)
 layers = 513
-size = Vector3(8.70, 0.7, 2.99)
+size = Vector3(5.51, 0.7, 2.25)
+material = ExtResource("rock")
+
+[node name="Shard_04_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.957105, -0.272646, 0.0980507, -0.271226, 0.962115, 0.0277858, -0.101912, 0, -0.994793, -22.6715, -3.71661, -1.73651)
+layers = 513
+size = Vector3(2.09, 0.7, 0.98)
+material = ExtResource("rock")
+
+[node name="Shard_04_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.799895, -0.272646, 0.534633, -0.226676, 0.962115, 0.151505, -0.555686, 0, -0.831392, -21.6892, -3.43825, -1.84136)
+layers = 513
+size = Vector3(3.07, 0.7, 1.39)
+material = ExtResource("rock")
+
+[node name="Shard_04_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.95853, -0.272646, 0.0829722, -0.27163, 0.962115, 0.0235128, -0.0862395, 0, -0.996274, -22.0047, -3.52764, 0.734183)
+layers = 513
+size = Vector3(1.99, 0.7, 1.13)
 material = ExtResource("rock")
 
 [node name="Slab_05" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.993962, 0, -0.109727, 0, 1, 0, 0.109727, 0, 0.993962, -32.074, -0.35, -0.227848)
+transform = Transform3D(-0.99407, -0.108695, -0.00322054, -0.108694, 0.994075, -0.000352143, 0.00323974, 0, -0.999995, -26.8957, -4.45773, 0.450678)
 layers = 513
-size = Vector3(6.82, 0.7, 3.01)
+size = Vector3(7.19, 0.7, 2.33)
+material = ExtResource("rock")
+
+[node name="Shard_05_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.833761, -0.108695, -0.541321, -0.0911656, 0.994075, -0.0591895, 0.544548, 0, -0.83873, -29.3847, -4.72989, 1.57079)
+layers = 513
+size = Vector3(1.52, 0.7, 1.42)
+material = ExtResource("rock")
+
+[node name="Shard_05_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.849508, -0.108695, -0.516257, -0.0928875, 0.994075, -0.056449, 0.519334, 0, -0.854571, -26.5254, -4.41725, -0.98665)
+layers = 513
+size = Vector3(1.48, 0.7, 1.19)
+material = ExtResource("rock")
+
+[node name="Shard_05_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.944589, -0.108695, -0.309737, -0.103284, 0.994075, -0.0338674, 0.311583, 0, -0.950219, -28.0057, -4.57911, -0.793501)
+layers = 513
+size = Vector3(3.06, 0.7, 0.92)
 material = ExtResource("rock")
 
 [node name="Slab_06" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.999615, 0, 0.0277315, 0, 1, 0, -0.0277315, 0, 0.999615, -39.2515, -0.35, 0.110782)
+transform = Transform3D(-0.965444, -0.258082, -0.0362306, -0.2579, 0.966123, -0.00967832, 0.037501, 0, -0.999297, -32.2921, -5.5065, -0.565714)
 layers = 513
-size = Vector3(9.94, 0.7, 3.16)
+size = Vector3(5.53, 0.7, 3.42)
+material = ExtResource("rock")
+
+[node name="Shard_06_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.876551, -0.258082, -0.406266, -0.234154, 0.966123, -0.108526, 0.420511, 0, -0.907287, -31.0358, -5.17091, 1.48133)
+layers = 513
+size = Vector3(2.01, 0.7, 0.99)
+material = ExtResource("rock")
+
+[node name="Shard_06_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.959766, -0.258082, 0.110649, -0.256384, 0.966123, 0.0295577, -0.114528, 0, -0.99342, -33.6138, -5.85957, -2.30108)
+layers = 513
+size = Vector3(2.34, 0.7, 1.22)
 material = ExtResource("rock")
 
 [node name="Slab_07" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.994418, 0, -0.105511, 0, 1, 0, 0.105511, 0, 0.994418, -46.546, -0.35, 0.173221)
+transform = Transform3D(-0.980065, -0.1932, -0.0463186, -0.192985, 0.981159, -0.0091206, 0.047208, 0, -0.998885, -38.3036, -6.9883, -0.264374)
 layers = 513
-size = Vector3(7.05, 0.7, 2.22)
+size = Vector3(8.34, 0.7, 2.59)
+material = ExtResource("rock")
+
+[node name="Shard_07_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.976085, -0.1932, -0.0996584, -0.192201, 0.981159, -0.0196238, 0.101572, 0, -0.994828, -37.9334, -6.91539, -1.622)
+layers = 513
+size = Vector3(2.39, 0.7, 0.71)
+material = ExtResource("rock")
+
+[node name="Shard_07_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.96859, -0.1932, 0.156548, -0.190725, 0.981159, 0.030826, -0.159555, 0, -0.987189, -38.7769, -7.08149, 1.00649)
+layers = 513
+size = Vector3(2.46, 0.7, 0.81)
 material = ExtResource("rock")
 
 [node name="Slab_08" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.999963, 0, -0.00865562, 0, 1, 0, 0.00865562, 0, 0.999963, -52.4545, -0.35, -0.860598)
+transform = Transform3D(-0.97428, -0.188651, -0.123241, -0.190473, 0.981688, 0.00306456, 0.120406, 0.0264598, -0.992372, -45.6091, -8.53377, 0.564106)
 layers = 513
-size = Vector3(7.17, 0.7, 2.44)
+size = Vector3(8.23, 0.7, 2.35)
+material = ExtResource("rock")
+
+[node name="Shard_08_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.919822, -0.188651, -0.344003, -0.186072, 0.981688, -0.0408226, 0.345405, 0.0264598, -0.938081, -42.9929, -7.9919, -0.88716)
+layers = 513
+size = Vector3(2.22, 0.7, 1.17)
+material = ExtResource("rock")
+
+[node name="Shard_08_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.961909, -0.188651, 0.197843, -0.179288, 0.981688, 0.064383, -0.206365, 0.0264598, -0.978117, -45.0147, -8.37979, -0.910759)
+layers = 513
+size = Vector3(2.92, 0.7, 0.91)
+material = ExtResource("rock")
+
+[node name="Shard_08_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.972174, -0.188651, -0.138886, -0.190497, 0.981688, 2.44955e-06, 0.136342, 0.0264598, -0.990308, -43.1176, -8.08655, 1.73535)
+layers = 513
+size = Vector3(2.63, 0.7, 0.81)
 material = ExtResource("rock")
 
 [node name="Slab_09" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.999433, 0, 0.0336636, 0, 1, 0, -0.0336636, 0, 0.999433, -58.8583, -0.35, -0.818525)
+transform = Transform3D(-0.86378, -0.22374, -0.451469, -0.242084, 0.970096, -0.0175907, 0.441904, 0.0940989, -0.892114, -51.6005, -9.89681, 1.95458)
 layers = 513
-size = Vector3(8.04, 0.7, 3.04)
+size = Vector3(6.06, 0.7, 2.98)
+material = ExtResource("rock")
+
+[node name="Shard_09_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.964596, -0.22374, 0.139623, -0.206567, 0.970096, 0.127453, -0.163964, 0.0940989, -0.981968, -51.5688, -9.71484, 0.154063)
+layers = 513
+size = Vector3(1.80, 0.7, 1.35)
+material = ExtResource("rock")
+
+[node name="Shard_09_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.632955, -0.22374, -0.741153, -0.218039, 0.970096, -0.106645, 0.74285, 0.0940989, -0.662811, -49.3313, -9.46748, 2.92406)
+layers = 513
+size = Vector3(2.21, 0.7, 0.88)
+material = ExtResource("rock")
+
+[node name="Shard_09_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.974283, -0.22374, 0.0266957, -0.219967, 0.970096, 0.10261, -0.0488553, 0.0940989, -0.994363, -51.1571, -9.92709, 3.32108)
+layers = 513
+size = Vector3(2.91, 0.7, 1.16)
 material = ExtResource("rock")
 
 [node name="Slab_10" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.998583, 0, -0.0532158, 0, 1, 0, 0.0532158, 0, 0.998583, -65.8038, -0.35, -0.912399)
+transform = Transform3D(-0.82105, -0.108319, -0.560485, -0.131085, 0.991371, 0.000434098, 0.555602, 0.0738274, -0.828164, -55.6943, -11.0005, 4.53061)
 layers = 513
-size = Vector3(8.25, 0.7, 2.86)
+size = Vector3(5.32, 0.7, 2.84)
+material = ExtResource("rock")
+
+[node name="Shard_10_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.756244, -0.108319, -0.645262, -0.130376, 0.991371, -0.0136189, 0.641169, 0.0738274, -0.76384, -56.3477, -10.9837, 3.34725)
+layers = 513
+size = Vector3(2.42, 0.7, 0.73)
+material = ExtResource("rock")
+
+[node name="Shard_10_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.772328, -0.108319, -0.625921, -0.130679, 0.991371, -0.0103159, 0.621637, 0.0738274, -0.779818, -55.7823, -10.8579, 2.48785)
+layers = 513
+size = Vector3(2.98, 0.7, 1.49)
 material = ExtResource("rock")
 
 [node name="Slab_11" type="CSGBox3D" parent="Path"]
-transform = Transform3D(0.998757, 0, 0.0498536, 0, 1, 0, -0.0498536, 0, 0.998757, -73.7243, -0.35, -0.163925)
+transform = Transform3D(-0.665552, -0.161073, -0.728763, -0.242575, 0.970107, 0.00711863, 0.705831, 0.181517, -0.684729, -60.2445, -12.2502, 8.21558)
 layers = 513
-size = Vector3(9.99, 0.7, 3.20)
+size = Vector3(8.35, 0.7, 3.09)
+material = ExtResource("rock")
+
+[node name="Shard_11_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.944342, -0.161073, -0.286833, -0.204944, 0.970107, 0.129966, 0.257324, 0.181517, -0.949124, -63.4156, -12.9294, 9.0316)
+layers = 513
+size = Vector3(2.95, 0.7, 1.39)
+material = ExtResource("rock")
+
+[node name="Shard_11_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.926627, -0.161073, -0.339731, -0.21196, 0.970107, 0.118179, 0.31054, 0.181517, -0.933068, -57.7767, -11.6932, 7.42854)
+layers = 513
+size = Vector3(3.03, 0.7, 1.25)
+material = ExtResource("rock")
+
+[node name="Shard_11_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.307593, -0.161073, -0.937786, -0.224103, 0.970107, -0.0931193, 0.924751, 0.181517, -0.334495, -63.0154, -12.8315, 8.86339)
+layers = 513
+size = Vector3(1.42, 0.7, 1.30)
+material = ExtResource("rock")
+
+[node name="Slab_12" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.401115, -0.0722328, -0.913175, -0.166716, 0.985993, -0.00476213, 0.900729, 0.150331, -0.40754, -63.7313, -13.819, 13.9311)
+layers = 513
+size = Vector3(6.85, 0.7, 3.40)
+material = ExtResource("rock")
+
+[node name="Shard_12_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.0108683, -0.0722328, -0.997329, -0.149938, 0.985993, -0.0730458, 0.988636, 0.150331, -0.000114353, -66.4545, -14.2003, 15.1233)
+layers = 513
+size = Vector3(1.51, 0.7, 0.88)
+material = ExtResource("rock")
+
+[node name="Shard_12_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.722188, -0.0722328, -0.687915, -0.155662, 0.985993, 0.0598856, 0.673954, 0.150331, -0.723317, -63.1323, -14.1321, 16.2727)
+layers = 513
+size = Vector3(2.83, 0.7, 1.44)
+material = ExtResource("rock")
+
+[node name="Slab_13" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.188892, -0.042725, -0.981068, -0.183182, 0.98305, -0.00754192, 0.964761, 0.178289, -0.193517, -64.8003, -14.723, 18.8745)
+layers = 513
+size = Vector3(5.09, 0.7, 3.28)
+material = ExtResource("rock")
+
+[node name="Shard_13_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.612388, -0.042725, -0.789402, -0.166767, 0.98305, 0.0761656, 0.772768, 0.178289, -0.609133, -66.2747, -14.7973, 18.9312)
+layers = 513
+size = Vector3(1.98, 0.7, 1.36)
+material = ExtResource("rock")
+
+[node name="Shard_13_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.609947, -0.042725, -0.79129, -0.167001, 0.98305, 0.0756502, 0.774645, 0.178289, -0.606744, -63.5924, -14.8963, 20.1196)
+layers = 513
+size = Vector3(1.52, 0.7, 1.48)
+material = ExtResource("rock")
+
+[node name="Slab_14" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.0519418, -0.00823068, -0.998616, -0.220711, 0.975333, 0.00344125, 0.973955, 0.220585, -0.0524772, -66.0265, -15.8648, 23.4166)
+layers = 513
+size = Vector3(6.20, 0.7, 2.46)
+material = ExtResource("rock")
+
+[node name="Shard_14_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.299352, -0.00823068, -0.954107, -0.212879, 0.975333, 0.0583771, 0.930092, 0.220585, -0.29372, -67.227, -15.6408, 22.3813)
+layers = 513
+size = Vector3(1.63, 0.7, 0.70)
+material = ExtResource("rock")
+
+[node name="Shard_14_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.0858562, -0.00823068, -0.996274, -0.220467, 0.975333, 0.0109416, 0.971609, 0.220585, -0.085553, -65.0668, -16.1462, 24.6967)
+layers = 513
+size = Vector3(2.23, 0.7, 1.22)
+material = ExtResource("rock")
+
+[node name="Slab_15" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.114563, 0.022209, -0.993168, -0.136576, 0.990609, 0.0063975, 0.983983, 0.13491, 0.116521, -65.6785, -16.7318, 28.251)
+layers = 513
+size = Vector3(5.18, 0.7, 1.98)
+material = ExtResource("rock")
+
+[node name="Shard_15_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(-0.0724698, 0.022209, -0.997123, -0.132993, 0.990609, 0.0317296, 0.988464, 0.13491, -0.0688356, -66.7288, -16.6937, 28.1441)
+layers = 513
+size = Vector3(1.84, 0.7, 1.13)
+material = ExtResource("rock")
+
+[node name="Shard_15_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.362434, 0.022209, -0.931745, -0.133741, 0.990609, -0.0284112, 0.922364, 0.13491, 0.362, -66.7857, -16.5264, 26.9252)
+layers = 513
+size = Vector3(1.63, 0.7, 0.72)
+material = ExtResource("rock")
+
+[node name="Slab_16" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.288669, 0.0794984, -0.954123, -0.213213, 0.97686, 0.0168856, 0.933387, 0.198557, 0.298939, -64.1957, -17.7236, 33.227)
+layers = 513
+size = Vector3(7.03, 0.7, 2.09)
+material = ExtResource("rock")
+
+[node name="Shard_16_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.748287, 0.0794984, -0.658594, -0.190081, 0.97686, -0.0980514, 0.635559, 0.198557, 0.746083, -65.0139, -17.8965, 34.4055)
+layers = 513
+size = Vector3(2.72, 0.7, 1.15)
+material = ExtResource("rock")
+
+[node name="Shard_16_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.332598, 0.0794984, -0.939712, -0.213766, 0.97686, 0.00698145, 0.918522, 0.198557, 0.341896, -63.0331, -17.8171, 33.2217)
+layers = 513
+size = Vector3(1.82, 0.7, 1.01)
+material = ExtResource("rock")
+
+[node name="Shard_16_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.733767, 0.0794984, -0.674735, -0.192171, 0.97686, -0.0938885, 0.651657, 0.198557, 0.732064, -64.9191, -17.7921, 33.8539)
+layers = 513
+size = Vector3(1.44, 0.7, 1.37)
+material = ExtResource("rock")
+
+[node name="Slab_17" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.541778, 0.129189, -0.830534, -0.215106, 0.976522, 0.0115784, 0.81253, 0.17238, 0.556848, -60.9167, -19.1038, 38.5709)
+layers = 513
+size = Vector3(7.43, 0.7, 3.42)
+material = ExtResource("rock")
+
+[node name="Shard_17_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.908492, 0.129189, -0.397433, -0.186229, 0.976522, -0.108274, 0.374115, 0.17238, 0.911221, -58.1552, -19.6704, 39.7113)
+layers = 513
+size = Vector3(2.75, 0.7, 1.45)
+material = ExtResource("rock")
+
+[node name="Slab_18" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.762352, 0.191192, -0.618276, -0.23944, 0.970898, 0.00499941, 0.601239, 0.144229, 0.785945, -55.8755, -20.8401, 42.8994)
+layers = 513
+size = Vector3(8.00, 0.7, 2.19)
+material = ExtResource("rock")
+
+[node name="Shard_18_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.856197, 0.191192, -0.47997, -0.236817, 0.970898, -0.035697, 0.459177, 0.144229, 0.876558, -57.8261, -20.4992, 43.1905)
+layers = 513
+size = Vector3(2.40, 0.7, 1.47)
+material = ExtResource("rock")
+
+[node name="Shard_18_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.723103, 0.191192, -0.663752, -0.238685, 0.970898, 0.0196368, 0.64819, 0.144229, 0.747695, -57.8705, -20.4749, 43.0855)
+layers = 513
+size = Vector3(3.14, 0.7, 1.03)
+material = ExtResource("rock")
+
+[node name="Slab_19" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.937811, 0.175162, -0.299713, -0.187103, 0.982274, -0.0113777, 0.292408, 0.0667475, 0.953961, -50.3268, -22.5314, 46.7708)
+layers = 513
+size = Vector3(7.43, 0.7, 2.54)
+material = ExtResource("rock")
+
+[node name="Shard_19_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.770156, 0.175162, -0.613334, -0.17894, 0.982274, 0.0558358, 0.612242, 0.0667475, 0.787848, -49.6078, -22.7781, 48.5138)
+layers = 513
+size = Vector3(2.94, 0.7, 0.81)
+material = ExtResource("rock")
+
+[node name="Shard_19_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.749513, 0.175162, -0.638395, -0.177001, 0.982274, 0.0617057, 0.637887, 0.0667475, 0.767232, -52.6103, -22.1801, 47.5933)
+layers = 513
+size = Vector3(2.93, 0.7, 1.13)
+material = ExtResource("rock")
+
+[node name="Slab_20" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.971815, 0.176673, -0.156084, -0.17692, 0.984147, 0.0124213, 0.155804, 0.0155432, 0.987666, -43.6152, -23.7879, 48.2967)
+layers = 513
+size = Vector3(8.00, 0.7, 2.84)
+material = ExtResource("rock")
+
+[node name="Shard_20_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.959624, 0.176673, 0.218879, -0.168716, 0.984147, -0.0546794, -0.22507, 0.0155432, 0.974219, -46.4535, -23.3006, 49.7035)
+layers = 513
+size = Vector3(1.76, 0.7, 1.16)
+material = ExtResource("rock")
+
+[node name="Shard_20_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.950185, 0.176673, 0.256777, -0.166414, 0.984147, -0.0613295, -0.263541, 0.0155432, 0.964523, -43.5892, -23.7702, 46.8748)
+layers = 513
+size = Vector3(2.66, 0.7, 1.26)
+material = ExtResource("rock")
+
+[node name="Slab_21" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.97022, 0.229212, -0.0783304, -0.228469, 0.973376, 0.0184454, 0.0804728, 0, 0.996757, -36.8461, -25.4196, 47.4868)
+layers = 513
+size = Vector3(7.39, 0.7, 3.49)
+material = ExtResource("rock")
+
+[node name="Shard_21_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.940354, 0.229212, -0.251389, -0.221436, 0.973376, 0.0591976, 0.258265, 0, 0.966074, -34.8855, -25.8813, 45.7122)
+layers = 513
+size = Vector3(1.81, 0.7, 0.89)
+material = ExtResource("rock")
+
+[node name="Shard_21_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.932829, 0.229212, 0.278015, -0.219664, 0.973376, -0.0654674, -0.285619, 0, 0.958343, -35.9458, -25.6316, 45.4803)
+layers = 513
+size = Vector3(1.84, 0.7, 0.85)
+material = ExtResource("rock")
+
+[node name="Shard_21_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.94908, 0.229212, 0.216123, -0.223491, 0.973376, -0.0508929, -0.222034, 0, 0.975039, -38.4523, -25.0414, 45.4528)
+layers = 513
+size = Vector3(1.86, 0.7, 1.39)
+material = ExtResource("rock")
+
+[node name="Slab_22" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.986054, 0.164471, 0.0254468, -0.164416, 0.986382, -0.00424304, -0.0257981, 0, 0.999667, -31.3631, -26.7143, 47.7501)
+layers = 513
+size = Vector3(5.35, 0.7, 3.23)
+material = ExtResource("rock")
+
+[node name="Shard_22_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.986241, 0.164471, 0.0166882, -0.164447, 0.986382, -0.00278261, -0.0169186, 0, 0.999857, -30.5218, -26.8545, 49.1214)
+layers = 513
+size = Vector3(2.00, 0.7, 1.05)
+material = ExtResource("rock")
+
+[node name="Shard_22_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.950571, 0.164471, 0.263371, -0.158499, 0.986382, -0.0439149, -0.267008, 0, 0.963694, -32.4049, -26.5405, 49.3518)
+layers = 513
+size = Vector3(2.38, 0.7, 0.80)
+material = ExtResource("rock")
+
+[node name="Shard_22_3" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.985838, 0.164471, -0.0327677, -0.16438, 0.986382, 0.00546374, 0.0332201, 0, 0.999448, -30.7686, -26.8134, 46.1199)
+layers = 513
+size = Vector3(2.35, 0.7, 0.90)
+material = ExtResource("rock")
+
+[node name="Slab_23" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.981724, 0.187925, -0.0300442, -0.187837, 0.982183, 0.00574849, 0.0305892, 0, 0.999532, -25.8736, -27.7192, 48.1955)
+layers = 513
+size = Vector3(7.42, 0.7, 2.62)
+material = ExtResource("rock")
+
+[node name="Shard_23_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.982157, 0.187925, 0.00721224, -0.18792, 0.982183, -0.00137995, -0.00734307, 0, 0.999973, -27.9184, -27.3279, 49.6595)
+layers = 513
+size = Vector3(2.37, 0.7, 0.79)
+material = ExtResource("rock")
+
+[node name="Shard_23_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.967216, 0.187925, -0.170814, -0.185062, 0.982183, 0.0326826, 0.173913, 0, 0.984761, -26.6432, -27.5719, 49.6629)
+layers = 513
+size = Vector3(2.42, 0.7, 0.85)
+material = ExtResource("rock")
+
+[node name="Slab_24" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.985703, 0.149985, -0.0767753, -0.149532, 0.988688, 0.0116469, 0.0776537, 0, 0.99698, -20.1999, -28.6935, 47.5478)
+layers = 513
+size = Vector3(5.66, 0.7, 2.95)
+material = ExtResource("rock")
+
+[node name="Shard_24_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.963752, 0.149985, 0.220649, -0.146203, 0.988688, -0.0334727, -0.223173, 0, 0.974779, -18.581, -28.9391, 49.105)
+layers = 513
+size = Vector3(2.57, 0.7, 1.07)
+material = ExtResource("rock")
+
+[node name="Slab_25" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.968819, 0.244216, -0.0418159, -0.243989, 0.969721, 0.010531, 0.0431216, 0, 0.99907, -15.2668, -29.7901, 48.0518)
+layers = 513
+size = Vector3(6.10, 0.7, 3.11)
+material = ExtResource("rock")
+
+[node name="Shard_25_1" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.969705, 0.244216, -0.00548292, -0.244212, 0.969721, 0.00138083, 0.00565412, 0, 0.999984, -16.9117, -29.3758, 49.5854)
+layers = 513
+size = Vector3(2.97, 0.7, 0.73)
+material = ExtResource("rock")
+
+[node name="Shard_25_2" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.903751, 0.244216, -0.351558, -0.227602, 0.969721, 0.0885369, 0.362535, 0, 0.93197, -16.306, -29.5283, 49.8805)
+layers = 513
+size = Vector3(3.10, 0.7, 1.06)
+material = ExtResource("rock")
+
+[node name="Slab_26" type="CSGBox3D" parent="Path"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -10.15, -30.35, 48)
+layers = 513
+size = Vector3(6.30, 0.7, 6.00)
 material = ExtResource("rock")
 
 [node name="Pillar_01" type="MeshInstance3D" parent="Pillars"]
-transform = Transform3D(-0.145693, 0, -1.26506, 0, 1619.38, 0, 1.26506, 0, -0.145693, -3.86945, -810.39, -0.1622)
+transform = Transform3D(-1.08386, 0, 0.493564, 0, 2503.2, 0, -0.493564, 0, -1.08386, -3.50239, -1252.2, 0.29738)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Pillar_03" type="MeshInstance3D" parent="Pillars"]
-transform = Transform3D(0.483463, 0, -1.24107, 0, 3128.67, 0, 1.24107, 0, 0.483463, -18.4213, -1565.04, 0.447466)
+transform = Transform3D(-1.60735, 0, -0.354445, 0, 1690.56, 0, 0.354445, 0, -1.60735, -16.0928, -847.622, -0.123218)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Pillar_05" type="MeshInstance3D" parent="Pillars"]
-transform = Transform3D(1.51555, 0, -0.64261, 0, 2298.98, 0, 0.64261, 0, 1.51555, -33.0729, -1150.19, -0.402017)
+transform = Transform3D(1.11135, 0, -1.01053, 0, 2165.01, 0, 1.01053, 0, 1.11135, -26.6959, -1087.22, 0.490933)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Pillar_07" type="MeshInstance3D" parent="Pillars"]
-transform = Transform3D(-0.0706903, 0, 1.47598, 0, 2823.47, 0, -1.47598, 0, -0.0706903, -46.7512, -1412.43, -0.0829563)
+transform = Transform3D(-1.37709, 0, 0.499078, 0, 2961.19, 0, -0.499078, 0, -1.37709, -37.7912, -1487.84, -0.487288)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Pillar_09" type="MeshInstance3D" parent="Pillars"]
-transform = Transform3D(1.27511, 0, 1.09146, 0, 2788.67, 0, -1.09146, 0, 1.27511, -59.684, -1395.03, -0.918973)
+transform = Transform3D(-1.19683, 0, 0.113493, 0, 1804.11, 0, -0.113493, 0, -1.19683, -51.321, -912.213, 2.01435)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Pillar_11" type="MeshInstance3D" parent="Pillars"]
-transform = Transform3D(0.549303, 0, 0.994292, 0, 2854.94, 0, -0.994292, 0, 0.549303, -74.2315, -1428.17, -0.403297)
+transform = Transform3D(-1.18351, 0, -0.476441, 0, 2931.91, 0, 0.476441, 0, -1.18351, -59.8586, -1478.46, 8.20087)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_13" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(0.709335, 0, 1.42156, 0, 2037.11, 0, -1.42156, 0, 0.709335, -64.8815, -1033.53, 18.8813)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_15" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(-1.39525, 0, 0.0980248, 0, 2399.43, 0, -0.0980248, 0, -1.39525, -65.1833, -1216.7, 28.184)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_17" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(-1.20567, 0, -0.893376, 0, 1551.3, 0, 0.893376, 0, -1.20567, -60.6232, -795.01, 38.8687)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_19" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(0.0529337, 0, -1.16329, 0, 2785.14, 0, 1.16329, 0, 0.0529337, -50.6369, -1415.36, 46.8745)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_21" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1.24598, 0, 0.789422, 0, 1838.14, 0, -0.789422, 0, 1.24598, -37.0853, -944.75, 47.2907)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_23" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(-0.392189, 0, 1.53843, 0, 3074.28, 0, -1.53843, 0, -0.392189, -25.4692, -1565.12, 48.0226)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_25" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1.08661, 0, 0.657305, 0, 2617.77, 0, -0.657305, 0, 1.08661, -14.6452, -1338.93, 47.8187)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_26" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(0.16718, 0, -1.14106, 0, 3070, 0, 1.14106, 0, 0.16718, -10.5669, -1565.6, 47.9803)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_01" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(9.29455, 0, 0.333843, 0, 0.7, 0, -1.34504, 0, 2.30694, -106.029, -5.43639, -1.2618)
+transform = Transform3D(7.88905, 0, -0.354307, 0, 0.7, 0, 1.27607, 0, 2.19043, -84.4593, -12.4177, 2.13017)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Slab")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_01_Pillar" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(0.280693, 0, 0.9284, 0, 1957.36, 0, -0.9284, 0, 0.280693, -106.029, -984.466, -1.2618)
+transform = Transform3D(-0.575036, 0, -0.934217, 0, 1818.85, 0, 0.934217, 0, -0.575036, -84.4593, -922.191, 2.13017)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_02" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(6.54128, 0, -0.880024, 0, 0.7, 0, 1.94694, 0, 2.95668, -123.964, -0.412026, 11.3023)
+transform = Transform3D(8.8131, 0, -0.910978, 0, 0.7, 0, 3.93598, 0, 2.03978, -108.941, -15.0828, -7.55073)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Slab")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_02_Pillar" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(-0.862356, 0, -0.740352, 0, 2737.88, 0, 0.740352, 0, -0.862356, -123.964, -1369.7, 11.3023)
+transform = Transform3D(1.44948, 0, 0.372094, 0, 2996.14, 0, -0.372094, 0, 1.44948, -108.941, -1513.5, -7.55073)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_03" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(6.45409, 0, -0.505987, 0, 0.7, 0, 1.11483, 0, 2.92931, -138.172, -5.2514, 11.7432)
+transform = Transform3D(9.03867, 0, -0.443386, 0, 0.7, 0, 1.68392, 0, 2.37994, -124.632, -9.96987, -7.85992)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Slab")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_03_Pillar" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(0.924044, 0, 0.554783, 0, 1332.12, 0, -0.554783, 0, 0.924044, -138.172, -671.66, 11.7432)
+transform = Transform3D(1.26909, 0, -0.5217, 0, 1935.26, 0, 0.5217, 0, 1.26909, -124.632, -977.948, -7.85992)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_04" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(6.48144, 0, 1.17583, 0, 0.7, 0, -3.20424, 0, 2.37843, -162.992, -2.06947, -6.16769)
+transform = Transform3D(7.35957, 0, 0.78149, 0, 0.7, 0, -2.70135, 0, 2.12909, -151.847, -11.502, 3.70504)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Slab")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_04_Pillar" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(0.556755, 0, -1.05199, 0, 2234.23, 0, 1.05199, 0, 0.556755, -162.992, -1119.53, -6.16769)
+transform = Transform3D(0.902173, 0, -0.486597, 0, 2080.23, 0, 0.486597, 0, 0.902173, -151.847, -1051.97, 3.70504)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_05" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(9.43399, 0, -0.747706, 0, 0.7, 0, 3.02404, 0, 2.33259, -179.014, 0.449075, -8.30075)
+transform = Transform3D(6.82772, 0, -1.18541, 0, 0.7, 0, 3.40628, 0, 2.37609, -164.268, -13.9003, -0.763532)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Slab")
 surface_material_override/0 = ExtResource("rock")
 
 [node name="Piece_05_Pillar" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(0.512404, 0, 1.24211, 0, 2892.73, 0, -1.24211, 0, 0.512404, -179.014, -1446.27, -8.30075)
+transform = Transform3D(-0.747845, 0, -0.742694, 0, 2727.82, 0, 0.742694, 0, -0.747845, -164.268, -1378.16, -0.763532)
 layers = 513
 cast_shadow = 0
 mesh = SubResource("Stalk")
 surface_material_override/0 = ExtResource("rock")
 
-[node name="Piece_06" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(6.74179, 0, -1.02548, 0, 0.7, 0, 3.35116, 0, 2.06303, -211.917, -2.05102, 9.17255)
+[node name="ExitDoor" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.500, -30.000, 50.900)
+
+[node name="Rock" type="MeshInstance3D" parent="ExitDoor"]
+transform = Transform3D(13.8159, 0, 5.84128, 0, 90, 0, -5.84128, 0, 13.8159, 6.2, 11, 0)
 layers = 513
 cast_shadow = 0
-mesh = SubResource("Slab")
+mesh = SubResource("Hanging6")
 surface_material_override/0 = ExtResource("rock")
 
-[node name="Piece_06_Pillar" type="MeshInstance3D" parent="BrokenPath"]
-transform = Transform3D(-0.688759, 0, -1.30726, 0, 1629.13, 0, 1.30726, 0, -0.688759, -211.917, -816.967, 9.17255)
-layers = 513
-cast_shadow = 0
-mesh = SubResource("Stalk")
-surface_material_override/0 = ExtResource("rock")
+[node name="Leaf" type="CSGBox3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.15, 0)
+use_collision = true
+size = Vector3(0.25, 2.3, 1.2)
+material = SubResource("DoorLeaf")
+
+[node name="PostLeft" type="CSGBox3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.78)
+use_collision = true
+size = Vector3(0.45, 2.6, 0.36)
+material = SubResource("DoorGlow")
+
+[node name="PostRight" type="CSGBox3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.78)
+use_collision = true
+size = Vector3(0.45, 2.6, 0.36)
+material = SubResource("DoorGlow")
+
+[node name="Lintel" type="CSGBox3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, 0)
+size = Vector3(0.45, 0.36, 1.92)
+material = SubResource("DoorGlow")
+
+[node name="Light" type="OmniLight3D" parent="ExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.3, 0)
+light_color = Color(0.75, 0.9, 1, 1)
+light_energy = 1.0
+omni_range = 9.0
