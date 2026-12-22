@@ -1,7 +1,7 @@
 extends "res://tests/ui/ui_check.gd"
 ## The saved game: written at a checkpoint, Continue on the main menu brings it back, and
 ## a new game asks first. It uses a save file of its own, never the player's.
-## Run: godot --path . -s res://tests/ui/save_check.gd
+## Run: godot --path . -s res://tests/ui/save_check.gd   (also works with --headless)
 
 func _run() -> void:
 	await _begin()
@@ -75,7 +75,8 @@ func _run() -> void:
 	await _wait(30)
 	player = current_scene.get_node("Player")
 	flashlight = player.get_node("Head/Camera/Flashlight")
-	_check("Continue: the game, mouse caught", player != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
+	# Without a window the mouse cannot be caught.
+	_check("Continue: the game, mouse caught", player != null and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless"))
 	_check("at the checkpoint (%.1f m off)" % player.global_position.distance_to(stand.origin), player.global_position.distance_to(stand.origin) < 0.5 and absf(angle_difference(player.global_rotation.y, 1.0)) < 0.05)
 	_check("the bag, chest, gun and flashlight as they were there", inv.weapon != null and inv.weapon.id == &"pistol" and inv.rounds == 5 and inv.bag.count_of("battery") == 2 and inv.bag.count_of("ammo") == 9 and inv.chest.count_of("battery") == 1 and is_equal_approx(flashlight.get(&"charge"), 0.4))
 	_check("what was done is done, also after the checkpoint", progress.has(&"check_done_before") and progress.has(&"check_done_after") and progress.value_of(&"check_number") == 417 and progress.place_of(&"check_place").origin == Vector3(1, 2, 3))
