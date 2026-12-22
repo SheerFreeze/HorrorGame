@@ -390,7 +390,7 @@ def around_wrist(side, width, lift, watch):
 
 
 around_wrist("L", 0.021, 0.0045, True)       # a watch on the left wrist
-around_wrist("R", 0.016, 0.0045, False)      # a plain leather strap covers the join on the right (Kyle, 2026-12-22)
+around_wrist("R", 0.016, 0.0045, False)      # a plain leather strap covers the join on the right (decided 2026-12-22)
 
 for o in bpy.data.objects:
     o.select_set(o in (man, hand, hand_r) or o in wrist_things)
