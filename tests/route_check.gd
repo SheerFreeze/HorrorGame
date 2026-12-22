@@ -346,10 +346,10 @@ func _check_first_kill() -> void:
 	var pistol: Pistol = _player.pistol
 	var left: int = Inventory.rounds
 	pistol.reload()
-	await _frames(int((pistol.clip_out_seconds + pistol.round_seconds * 2.5) * 60.0))
+	await _frames(int((pistol.clip_seconds + pistol.round_seconds * 2.5) * 60.0))
 	_say(Inventory.rounds == left + 2 and pistol.is_reloading, "rounds go in one by one (%d, then %d)" % [left, Inventory.rounds])
-	pistol._stop_reload = true
-	await _frames(int(pistol.clip_in_seconds * 60.0) + 20)
+	pistol.shoot()
+	await _frames(int(pistol.clip_seconds * 60.0) + 20)
 	_say(not pistol.is_reloading and Inventory.rounds + Inventory.bag.count_of(&"ammo") == left + 13, "the trigger breaks it off, and no round is lost")
 	pistol.round_seconds = 0.05
 	pistol.reload()
