@@ -14,6 +14,8 @@ signal pieces_joined
 @export var code_id: StringName = &"key_box_code"
 ## The key box that gets the number. This node must stand above it in the scene.
 @export var key_box: NodePath
+## Said when the key box is pulled at while the note is not whole yet. Empty says nothing.
+@export var number_needed_text: String = "It needs a number. Someone must have written it down."
 ## Pieces dropped closer than this to where they fit snap together.
 @export_range(4.0, 80.0, 1.0, "suffix:px") var snap_distance: float = 26.0
 ## Walking further than this from where it was opened puts it away.
@@ -39,6 +41,8 @@ func _ready() -> void:
 	var box: Node = get_node_or_null(key_box)
 	if box != null:
 		box.set("code", "%d%d%d" % [code[0], code[1], code[2]])
+		if box.has_signal(&"rattled"):
+			box.connect(&"rattled", _on_box_rattled)
 	for gap: int in _joined.size():
 		if Progress.has(_join_id(gap)):
 			_joined[gap] = true
@@ -93,6 +97,11 @@ func close() -> void:
 
 func is_joined(gap: int) -> bool:
 	return _joined[gap]
+
+
+func _on_box_rattled() -> void:
+	if number_needed_text != "" and _joined.has(false):
+		Progress.message_shown.emit(number_needed_text)
 
 
 func _on_dragged(by: Vector2, piece: int) -> void:

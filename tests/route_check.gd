@@ -438,6 +438,8 @@ func _check_way_out() -> void:
 	_say(table.visible and pieces[0].visible and not pieces[1].visible and not pieces[2].visible, "the piece by the phone opens the table, with only that piece on it")
 	_say(pieces[0].digit == code[0], "it shows the first digit")
 	_say(not get_tree().paused and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "the game runs on and the mouse is free")
+	(_level.get_node("Route/WayOut/KeyBox") as KeyBox).interact(_player)
+	_say(_log.has(table.number_needed_text), "pulled at too early, the key box says it needs a number")
 	await _press("interact")
 	# Without a window the mouse cannot be caught, so that half is not checked here.
 	_say(not table.visible and not table.is_in_group(&"open_screen"), "E puts it away")
@@ -483,6 +485,9 @@ func _check_way_out() -> void:
 	_player.global_position = Vector3(56.0, 0.05, 28.95)
 	await _frames(10)
 	_say(box.code == "%d%d%d" % [code[0], code[1], code[2]], "the key box has this game's number")
+	_log.clear()
+	box.interact(_player)
+	_say(not _log.has(table.number_needed_text), "with the note whole, pulling at the box says nothing about a number")
 	box.set_shown("000")
 	_say(not box.is_open, "a wrong number opens nothing")
 	box.set_shown(box.code)

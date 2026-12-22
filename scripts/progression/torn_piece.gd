@@ -24,6 +24,8 @@ const INK := Color(0.1, 0.09, 0.13)
 ## Written on the first piece.
 @export var heading: String = "Key box"
 @export var under_heading: String = "by the side door"
+## A few words scrawled at the bottom, about where the next piece is.
+@export var scrawl: String = ""
 
 var digit: int = 0:
 	set(value):
@@ -61,6 +63,8 @@ func _draw() -> void:
 	if index == 0:
 		draw_string(font, Vector2(22.0, 52.0), heading, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 30, INK)
 		draw_string(font, Vector2(22.0, 82.0), under_heading, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 19, INK)
+	if scrawl != "":
+		draw_string(font, Vector2(200.0 * index + 26.0, 243.0), scrawl, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 15, INK)
 	draw_string(font, Vector2(200.0 * index + 40.0, 205.0), str(digit), HORIZONTAL_ALIGNMENT_CENTER, 120.0, 96, INK)
 
 
