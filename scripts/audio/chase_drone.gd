@@ -12,8 +12,8 @@ extends Node
 		if is_node_ready():
 			_drone.stream = value
 @export_group("Loudness")
-@export_range(-60.0, 12.0, 0.5, "suffix:dB") var near_db: float = -4.0
-@export_range(-60.0, 12.0, 0.5, "suffix:dB") var far_db: float = -14.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var near_db: float = -1.5
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var far_db: float = -16.0
 @export_group("Filter")
 ## Low-pass cutoff while the entity is far, and while it is near. In between it moves in octaves, not in Hz.
 @export_range(20.0, 20000.0, 1.0, "exp", "suffix:Hz") var far_hz: float = 150.0

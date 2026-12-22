@@ -4,6 +4,7 @@ extends Node
 
 var _failed: int = 0
 var _capture := AudioEffectCapture.new()
+var _peak: float = 0.0
 
 @onready var _drone: ChaseDrone = $ChaseDrone
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_expect("the middle is quieter than near", near - middle, 1.0, 40.0)
 	_expect("cutoff far (Hz)", _cutoff_at(40.0), 149.0, 151.0)
 	_expect("cutoff near (Hz)", _cutoff_at(1.0), 19900.0, 20100.0)
+	_expect("highest peak (dBFS), under the limiter at -1", linear_to_db(_peak), -12.0, -1.0)
 	_drone.stop()
 	await get_tree().create_timer(1.0).timeout
 	_expect("after the chase", await _hear(1.0), -200.0, -70.0)
@@ -56,6 +58,7 @@ func _hear(seconds: float) -> float:
 	var energy: float = 0.0
 	for frame: Vector2 in frames:
 		energy += (frame.x * frame.x + frame.y * frame.y) / 2.0
+		_peak = maxf(_peak, maxf(absf(frame.x), absf(frame.y)))
 	return maxf(linear_to_db(sqrt(energy / maxi(frames.size(), 1))), -199.0)
 
 
