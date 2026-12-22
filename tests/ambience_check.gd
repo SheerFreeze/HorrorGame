@@ -19,6 +19,10 @@ func _ready() -> void:
 	get_tree().create_timer(90.0).timeout.connect(func() -> void: get_tree().quit(1))
 	var level: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	level.get_node("Entity").process_mode = Node.PROCESS_MODE_DISABLED
+	# The story is taken out before the level starts: its opening holds the player in bed.
+	var route: Node = level.get_node_or_null("Route")
+	if route != null:
+		route.free()
 	add_child(level)
 	_fill_empty_slots()
 	_wind.blend_time = 0.1
