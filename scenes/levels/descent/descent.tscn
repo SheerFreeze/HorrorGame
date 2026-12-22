@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/levels/descent.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/levels/stair_ambush.gd" id="ambush"]
 [ext_resource type="PackedScene" path="res://scenes/progression/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="Environment" path="res://resources/environment/realm_environment.tres" id="realm_air"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="floor"]
 [ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="wall"]
@@ -109,6 +110,7 @@ size = Vector3(0.75, 2.2, 0.4)
 
 [node name="Descent" type="Node3D"]
 script = ExtResource("script")
+realm_environment = ExtResource("realm_air")
 
 [node name="Floors" type="CSGCombiner3D" parent="."]
 use_collision = true

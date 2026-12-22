@@ -61,6 +61,8 @@ func _ready() -> void:
 	_check("walks on to the attack point", await _walk([point.call("AttackPoint")], 20.0), "at %s" % _player.global_position)
 	_check("the way back closed first, then the attack point", _events.find("way_back_closed") >= 0 and _events.find("way_back_closed") < _events.find("attack_point_reached"), str(_events))
 	_check("the seal is shut", _blocks("Seal"))
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	_check("the player's view has the realm's air and sees far", camera.environment == _descent.realm_environment and camera.environment != null and camera.far >= 200000.0, str(camera.far))
 	_check("the flashlight has failed and the glow is coming up", light.is_blacked_out() and ambush.has_flashlight_failed and glow.visible)
 	_check("the flicker got worse on the way", light.flicker_rate > 2.0, str(light.flicker_rate))
 	var first_gap: float = ambush.creature_distance()
@@ -79,12 +81,33 @@ func _ready() -> void:
 	_check("it went a few pieces at a time", _most_gone <= 12 and _frames_going >= 10, "%d at most in a frame, over %d frames, %d nodes" % [_most_gone, _frames_going, pieces])
 	_check("walks out onto the realm's floor", await _walk([realm.to_global(Vector3(-4.0, 0, 0))], 12.0), "at %s" % _player.global_position)
 	_check("stands on it", _player.is_on_floor() and absf(_player.global_position.y - realm.global_position.y) < 0.2, str(_player.global_position.y))
+	var along: Array[Vector3] = []
+	for metres: int in range(8, 64, 4):
+		along.append(realm.to_global(Vector3(-float(metres), 0, _path_z(realm, -float(metres)))))
+	_check("the path carries the player 60 m out over the drop", await _walk(along, 12.0) and _player.is_on_floor(), "at %s" % realm.to_local(_player.global_position))
+	along.reverse()
+	along.append(realm.to_global(Vector3(-2.0, 0, 0)))
+	_check("and back to the stairs", await _walk(along, 12.0), "at %s" % realm.to_local(_player.global_position))
 	_check("cannot go back up past the seal", not await _walk([landing_2, landing_1, top], 45.0))
 	Input.action_release("move_forward")
 	Input.action_release("sprint")
-	# With the restart on, the kill goes to the player's own death scene.
+	# Stepping off the path is a long fall, and it kills.
 	var death: Death = _player.get_node("Death")
 	death.restart = false
+	var fell: Array[bool] = [false]
+	(realm.get_node("RealmEntry/Fall") as FallZone).player_fell.connect(func() -> void: fell[0] = true)
+	_player.global_position = realm.to_global(Vector3(-30.0, 1.0, 14.0))
+	var falling: float = 0.0
+	while not death.is_dying and falling < 12.0:
+		await _wait(0.2)
+		falling += 0.2
+	_check("falling off kills", fell[0] and death.is_dying, "%.1f s, at %s" % [falling, realm.to_local(_player.global_position)])
+	while falling < 20.0 and (death.get_node("Screen/Black") as CanvasItem).visible == false:
+		await _wait(0.2)
+		falling += 0.2
+	await _wait(2.0)
+	death.is_dying = false
+	# With the restart on, a kill by the creature goes to the player's own death scene.
 	ambush.restart_when_killed = true
 	var done: Array[bool] = [false]
 	death.finished.connect(func() -> void: done[0] = true)
@@ -229,6 +252,19 @@ func _press(action: StringName) -> void:
 	await get_tree().process_frame
 	Input.action_release(action)
 	await get_tree().process_frame
+
+
+## The middle of the path at this X of the realm, found by feeling for the slabs from above.
+func _path_z(realm: Node3D, x: float) -> float:
+	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
+	var found: Array[float] = []
+	var z: float = -6.0
+	while z < 6.0:
+		var from: Vector3 = realm.to_global(Vector3(x, 2.0, z))
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0)).is_empty():
+			found.append(z)
+		z += 0.1
+	return (found[0] + found[-1]) / 2.0 if not found.is_empty() else 0.0
 
 
 ## Counts, every frame, how much came and went.

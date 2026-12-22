@@ -4,7 +4,8 @@ extends Node3D
 ## While the player walks down, the realm is loaded in parts and the house above is taken away bit by bit,
 ## so nothing has to happen in one frame. The areas under `Points` decide where each thing happens: move them.
 ##  - LoadPoint: the realm starts loading in the background.
-##  - NoReturn: `Seal` closes the stairs behind the player, out of sight, and the nodes in `Unload` start to go.
+##  - NoReturn: `Seal` closes the stairs behind the player, out of sight, the nodes in `Unload` start to go,
+##    and the player's view takes the realm's air (`Realm Environment`) and sees `Realm View Distance` far.
 ##  - AttackPoint: only the signal `attack_point_reached`, for the creature.
 ##  - Arrival: the player is at the bottom.
 ## `EndWall` closes the bottom until every part of the realm is in place.
@@ -24,6 +25,12 @@ signal unload_finished
 @export_file("*.tscn") var realm_parts: Array[String] = []
 ## Seconds to wait between putting in two parts.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var seconds_between_parts: float = 0.5
+
+@export_group("The realm's air")
+## The look of the air down there (haze, glow). The player's view takes it once the way back is closed. Empty: nothing changes.
+@export var realm_environment: Environment
+## How far the player can see from then on, in metres. The realm's floor is miles below.
+@export_range(100.0, 500000.0, 100.0, "suffix:m") var realm_view_distance: float = 200000.0
 
 @export_group("Taking the house away")
 ## What goes once the way back is closed, for example the house, the property and the room nodes.
@@ -89,7 +96,18 @@ func close_way_back() -> void:
 				(node as Node3D).visible = false
 			_collect_pieces(node, 0)
 	_is_unloading = true
+	_take_realm_air()
 	way_back_closed.emit()
+
+
+## The player's own view gets the realm's air and sees far. It lasts until the level starts again.
+func _take_realm_air() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	camera.far = maxf(camera.far, realm_view_distance)
+	if realm_environment != null:
+		camera.environment = realm_environment
 
 
 ## How many parts of the realm are still to come.

@@ -1,18 +1,441 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+[ext_resource type="Material" path="res://resources/materials/realm_rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/levels/fall_zone.gd" id="fall"]
+
+[sub_resource type="BoxShape3D" id="FallShape"]
+size = Vector3(6000, 40, 6000)
+
+[sub_resource type="CylinderMesh" id="Spire5"]
+top_radius = 0.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 5
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Spire7"]
+top_radius = 0.04
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Hanging5"]
+top_radius = 1.0
+bottom_radius = 0.0
+height = 1.0
+radial_segments = 5
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Hanging6"]
+top_radius = 1.0
+bottom_radius = 0.06
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Stalk"]
+top_radius = 1.0
+bottom_radius = 0.45
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesa"]
+top_radius = 0.72
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Root"]
+top_radius = 1.0
+bottom_radius = 0.62
+height = 1.0
+radial_segments = 7
+rings = 1
+
+[sub_resource type="BoxMesh" id="Slab"]
 
 [node name="RealmEntry" type="Node3D"]
 
-[node name="Floors" type="CSGCombiner3D" parent="."]
+[node name="LavaGlow" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.17365, -0.98481, 0, 0.98481, 0.17365, 0, 0, 0)
+light_color = Color(1, 0.42, 0.13, 1)
+light_energy = 2.4
+light_cull_mask = 512
+
+[node name="CrustGlow" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.94, 0.2, -0.28, 0, 0.82, 0.57, 0.34, -0.54, 0.77, 0, 0, 0)
+light_color = Color(1, 0.36, 0.14, 1)
+light_energy = 0.3
+light_cull_mask = 512
+
+[node name="Fall" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -90, 0)
+collision_layer = 0
+monitorable = false
+script = ExtResource("fall")
+
+[node name="Shape" type="CollisionShape3D" parent="Fall"]
+shape = SubResource("FallShape")
+
+[node name="StairRock" type="MeshInstance3D" parent="."]
+transform = Transform3D(17.5, 0, 0, 0, 36, 0, -0, 0, 17, 13.6, 8.5, -5.5)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Root")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Path" type="CSGCombiner3D" parent="."]
 use_collision = true
 
-[node name="Slab_Entry" type="CSGBox3D" parent="Floors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -0.15, 0)
-size = Vector3(40, 0.3, 40)
-material = ExtResource("stone")
+[node name="Pillars" type="Node3D" parent="."]
 
-[node name="Label_Realm" type="Label3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 2, 0)
-pixel_size = 0.01
-text = "The realm (stand-in)"
+[node name="BrokenPath" type="Node3D" parent="."]
+
+[node name="Slab_01" type="CSGBox3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, -0.35, 0)
+layers = 513
+size = Vector3(9.00, 0.7, 5.00)
+material = ExtResource("rock")
+
+[node name="Slab_02" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.999966, 0, -0.00824389, 0, 1, 0, 0.00824389, 0, 0.999966, -11.2417, -0.35, 0.933263)
+layers = 513
+size = Vector3(8.08, 0.7, 2.76)
+material = ExtResource("rock")
+
+[node name="Slab_03" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.999996, 0, 0.00285807, 0, 1, 0, -0.00285807, 0, 0.999996, -18.2221, -0.35, 0.239516)
+layers = 513
+size = Vector3(8.28, 0.7, 2.79)
+material = ExtResource("rock")
+
+[node name="Slab_04" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.998887, 0, -0.0471662, 0, 1, 0, 0.0471662, 0, 0.998887, -25.5131, -0.35, -0.653412)
+layers = 513
+size = Vector3(8.70, 0.7, 2.99)
+material = ExtResource("rock")
+
+[node name="Slab_05" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.993962, 0, -0.109727, 0, 1, 0, 0.109727, 0, 0.993962, -32.074, -0.35, -0.227848)
+layers = 513
+size = Vector3(6.82, 0.7, 3.01)
+material = ExtResource("rock")
+
+[node name="Slab_06" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.999615, 0, 0.0277315, 0, 1, 0, -0.0277315, 0, 0.999615, -39.2515, -0.35, 0.110782)
+layers = 513
+size = Vector3(9.94, 0.7, 3.16)
+material = ExtResource("rock")
+
+[node name="Slab_07" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.994418, 0, -0.105511, 0, 1, 0, 0.105511, 0, 0.994418, -46.546, -0.35, 0.173221)
+layers = 513
+size = Vector3(7.05, 0.7, 2.22)
+material = ExtResource("rock")
+
+[node name="Slab_08" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.999963, 0, -0.00865562, 0, 1, 0, 0.00865562, 0, 0.999963, -52.4545, -0.35, -0.860598)
+layers = 513
+size = Vector3(7.17, 0.7, 2.44)
+material = ExtResource("rock")
+
+[node name="Slab_09" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.999433, 0, 0.0336636, 0, 1, 0, -0.0336636, 0, 0.999433, -58.8583, -0.35, -0.818525)
+layers = 513
+size = Vector3(8.04, 0.7, 3.04)
+material = ExtResource("rock")
+
+[node name="Slab_10" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.998583, 0, -0.0532158, 0, 1, 0, 0.0532158, 0, 0.998583, -65.8038, -0.35, -0.912399)
+layers = 513
+size = Vector3(8.25, 0.7, 2.86)
+material = ExtResource("rock")
+
+[node name="Slab_11" type="CSGBox3D" parent="Path"]
+transform = Transform3D(0.998757, 0, 0.0498536, 0, 1, 0, -0.0498536, 0, 0.998757, -73.7243, -0.35, -0.163925)
+layers = 513
+size = Vector3(9.99, 0.7, 3.20)
+material = ExtResource("rock")
+
+[node name="Pillar_01" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(-0.108063, 0, -0.938318, 0, 5438.76, 0, 0.938318, 0, -0.108063, -3.86945, -2720.08, -0.1622)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_03" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(0.360538, 0, -0.925512, 0, 8457.34, 0, 0.925512, 0, 0.360538, -18.4213, -4229.37, 0.447466)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_05" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1.15555, 0, -0.489965, 0, 6797.96, 0, 0.489965, 0, 1.15555, -33.0729, -3399.68, -0.402017)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_07" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(-0.0533274, 0, 1.11345, 0, 7846.94, 0, -1.11345, 0, -0.0533274, -46.7512, -3924.17, -0.0829563)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_09" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(0.97396, 0, 0.833681, 0, 7777.34, 0, -0.833681, 0, 0.97396, -59.684, -3889.37, -0.918973)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Pillar_11" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(0.401336, 0, 0.726458, 0, 7909.87, 0, -0.726458, 0, 0.401336, -74.2315, -3955.64, -0.403297)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_01" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(9.29455, 0, 0.333843, 0, 0.7, 0, -1.34504, 0, 2.30694, -106.029, -5.43639, -1.2618)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Slab")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_01_Pillar" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(0.21944, 0, 0.725806, 0, 5935.48, 0, -0.725806, 0, 0.21944, -106.029, -2973.52, -1.2618)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_02" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(6.54128, 0, -0.880024, 0, 0.7, 0, 1.94694, 0, 2.95668, -123.964, -0.412026, 11.3023)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Slab")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_02_Pillar" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-0.680693, 0, -0.584391, 0, 7930.13, 0, 0.584391, 0, -0.680693, -123.964, -3965.83, 11.3023)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_03" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(6.45409, 0, -0.505987, 0, 0.7, 0, 1.11483, 0, 2.92931, -138.172, -5.2514, 11.7432)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Slab")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_03_Pillar" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(0.727169, 0, 0.436582, 0, 4337.63, 0, -0.436582, 0, 0.727169, -138.172, -2174.42, 11.7432)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_04" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(6.48144, 0, 1.17583, 0, 0.7, 0, -3.20424, 0, 2.37843, -162.992, -2.06947, -6.16769)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Slab")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_04_Pillar" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(0.440574, 0, -0.832466, 0, 6643.03, 0, 0.832466, 0, 0.440574, -162.992, -3323.93, -6.16769)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_05" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(9.43399, 0, -0.747706, 0, 0.7, 0, 3.02404, 0, 2.33259, -179.014, 0.449075, -8.30075)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Slab")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_05_Pillar" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(0.407936, 0, 0.988874, 0, 8325.86, 0, -0.988874, 0, 0.407936, -179.014, -4162.83, -8.30075)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_06" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(6.74179, 0, -1.02548, 0, 0.7, 0, 3.35116, 0, 2.06303, -211.917, -2.05102, 9.17255)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Slab")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Piece_06_Pillar" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-0.550659, 0, -1.04515, 0, 5096.67, 0, 1.04515, 0, -0.550659, -211.917, -2550.74, 9.17255)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_01" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-2.42501, 0, -5.89498, 0, 3982.43, 0, 5.89498, 0, -2.42501, -105.141, -2154.42, 1485.67)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_02" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-0.342494, 0, 3.08631, 0, 6440.1, 0, -3.08631, 0, -0.342494, 350.841, -3397.98, 180.252)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_03" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(2.16248, 0, 0.820721, 0, 5495.95, 0, -0.820721, 0, 2.16248, 296.013, -3141.4, -192.126)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_04" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(1.87615, 0, -2.55569, 0, 5028.01, 0, 2.55569, 0, 1.87615, 263.769, -2686.86, 607.924)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_05" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(5.8274, 0, 1.24501, 0, 3785.94, 0, -1.24501, 0, 5.8274, 1142.09, -2018.56, -145.829)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_06" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-6.99412, 0, -5.60417, 0, 3119.05, 0, 5.60417, 0, -6.99412, 1590.27, -1681.24, 184.066)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_07" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-7.47362, 0, -1.01496, 0, 3421.47, 0, 1.01496, 0, -7.47362, -1353.4, -1984.13, 147.327)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_08" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(5.68412, 0, -5.77316, 0, 7442.29, 0, 5.77316, 0, 5.68412, -172.574, -3828.52, -1617.42)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_09" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(0.210965, 0, -6.84667, 0, 5336.06, 0, 6.84667, 0, 0.210965, -780.978, -2710.4, 995.673)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_10" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-4.2933, 0, -2.41057, 0, 6263, 0, 2.41057, 0, -4.2933, 641.254, -3283.39, -788.1)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_11" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-4.47477, 0, 4.70973, 0, 7077.96, 0, -4.70973, 0, -4.47477, 975.764, -3544.63, 560.081)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_12" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-1.24311, 0, -5.80021, 0, 3469.18, 0, 5.80021, 0, -1.24311, -139.288, -1959.7, -1051.51)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_13" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-4.73001, 0, 0.754055, 0, 6910.67, 0, -0.754055, 0, -4.73001, 1033.2, -3664.4, 203.25)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_14" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-3.68599, 0, -4.91397, 0, 4685.78, 0, 4.91397, 0, -3.68599, -1287.84, -2641.33, -1092.97)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_15" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(1.46014, 0, -1.96944, 0, 5474.82, 0, 1.96944, 0, 1.46014, 55.7386, -2777.84, 311.68)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_16" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(3.95679, 0, -4.05664, 0, 7513.54, 0, 4.05664, 0, 3.95679, -601.095, -4077.96, 1068.62)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_17" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-3.50136, 0, 0.575078, 0, 3762.59, 0, -0.575078, 0, -3.50136, 476.37, -2049.8, -483.422)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_18" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(4.43815, 0, 7.14192, 0, 4550.06, 0, -7.14192, 0, 4.43815, 756.672, -2392.68, -1307.95)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_19" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(-2.90183, 0, 0.52307, 0, 6504.11, 0, -0.52307, 0, -2.90183, -528.916, -3567.06, 156.701)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_20" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(6.8004, 0, 1.3002, 0, 3418.2, 0, -1.3002, 0, 6.8004, -644.617, -1719.23, 1388.51)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_21" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(0.0526025, 0, -1.43298, 0, 4730.57, 0, 1.43298, 0, 0.0526025, 28.781, -2483.96, -70.7064)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Lone_22" type="MeshInstance3D" parent="BrokenPath"]
+transform = Transform3D(0.243845, 0, 1.65435, 0, 7646.14, 0, -1.65435, 0, 0.243845, 224.272, -4042.5, 31.8908)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("Stalk")
+surface_material_override/0 = ExtResource("rock")
