@@ -127,6 +127,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   The land round the house (`Outdoor Walk Area`, up to the woods) is worked out more roughly right after, so hunts work outside too; no size there keeps it in the house.
   The attic is no safe place: in a level with an attic hatch it also works out the ladder and the attic (`Attic Height` on `Navigation`, in the background, so the level starts no later; whatever stands up there is walked round).
   It knows them only while the hatch is down or the player is up there. A shut hatch in its way holds it as long as a door, then it pulls it down (`hatch_reached`); the Tall One bends under the roof.
+  It remembers where the player hides in a hunt (`Hiding memory` on its root, `scripts/enemies/entity_hiding.gd`, kept in `Progress` through a death): a wardrobe or bed is searched harder each time it is used
+  (2nd time it searches there first, 3rd it stops and checks, from the 4th it goes straight there and opens a wardrobe; under a bed lying still without a light always saves the player). Hiding somewhere else makes it forget one time.
+  A wardrobe used 3 times has scratch marks inside (`entity_scratches.tscn`), and without a hunt it stands inside 1 time in 5 (`entity_waiting.tscn`): the doors slam, 20% sanity, never a kill.
+  `remember_hiding_place(place, times)` and `wait_inside(place)` are for story moments; its signals are `hiding_place_searched`, `waited_inside` and `hiding_door_slammed`. `uses_hiding_memory` off means none of it.
   Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, house, the watcher outside, sanity lost in the dark), and whatever shows goes at once.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.

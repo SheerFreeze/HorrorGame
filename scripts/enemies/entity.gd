@@ -113,6 +113,14 @@ signal well_chase_over
 signal false_catch_began(place: Vector3)
 ## They are standing where they wake, still in the dark.
 signal woke_elsewhere(place: Vector3)
+## It has come to a hiding place it remembers. `step` says how hard it searches there: 2 it
+## searches round it, 3 it stops and checks (moving or a light gives the player away), 4 it
+## came straight there and opens it (a wardrobe) or stays and watches it (a bed).
+signal hiding_place_searched(place: Node3D, step: int)
+## The player opened a wardrobe and it stands inside. About 0.6 s later the doors slam.
+signal waited_inside(place: Node3D)
+## The doors of that wardrobe slam shut. Opened again, it is empty.
+signal hiding_door_slammed(place: Node3D)
 signal noticed
 signal chasing
 ## It gave up after a chase.
@@ -462,6 +470,7 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 			_follower.vanish()
 			_house.vanish()
 			_stalker.vanish()
+			_hiding.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -519,6 +528,39 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Fade to black and start the level again when caught. Turn this off once there
 ## is a real death screen on the `caught` signal.
 @export var restart_when_caught: bool = true
+
+@export_group("Hiding memory")
+## It remembers where the player hid in a hunt (in a wardrobe, under a bed) and searches a
+## place harder each time it is used. Off: it searches as if it remembered nothing, nothing
+## new is remembered, and it never waits inside a wardrobe.
+@export var uses_hiding_memory: bool = true
+## Hiding counts when it looks for the player, or is this near, in metres. Once per hunt.
+@export var hiding_counts_within: float = 10.0
+## It goes to a place it remembers when that is at most this far to walk, in metres.
+@export var hiding_reach: float = 16.0
+## A place used this often is used too often: it goes straight there and opens it, there are
+## scratch marks inside the wardrobe, and without a hunt it may wait inside. 3 means from the 4th time.
+@export_range(1, 10) var hiding_often_times: int = 3
+## It never counts more times than this, so a place can always be forgotten again.
+@export_range(1, 20) var hiding_most_times: int = 5
+## Seconds it stops at a place to check it (the 3rd time). Moving, or a light, gives the player away.
+@export var hiding_check_seconds: float = 3.0
+## Seconds it stays at a bed used too often. Lying still without a light still saves the player.
+@export var hiding_bed_stay_seconds: float = 10.0
+## Seconds from opening a wardrobe to finding who is in it.
+@export var hiding_open_seconds: float = 0.8
+## Chance that it already waits inside a wardrobe used too often, rolled each time the
+## player walks up to it while no hunt is on.
+@export_range(0.0, 1.0, 0.01) var hiding_wait_chance: float = 0.2
+## Walking up to it means coming this near, in metres.
+@export var hiding_wait_near: float = 3.5
+## Seconds it is seen inside before the doors slam, and how fast they slam, in degrees a second.
+@export var hiding_wait_show_seconds: float = 0.6
+@export var hiding_slam_speed: float = 700.0
+## Seconds before it can wait inside again.
+@export var hiding_wait_again_seconds: float = 300.0
+## Lost when it was inside. It never kills.
+@export_range(0.0, 1.0) var sanity_lost_by_waiting: float = 0.2
 
 @export_group("Shot")
 ## Off: bullets go through its hunting body as if it were not there.
@@ -648,6 +690,18 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		if value:
 			stir_house(house_kind_now)
 @export var house_kind_now: StringName = &""
+## Tick it while the game runs: the wardrobe or bed nearest to you (within 6 m) counts as
+## used Remember Place Times times.
+@export var remember_place_now: bool = false:
+	set(value):
+		if value and _player != null:
+			remember_hiding_place(_hiding.nearest_place(6.0), remember_place_times)
+@export_range(0, 10) var remember_place_times: int = 3
+## Tick it while the game runs: it stands inside the next wardrobe you open.
+@export var wait_inside_next: bool = false:
+	set(value):
+		if value and can_haunt:
+			_hiding.wait_inside_next()
 ## Tick it while the game runs to stagger its hunting body now, as enough hits would.
 @export var stagger_now: bool = false:
 	set(value):
@@ -691,6 +745,7 @@ var _last_seen: Vector3 = Vector3.ZERO
 var _unseen_time: float = 0.0
 var _was_chasing: bool = false
 var _saw_player_hide: bool = false
+var _went_straight: bool = false
 var _look_left: float = 0.0
 var _fear_left: float = 0.0
 var _retreat_left: float = 0.0
@@ -717,6 +772,7 @@ var _bow: float = 0.0
 @onready var _hit: EntityHit = $Hit
 @onready var _well: EntityWellChase = $WellChase
 @onready var _false: EntityFalseCatch = $FalseCatch
+@onready var _hiding: EntityHiding = $Hiding
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
 
@@ -786,6 +842,9 @@ func _ready() -> void:
 	_well.over.connect(well_chase_over.emit)
 	_false.began.connect(false_catch_began.emit)
 	_false.woke.connect(woke_elsewhere.emit)
+	_hiding.searched.connect(hiding_place_searched.emit)
+	_hiding.waited_inside.connect(waited_inside.emit)
+	_hiding.door_slammed.connect(hiding_door_slammed.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -799,6 +858,7 @@ func _physics_process(delta: float) -> void:
 		# The chase from the well is a story of its own: nothing else of it goes on.
 		_well.update(delta)
 		return
+	_hiding.update(delta)
 	_state_time += delta
 	if state == State.GONE:
 		_mover.doors_moved_by_others()
@@ -806,6 +866,8 @@ func _physics_process(delta: float) -> void:
 			# Just woken somewhere else: nothing of it shows for a while.
 			return
 		_haunt(delta)
+		if can_haunt and state == State.GONE:
+			_hiding.haunt(delta)
 		# A hunt waits until the hand under the furniture has let go, and until a scare
 		# on a TV is over.
 		if state == State.GONE and not _presence.is_grabbing() and not _tv.is_scaring() and not _follower.is_striking() and (_must_form or _is_hunt_due()):
@@ -876,6 +938,8 @@ func _process(_delta: float) -> void:
 		parts.append(_follower.describe())
 		parts.append(_house.describe())
 		parts.append(_stalker.describe())
+	if uses_hiding_memory:
+		parts.append(_hiding.describe())
 	if not can_haunt:
 		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV, figure, follower, house and stalking do nothing")
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
@@ -1059,7 +1123,7 @@ func is_player_outdoors() -> bool:
 func is_other_trick_on() -> bool:
 	return _presence.place == EntityPresence.Place.FURNITURE or _presence.mimic.copy != null or _presence.gaze > 0.0 \
 			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following() or _house.is_busy() \
-			or _stalker.is_out() or _well.is_on()
+			or _stalker.is_out() or _well.is_on() or _hiding.is_waiting_shown()
 
 
 ## The player's flashlight fails for this many seconds.
@@ -1141,6 +1205,46 @@ func find_player() -> void:
 	_saw_player_hide = true
 
 
+## A place counts as used for hiding this many times (0 forgets it). `place` is the
+## wardrobe or the bed itself. For story moments and testing.
+func remember_hiding_place(place: Node3D, times: int) -> void:
+	if place != null and _player != null:
+		_hiding.remember(place, times)
+
+
+## How often it remembers this wardrobe or bed being used.
+func hiding_times(place: Node3D) -> int:
+	return _hiding.times_used(place) if _player != null else 0
+
+
+## It stands inside this wardrobe until the player opens it or walks away: then the doors
+## slam. Never while a hunt is on. False when it cannot. For story moments.
+func wait_inside(place: Node3D) -> bool:
+	return state == State.GONE and can_haunt and _player != null and _hiding.wait_inside(place)
+
+
+## Its search goes on round this point.
+func search_near(point: Vector3) -> void:
+	_last_seen = point
+
+
+## A second of its search that does not count, while it is busy with one place.
+func hold_search_clock(delta: float) -> void:
+	_state_time -= delta
+
+
+## Turns toward a point.
+func face(point: Vector3, delta: float) -> void:
+	var direction: Vector3 = point - global_position
+	if Vector2(direction.x, direction.z).length() > 0.05:
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-6.0 * delta))
+
+
+## It is at a bed it remembers, and looks under it.
+func is_checking_low() -> bool:
+	return _hiding.is_checking_low()
+
+
 ## A place it can walk to that cannot be seen from where it already looked: the next
 ## room, or round the next corner. Vector3.INF when there is none.
 func find_unsearched_spot(searched: PackedVector3Array, farthest: float) -> Vector3:
@@ -1186,6 +1290,7 @@ func fade_away() -> void:
 
 func _leave() -> void:
 	_well.cancel()
+	_hiding.end_hunt()
 	is_physical = false
 	is_lit = false
 	is_held_by_lamp = false
@@ -1218,6 +1323,7 @@ func _on_ready_to_walk() -> void:
 	_well.setup(self, _player, _senses, _navigation, _mover)
 	_false.setup(self, _player, _navigation)
 	_house.setup(self, _senses, _navigation)
+	_hiding.setup(self, _player, _senses, _navigation, _mover)
 	_stalker.setup(self, _player, _senses, _navigation)
 	_mover.doors_moved_by_others()
 	_change_state(State.GONE)
@@ -1228,6 +1334,11 @@ func _change_state(new_state: State) -> void:
 	state = new_state
 	_state_time = 0.0
 	_look_left = 0.0
+	if _player != null:
+		if new_state == State.SEARCH and is_physical:
+			_hiding.begin_search()
+		else:
+			_hiding.drop_target()
 
 
 ## Without a body: hides here and there, and works on the player's mind.
@@ -1413,6 +1524,7 @@ func _try_to_form() -> void:
 		_mover.stop()
 		_body.gather()
 		_lamps.take_form()
+		_hiding.begin_hunt()
 		_change_state(State.WANDER)
 		took_form.emit()
 		return
@@ -1425,6 +1537,7 @@ func _clear_tricks() -> void:
 	_follower.vanish()
 	_house.vanish()
 	_stalker.vanish()
+	_hiding.vanish()
 
 
 ## A body for a story moment that moves it by itself. False when there is no form for it.
@@ -1512,6 +1625,7 @@ func _start_chase() -> void:
 	_awareness = 1.0
 	_was_chasing = true
 	_saw_player_hide = false
+	_went_straight = false
 	_unseen_time = 0.0
 	_last_seen = _player.global_position
 	_change_state(State.CHASE)
@@ -1590,8 +1704,15 @@ func _chase(sees: bool, delta: float) -> void:
 	if _unseen_time <= memory_seconds:
 		_last_seen = _player.global_position
 		_saw_player_hide = true
+		_went_straight = false
 	elif _last_seen.distance_to(_player.global_position) > 1.5:
 		_saw_player_hide = false
+	if _unseen_time > memory_seconds and not _went_straight:
+		# Lost them: a hiding place used too often is where it goes first.
+		_went_straight = true
+		var remembered: Vector3 = _hiding.straight_spot()
+		if remembered != Vector3.INF:
+			_last_seen = remembered
 	if _fear_left > 0.0:
 		return
 	_mover.go_to(_navigation.closest(_last_seen))
@@ -1606,6 +1727,8 @@ func _search(delta: float) -> void:
 			fade_away()
 		else:
 			_change_state(State.WANDER)
+		return
+	if _hiding.drive_search(delta):
 		return
 	if not _mover.has_arrived():
 		return
@@ -1780,6 +1903,8 @@ func _catch(at_once: bool = false, by_hunt: bool = false) -> void:
 	_change_state(State.CAUGHT)
 	_mover.stop()
 	_stalker.vanish()
+	_hiding.end_hunt()
+	_hiding.vanish()
 	# Decided now, and the same for the whole catch: whoever shows the death asks later.
 	_catch_is_false = by_hunt and _false.decide()
 	_false.count_catch()

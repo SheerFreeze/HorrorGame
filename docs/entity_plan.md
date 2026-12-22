@@ -235,15 +235,36 @@ Notes:
   Under the roof counts as indoors, so nothing watches from cover there.
 - Check: `-- --part=attic`.
 
-## Not built yet
-
-### It remembers where the player hides
+### It remembers where the player hides (built)
 - **Decided:** it searches a place harder each time it is used. Rarely it already waits inside a place used too often:
   the door slams, and when opened again it is empty. That costs sanity but does not kill.
-- 1st time: as now. 2nd: searches near there first. 3rd: checks inside unless the player holds still. 4th and later:
-  goes straight there and opens it. One step is forgotten for every hunt the player hides somewhere else.
-- All forms share the memory, and it is kept after dying. Scratch marks inside a wardrobe used too often.
-- Waiting inside: from the 4th time, only when no hunt is going on, 20% sanity.
+- A place is a wardrobe the player stood in, or a bed (any furniture) they lay under, while a hunt was on and it was
+  looking for them or within 10 m. A place counts once a hunt, when the hunt ends (also when it ends in a catch).
+- 1st time: as before. 2nd: when it has lost the player it goes to that place first and searches round it. 3rd: it
+  stops there for 3 s and checks: moving, or a light switched on, gives the player away; holding still saves them.
+  4th and later: as soon as it has lost them it goes straight there. A wardrobe it opens, and takes whoever is inside,
+  still or not.
+- **The bed rule stays** ("it shouldn't look under the bed unless you move when it's close"): a bed is never opened or
+  reached under. From the 4th time it goes straight to the bed and stays beside it for 10 s (the Tall One bent down);
+  lying still without a light still saves the player, anything else gives them away. To be decided by the user:
+  whether the 4th time under a bed should find them whatever they do.
+- It only goes to a place it can walk to within 16 m, the most used first, each place once a hunt.
+- One time is forgotten for every hunt in which the player hides somewhere else. Never more than 5 times are counted.
+- All forms share the memory. It is kept in `Progress` (`entity_hiding`): through a death, gone with a new game.
+- Scratch marks inside a wardrobe used 3 times or more (`entity_scratches.tscn`, a stand-in; they come while the
+  player is not in it).
+- Waiting inside: only without a hunt, only a wardrobe used 3 times or more, 1 time in 5 of walking up to it (within
+  3.5 m, after having been well away), at most once in 5 minutes. When the player opens it, it stands inside
+  (`entity_waiting.tscn`, a stand-in) for 0.6 s, the doors slam, and it is gone: 20% sanity, never a kill. If they
+  walk away without opening it, nothing happened. Off with `can_haunt`.
+- Numbers: group `Hiding memory` on the entity root; `Uses Hiding Memory` off means it remembers and does none of
+  this. Testing: Remember Place Now (with Remember Place Times) and Wait Inside Next. From outside:
+  `remember_hiding_place(place, times)`, `hiding_times(place)`, `wait_inside(place)`.
+- For sound: `hiding_place_searched(place, step)` when it reaches the place (step 2, 3 or 4), `waited_inside(place)`,
+  `hiding_door_slammed(place)`; the doors' own signals come as ever.
+- Check: `-- --part=memory`.
+
+## Not built yet
 
 ### The first enemy (upstairs left hall)
 - **Decided:** humanoid; its hand is the one that closed the bedroom door and is clearly wrong. It must be shot or it

@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_hit.gd" id="23_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_well_chase.gd" id="24_well"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_false_catch.gd" id="25_false"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_hiding.gd" id="26_hiding"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 [ext_resource type="PackedScene" path="res://scenes/audio/chase_drone.tscn" id="chase_drone"]
 
@@ -176,6 +177,9 @@ script = ExtResource("24_well")
 
 [node name="FalseCatch" type="Node" parent="."]
 script = ExtResource("25_false")
+
+[node name="Hiding" type="Node" parent="."]
+script = ExtResource("26_hiding")
 
 [node name="Forms" type="Node" parent="."]
 

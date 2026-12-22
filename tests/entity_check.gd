@@ -129,7 +129,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false or attic.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic or memory.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -199,6 +199,9 @@ func _run() -> void:
 	# Also: -- --part=attic, hunts up the hatch's ladder and in the attic.
 	if part in ["", "attic"]:
 		await _check_attic()
+	# Also: -- --part=memory, the hiding places it remembers.
+	if part in ["", "memory"]:
+		await _check_memory()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -212,6 +215,8 @@ func _run() -> void:
 		await _check_dying_outside()
 	if part in ["", "false"]:
 		await _check_false_catch_with_death()
+	if part in ["", "memory"]:
+		await _check_memory_after_death()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -5546,3 +5551,332 @@ func _check_attic() -> void:
 		OS.delay_msec(2)
 		await get_tree().physics_frame
 	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.GONE)
+
+
+const MEMORY_INSIDE := Vector3(8, 0.08, 14)
+const MEMORY_BED_ROOM := Vector3(12.4, 4.85, 6.5)
+
+var _memory_events: Array[String] = []
+
+
+## One hunt with the player hidden: in the wardrobe, or under the bed. It never saw them
+## go there. `gives_away`: at this moment the player moves or switches the light on:
+## "" never, "check" while it checks or stays, "open" as it opens.
+## Returns what happened: caught, lost, the seconds it checked, how near it came.
+func _memory_hunt(in_wardrobe: bool, times: int, gives_away: String = "", by_chase: bool = false) -> Dictionary:
+	var hiding: EntityHiding = _entity._hiding
+	var place: Node3D = _level.get_node("Wardrobe") if in_wardrobe else _own_pieces[0]
+	if in_wardrobe:
+		await _place(MEMORY_INSIDE, Vector3(20, 0, 26), Entity.State.GONE)
+		await _frames(30)
+	else:
+		await _place(MEMORY_BED_ROOM, Vector3(20, 4.8, 9), Entity.State.GONE)
+		await _crawl_under_bed()
+	hiding.forget_all()
+	hiding.remember(place, times)
+	hiding.begin_hunt()
+	_memory_events.clear()
+	var near: Vector3 = Vector3(8, 0, 19) if in_wardrobe else MEMORY_BED_ROOM
+	if by_chase:
+		# It is after them, but has not seen them since they went in.
+		_entity._start_chase()
+		_entity._unseen_time = _entity.memory_seconds + 0.1
+		_entity._last_seen = _entity._navigation.closest(Vector3(14, 0, 24) if in_wardrobe else Vector3(16, 4.8, 9))
+		_entity._saw_player_hide = false
+	else:
+		_entity._last_seen = _entity._navigation.closest(near)
+		_entity._was_chasing = true
+		_entity._change_state(Entity.State.INVESTIGATE)
+	var front: Vector3 = hiding._front_of(place)
+	var result: Dictionary = {"checked": 0.0, "going": 0.0, "nearest": 99.0, "bow": 0.0, "opened": false, "caught": false, "lost": false, "seconds": 0.0, "place": place}
+	for i: int in 60 * 80:
+		if _log.has("caught") or _log.has("lost"):
+			result["seconds"] = i / 60.0
+			break
+		if hiding.phase == EntityHiding.Phase.CHECKING or hiding.phase == EntityHiding.Phase.OPENING:
+			result["checked"] += 1.0 / 60.0
+			if gives_away == "check" and result["checked"] > 1.0:
+				if in_wardrobe:
+					_player.flashlight._set_on(true)
+				else:
+					Input.action_press("move_forward")
+			if _entity._body is EntityTallBody:
+				result["bow"] = maxf(result["bow"], (_entity._body as EntityTallBody).bow)
+		elif hiding.phase == EntityHiding.Phase.GOING:
+			result["going"] += 1.0 / 60.0
+		result["nearest"] = minf(result["nearest"], _entity.global_position.distance_to(front))
+		for door: Node in place.get_children():
+			if door is Door and (door as Door).is_open:
+				result["opened"] = true
+		await get_tree().physics_frame
+	result["caught"] = _log.has("caught")
+	result["lost"] = _log.has("lost")
+	Input.action_release("move_forward")
+	Input.action_release("crawl")
+	_player.flashlight._set_on(false)
+	for door: Node in place.get_children():
+		if door is Door:
+			(door as Door).place(0.0, false)
+	return result
+
+
+func _check_memory() -> void:
+	var hiding: EntityHiding = _entity._hiding
+	var wardrobe: Node3D = _level.get_node("Wardrobe")
+	var bed: Node3D = _own_pieces[0]
+	_entity.hiding_place_searched.connect(func(place: Node3D, step: int) -> void: _memory_events.append("%s %d" % [place.name, step]))
+	_entity.waited_inside.connect(func(_place_: Node3D) -> void: _memory_events.append("inside"))
+	_entity.hiding_door_slammed.connect(func(_place_: Node3D) -> void: _memory_events.append("slam"))
+	hiding.forget_all()
+	# What counts as hiding there.
+	await _place(MEMORY_INSIDE, Vector3(30, 0, 5), Entity.State.WANDER)
+	hiding.begin_hunt()
+	_entity._mover.stop()
+	await _frames(20)
+	var far_away: bool = hiding._used.is_empty()
+	_entity._change_state(Entity.State.SEARCH)
+	await _frames(5)
+	_player.global_position = Vector3(8, 0.05, 20)
+	await _frames(5)
+	_player.global_position = MEMORY_INSIDE
+	await _frames(5)
+	_entity.fade_away()
+	_say(far_away and hiding.times_used(wardrobe) == 1, "memory: standing in the wardrobe while it looks for the player counts once a hunt, and not while it wanders far off (%d)" % hiding.times_used(wardrobe))
+	await _place(MEMORY_BED_ROOM, Vector3(20, 4.8, 9), Entity.State.GONE)
+	await _crawl_under_bed()
+	hiding.begin_hunt()
+	_entity._change_state(Entity.State.SEARCH)
+	await _frames(5)
+	_say(hiding.player_place() == bed, "memory: lying under the bed is hiding there (%s)" % hiding.player_place())
+	_entity.fade_away()
+	Input.action_release("crawl")
+	_say(hiding.times_used(bed) == 1 and hiding.times_used(wardrobe) == 0, "memory: a hunt in which the player hides somewhere else takes one time off the other place (bed %d, wardrobe %d)" % [hiding.times_used(bed), hiding.times_used(wardrobe)])
+	hiding.remember(wardrobe, 3)
+	await _place(Vector3(8, 0.05, 20), Vector3(30, 0, 5), Entity.State.WANDER)
+	hiding.begin_hunt()
+	await _frames(10)
+	_entity.fade_away()
+	_say(hiding.times_used(wardrobe) == 3 and hiding.times_used(bed) == 1, "memory: a hunt without hiding changes nothing")
+	hiding.remember(wardrobe, 9)
+	_say(hiding.times_used(wardrobe) == _entity.hiding_most_times, "memory: it never counts more than %d times" % _entity.hiding_most_times)
+	# The steps, in each form.
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		_become(form_name)
+		_entity.only_form = StringName(form_name)
+		var first: Dictionary = await _memory_hunt(true, 0)
+		_say(first["lost"] and not first["caught"] and _memory_events.is_empty() and first["checked"] == 0.0, "memory, %s: the 1st time in the wardrobe it searches as ever and does not find them" % form_name)
+		var second: Dictionary = await _memory_hunt(true, 1)
+		_say(second["lost"] and not second["caught"] and _memory_events == ["Wardrobe 2"] and second["nearest"] < 1.0 and second["checked"] == 0.0 and not second["opened"],
+				"memory, %s: the 2nd time it searches at the wardrobe first, and does not look inside (came within %.1f m) %s" % [form_name, second["nearest"], _memory_events])
+		var third: Dictionary = await _memory_hunt(true, 2)
+		_say(third["lost"] and not third["caught"] and _memory_events == ["Wardrobe 3"] and absf(third["checked"] - _entity.hiding_check_seconds) < 0.2 and not third["opened"],
+				"memory, %s: the 3rd time it stops there and checks for %.1f s; a player who holds still is not found" % [form_name, third["checked"]])
+		third = await _memory_hunt(true, 2, "check")
+		_say(third["caught"] and not third["opened"], "memory, %s: a light switched on while it checks gives them away" % form_name)
+		var fourth: Dictionary = await _memory_hunt(true, 3, "", true)
+		_say(fourth["caught"] and fourth["opened"] and _memory_events == ["Wardrobe 4"] and fourth["seconds"] < 30.0,
+				"memory, %s: from the 4th time it goes straight there, opens it and takes them, still or not (%.1f s) %s" % [form_name, fourth["seconds"], _memory_events])
+		# Under the bed nothing opens: the user's rule stays.
+		var bed_third: Dictionary = await _memory_hunt(false, 2)
+		_say(bed_third["lost"] and not bed_third["caught"] and _memory_events == ["%s 3" % bed.name] and absf(bed_third["checked"] - _entity.hiding_check_seconds) < 0.2,
+				"memory, %s: the 3rd time under the bed it stops there for %.1f s, and lying still saves them %s" % [form_name, bed_third["checked"], _memory_events])
+		if form_name == "TallOne":
+			_say(bed_third["bow"] > 0.9, "memory: the Tall One bends down at the bed while it checks (%.2f)" % bed_third["bow"])
+		var bed_fourth: Dictionary = await _memory_hunt(false, 3, "", true)
+		_say(bed_fourth["lost"] and not bed_fourth["caught"] and _memory_events == ["%s 4" % bed.name] and absf(bed_fourth["checked"] - _entity.hiding_bed_stay_seconds) < 0.3,
+				"memory, %s: from the 4th time it goes straight to the bed and stays %.1f s; lying still without a light still saves them" % [form_name, bed_fourth["checked"]])
+		bed_fourth = await _memory_hunt(false, 3, "check", true)
+		_say(bed_fourth["caught"], "memory, %s: moving under the bed while it stays there gives them away" % form_name)
+	_become("Crawler")
+	_entity.only_form = &"Crawler"
+	# One memory for all forms, and what a whole hunt leaves behind.
+	var counted: Dictionary = await _memory_hunt(true, 1)
+	_say(counted["lost"] and hiding.times_used(wardrobe) == 2, "memory: after that hunt the wardrobe counts one time more (%d)" % hiding.times_used(wardrobe))
+	_become("TallOne")
+	_say(hiding.times_used(wardrobe) == 2 and hiding.straight_spot() == Vector3.INF, "memory: another form remembers the same")
+	_become("Crawler")
+	# Scratch marks.
+	hiding.remember(wardrobe, 2)
+	await _place(Vector3(8, 0.05, 20), Vector3(30, 0, 5), Entity.State.GONE)
+	await _frames(70)
+	var none_yet: bool = wardrobe.get_node_or_null("EntityScratches") == null
+	hiding.remember(wardrobe, 3)
+	await _frames(5)
+	var marks: Node3D = wardrobe.get_node_or_null("EntityScratches") as Node3D
+	var inside_it: bool = true
+	if marks != null:
+		for mark: Node in marks.get_children():
+			var at: Vector3 = wardrobe.to_local((mark as Node3D).global_position)
+			if absf(at.x) > 0.8 or absf(at.z) > 0.39 or at.y < 0.1 or at.y > 2.5:
+				inside_it = false
+	_say(none_yet and marks != null and marks.get_child_count() > 5 and inside_it, "memory: a wardrobe used too often has scratch marks inside, and not before")
+	await _check_waiting_inside(hiding, wardrobe)
+	await _check_memory_off(hiding, wardrobe)
+	hiding.forget_all()
+	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.GONE)
+
+
+## Walks the player up to the wardrobe from well away, and says whether it waits inside.
+func _walk_up_to(hiding: EntityHiding, wardrobe: Node3D) -> bool:
+	hiding.vanish()
+	hiding._wait_again_left = 0.0
+	_player.global_position = Vector3(8, 0.05, 26)
+	await _frames(2)
+	_player.global_position = Vector3(8, 0.05, 16.5)
+	await _frames(2)
+	return hiding.wait == EntityHiding.Wait.ARMED and hiding._wait_place == wardrobe
+
+
+func _check_waiting_inside(hiding: EntityHiding, wardrobe: Node3D) -> void:
+	await _place(Vector3(8, 0.05, 26), Vector3(30, 0, 5), Entity.State.GONE)
+	_entity._mind.sanity = 1.0
+	hiding.remember(wardrobe, 2)
+	var early: int = 0
+	for _i: int in 60:
+		if await _walk_up_to(hiding, wardrobe):
+			early += 1
+	hiding.remember(wardrobe, 3)
+	var waits: int = 0
+	for _i: int in 500:
+		if await _walk_up_to(hiding, wardrobe):
+			waits += 1
+	_say(early == 0 and waits > 65 and waits < 140, "memory: without a hunt it waits inside a wardrobe used too often 1 time in 5 of walking up to it (%d of 500), never one used less (%d of 60)" % [waits, early])
+	# Never in a hunt.
+	hiding.vanish()
+	await _place(Vector3(8, 0.05, 26), Vector3(40, 0, 5), Entity.State.WANDER)
+	_entity._mover.stop()
+	var in_hunt: int = 0
+	for _i: int in 80:
+		if await _walk_up_to(hiding, wardrobe):
+			in_hunt += 1
+		_entity._state_time = 0.0
+		_entity._awareness = 0.0
+	_say(in_hunt == 0 and not _entity.wait_inside(wardrobe), "memory: never while a hunt is on (%d of 80)" % in_hunt)
+	# The whole of it.
+	await _place(Vector3(8, 0.05, 15.6), Vector3(30, 0, 5), Entity.State.GONE)
+	_look_at(wardrobe.global_position + Vector3.UP * 1.5)
+	_entity._mind.sanity = 1.0
+	hiding._wait_again_left = 0.0
+	_memory_events.clear()
+	var armed: bool = _entity.wait_inside(wardrobe)
+	await _frames(30)
+	var unseen: bool = wardrobe.get_node_or_null("EntityWaiting") == null and _memory_events.is_empty()
+	var door: Door = wardrobe.get_node("DoorLeft")
+	door.interact(_player)
+	var shown: float = -1.0
+	var slammed: float = -1.0
+	var thing_inside: bool = false
+	for i: int in 240:
+		if shown < 0.0 and _memory_events.has("inside"):
+			shown = i / 60.0
+			var thing: Node3D = null
+			for child: Node in wardrobe.get_children():
+				if child.scene_file_path.ends_with("entity_waiting.tscn"):
+					thing = child as Node3D
+			thing_inside = thing != null and thing.is_visible_in_tree() and hiding._is_inside(wardrobe, thing.global_position)
+		if slammed < 0.0 and _memory_events.has("slam"):
+			slammed = i / 60.0
+		await get_tree().physics_frame
+	var empty: bool = true
+	for child: Node in wardrobe.get_children():
+		if child.scene_file_path.ends_with("entity_waiting.tscn") and not child.is_queued_for_deletion():
+			empty = false
+	_say(armed and unseen and shown >= 0.0 and thing_inside, "memory: it waits unseen, and when the player opens the wardrobe it stands inside (%.2f s after the door began to move; %s %s %s)" % [shown, armed, unseen, thing_inside])
+	_say(slammed > shown and absf(slammed - shown - _entity.hiding_wait_show_seconds) < 0.1 and not door.is_open and door.degrees_left() < 1.0 and empty,
+			"memory: %.2f s later the doors slam, and it is gone" % (slammed - shown))
+	_say(absf(_entity.get_sanity() - 0.79) < 0.015 and _entity.state == Entity.State.GONE and not _log.has("caught"), "memory: that costs 20%% sanity and does not kill (%.0f%% left)" % (_entity.get_sanity() * 100.0))
+	_memory_events.clear()
+	door.interact(_player)
+	await _frames(120)
+	empty = true
+	for child: Node in wardrobe.get_children():
+		if child.scene_file_path.ends_with("entity_waiting.tscn"):
+			empty = false
+	_say(empty and _memory_events.is_empty() and door.is_open and hiding.wait == EntityHiding.Wait.NONE, "memory: opened again, the wardrobe is empty")
+	door.place(0.0, false)
+	# With next to no sanity left it still does not kill: at most a hunt becomes due.
+	await _place(Vector3(8, 0.05, 15.6), Vector3(30, 0, 5), Entity.State.GONE)
+	_entity._mind.sanity = 0.1
+	hiding._wait_again_left = 0.0
+	_entity.wait_inside(wardrobe)
+	door.interact(_player)
+	await _frames(150)
+	_say(_memory_events.has("slam") and not _log.has("caught") and _entity.state != Entity.State.CAUGHT, "memory: with almost no sanity left it still never kills")
+	door.place(0.0, false)
+	# The testing tick.
+	await _place(Vector3(8, 0.05, 15.6), Vector3(30, 0, 5), Entity.State.GONE)
+	_entity._mind.sanity = 1.0
+	hiding.forget_all()
+	_entity.remember_place_times = 4
+	_entity.remember_place_now = true
+	var ticked: bool = hiding.times_used(wardrobe) == 4
+	hiding.forget_all()
+	_memory_events.clear()
+	_entity.wait_inside_next = true
+	door.interact(_player)
+	await _frames(150)
+	_say(ticked and _memory_events == ["inside", "slam"], "memory: the testing ticks remember the nearest place and make it wait in the next wardrobe opened %s" % [_memory_events])
+	door.place(0.0, false)
+	hiding.vanish()
+
+
+func _check_memory_off(hiding: EntityHiding, wardrobe: Node3D) -> void:
+	# Can Haunt off: nothing without a body, so no waiting inside. Hunts still remember.
+	await _place(Vector3(8, 0.05, 26), Vector3(30, 0, 5), Entity.State.GONE)
+	hiding.remember(wardrobe, 3)
+	hiding._wait_again_left = 0.0
+	_entity.wait_inside(wardrobe)
+	var was_armed: bool = hiding.wait == EntityHiding.Wait.ARMED
+	_entity.can_haunt = false
+	var gone: bool = hiding.wait == EntityHiding.Wait.NONE
+	var waits: int = 0
+	for _i: int in 80:
+		if await _walk_up_to(hiding, wardrobe):
+			waits += 1
+	_entity.wait_inside_next = true
+	_say(was_armed and gone and waits == 0 and not _entity.wait_inside(wardrobe) and not hiding.is_wait_forced, "memory: with Can Haunt off it never waits inside (%d of 80)" % waits)
+	var hunted: Dictionary = await _memory_hunt(true, 3, "", true)
+	_say(hunted["caught"] and hunted["opened"], "memory: but a hunt still goes by what it remembers")
+	_entity.can_haunt = true
+	# The switch.
+	_entity.uses_hiding_memory = false
+	var off: Dictionary = await _memory_hunt(true, 3, "", true)
+	var no_marks: bool = wardrobe.get_node_or_null("EntityScratches") == null or wardrobe.get_node("EntityScratches").is_queued_for_deletion()
+	var times_after: int = hiding.times_used(wardrobe)
+	await _place(Vector3(8, 0.05, 26), Vector3(30, 0, 5), Entity.State.GONE)
+	hiding._times[hiding._key(wardrobe)] = 3
+	waits = 0
+	for _i: int in 80:
+		if await _walk_up_to(hiding, wardrobe):
+			waits += 1
+	_say(off["lost"] and not off["caught"] and not off["opened"] and _memory_events.is_empty() and times_after == 3 and waits == 0,
+			"memory: with Uses Hiding Memory off it searches as if it remembered nothing, counts nothing and never waits inside (times %d, waits %d)" % [times_after, waits])
+	_say(no_marks, "memory: and the scratch marks are gone")
+	_entity.uses_hiding_memory = true
+
+
+## Kept through a death, gone with a new game. Starts the level again, so it comes last.
+func _check_memory_after_death() -> void:
+	Progress.remember_value(EntityHiding.MEMORY_KEY, {"Wardrobe": 3, "Somewhere/Bed": 1})
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(2)
+	var before: Dictionary = entity._hiding._times.duplicate()
+	entity._catch()
+	await get_tree().create_timer(3.5).timeout
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again != null and not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+		await _frames(2)
+	_say(again != null and not is_instance_valid(entity) and before.get("Wardrobe", 0) == 3 and again._hiding._times.get("Wardrobe", 0) == 3 and again._hiding._times.get("Somewhere/Bed", 0) == 1,
+			"memory: what it remembers is kept when the player dies and the level starts again")
+	Progress.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var fresh: Entity = get_tree().current_scene.get_node("Entity")
+	await fresh.get_node("Navigation").ready_to_walk
+	await _frames(2)
+	_say(fresh._hiding._times.is_empty(), "memory: a new game forgets all of it")
