@@ -23,6 +23,7 @@ FRONT_GABLE = (21.9456, 39.5021, 13.6181)      # the gable over the front door: 
 SKIN = HALF + 0.02                 # the siding stands this far out from a wall's middle line
 PROUD = SKIN + 0.03                # and the trim this far
 CASING = 0.11                      # width of the boards round a window or door
+DIRT = 0.5                         # how dirty the siding is: 0 clean, 1 filthy (the rot is WEAR, in house_lib.py)
 
 # ---------------------------------------------------------------- the four sides
 # run: the axis a wall runs along; at: where its middle line is on the other axis; out: which way is outside
@@ -65,7 +66,7 @@ def openings():
 
 # ---------------------------------------------------------------- pictures
 def siding_textures():
-    """Painted lap siding: eight boards up the picture (0.92 m), 1.84 m across. Each board leans out at its lower edge."""
+    """Painted lap siding: eight boards up the picture (0.92 m), 3.68 m across. Each board leans out at its lower edge."""
     rng = np.random.default_rng(41); s = 1024
     course = (np.arange(s) / s)[:, None] * 8 * np.ones((1, s))
     within = course % 1.0                       # 0 at a board's lower edge, 1 where it goes under the next one up
@@ -76,7 +77,8 @@ def siding_textures():
     lip = 1 - step(within, 0.0, 0.05)
     tone = (0.95 + 0.07 * rng.random(8))[row]                                   # no two boards quite alike
     across = (np.arange(s) / s)[None, :] * np.ones((s, 1))
-    joint = 1 - step(np.abs(((across - rng.random(8)[row]) + 0.5) % 1.0 - 0.5), 0.0006, 0.0022)    # one butt joint a board
+    joint = 1 - step(np.abs(((across - rng.random(8)[row]) + 0.5) % 1.0 - 0.5), 0.0003, 0.0011)    # a butt joint
+    joint = joint * (rng.random(8) < 0.6)[row]                                  # on some boards only
     runs = step(smear(fbm(s, 32, 2, rng), 0, 420, 20), 0.55, 0.70)              # dirt carried down by rain
     paint = np.array([0.76, 0.75, 0.70])[None, None, :] * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
     paint = paint * (1 - (0.04 + 0.16 * WEAR) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
@@ -105,21 +107,70 @@ def dirt(point):
 # ---------------------------------------------------------------- the siding
 siding = Part()
 holes = openings()
-U_TILE, V_TILE = 1.84, 0.92
+U_TILE, V_TILE = 3.68, 0.92
+
+
+def lattice(seed, cells):
+    """Soft blotches: a grid of random numbers read smoothly. Returns f(a, b) for a and b in grid cells."""
+    grid = np.random.default_rng(seed).random((cells, cells))
+
+    def at(a, b):
+        i, j = int(math.floor(a)), int(math.floor(b)); fa, fb = a - i, b - j
+        fa, fb = fa * fa * (3 - 2 * fa), fb * fb * (3 - 2 * fb)
+        g = lambda x, y: grid[x % cells, y % cells]
+        return (g(i, j) * (1 - fa) + g(i + 1, j) * fa) * (1 - fb) + (g(i, j + 1) * (1 - fa) + g(i + 1, j + 1) * fa) * fb
+    return at
+
+
+def grime(side, cut):
+    """The dirt painted into a side: blotches, long runs down the wall, streaks under the sills' ends, the splash at
+    the bottom and the damp under the eaves."""
+    seed = list(SIDES).index(side)
+    blotch, runs, fine = lattice(100 + seed, 64), lattice(200 + seed, 256), lattice(300 + seed, 128)
+    sills = [(e, o[2]) for o in cut if not o[4] for e in (o[0] - CASING, o[1] + CASING)]
+
+    def at(u, y):
+        d = 0.30 * max(0.0, blotch(u / 3.1, y / 2.3) - 0.35) / 0.65                 # big soft patches
+        d += 0.30 * max(0.0, runs(u / 0.35, y / 9.0) - 0.55) / 0.45                 # runs: narrow across, long down
+        d += 0.10 * fine(u / 0.9, y / 0.5)
+        for su, sy in sills:                                                        # water off the ends of a sill
+            if y < sy and abs(u - su) < 0.5:
+                d += 0.55 * math.exp(-abs(u - su) / 0.10) * math.exp(-(sy - y) / 1.1)
+        low = math.exp(-max(y - BOTTOM, 0.0) / 0.45)
+        d += 0.75 * low + 0.30 * min(1.0, max(0.0, (y - 7.5) / 1.0))
+        d = min(1.0, d * (DIRT + 0.8 * WEAR))
+        green = min(1.0, low * 1.2 + 0.25 * d)
+        shade = 1 - 0.62 * d
+        return (shade * (1 - 0.16 * green), shade * (1 - 0.10 * green), shade * (1 - 0.34 * green))
+    return at
+
+
+def split(edges, most):
+    """The same edges with more put between, so no piece is wider than most."""
+    out = []
+    for a, b in zip(edges, edges[1:]):
+        n = max(1, math.ceil((b - a) / most - 1e-6))
+        out += [a + (b - a) * i / n for i in range(n)]
+    return out + [edges[-1]]
 
 
 def sheet(side, u0, u1, cut):
-    """Siding over a whole side, with the windows and doors left open."""
-    us = sorted({u0, u1} | {e for o in cut for e in o[:2]})
-    ys = sorted({BOTTOM, 0.3, 0.8, 7.6, TOP} | {e for o in cut for e in o[2:4]})
+    """Siding over a whole side, with the windows and doors left open. Cut small enough to carry the dirt, and each
+    band of eight boards is slid along by its own amount so the boards' joints never line up in a pattern."""
+    dirt_at = grime(side, cut)
+    slide = np.random.default_rng(500 + list(SIDES).index(side)).random(64)
+    us = split(sorted({u0, u1} | {e for o in cut for e in o[:2]}), 0.6)
+    bands = [V_TILE * k for k in range(0, 10) if BOTTOM < V_TILE * k < TOP]
+    ys = split(sorted({BOTTOM, TOP} | set(bands) | {e for o in cut for e in o[2:4]}), 0.46)
     for ua, ub in zip(us, us[1:]):
         for ya, yb in zip(ys, ys[1:]):
             mu, my = (ua + ub) / 2, (ya + yb) / 2
             if any(o[0] < mu < o[1] and o[2] < my < o[3] for o in cut):
                 continue
-            pts = [place(side, ua, ya, SKIN), place(side, ub, ya, SKIN), place(side, ub, yb, SKIN), place(side, ua, yb, SKIN)]
-            uvs = [(ua / U_TILE, ya / V_TILE), (ub / U_TILE, ya / V_TILE), (ub / U_TILE, yb / V_TILE), (ua / U_TILE, yb / V_TILE)]
-            siding.face(pts, outward(side), uvs, [dirt(p) for p in pts])
+            off = slide[int(math.floor(my / V_TILE + 1))]
+            corners = [(ua, ya), (ub, ya), (ub, yb), (ua, yb)]
+            siding.face([place(side, u, y, SKIN) for u, y in corners], outward(side),
+                        [(u / U_TILE + off, y / V_TILE) for u, y in corners], [dirt_at(u, y) for u, y in corners])
 
 
 def gable(side, u0, u1, top):
