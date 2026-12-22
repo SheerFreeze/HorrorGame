@@ -4,7 +4,8 @@ extends Node3D
 ## in a lit lamp, which flickers slowly, as a pair of eyes in the dark, or now and then
 ## as a copy of a piece of furniture (entity_mimic.gd). Looking
 ## at it costs sanity. A lamp flickers faster the longer it is looked at, and in the
-## end the bulb blows for good. Numbers come from entity.gd.
+## end the bulb blows for good. Standing in that lamp's light counts as looking straight
+## at it: it gives no sanity back, takes it, and blows. Numbers come from entity.gd.
 
 ## It is somewhere new. `in_lamp` is false when it is a pair of eyes.
 signal jumped(place: Vector3, in_lamp: bool)
@@ -82,6 +83,9 @@ func update(delta: float) -> void:
 		leave()
 	var before: float = gaze
 	gaze = _measure_gaze()
+	if place == Place.LAMP and _senses.player_is_in_reach_of(_lamp):
+		# Standing where its lamp would steady them counts as looking straight at it.
+		gaze = 1.0
 	if gaze > 0.0:
 		looked += delta * gaze
 		if before <= 0.0:

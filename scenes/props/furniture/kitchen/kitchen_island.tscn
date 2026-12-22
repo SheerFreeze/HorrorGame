@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://d6os7uqv5xuob"]
+[gd_scene format=3 uid="uid://caxmstnlqywj"]
 
 [ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
 [ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
@@ -253,11 +253,11 @@ mesh = SubResource("Mesh_Top")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13125, 0)
 shape = SubResource("Shape_Top")
 
-[node name="Top" type="MeshInstance3D" parent="."]
+[node name="CaseTop" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.085, -0.011)
 mesh = SubResource("Open_BoxMesh_1")
 
-[node name="TopCollision" type="CollisionShape3D" parent="."]
+[node name="CaseTopCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.085, -0.011)
 shape = SubResource("Open_BoxShape3D_2")
 

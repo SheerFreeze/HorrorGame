@@ -197,9 +197,30 @@ func _end() -> void:
 
 ## Whether the player stands in the box of `Inside`.
 func _is_inside() -> bool:
+	return is_inside(_player)
+
+
+## Whether this body is inside the house.
+func is_inside(body: Node3D) -> bool:
 	var box: BoxShape3D = (_inside.get_node("Zone") as CollisionShape3D).shape as BoxShape3D
-	var place: Vector3 = _inside.to_local(_player.global_position).abs()
+	var place: Vector3 = _inside.to_local(body.global_position).abs()
 	return place.x <= box.size.x * 0.5 and place.y <= box.size.y * 0.5 and place.z <= box.size.z * 0.5
+
+
+func are_doors_shut() -> bool:
+	return _doors().all(_is_shut)
+
+
+## Shuts and locks every outside door for the night: one that stands open slams.
+func seal_doors() -> void:
+	_seal_doors(false)
+
+
+## The outside doors take a key again, for the one trip out after the run (StormTrip).
+func open_doors_again(key_id: StringName, message: String) -> void:
+	for door: Door in _doors():
+		door.key_id = key_id
+		door.locked_message = message
 
 
 ## No key opens them again tonight.

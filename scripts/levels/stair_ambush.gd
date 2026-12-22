@@ -8,7 +8,7 @@ extends Node3D
 ##  - The pistol is the way through: each hit knocks it back down, and enough hits drive it off. Then the flashlight comes back.
 ##  - If it reaches the player it takes hold, and the keys shown on screen must be pressed in time to tear free. A wrong key or too slow, and it kills.
 ##  - `end()`: the creature goes and the flashlight works again.
-## The descent calls the last three: see the signal connections on the node `Descent`.
+## It listens to the `Descent` it is a child of: `way_back_closed` fails the flashlight and `attack_point_reached` sends the creature.
 
 signal flicker_started
 signal flashlight_failed
@@ -107,6 +107,7 @@ var _move: Tween
 
 
 func _ready() -> void:
+	_listen_to_descent()
 	_creature.visible = false
 	_glow.light_energy = 0.0
 	_glow.visible = false
@@ -148,6 +149,17 @@ func disturb_flashlight() -> void:
 
 
 ## The flashlight goes dark and stays dark until `end()`.
+## Made here and not saved in the scene, so a level that is packed again or loaded twice never holds them double.
+func _listen_to_descent() -> void:
+	var descent: Descent = get_parent() as Descent
+	if descent == null:
+		return
+	if not descent.way_back_closed.is_connected(fail_flashlight):
+		descent.way_back_closed.connect(fail_flashlight)
+	if not descent.attack_point_reached.is_connected(send_creature):
+		descent.attack_point_reached.connect(send_creature)
+
+
 func fail_flashlight() -> void:
 	if has_flashlight_failed or not _find_player():
 		return

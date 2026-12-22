@@ -23,6 +23,12 @@
 [ext_resource type="PackedScene" path="res://scenes/progression/note_piece.tscn" id="note_piece"]
 [ext_resource type="PackedScene" path="res://scenes/props/storage/key_box.tscn" id="key_box"]
 [ext_resource type="PackedScene" path="res://scenes/progression/torn_note.tscn" id="torn_note"]
+[ext_resource type="PackedScene" path="res://scenes/progression/drain_watch.tscn" id="drain_watch"]
+[ext_resource type="PackedScene" path="res://scenes/progression/watch_screen.tscn" id="watch_screen"]
+[ext_resource type="PackedScene" path="res://scenes/progression/wrench.tscn" id="wrench"]
+[ext_resource type="PackedScene" path="res://scenes/progression/clock_setter.tscn" id="clock_setter"]
+[ext_resource type="PackedScene" path="res://scenes/progression/strongbox.tscn" id="strongbox"]
+[ext_resource type="Script" path="res://scripts/progression/storm_trip.gd" id="storm_trip"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/wire_hanger_bent.tscn" id="wire_hanger_bent"]
 [ext_resource type="PackedScene" path="res://scenes/props/closet/closet_rail.tscn" id="rail"]
 [ext_resource type="PackedScene" path="res://scenes/props/closet/adult_clothes_a.tscn" id="clothes_a"]
@@ -120,6 +126,15 @@ material = SubResource("Mat_rack_metal")
 top_radius = 0.17
 bottom_radius = 0.13
 height = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_tool_bench"]
+size = Vector3(2.4, 0.9, 0.7)
+
+[sub_resource type="BoxShape3D" id="Shape_tool_bench"]
+size = Vector3(2.4, 0.9, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="Mat_tool_bench"]
+albedo_color = Color(0.3, 0.22, 0.14, 1)
 
 [node name="Route" type="Node3D"]
 script = ExtResource("route")
@@ -555,9 +570,9 @@ Three locks on the cellar door, three keys.
 
 One is down the well, out in the tall grass. The bucket is kept in the barn.
 
-One is [a place in the house, not decided yet].
+One is up in the attic.
 
-One is [a place in the house, not decided yet]."
+One is in the steel box in the big bedroom. [how it opens is to be hinted here]"
 
 [node name="Outside" type="Node3D" parent="."]
 
@@ -590,6 +605,39 @@ drawn_message = "[test: a key in the bucket. one of the cellar keys]"
 [node name="StormRun" parent="Outside" instance=ExtResource("storm_run")]
 rises_from = NodePath("../WellDraw")
 shut_message = "[test: not in that storm]"
+
+[node name="StormTrip" type="Node" parent="Outside"]
+script = ExtResource("storm_trip")
+storm_run = NodePath("../StormRun")
+begins_message = "[test: the wrench is out in the garage. He has to go out in that]"
+door_message = "[test: not in that storm]"
+
+[node name="WatchScreen" parent="." instance=ExtResource("watch_screen")]
+
+[node name="ClockPuzzle" type="Node3D" parent="."]
+
+[node name="DrainWatch" parent="ClockPuzzle" instance=ExtResource("drain_watch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.974, 4.8, 3.4)
+
+[node name="ToolBench" type="StaticBody3D" parent="ClockPuzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0.45, 46.2)
+
+[node name="Look" type="MeshInstance3D" parent="ClockPuzzle/ToolBench"]
+mesh = SubResource("Mesh_tool_bench")
+surface_material_override/0 = SubResource("Mat_tool_bench")
+
+[node name="Collision" type="CollisionShape3D" parent="ClockPuzzle/ToolBench"]
+shape = SubResource("Shape_tool_bench")
+
+[node name="Wrench" parent="ClockPuzzle" instance=ExtResource("wrench")]
+transform = Transform3D(0.94, 0, 0.34, 0, 1, 0, -0.34, 0, 0.94, -38, 0.9, 46.25)
+
+[node name="ClockSetter" parent="ClockPuzzle" instance=ExtResource("clock_setter")]
+
+[node name="Strongbox" parent="ClockPuzzle" instance=ExtResource("strongbox")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.6, 4.8, 32.03)
+shut_message = "[test: no keyhole, no handle. It will not open]"
+taken_message = "[test: a key. One of the cellar keys]"
 
 [node name="EndForNow" parent="." instance=ExtResource("story_trigger")]
 id = &"end_for_now"

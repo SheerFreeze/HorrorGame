@@ -5,6 +5,9 @@ extends Node
 
 signal door_reached(door: Door)
 signal door_opened(door: Door)
+## It stands under (or over) a shut attic hatch that is in its way, and has pulled it down.
+signal hatch_reached(hatch: AtticHatch)
+signal hatch_opened(hatch: AtticHatch)
 
 ## How far ahead on its path it looks for a closed door.
 const DOOR_LOOKAHEAD: float = 0.8
@@ -17,6 +20,8 @@ var door_seconds: float = 3.0
 var is_at_door: bool = false
 ## The closed door it is waiting at, or null.
 var door_ahead: Door
+## The shut attic hatch it is waiting at, or null.
+var hatch_ahead: AtticHatch
 
 var _body: Node3D
 var _navigation: EntityNavigation
@@ -39,6 +44,7 @@ func stop() -> void:
 	_next = 0
 	_destination = Vector3.INF
 	door_ahead = null
+	hatch_ahead = null
 	is_at_door = false
 
 
@@ -110,8 +116,11 @@ func _wait_at_door(delta: float) -> bool:
 	var ahead: Door = _closed_door_ahead()
 	if ahead == null:
 		door_ahead = null
+		if _wait_at_hatch(delta):
+			return true
 		is_at_door = false
 		return false
+	hatch_ahead = null
 	if ahead != door_ahead:
 		door_ahead = ahead
 		_door_left = door_seconds
@@ -124,6 +133,34 @@ func _wait_at_door(delta: float) -> bool:
 		_swing_left = DOOR_SWING_TIME
 		door_opened.emit(ahead)
 	return true
+
+
+## A shut hatch holds it as long as a door, then it pulls it down and waits for the ladder.
+func _wait_at_hatch(delta: float) -> bool:
+	var ahead: AtticHatch = _shut_hatch_ahead()
+	if ahead == null:
+		hatch_ahead = null
+		return false
+	if ahead != hatch_ahead:
+		hatch_ahead = ahead
+		_door_left = door_seconds
+		is_at_door = true
+		hatch_reached.emit(ahead)
+	_door_left -= delta
+	if _door_left <= 0.0 and not ahead.is_moving:
+		ahead.open()
+		hatch_opened.emit(ahead)
+	return true
+
+
+func _shut_hatch_ahead() -> AtticHatch:
+	if _next >= _path.size() or _navigation.hatches.is_empty():
+		return null
+	for point: Vector3 in points_ahead(DOOR_LOOKAHEAD):
+		var hatch: AtticHatch = _navigation.hatch_at(point)
+		if hatch != null and not (hatch.is_open and not hatch.is_moving):
+			return hatch
+	return null
 
 
 func _closed_door_ahead() -> Door:

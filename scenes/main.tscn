@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" uid="uid://c76d5gjt8fb6w" path="res://scenes/props/furniture/bedroom/bed_single.tscn" id="29_j8jky"]
 [ext_resource type="PackedScene" path="res://scenes/audio/ambience.tscn" id="34_kmb1v"]
 [ext_resource type="PackedScene" path="res://scenes/progression/route.tscn" id="35_fuf3a"]
+[ext_resource type="PackedScene" path="res://scenes/levels/descent/descent.tscn" id="127_4b36k"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/office/executive_desk.tscn" id="f_1"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/office/office_chair.tscn" id="f_2"]
 [ext_resource type="PackedScene" uid="uid://dqlfecy7el5nu" path="res://scenes/props/furniture/living/bookshelf.tscn" id="f_3"]
@@ -1601,10 +1602,10 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.6, 4.8, 29.4)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.556, 4.8, 23)
 
 [node name="Armchair" parent="Rooms/Bedroom4" unique_id=1371688042 instance=ExtResource("17_j8jky")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.6, 4.8, 30.8)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.6, 4.8, 31.472605)
 
 [node name="HousePlant" parent="Rooms/Bedroom4" unique_id=20591369 instance=ExtResource("f_6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.2, 4.8, 31.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.744106, 4.8, 31.6)
 
 [node name="Picture" parent="Rooms/Bedroom4" unique_id=548917964 instance=ExtResource("f_9")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.974, 6.8, 27.8)
@@ -1623,7 +1624,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.475, 8.4, 25.603)
 rod_length = 0.35
 
 [node name="WallSwitch" parent="Rooms/Bedroom4" unique_id=1835744178 instance=ExtResource("lights_wall_switch")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.461, 6, 16.169)
+transform = Transform3D(-0.026106358, 0, 0.9996593, 0, 1, 0, -0.9996593, 0, -0.026106358, 49.81236, 6, 18.288084)
 
 [node name="Outlet" parent="Rooms/Bedroom4" unique_id=1038612631 instance=ExtResource("lights_outlet")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.967, 5.15, 29.9)
@@ -1897,6 +1898,11 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.535, -1.5, 8.702)
 [node name="Ambience" parent="." unique_id=1368569062 instance=ExtResource("34_kmb1v")]
 
 [node name="Route" parent="." unique_id=1168281101 instance=ExtResource("35_fuf3a")]
+
+[node name="Descent" parent="." unique_id=1300820499 instance=ExtResource("127_4b36k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.5422, -2.7, 22.31136)
+realm_parts = Array[String](["res://scenes/levels/realm/realm_entry.tscn", "res://scenes/levels/realm/realm_far.tscn"])
+unload = Array[NodePath]([NodePath("../House"), NodePath("../Property"), NodePath("../Rooms"), NodePath("../Entity")])
 
 [editable path="Night"]
 [editable path="Player"]
