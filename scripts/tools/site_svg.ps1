@@ -93,8 +93,9 @@ $s += Label (-34) 52 "GARAGE" 16 $TEXT
 $s += Small (-34) 42 "DETACHED, 2 CARS"
 
 # Well.
-$s += Circle 22 (-20) 1.2 $WALL 2
-$s += Small 22 (-25) "WELL"
+$s += Circle 150 135 4.2 $THIN 1 $BG
+$s += Circle 150 135 1.2 $WALL 2
+$s += Small 150 143 "WELL, IN A CLEARING"
 
 # Barn and silo.
 $s += Rect 106 (-65) 138 (-45) $WALL 3 $BG
