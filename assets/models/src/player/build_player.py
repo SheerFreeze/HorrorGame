@@ -7,7 +7,7 @@ The man's own hands are fused lumps, so each arm is cut at the wrist and the det
 for the right) is fitted onto the cut. The hand's skin colour is matched to his forearm, and the fingernails Meshy
 painted on the palm side are painted out. In Blender he faces -Y, stands on Z 0 and is 1.80 m tall.
 """
-import bpy, bmesh, os, math
+import bpy, bmesh, os, math, heapq, json
 import numpy as np
 from collections import deque
 from mathutils import Vector, Matrix
@@ -118,12 +118,58 @@ def is_peak(v):
         ring |= {e.other_vert(w) for w in list(ring) for e in w.link_edges}
     return all(far[v] >= far[w] for w in ring)
 tips = []
+tip_verts = []
 for v in sorted((v for v in bm.verts if v.co.x < 0.0 and is_peak(v)), key=lambda v: -far[v]):
     if all((v.co - t).length > 0.15 for t in tips):
-        tips.append(v.co.copy())
+        tips.append(v.co.copy()); tip_verts.append(v)
     if len(tips) == 5:
         break
 print("FINGERTIPS", [tuple(round(c, 3) for c in t) for t in tips])
+
+# ---- each finger's middle line, for the bones: walk over the skin from the tip until the finger meets the palm
+bm.verts.index_update()
+def over_skin(start):
+    dist = {start: 0.0}; heap = [(0.0, start.index)]
+    while heap:
+        d, i = heapq.heappop(heap); v = bm.verts[i]
+        if d > dist[v]:
+            continue
+        for e in v.link_edges:
+            w = e.other_vert(v); nd = d + e.calc_length()
+            if nd < dist.get(w, 1e9):
+                dist[w] = nd; heapq.heappush(heap, (nd, w.index))
+    return dist
+walks = [over_skin(v) for v in tip_verts]
+owner = {v: min(range(5), key=lambda i: walks[i].get(v, 1e9)) for v in bm.verts}
+order = sorted(range(5), key=lambda i: tips[i].z)
+thumb = min(range(5), key=lambda i: far[tip_verts[i]])            # the tip nearest the wrist
+names = {thumb: "thumb"}
+for name, i in zip(("index", "middle", "ring", "pinky"), [i for i in order if i != thumb]):
+    names[i] = name
+finger_joints = {}
+for i in range(5):
+    rings = []
+    for d in np.arange(0.03, 1.0, 0.03):
+        pts = [v.co for v in bm.verts if owner[v] == i and d <= walks[i][v] < d + 0.03]
+        if len(pts) < 4:
+            break
+        c = sum(pts, Vector()) / len(pts)
+        rings.append((d + 0.015, c, 2 * max((q - c).length for q in pts)))
+    width = float(np.median([r[2] for r in rings if 0.10 <= r[0] <= 0.25]))
+    # The finger ends at the web: the first place where its skin touches a neighbouring finger's skin.
+    web = min((walks[i][v] for v in bm.verts if owner[v] == i and walks[i][v] > 0.15
+               and any(owner[e.other_vert(v)] != i for e in v.link_edges)), default=rings[-1][0])
+    length = min(web + (0.0 if i == thumb else 0.07), rings[-1][0])       # the knuckle is a little past the web
+    def middle(d):
+        ds = [r[0] for r in rings]
+        return Vector([float(np.interp(d, ds, [r[1][k] for r in rings])) for k in range(3)])
+    if i == thumb:
+        base = middle(length)
+        root = base.lerp(HAND_WRIST + Vector((-0.05, -0.02, -0.10)), 0.8)
+        finger_joints[names[i]] = [root, base, middle(length * 0.45), tips[i]]
+    else:
+        finger_joints[names[i]] = [middle(length), middle(length * 0.56), middle(length * 0.27), tips[i]]
+    print("FINGER", names[i], "length %.3f width %.3f" % (length, width))
 
 # ---- paint out the palm-side nails: skin from the finger pad just below goes over them
 color = pixels(hand_imgs["color"]); H, W = color.shape[:2]
@@ -231,7 +277,8 @@ def fit(obj, side):
     # hand space: -X fingers, +Y back, -Z thumb. For the right hand the thumb axis is flipped, which mirrors it.
     turn = Matrix((-axis, out, -fwd * sx)).transposed()
     me = obj.data
-    me.transform(Matrix.Translation(at) @ turn.to_4x4() @ Matrix.Scale(HAND_SCALE, 4) @ Matrix.Translation(-hand_centre))
+    placed = Matrix.Translation(at) @ turn.to_4x4() @ Matrix.Scale(HAND_SCALE, 4) @ Matrix.Translation(-hand_centre)
+    me.transform(placed)
     if side == "R":
         me.flip_normals()
     bm = bmesh.new(); bm.from_mesh(me)
@@ -260,10 +307,11 @@ def fit(obj, side):
             i = int(np.argmin(((edge_co - np.array(v.co[:])) ** 2).sum(1)))
             v.co += Vector(edge_mv[i]) * (1 - max(0.0, depth) / SEAM_BLEND) ** 2
     bm.normal_update(); bm.to_mesh(me); bm.free()
+    return placed
 
 
 hand_r = hand.copy(); hand_r.data = hand.data.copy(); hand_r.name = "PlayerHandR"; scene.collection.objects.link(hand_r)
-fit(hand, "L"); fit(hand_r, "R")
+placed = {"L": fit(hand, "L"), "R": fit(hand_r, "R")}
 
 # ================================================================ a watch hides the left join
 def plain(name, color, roughness, metallic=0.0):
@@ -347,6 +395,15 @@ low = min(v.co.z for v in bm.verts); high = max(v.co.z for v in bm.verts)
 k = HEIGHT / (high - low)
 bmesh.ops.transform(bm, verts=bm.verts, matrix=Matrix.Scale(k, 4) @ Matrix.Translation((0, 0, -low)))
 open_edges = sum(1 for e in bm.edges if len(e.link_faces) == 1)
+final = Matrix.Scale(k, 4) @ Matrix.Translation((0, 0, -low))
+joints = {}
+for side in ("L", "R"):
+    to_body = final @ placed[side]
+    for name, line in finger_joints.items():
+        joints["%s.%s" % (name, side)] = [list(to_body @ q) for q in line]
+    joints["wrist." + side] = list(to_body @ HAND_WRIST)
+    joints["arm_cut." + side] = list(final @ cuts[side][0])
+man["joints"] = json.dumps(joints)
 bm.to_mesh(man.data); bm.free()
 for p in man.data.polygons:
     p.use_smooth = True
