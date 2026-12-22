@@ -280,7 +280,8 @@ func _check_door_in_between() -> void:
 func _check_hiding() -> void:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	var caught: Array[bool] = [false]
-	thing.caught_player.connect(func() -> void: caught[0] = true)
+	var caught_note: Callable = func() -> void: caught[0] = true
+	thing.caught_player.connect(caught_note)
 	var places: Dictionary[String, Vector3] = {
 		"under the child's bed": (_level.get_node("Rooms/ChildsRoom/ChildsBed") as Node3D).global_position,
 		"in the child's closet": Vector3(5.85, 4.8, 1.0),
@@ -290,8 +291,8 @@ func _check_hiding() -> void:
 	for place: String in places:
 		thing = _level.get_node("Route/LeftHall/HallThing")
 		caught[0] = false
-		if not thing.caught_player.has_connections():
-			thing.caught_player.connect(func() -> void: caught[0] = true)
+		if not thing.caught_player.is_connected(caught_note):
+			thing.caught_player.connect(caught_note)
 		await _crawl_to(places[place])
 		thing.start()
 		await _new_level()
