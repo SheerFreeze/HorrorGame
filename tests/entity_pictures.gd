@@ -43,6 +43,11 @@ func _ready() -> void:
 func _run() -> void:
 	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	var entity: Entity = level.get_node("Entity")
+	if _only_well:
+		# These pictures were set up for the well behind the house, by the back hall door.
+		var well_node: Node3D = level.find_child("Well", true, false) as Node3D
+		if well_node != null:
+			well_node.position = Vector3(22.0, 0.0, -20.0)
 	if _only_well and level.has_node("Route"):
 		# The story would hold the player in bed and lock the doors.
 		var route: Node = level.get_node("Route")
