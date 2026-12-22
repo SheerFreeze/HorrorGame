@@ -227,6 +227,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.05856, -2.2, 22.31136)
 operation = 2
 size = Vector3(0.45, 1, 2.19456)
 
+[node name="Opening_HiddenPassage_to_Stairs" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.4672, -2.2, 22.31136)
+operation = 2
+size = Vector3(0.45, 1, 2.04456)
+
 [node name="Doors" type="Node3D" parent="." unique_id=1858843555]
 
 [node name="Door_Storage_to_Cellar" parent="Doors" unique_id=857676256 instance=ExtResource("3_s2w5i")]
