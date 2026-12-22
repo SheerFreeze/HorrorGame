@@ -1,8 +1,12 @@
 # Handoff between computers
 
 What is done, what is waiting, and how to carry on with this game on another computer.
-Written 21 December 2026, moving from the PC to the laptop. Story decisions are not repeated here: they are in the
+Last written 22 December 2026, moving from the laptop back to the PC. Story decisions are not repeated here: they are in the
 [build doc](https://claude.ai/artifact/WS7MTeh4175KsdzY9fwfa1).
+
+**Since the PC:** the laptop merged the grandfather clock's sounds, the story route (waking up to the end of the phone call), and
+wind, house creaks, woods and a far-off fox. `main` and all four branches are pushed and match GitHub. Every folder was clean.
+On the PC, pull first: its own copy is behind. Its old sessions knew nothing of this, so start them fresh from this file.
 
 ## Switching computers
 
@@ -67,7 +71,7 @@ All run with `godot --headless --path <folder> <test>`. Import first in a new fo
 |---|---|
 | `--fixed-fps 60 res://tests/entity_check.tscn` | `RESULT: PASS (0 failed)`, about a minute. Parts can run side by side: `-- --part=hide` |
 | the same with `-- --scene=res://scenes/<copy>.tscn` | The same, in a copy of the main scene with unsaved furniture |
-| `res://tests/doors_check.tscn`, `footsteps_check`, `rain_check`, `tv_sounds_check`, `clicks_check`, `clock_sounds_check`, `opening_sounds_check` | They end without errors; the footsteps and clock ones print `RESULT: PASS (0 failed)`. Footsteps listens to real sound: never with `--fixed-fps` |
+| `res://tests/doors_check.tscn`, `footsteps_check`, `rain_check`, `tv_sounds_check`, `clicks_check`, `clock_sounds_check`, `ambience_check`, `opening_sounds_check` | They end without errors; the footsteps, clock and ambience ones print `RESULT: PASS (0 failed)`. Footsteps and ambience listen to real sound: run them alone, never with `--fixed-fps` |
 | `--quit-after 300` (main scene), `res://scenes/ui/main_menu.tscn` and `res://scenes/test/route_test.tscn` | They start without errors |
 | `--fixed-fps 60 res://tests/route_check.tscn` | `RESULT: PASS (0 failed)`, about 4 minutes. Also `-- --tape-first`, and `-- --part=door`, which only runs in parts |
 | `--fixed-fps 60 res://tests/door_hand_check.tscn` and `hall_enemy_body_check` | `RESULT: PASS (0 failed)`. Without `--fixed-fps 60` their timing fails |
@@ -80,6 +84,8 @@ Read a test's first lines before running it: they say how. Run the whole entity 
 - The house and property, the night look and rain, and the first furnished rooms (see Rooms and props).
 - The entity with three hunting forms (Crawler, Tall One, Still One), copies of furniture, the hand from below, and the TV scare.
 - Doors, footsteps, rain, TV static, the grandfather clock, and flashlight, switch and lamp clicks. The clock itself is not placed yet.
+- Wind, house creaks, creaking trees, snapping branches and a far-off fox (`scenes/audio/ambience.tscn`, the user approved them). Not placed in
+  `main.tscn` yet: one instance at the root, next to `RainSound`, at 0,0,0. It follows the rain's zones. Listen in `scenes/test/ambience_sound_test.tscn`.
 - Main menu, pause menu, settings with brightness and key bindings, bag, storage chest, pistol and clips as items.
 - The story path from waking up to the end of the phone call (`scenes/progression/route.tscn`): the hand at the bedroom door, the hanger and the closet latch,
   the tape, the first enemy (heavy footsteps around the corner, then a screaming charge; 5 body hits or 2 head hits), the pistol that shoots,
@@ -97,8 +103,8 @@ Each waits for the user to try it and say it is ready.
 |---|---|---|
 | `claude/progression-690869` | Already in `main` (merged at 5cda504). The next stretch of the story goes on here | - |
 | `claude/entity-049148` | The figure in the hall, the footsteps that follow you, the hand that closes the bedroom door, `can_haunt` (switches off everything without a body), a cheaper furniture copy, and `docs/entity_plan.md`: what is decided, suggested and open for the entity | Fits `main`. The user looks at the figure, the follower's face and the door hand first |
-| `claude/ui-settings-776d3c` | Nine checks for the menus, settings, bag and notes, in `tests/ui/` | Merges cleanly |
-| `claude/sound-clock` | Already in `main`: the clock's sounds and the sound cutting scripts. The next sounds go on here | - |
+| `claude/ui-settings-776d3c` | Nine checks for the menus, settings, bag and notes, in `tests/ui/`; a speed check of loading times and frames per second on each graphics quality; 1920 x 1080 offered on every screen that fits it, and no moonlight through walls on Low and Medium | 41 commits behind `main`: merge `main` into it and run its checks first. The user has not said it is ready |
+| `claude/sound-clock` | Already in `main`: the clock, wind, creaks, woods and fox, and the sound cutting scripts. The next sounds go on here | - |
 | `claude/sound-4b679d` | The opening's sounds. The progression branch already contains them | Do not merge it by itself |
 | `claude/sound-tv`, `claude/sound-clicks` | Already in `main` | - |
 
@@ -125,10 +131,12 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 
 ## Next
 
-1. The progression session places the route in `main.tscn`. The user looks at the figure, the follower's face and the door hand so the entity branch can merge.
+1. Place in `main.tscn`, asking before saving: the route with its bed, pillow and nightstand (progression), and `ambience.tscn` (sound).
+   The user looks at the figure, the follower's face and the door hand so the entity branch can merge.
 2. After the phone call: finding the way out of the house. Where the door key is and what guards it (suggested: a locked study, or a three-number key box).
 3. Entity: the remaining scares, what a shot does to it, then the stalker outside.
-4. Sounds: house creaks, wind and woods, then the gun, the hanger, the tape and the TV scare's hit.
+4. Sounds: a pickup sound with the pistol and clips (suggested, not agreed), then the gun, the hanger, the tape and the TV scare's hit.
+   Cutting new sounds needs Node.js: installed on the laptop, check the PC.
 5. Saving to disk, so Continue in the main menu can work.
 
 ## Rooms and props
@@ -153,13 +161,11 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 - **Starting scene:** F5 starts in the house. A finished build should start in `scenes/ui/main_menu.tscn`; the user has not decided when.
 - **Pistol and clip** are items without a model, and are not placed.
 - **Silent so far:** the bag, chest, notes, menus and fridge.
-- **Not tried on the laptop:** graphics levels, brightness and menu loading time.
+- **Graphics levels and loading times** were measured on the laptop with the UI branch's speed check; brightness was not judged by eye.
 
 ## Sounds to make
 
-In this order:
-1. House creaks, wind and woods.
-2. One sound for picking things up, with the pistol and its clips (suggested, not agreed).
+1. One sound for picking things up, with the pistol and its clips (suggested, not agreed).
 
 The TV scare's hit is made by the user: 48 kHz, 24-bit, mono WAV, peak -3 dBFS, attack under 5 ms, about 0.5 s plus its tail. It goes in
 `Scare` on the top node of `scenes/audio/tv_sounds.tscn`. The user also makes the scare hits, drones and chase music; the sound session helps.
