@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="2_tvwms"]
 [ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="3_4sldq"]
 [ext_resource type="Material" path="res://resources/materials/graybox_glass.tres" id="4_nxhqg"]
+[ext_resource type="PackedScene" path="res://scenes/props/attic_hatch.tscn" id="9_hatch"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tvwms"]
 size = Vector3(1.3716, 2, 0.03)
@@ -143,6 +144,12 @@ material = ExtResource("1_nxhqg")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72384, 4.65, 21.9456)
 operation = 2
 size = Vector3(17.55648, 0.5, 20.48256)
+material = ExtResource("1_nxhqg")
+
+[node name="Hole_AtticHatch" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.3, 8.475, 12)
+operation = 2
+size = Vector3(2.6, 0.5, 1)
 material = ExtResource("1_nxhqg")
 
 [node name="Walls" type="CSGCombiner3D" parent="." unique_id=920965734]
@@ -1042,3 +1049,6 @@ shape = SubResource("BoxShape3D_w8bfq")
 [node name="Glass" type="MeshInstance3D" parent="Windows/Window_Bedroom4_3" unique_id=328967616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("BoxMesh_c6wa1")
+
+[node name="AtticHatch" parent="." instance=ExtResource("9_hatch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 54.3, 8.4, 12)
