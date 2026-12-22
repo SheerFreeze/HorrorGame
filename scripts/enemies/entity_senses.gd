@@ -163,6 +163,14 @@ func player_is_in_house_light() -> bool:
 	return false
 
 
+## Does the player stand where this one house light reaches them: its light within its
+## Reach of their head and nothing in between? Lit or flickering makes no difference.
+func player_is_in_reach_of(lamp: LightFixture) -> bool:
+	return lamp != null and lamp.light != null \
+			and lamp.light.global_position.distance_to(_head.global_position) < lamp.reach \
+			and _clear(_head.global_position, lamp.light.global_position)
+
+
 ## Does the player really see one of these points: on screen, nothing in the way, and
 ## the flashlight or a house light on it?
 func player_sees(points: PackedVector3Array, reach: float, beam_angle: float, weakest_charge: float) -> bool:

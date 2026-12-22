@@ -609,10 +609,18 @@ func _check_presence() -> void:
 	# Not looking keeps the bulb whole, and switching the lamp off drives it out.
 	_lamp.repair()
 	_lamp.set_on(true)
+	# Out of the lamp's reach, that is: in it, it counts as looking.
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
 	_entity._presence.hide_in(_lamp)
 	_look_at(_player.global_position + Vector3(0, 1.6, -5))
-	await _frames(60 * 8)
-	_say(_lamp.is_lit() and _entity._presence.place == EntityPresence.Place.LAMP, "the bulb is safe while nobody looks")
+	await _frames(60 * 12)
+	_say(_lamp.is_lit() and _entity._presence.place == EntityPresence.Place.LAMP and _entity._presence.looked == 0.0, "the bulb is safe while nobody looks and nobody stands in its light")
+	await _check_lamp_nearness()
+	_lamp.repair()
+	_lamp.set_on(true)
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
+	_entity._presence.hide_in(_lamp)
+	await _frames(2)
 	_lamp.interact(_player)
 	await _frames(2)
 	_say(_entity._presence.place == EntityPresence.Place.NOWHERE, "switching the lamp off drives it out")
@@ -5880,3 +5888,91 @@ func _check_memory_after_death() -> void:
 	await fresh.get_node("Navigation").ready_to_walk
 	await _frames(2)
 	_say(fresh._hiding._times.is_empty(), "memory: a new game forgets all of it")
+
+
+## How long the lamp it hides in lasts, and what that costs, with the player standing so.
+## Returns [seconds to the pop or -1, sanity lost before the pop, sanity lost in all].
+func _lamp_run(at: Vector3, look: Vector3, other: LightFixture = null) -> Array[float]:
+	_lamp.repair()
+	_lamp.set_on(true)
+	_player.global_position = at
+	_player.velocity = Vector3.ZERO
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._mind.sanity = 1.0
+	_look_at(look)
+	await _frames(5)
+	_entity._mind.sanity = 1.0
+	_entity._presence.hide_in(_lamp)
+	_log.clear()
+	var before_pop: float = 0.0
+	var seconds: float = -1.0
+	for i: int in 60 * 14:
+		if other != null:
+			other.repair()
+			other.set_on(true)
+		if _log.has("lamp_blown"):
+			seconds = i / 60.0
+			break
+		before_pop = 1.0 - _entity.get_sanity()
+		await get_tree().physics_frame
+	var result: Array[float] = [seconds, before_pop, 1.0 - _entity.get_sanity()]
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	return result
+
+
+## Standing in the light of the lamp it hides in counts as looking straight at it.
+func _check_lamp_nearness() -> void:
+	var uses: Array[bool] = [_entity.uses_figure, _entity.uses_follower, _entity.uses_house, _entity.uses_stalker]
+	_entity.uses_figure = false
+	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
+	_entity._tv.wait_left = 100000.0
+	var near := Vector3(8, 0.05, 20.5)
+	var away: Vector3 = near + Vector3(0, 1.6, -5)
+	var far := Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
+	var lamp_at: Vector3 = _lamp.light.global_position
+	var in_reach: bool = _entity._senses.player_is_in_reach_of(_lamp)
+	_player.global_position = near
+	await _frames(3)
+	in_reach = _entity._senses.player_is_in_reach_of(_lamp)
+	var looking: Array[float] = await _lamp_run(far, lamp_at)
+	var standing: Array[float] = await _lamp_run(near, away)
+	var both: Array[float] = await _lamp_run(near, lamp_at)
+	var neither: Array[float] = await _lamp_run(far, far + Vector3(0, 1.6, -5))
+	var cost: float = _entity.lamp_look_seconds * _entity.sanity_lost_looking
+	_say(in_reach and looking[0] > 0.0 and absf(standing[0] - _entity.lamp_look_seconds) < 0.3 and absf(standing[0] - looking[0]) < 0.6 and absf(standing[1] - cost) < 0.02,
+			"lamp: standing in its light and looking away, the bulb blows after %.1f s (looked at from outside its light: %.1f s) and that takes %.1f%% sanity" % [standing[0], looking[0], standing[1] * 100.0])
+	_say(absf(standing[2] - standing[1] - _entity.sanity_lost_when_lamp_blows) < 0.01, "lamp: the bulb blowing costs its %.0f%% on top, as when looked at (%.1f%% in all)" % [_entity.sanity_lost_when_lamp_blows * 100.0, standing[2] * 100.0])
+	_say(absf(both[0] - standing[0]) < 0.1 and absf(both[1] - standing[1]) < 0.01, "lamp: standing in its light and looking at it is no faster and costs no more (%.1f s, %.1f%%)" % [both[0], both[1] * 100.0])
+	_say(neither[0] < 0.0 and _lamp.is_lit() and neither[2] < 0.06, "lamp: out of its reach and not looking, nothing happens to the bulb (the dark took %.1f%% in 14 s)" % (neither[2] * 100.0))
+	# A second lit lamp in reach does not save them.
+	var second: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+	second.position = near + Vector3(1.2, 0.8, 0.0)
+	_level.add_child(second)
+	second.set_on(true)
+	await _frames(3)
+	var steadied: bool = _entity._senses.player_is_in_reach_of(second)
+	var with_second: Array[float] = await _lamp_run(near, away, second)
+	_say(steadied and absf(with_second[0] - standing[0]) < 0.1 and absf(with_second[1] - standing[1]) < 0.01, "lamp: another lit lamp beside the player does not save them (%.1f s, %.1f%%)" % [with_second[0], with_second[1] * 100.0])
+	# An ordinary lamp still gives sanity back.
+	_lamp.repair()
+	_lamp.set_on(true)
+	_player.global_position = near
+	_look_at(away)
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._mind.sanity = 0.5
+	for _i: int in 600:
+		_entity._presence._stay_left = 100000.0
+		await get_tree().physics_frame
+	var given: float = _entity.get_sanity() - 0.5
+	_say(absf(given - 10.0 * _entity.sanity_regained_in_light) < 0.003, "lamp: a lit lamp it is not in still gives sanity back (%.1f%% in 10 s)" % (given * 100.0))
+	second.queue_free()
+	_entity._mind.sanity = 1.0
+	_entity.uses_figure = uses[0]
+	_entity.uses_follower = uses[1]
+	_entity.uses_house = uses[2]
+	_entity.uses_stalker = uses[3]

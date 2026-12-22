@@ -161,7 +161,8 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export var haunt_distance: float = 18.0
 ## Chance that it picks a lit lamp, when there is one near, instead of the dark.
 @export_range(0.0, 1.0) var lamp_chance: float = 0.65
-## Seconds of looking straight at a lamp it hides in before the bulb blows.
+## Seconds of looking straight at a lamp it hides in before the bulb blows. Standing
+## within that lamp's reach counts as looking straight at it, whether they look or not.
 @export var lamp_look_seconds: float = 9.0
 ## Seconds it stays in a lamp nobody looks at.
 @export var lamp_stay_seconds: float = 25.0
