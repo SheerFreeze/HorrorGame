@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/falling_rock.gd" id="script"]
+[ext_resource type="Material" path="res://resources/materials/realm_rock.tres" id="rock"]
+
+[sub_resource type="BoxShape3D" id="TriggerShape"]
+size = Vector3(8, 8, 1)
+
+[sub_resource type="CylinderMesh" id="RockMesh"]
+top_radius = 1.0
+bottom_radius = 0.0
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="HurtShape"]
+height = 9.0
+radius = 0.75
+
+[node name="FallingRock" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Trigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 6)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Trigger"]
+shape = SubResource("TriggerShape")
+
+[node name="Rock" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rock"]
+transform = Transform3D(1.35, 0, 0, 0, 30, 0, 0, 0, 1.35, 0, 15, 0)
+layers = 513
+cast_shadow = 0
+mesh = SubResource("RockMesh")
+surface_material_override/0 = ExtResource("rock")
+
+[node name="Hurt" type="Area3D" parent="Rock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Rock/Hurt"]
+shape = SubResource("HurtShape")

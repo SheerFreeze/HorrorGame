@@ -51,7 +51,7 @@ func _ready() -> void:
 	walker.global_position = foot + Vector3(-1.0, 0.05, 0)
 	var reached: bool = await _walk(walker, top + Vector3(0.9, 0, 0), 12.0)
 	_check("it can be walked up into the attic", reached and absf(walker.global_position.y - ATTIC_FLOOR) < 0.1, "%s" % walker.global_position)
-	reached = await _walk(walker, top + Vector3(0.9, 0, 1.5), 4.0)
+	reached = await _walk(walker, top + Vector3(0.9, 0, -1.5), 4.0)
 	_check("up there the attic floor can be walked", reached and absf(walker.global_position.y - ATTIC_FLOOR) < 0.1, "%s" % walker.global_position)
 	await _walk(walker, top + Vector3(0.9, 0, 0), 4.0)
 	reached = await _walk(walker, foot + Vector3(-1.0, 0, 0), 12.0)
