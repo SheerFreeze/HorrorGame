@@ -5569,6 +5569,7 @@ func _check_attic() -> void:
 	_say(noted, "attic: a player who has been up there may wake there after a false catch (on the floor %s, %s)" % [_player.is_on_floor(), _player.global_position])
 	_entity._false._visited.clear()
 	Progress.remember_value(EntityFalseCatch.VISITED_KEY, PackedVector3Array())
+	await _check_attic_shortcut(hatch)
 	# A level without a hatch: nothing of this, and nothing wrong.
 	await _set_hatch(hatch, false)
 	await _place(Vector3(20, 4.85, 11.9), Vector3(30, 4.8, 11.9), Entity.State.GONE)
@@ -5596,6 +5597,135 @@ func _check_attic() -> void:
 		OS.delay_msec(2)
 		await get_tree().physics_frame
 	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.GONE)
+
+
+## Waits for the walkable area to be worked out again, attic and all. Returns the seconds
+## it took and the longest frame in that time, in milliseconds.
+func _wait_for_rebuild() -> Array[float]:
+	var navigation: EntityNavigation = _entity._navigation
+	var began: int = Time.get_ticks_usec()
+	var worst: float = 0.0
+	var done: Array[bool] = [false]
+	var note: Callable = func() -> void: done[0] = true
+	navigation.rebuilt.connect(note)
+	for _i: int in 6000:
+		var frame_began: int = Time.get_ticks_usec()
+		await get_tree().physics_frame
+		worst = maxf(worst, (Time.get_ticks_usec() - frame_began) / 1000.0)
+		if done[0]:
+			break
+		OS.delay_msec(1)
+	navigation.rebuilt.disconnect(note)
+	return [(Time.get_ticks_usec() - began) / 1000000.0 if done[0] else -1.0, worst]
+
+
+func _put_blocker_back(blocker: OneSideMovable, home: Vector3) -> void:
+	blocker.is_moved = false
+	blocker.position = home
+	blocker.collision_layer = 3
+	Progress._done.erase(blocker.id)
+
+
+## The maze's shortcut: once the player has pulled its blocker aside, the entity's way goes
+## through the gap, and a hunt that is on while that happens goes on.
+func _check_attic_shortcut(hatch: AtticHatch) -> void:
+	var blocker: OneSideMovable = _level.find_child("Blocker", true, false) as OneSideMovable
+	var key: Node3D = _level.find_child("KeyPlace", true, false) as Node3D
+	if blocker == null or key == null or not blocker.opens_a_way:
+		print("ok    attic: no maze with a shortcut in this level, so nothing to try there")
+		return
+	var navigation: EntityNavigation = _entity._navigation
+	var home: Vector3 = blocker.position
+	var was_open: bool = blocker.is_moved
+	_put_blocker_back(blocker, home)
+	await _set_hatch(hatch, true)
+	# Beside the key, on the blocker's front.
+	var by_key: Vector3 = blocker.global_position + blocker.global_basis.z * 1.3
+	by_key.y = ATTIC_PLAYER.y
+	await _place(by_key, ATTIC_HALL, Entity.State.GONE)
+	_look_at(by_key + Vector3(0, 1.6, 5))
+	await _wait_for_attic(true)
+	if was_open:
+		navigation.rebuild()
+		await _wait_for_rebuild()
+	var target: Vector3 = navigation.closest(by_key)
+	var long_way: PackedVector3Array = navigation.path(navigation.closest(ATTIC_HALL), target)
+	var long: float = EntityNavigation.path_length(long_way)
+	_say(target.distance_to(by_key) < 0.6 and long_way[long_way.size() - 1].distance_to(target) < 0.6 and long > 60.0,
+			"attic: with the maze's blocker in place its way to the key is the long one (%.0f m)" % long)
+	# A hunt is on when the player pulls it aside.
+	_become("Crawler")
+	_entity.only_form = &"Crawler"
+	_entity._start_chase()
+	await _frames(5 * 60)
+	var before: Vector3 = _entity.global_position
+	var left_before: float = EntityNavigation.path_length(navigation.path(before, target))
+	blocker.interact(_player)
+	_say(blocker.is_moved, "attic: the player pulls the blocker aside from the key's side")
+	var jump: float = 0.0
+	var still: float = 0.0
+	var longest_still: float = 0.0
+	var pathless: float = 0.0
+	var longest_pathless: float = 0.0
+	var off: float = 0.0
+	var off_at: Vector3 = Vector3.ZERO
+	var off_frames: int = 0
+	var rebuilt: Array[bool] = [false]
+	var note: Callable = func() -> void: rebuilt[0] = true
+	navigation.rebuilt.connect(note)
+	var began: int = Time.get_ticks_usec()
+	var rebuild_seconds: float = -1.0
+	var worst: float = 0.0
+	var caught_after: float = -1.0
+	var last: Vector3 = _entity.global_position
+	for i: int in 60 * 60:
+		var frame_began: int = Time.get_ticks_usec()
+		await get_tree().physics_frame
+		if not rebuilt[0]:
+			worst = maxf(worst, (Time.get_ticks_usec() - frame_began) / 1000.0)
+			OS.delay_msec(1)
+		elif rebuild_seconds < 0.0:
+			rebuild_seconds = (Time.get_ticks_usec() - began) / 1000000.0
+		if _log.has("caught"):
+			caught_after = i / 60.0
+			break
+		var step: float = _entity.global_position.distance_to(last)
+		jump = maxf(jump, step)
+		still = still + 1.0 / 60.0 if step < 0.001 and not _entity._mover.is_at_door else 0.0
+		longest_still = maxf(longest_still, still)
+		pathless = pathless + 1.0 / 60.0 if _entity._mover._path.size() < 2 else 0.0
+		longest_pathless = maxf(longest_pathless, pathless)
+		var gap: float = navigation.closest(_entity.global_position).distance_to(_entity.global_position)
+		if gap > 0.6:
+			off_frames += 1
+		if gap > off:
+			off = gap
+			off_at = _entity.global_position
+		last = _entity.global_position
+	navigation.rebuilt.disconnect(note)
+	_say(rebuild_seconds >= 0.0, "attic: %.1f s after the pull its map is worked out again, attic and all (longest frame meanwhile %.0f ms)" % [rebuild_seconds, worst])
+	_say(caught_after >= 0.0 and jump < 0.3 and longest_still < 1.0 and longest_pathless < 0.5 and off < 0.6,
+			"attic: the hunt that was on goes on through it: no jump (most %.2f m in a step), no stop (%.2f s), never without a way for long (%.2f s), never off its map (%.2f m at most, at %s, %d frames), and it catches them (%.1f s after the pull, with %.0f m left the long way)" % [jump, longest_still, longest_pathless, off, off_at, off_frames, caught_after, left_before])
+	_say(caught_after >= 0.0 and caught_after < left_before / 3.0 - 3.0, "attic: and it came through the gap: sooner than the long way allows (%.1f s against %.1f s)" % [caught_after, left_before / 3.0])
+	var short_way: PackedVector3Array = navigation.path(navigation.closest(ATTIC_HALL), target)
+	var short: float = EntityNavigation.path_length(short_way)
+	var through: bool = false
+	for i: int in range(1, short_way.size()):
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(blocker.global_position - blocker.moves_by, short_way[i - 1], short_way[i])
+		if near.distance_to(blocker.global_position - blocker.moves_by) < 1.0:
+			through = true
+	_say(short < long * 0.5 and through, "attic: its way to the key now goes through the gap (%.0f m, was %.0f m)" % [short, long])
+	# A hunt begun afterwards takes it too.
+	await _place(by_key, ATTIC_HALL, Entity.State.GONE)
+	_look_at(by_key + Vector3(0, 1.6, 5))
+	await _wait_for_attic(true)
+	_entity._start_chase()
+	var seconds: float = await _wait_for("caught", 40.0)
+	_say(seconds >= 0.0 and seconds < short / 3.0 + 6.0, "attic: a hunt begun after that reaches the player by the key through the gap (%.1f s for %.0f m)" % [seconds, short])
+	if not was_open:
+		_put_blocker_back(blocker, home)
+		navigation.rebuild()
+		await _wait_for_rebuild()
 
 
 const MEMORY_INSIDE := Vector3(8, 0.08, 14)

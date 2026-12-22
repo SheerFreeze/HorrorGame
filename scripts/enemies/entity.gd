@@ -783,6 +783,7 @@ func _ready() -> void:
 	_black.color.a = 0.0
 	_use_form(_forms.get_child(0) as EntityForm)
 	_mover.setup(self, _navigation)
+	_navigation.rebuilt.connect(_mover.look_again)
 	_mover.door_reached.connect(func(door: Door) -> void:
 		if not form.silent:
 			door_reached.emit(door))
