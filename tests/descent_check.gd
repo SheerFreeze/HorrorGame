@@ -21,6 +21,7 @@ func _ready() -> void:
 		print("FAIL  ran out of time")
 		get_tree().quit(1))
 	Progress.clear()
+	await _check_repacked()
 	_level = LEVEL.instantiate()
 	add_child(_level)
 	_player = _level.get_node("Player")
@@ -302,6 +303,33 @@ func _walk(points: Array[Vector3], seconds: float = 12.0) -> bool:
 				return false
 	Input.action_release("move_forward")
 	return true
+
+
+## Other checks save the level again as a file of their own and load that, also twice. The stairs must
+## then still be joined to their ambush once, not twice (Godot says "already connected" otherwise).
+func _check_repacked() -> void:
+	var level: Node = LEVEL.instantiate()
+	var packed: PackedScene = PackedScene.new()
+	packed.pack(level)
+	level.free()
+	var path: String = "user://descent_check_repacked_%d.tscn" % OS.get_process_id()
+	ResourceSaver.save(packed, path)
+	var good: bool = true
+	var note: String = ""
+	for _round: int in 2:
+		var copy: Node = (ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene).instantiate()
+		add_child(copy)
+		await get_tree().process_frame
+		var descent: Descent = copy.get_node("Descent")
+		var ambush: StairAmbush = descent.get_node("Ambush")
+		var closed: int = descent.way_back_closed.get_connections().filter(func(link: Dictionary) -> bool: return (link["callable"] as Callable).get_object() == ambush).size()
+		var attack: int = descent.attack_point_reached.get_connections().filter(func(link: Dictionary) -> bool: return (link["callable"] as Callable).get_object() == ambush).size()
+		good = good and closed == 1 and attack == 1
+		note += "%d and %d  " % [closed, attack]
+		copy.free()
+		await get_tree().process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_check("a level saved again and loaded twice joins the stairs to the ambush once each time", good, note)
 
 
 func _check(what: String, is_good: bool, note: String = "") -> void:
