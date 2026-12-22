@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
 [ext_resource type="Script" path="res://scripts/props/one_side_movable.gd" id="push"]
 [ext_resource type="PackedScene" path="res://scenes/progression/key_item.tscn" id="key"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/attic_thing.tscn" id="thing"]
 
 [sub_resource type="BoxMesh" id="Box_wood"]
 material = ExtResource("wood")
@@ -931,6 +932,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.33, 9.05, 15.95)
 id = &"cellar_key_house_1"
 
 [node name="Spots" type="Node3D" parent="."]
+
+[node name="Monsters" type="Node3D" parent="."]
+
+[node name="AtticThing01" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.68, 8.55, 6.1)
+dead_id = &"attic_thing_01_dead"
 
 [node name="Monster01" type="Marker3D" parent="Spots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.68, 8.55, 21.6)
