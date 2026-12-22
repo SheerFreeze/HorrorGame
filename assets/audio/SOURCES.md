@@ -46,6 +46,15 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `pistol/hit_wall/`, `pistol/hit_door/` (4 takes each) | Single rock hitting wood [1](https://freesound.org/people/worthahep88/sounds/319226/), [2](https://freesound.org/people/worthahep88/sounds/319228/), [3](https://freesound.org/people/worthahep88/sounds/319223/), [4](https://freesound.org/people/worthahep88/sounds/319227/) | worthahep88 | CC0 1.0 | The crack of every take, mono, high-pass 150 Hz (`make_wall_hits.js`) |
 | `pistol/hit_wall/` | [Fist On Wall](https://freesound.org/people/MWsfx/sounds/573697/) | MWsfx | CC0 1.0 | Its first 80 ms under each crack, peak 18 dB lower, low-pass 900 Hz |
 | `pistol/hit_door/` | [Wood Glances n Hits](https://freesound.org/people/magnuswaker/sounds/698544/) | magnuswaker | CC0 1.0 | 0.22 s of four hits under the cracks, 4 dB lower, 96 to 48 kHz, high-pass 150 Hz |
+| `latch/wire/`, `latch/slip/` (4 takes each) | [metal wires scraping](https://freesound.org/people/sodaderz/sounds/570188/) | sodaderz | CC0 1.0 | Single scrapes, mono, high-pass 300 Hz |
+| `latch/caught/` (4 takes), `latch/clack/` | [Door Hook Rattle Foley](https://freesound.org/people/Profispiesser/sounds/583240/) | Profispiesser | CC0 1.0 | Single rattles; the clack is its last, loud one |
+| `latch/dropped/` (3 takes) | [metal latch flip back and forth](https://freesound.org/people/kyles/sounds/455806/) | kyles | CC0 1.0 | Single flips, FLAC to WAV, mono |
+| `latch/yank/` | [Short Rusty Metal Scrape 2](https://freesound.org/people/qubodup/sounds/743258/) | qubodup | CC0 1.0 | Whole file, FLAC to WAV |
+| `closet/rail/` (2 takes) | [moving coat hangers in a metal support](https://freesound.org/people/Millavsb/sounds/197892/) | Millavsb | CC0 1.0 | Two slides, mono, high-pass 200 Hz |
+| `closet/rail_slide/` | [Coat hangers squealing](https://freesound.org/people/ottoojala/sounds/878152/) | ottoojala | CC0 1.0 | Its first 0.9 s, mono, 44.1 to 48 kHz |
+| `closet/clothes/` (2 takes) | [Clothing Ruffle 02](https://freesound.org/people/WhiteFire43/sounds/641382/) | WhiteFire43 | CC0 1.0 | Two rustles, high-pass 120 Hz |
+| `closet/lid/` | [Opening a Shoe Box](https://freesound.org/people/DexD73/sounds/583718/) | DexD73 | CC0 1.0 | Whole file, mono |
+| `closet/blanket/` | [Fluffing Blanket](https://freesound.org/people/mlestn1/sounds/83235/) | mlestn1 | CC0 1.0 | One move of 0.58 s, mono |
 | `phone/ring/` | [Rotary Phone Ring loopable](https://freesound.org/people/cookies+policy/sounds/556499/) | cookies+policy | CC0 1.0 | 96 to 48 kHz, high-pass 150 Hz, one ring and its pause, looped |
 | `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |
 | `phone/line_dead.wav` | Made for this game from generated noise and tones (`make_phone_line.js`) | - | Ours | None |
