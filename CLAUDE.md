@@ -66,7 +66,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn`, `upper_floor.tscn`, `roof.tscn` and `porch.tscn`.
   In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
-  `Collision` and `Glass`), `Stairs` (step meshes plus an invisible `Ramp` you walk on) and `RoomLabels`.
+  `Collision` and `Glass`), and `Stairs` (step meshes plus an invisible `Ramp` you walk on). Room names are not shown in the house; the blueprints have them.
 - `scenes/levels/property/property.tscn` holds `Ground` (the house's footprint cut out), `Roads`
   (`Path3D` curves: drag the points to reshape), `Buildings`, `Nature` and `Boundary`.
   - `Nature/Woods`: one `scenes/props/nature/pine_tree.tscn` per tree you can reach. Move, copy or delete them.
