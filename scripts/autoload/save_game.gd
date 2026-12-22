@@ -71,8 +71,10 @@ func _read() -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
-	if file == null or file.get_length() == 0:
+	# A file that is not whole would only print errors when read.
+	if file == null or file.get_length() < 8 or file.get_32() != file.get_length() - 4:
 		return {}
+	file.seek(0)
 	var data: Variant = file.get_var()
 	if not data is Dictionary:
 		return {}
