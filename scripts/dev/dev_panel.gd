@@ -27,6 +27,7 @@ const SLIDERS: Dictionary[String, Array] = {
 		["Chase drone, far", "ChaseDrone", "far_db", -60.0, 12.0, 0.5, "dB"],
 		["Chase filter, far", "ChaseDrone", "far_hz", 20.0, 2000.0, 5.0, "Hz"],
 		["Chase filter, near", "ChaseDrone", "near_hz", 200.0, 20000.0, 50.0, "Hz"],
+		["Chase filter, opens early below 1", "ChaseDrone", "opening_curve", 0.2, 3.0, 0.05, ""],
 		["Chase filter, peak", "ChaseDrone", "resonance", 0.1, 1.0, 0.01, ""],
 		["Chase drone, near at", "ChaseDrone", "near_metres", 0.0, 20.0, 0.5, "m"],
 		["Chase drone, far at", "ChaseDrone", "far_metres", 5.0, 80.0, 0.5, "m"],

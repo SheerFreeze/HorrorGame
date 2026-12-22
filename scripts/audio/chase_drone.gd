@@ -12,12 +12,14 @@ extends Node
 		if is_node_ready():
 			_drone.stream = value
 @export_group("Loudness")
-@export_range(-60.0, 12.0, 0.5, "suffix:dB") var near_db: float = 0.0
-@export_range(-60.0, 12.0, 0.5, "suffix:dB") var far_db: float = -12.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var near_db: float = -4.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var far_db: float = -14.0
 @export_group("Filter")
 ## Low-pass cutoff while the entity is far, and while it is near. In between it moves in octaves, not in Hz.
 @export_range(20.0, 20000.0, 1.0, "exp", "suffix:Hz") var far_hz: float = 150.0
-@export_range(20.0, 20000.0, 1.0, "exp", "suffix:Hz") var near_hz: float = 8000.0
+@export_range(20.0, 20000.0, 1.0, "exp", "suffix:Hz") var near_hz: float = 20000.0
+## How early the filter opens on the way in: 1 is even, lower opens sooner, higher keeps it dark until the end.
+@export_range(0.2, 3.0, 0.05) var opening_curve: float = 0.6
 ## The peak at the cutoff: 0.5 is flat, 1 rings.
 @export_range(0.1, 1.0, 0.01) var resonance: float = 0.7
 @export_group("Distance")
@@ -69,7 +71,7 @@ func get_closeness() -> float:
 
 
 func get_cutoff_hz() -> float:
-	return far_hz * pow(near_hz / far_hz, _closeness)
+	return far_hz * pow(near_hz / far_hz, pow(_closeness, opening_curve))
 
 
 func _process(delta: float) -> void:

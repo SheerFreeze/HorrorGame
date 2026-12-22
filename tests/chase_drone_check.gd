@@ -25,7 +25,7 @@ func _ready() -> void:
 	_expect("far is quieter than the middle", middle - far, 1.0, 40.0)
 	_expect("the middle is quieter than near", near - middle, 1.0, 40.0)
 	_expect("cutoff far (Hz)", _cutoff_at(40.0), 149.0, 151.0)
-	_expect("cutoff near (Hz)", _cutoff_at(1.0), 7990.0, 8010.0)
+	_expect("cutoff near (Hz)", _cutoff_at(1.0), 19900.0, 20100.0)
 	_drone.stop()
 	await get_tree().create_timer(1.0).timeout
 	_expect("after the chase", await _hear(1.0), -200.0, -70.0)
