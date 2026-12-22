@@ -159,14 +159,31 @@ Notes:
   degrees, 3.5 for a bang). A real `shake()` on the door would be cleaner; that file is not the entity's.
 - Not built: what is needed at the well and the trigger, the storm, the trees and debris, the windmill, the sounds.
 
-## Not built yet
 
-### The false catch
+### The false catch (built)
 - **Decided:** black screen as in a real death, then the player wakes up alone somewhere else in the house, in a place
-  they have already been.
-- About 1 catch in 6, at most once an hour, never the first catch. Black for 2 seconds longer than a real death.
-- The hunt is over, the flashlight is off, doors nearby stand open, sanity is 40%.
-- Never past a locked door or ahead of the route.
+  they have already been. The places they have been are remembered after a real death too ("Yes, remember them").
+- Only a catch by a hunting body can be false. A kill by the follower or by the watcher outside, `kill_player()` and a
+  catch in the chase from the well are always real.
+- About 1 catch in 6, at most once an hour, never the first catch of a game. It is decided at the moment of the catch
+  and stays the same until the player is awake; `caught` comes as ever, so nothing can tell it from a death before
+  the black lifts. Black for 2 seconds longer than a real death.
+- With the death scene on the player (`Death`, the UI session's): the whole kill and the dark play as for a death.
+  Then `Death` asks `is_catch_false()` and, in the dark, waits for `wake_elsewhere()` instead of starting the level
+  again. Without one, the entity uses its own black the same way.
+- Where they wake: a place they have stood in before (one is kept for every 2 m of floor, up to 400, kept in
+  `Progress` so it lasts the whole game and through a death), indoors, at least 12 m of walking from where they were
+  caught, on another floor when there is one, never with a locked door on the way there, never inside a wardrobe or
+  against furniture. They face the longest clear way into the room. With no such place the catch is real.
+- After waking: the hunt is over and the entity gone, the flashlight is off (the player can switch it on), the doors
+  within 6 m stand open (never locked ones, the story's, or ones the house leaves alone), sanity is 40% unless it was
+  lower, and nothing of the entity shows for 45 seconds. Nothing carried or done changes; the level is not started
+  again and the checkpoint is not touched.
+- Numbers: group `False catch` on the entity root. `Uses False Catch` off, or any node in the group
+  `no_false_catch_here`, means never. Testing: False Catch Next makes the next catch by a hunt a false one.
+- For sound: `false_catch_began(place)` with the catch, `woke_elsewhere(place)` when they stand there, still in the dark.
+
+## Not built yet
 
 ### It remembers where the player hides
 - **Decided:** it searches a place harder each time it is used. Rarely it already waits inside a place used too often:
