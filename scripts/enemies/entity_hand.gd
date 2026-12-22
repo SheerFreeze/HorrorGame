@@ -53,6 +53,16 @@ func reach(from: Vector3, player: PlayerController, farthest: float, hold_second
 	visible = true
 
 
+## Gone this instant. A player it holds is free.
+func vanish() -> void:
+	var held: bool = phase == Phase.HOLD
+	_set_phase(Phase.AWAY)
+	visible = false
+	if held:
+		_player.let_go()
+		let_go.emit()
+
+
 func is_out() -> bool:
 	return phase != Phase.AWAY
 
