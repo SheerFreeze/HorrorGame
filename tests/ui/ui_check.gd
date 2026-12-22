@@ -14,6 +14,29 @@ var fails := 0
 var menu: CanvasLayer
 
 
+## The main scene without the story (`Route`): that holds the player at the start and locks doors.
+func _level() -> Node3D:
+	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var route: Node = level.get_node_or_null("Route")
+	if route != null:
+		level.remove_child(route)
+		route.free()
+	return level
+
+
+## The same as a file, for checks in which the level is started again.
+func _level_file() -> String:
+	var level: Node3D = _level()
+	var packed := PackedScene.new()
+	packed.pack(level)
+	level.free()
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var path: String = OUT + "level_without_story.tscn"
+	if ResourceSaver.save(packed, path) != OK:
+		push_error("could not save the level without the story")
+	return path
+
+
 func _initialize() -> void:
 	create_timer(LONGEST).timeout.connect(_too_long)
 	_run()
@@ -27,6 +50,8 @@ func _run() -> void:
 func _begin() -> bool:
 	await _wait(10)
 	DirAccess.make_dir_recursive_absolute(OUT)
+	# Never the player's own saved game.
+	root.get_node("SaveGame").path = OUT + "save_test.dat"
 	if OS.get_cmdline_user_args().has("again"):
 		return true
 	if not FileAccess.file_exists(KEPT):
@@ -74,6 +99,9 @@ func _too_long() -> void:
 func _wait(n: int) -> void:
 	for i in n: await process_frame
 func _snap(n: String) -> void:
+	# Without a window nothing is drawn, so there is no picture to wait for.
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OUT + n + ".png")
 func _key(code: Key, down: bool) -> void:

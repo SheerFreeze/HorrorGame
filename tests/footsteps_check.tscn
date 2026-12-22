@@ -1,9 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/footsteps_check.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/test/sound_test.tscn" id="2"]
 
 [node name="FootstepsCheck" type="Node"]
 script = ExtResource("1")
-
-[node name="SoundTest" parent="." instance=ExtResource("2")]

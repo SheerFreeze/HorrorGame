@@ -28,10 +28,9 @@ func _run() -> void:
 	var opening: Opening = _level.get_node("Route/Opening")
 	var door: Door = Progress.find_door(_level, opening.door_name)
 	await opening.woke_up
-	_look_at(door.to_global(Vector3(0.7, 1.15, 0.0)))
 	opening.hand_touched_door.connect(_picture.bind("02_hand_holds"))
-	await _seconds(1.6)
-	await _picture("01_hand_reaches")
+	await opening.flashlight_taken
+	await _picture("01_flashlight_from_the_bag")
 	await opening.door_started_closing
 	await _seconds(1.6)
 	await _picture("03_hand_pulls")
@@ -73,7 +72,29 @@ func _run() -> void:
 	await _stand(Vector3(5.9, 4.85, 2.5), Vector3(6.3, 5.55, 3.56))
 	(_level.get_node("Route/ChildsCloset/LatchPick") as LatchPick).interact(_player)
 	await _seconds(0.6)
+	var game: LatchGameScreen = _level.get_node("Route/ChildsCloset/LatchPick/Game")
 	await _picture("12_trying_the_latch")
+	game.steer(LatchGameScreen.HAND)
+	game.grip()
+	for point: Vector2 in [Vector2(430, 301), Vector2(530, 262)]:
+		game.steer(point)
+		await _seconds(0.8)
+	for i: int in 50:
+		game.steer(Vector2(530, 262 - i * 1.5))
+		await get_tree().physics_frame
+	await _picture("12b_lifting_the_latch")
+	game.stays_after_pull = 3.0
+	game.good_tries = game.tries_needed - 1
+	for i: int in 60:
+		game.steer(Vector2(530, 187 - i * 1.5))
+		await get_tree().physics_frame
+		if game.is_pulled:
+			break
+	await _seconds(0.12)
+	await _picture("12c_snatched")
+	await _seconds(0.15)
+	await _picture("12d_going")
+	game.close()
 	Progress.add(&"hanger_lost")
 	await _stand(Vector3(2.6, 4.85, 1.9), Vector3(1.3, 5.8, 0.95))
 	await _picture("13_hanger_on_pillow")
@@ -126,6 +147,28 @@ func _run() -> void:
 	await _seconds(1.5)
 	_look_at(Vector3(56.98, 1.4, 28.95))
 	await _picture("26_box_open")
+	await _stand(Vector3(32.3, 0.05, 30.7), Vector3(32.55, 1.5, 32.1))
+	await _picture("27_key_rack")
+	Progress.add(&"outside_key")
+	await _stand(Vector3(32.2, 0.05, 30.0), Vector3(32.6, 0.9, 32.1))
+	await _picture("28_keys_gone")
+	await _stand(Vector3(35.5, 0.05, 30.5), Vector3(40.5, 0.0, 25.5))
+	await _picture("29_mud_through_the_hall")
+	await _stand(Vector3(42.6, 0.05, 12.5), Vector3(44.2, 0.9, 14.55))
+	await _picture("30_cellar_locks")
+	await _stand(Vector3(134.8, 0.1, -55.0), Vector3(137.3, 1.1, -55.0))
+	await _picture("31_bucket_in_barn")
+	Progress.add(&"well_bucket")
+	await _stand(Vector3(150.0, 0.1, 131.6), Vector3(150.0, 0.9, 135.0))
+	await _picture("32_well")
+	var run: StormRun = _level.get_node("Route/Outside/StormRun")
+	run.restart_when_caught = false
+	run.uses_entity = false
+	(_level.get_node("Route/Outside/WellDraw") as WellDraw).interact(_player)
+	await _seconds(6.0)
+	_look_at(run.chaser_position() + Vector3.UP * 1.3)
+	await _seconds(0.4)
+	await _picture("33_out_of_the_well")
 	get_tree().quit()
 
 

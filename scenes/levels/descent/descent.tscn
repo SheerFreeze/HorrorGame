@@ -1,0 +1,842 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/descent.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/levels/stair_ambush.gd" id="ambush"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="floor"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="wall"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stair.tres" id="stair"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(9.796, 0.2, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("stair")
+size = Vector3(0.3, 0.18, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(11.8951, 0.2, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = ExtResource("stair")
+size = Vector3(0.3, 0.18, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(13.9943, 0.2, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = ExtResource("stair")
+size = Vector3(0.3, 0.18, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(1, 2, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(0.8, 2.4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(0.8, 2.4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_10"]
+size = Vector3(1, 2, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(0.55, 4.1, 1.82)
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+material = ExtResource("stone")
+size = Vector3(0.55, 4.1, 1.82)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_13"]
+size = Vector3(0.15, 2.3, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+material = ExtResource("stone")
+size = Vector3(0.15, 2.3, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15"]
+size = Vector3(1.6, 2.4, 0.8)
+
+[sub_resource type="Curve3D" id="Curve3D_16"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -5, -18.36, 12.6, 0, 0, 0, 0, 0, 0, -0.6, -18.36, 12.6, 0, 0, 0, 0, 0, 0, 11.4, -11.16, 12.6, 0, 0, 0, 0, 0, 0, 12.6, -11.16, 12.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+material = ExtResource("dark")
+size = Vector3(0.42, 1.1, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+material = ExtResource("dark")
+size = Vector3(0.24, 0.3, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_19"]
+material = ExtResource("dark")
+size = Vector3(0.13, 0.7, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_20"]
+material = ExtResource("dark")
+size = Vector3(0.13, 0.7, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21"]
+material = ExtResource("dark")
+size = Vector3(0.1, 1.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_22"]
+material = ExtResource("dark")
+size = Vector3(0.1, 1.5, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_23"]
+albedo_color = Color(0, 0, 0, 1)
+emission_enabled = true
+emission = Color(0.7, 0.75, 0.8, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_24"]
+material = SubResource("StandardMaterial3D_23")
+size = Vector3(0.02, 0.02, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_25"]
+material = SubResource("StandardMaterial3D_23")
+size = Vector3(0.02, 0.02, 0.01)
+
+[node name="Descent" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Floors" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Walls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Stairs" type="Node3D" parent="."]
+
+[node name="Points" type="Node3D" parent="."]
+
+[node name="Slab_Mouth" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -0.15, 0)
+size = Vector3(3, 0.3, 2.2)
+material = ExtResource("floor")
+
+[node name="Ceiling_Mouth" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.375, 0)
+size = Vector3(3.3, 0.15, 2.5)
+material = ExtResource("wall")
+
+[node name="Wall_Mouth_PosZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.15, 1.175)
+size = Vector3(3.3, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Mouth_NegZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.15, -1.175)
+size = Vector3(3.3, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Mouth_AboveCrawl" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 1.65, 0)
+size = Vector3(0.15, 1.3, 2.5)
+material = ExtResource("wall")
+
+[node name="Wall_Mouth_Narrow_A" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.075, 1.15, -1.075)
+size = Vector3(0.15, 2.3, 0.35)
+material = ExtResource("wall")
+
+[node name="Wall_Mouth_Narrow_B" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.075, 1.15, 1.075)
+size = Vector3(0.15, 2.3, 0.35)
+material = ExtResource("wall")
+
+[node name="Ceiling_Flight1" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(0.85749, 0.5145, 0, -0.5145, 0.85749, 0, 0, 0, 1, 7.2, -0.13254, 0)
+size = Vector3(10.396, 0.15, 2.1)
+material = ExtResource("wall")
+
+[node name="Wall_Flight1_Left" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, -1.17, -0.975)
+size = Vector3(8.4, 8.34, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Flight1_Right" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, -1.17, 0.975)
+size = Vector3(8.4, 8.34, 0.15)
+material = ExtResource("wall")
+
+[node name="Flight1" type="Node3D" parent="Stairs"]
+
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, -0.09, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, -0.27, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, -0.45, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step04" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, -0.63, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step05" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, -0.81, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step06" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, -0.99, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step07" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, -1.17, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step08" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -1.35, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step09" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, -1.53, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step10" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, -1.71, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step11" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, -1.89, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step12" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45, -2.07, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step13" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, -2.25, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step14" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, -2.43, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step15" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.35, -2.61, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step16" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, -2.79, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step17" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, -2.97, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step18" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, -3.15, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step19" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.55, -3.33, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step20" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.85, -3.51, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step21" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.15, -3.69, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step22" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.45, -3.87, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step23" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, -4.05, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step24" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, -4.23, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step25" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.35, -4.41, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step26" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.65, -4.59, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step27" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.95, -4.77, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Step28" type="MeshInstance3D" parent="Stairs/Flight1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, -4.95, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Flight1"]
+
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Flight1/Ramp"]
+transform = Transform3D(0.85749, 0.5145, 0, -0.5145, 0.85749, 0, 0, 0, 1, 7.2, -2.54662, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Slab_Landing1" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -5.19, 0)
+size = Vector3(2.4, 0.3, 2.4)
+material = ExtResource("floor")
+
+[node name="Ceiling_Landing1" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -2.665, 0)
+size = Vector3(2.7, 0.15, 2.7)
+material = ExtResource("wall")
+
+[node name="Wall_Landing1_PosX" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.875, -3.89, 0)
+size = Vector3(0.15, 2.3, 2.7)
+material = ExtResource("wall")
+
+[node name="Wall_Landing1_NegX" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.325, -3.89, 0)
+size = Vector3(0.15, 2.3, 2.7)
+material = ExtResource("wall")
+
+[node name="Wall_Landing1_PosZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -3.89, 1.275)
+size = Vector3(2.7, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Landing1_NegZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -3.89, -1.275)
+size = Vector3(2.7, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Ceiling_Flight2" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, -0.5145, 0.85749, 0, 0.85749, 0.5145, 0, 12.6, -5.71254, 6.3)
+size = Vector3(12.4951, 0.15, 1.9)
+material = ExtResource("wall")
+
+[node name="Wall_Flight2_Left" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.475, -6.75, 6.3)
+size = Vector3(10.2, 9.42, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Flight2_Right" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.725, -6.75, 6.3)
+size = Vector3(10.2, 9.42, 0.15)
+material = ExtResource("wall")
+
+[node name="Flight2" type="Node3D" parent="Stairs"]
+
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -5.13, 1.35)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -5.31, 1.65)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -5.49, 1.95)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step04" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -5.67, 2.25)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step05" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -5.85, 2.55)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step06" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -6.03, 2.85)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step07" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -6.21, 3.15)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step08" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -6.39, 3.45)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step09" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -6.57, 3.75)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step10" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -6.75, 4.05)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step11" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -6.93, 4.35)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step12" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -7.11, 4.65)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step13" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -7.29, 4.95)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step14" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -7.47, 5.25)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step15" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -7.65, 5.55)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step16" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -7.83, 5.85)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step17" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -8.01, 6.15)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step18" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -8.19, 6.45)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step19" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -8.37, 6.75)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step20" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -8.55, 7.05)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step21" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -8.73, 7.35)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step22" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -8.91, 7.65)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step23" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -9.09, 7.95)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step24" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -9.27, 8.25)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step25" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -9.45, 8.55)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step26" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -9.63, 8.85)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step27" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -9.81, 9.15)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step28" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -9.99, 9.45)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step29" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -10.17, 9.75)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step30" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -10.35, 10.05)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step31" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -10.53, 10.35)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step32" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -10.71, 10.65)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step33" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -10.89, 10.95)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Step34" type="MeshInstance3D" parent="Stairs/Flight2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.6, -11.07, 11.25)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Flight2"]
+
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Flight2/Ramp"]
+transform = Transform3D(0, 0, -1, -0.5145, 0.85749, 0, 0.85749, 0.5145, 0, 12.6, -8.12662, 6.3)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Slab_Landing2" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -11.31, 12.6)
+size = Vector3(2.4, 0.3, 2.4)
+material = ExtResource("floor")
+
+[node name="Ceiling_Landing2" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -8.785, 12.6)
+size = Vector3(2.7, 0.15, 2.7)
+material = ExtResource("wall")
+
+[node name="Wall_Landing2_PosX" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.875, -10.01, 12.6)
+size = Vector3(0.15, 2.3, 2.7)
+material = ExtResource("wall")
+
+[node name="Wall_Landing2_NegX" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.325, -10.01, 12.6)
+size = Vector3(0.15, 2.3, 2.7)
+material = ExtResource("wall")
+
+[node name="Wall_Landing2_PosZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -10.01, 13.875)
+size = Vector3(2.7, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Landing2_NegZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -10.01, 11.325)
+size = Vector3(2.7, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Ceiling_Flight3" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(-0.85749, -0.5145, 0, -0.5145, 0.85749, 0, 0, 0, -1, 5.4, -12.3725, 12.6)
+size = Vector3(14.5943, 0.15, 1.7)
+material = ExtResource("wall")
+
+[node name="Wall_Flight3_Left" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.4, -13.41, 13.375)
+size = Vector3(12, 10.5, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Flight3_Right" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.4, -13.41, 11.825)
+size = Vector3(12, 10.5, 0.15)
+material = ExtResource("wall")
+
+[node name="Flight3" type="Node3D" parent="Stairs"]
+
+[node name="Step01" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.25, -11.25, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step02" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.95, -11.43, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step03" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.65, -11.61, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step04" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.35, -11.79, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step05" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.05, -11.97, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step06" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.75, -12.15, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step07" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.45, -12.33, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step08" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.15, -12.51, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step09" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.85, -12.69, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step10" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.55, -12.87, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step11" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.25, -13.05, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step12" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.95, -13.23, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step13" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.65, -13.41, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step14" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.35, -13.59, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step15" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.05, -13.77, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step16" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.75, -13.95, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step17" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.45, -14.13, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step18" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.15, -14.31, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step19" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.85, -14.49, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step20" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.55, -14.67, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step21" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.25, -14.85, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step22" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.95, -15.03, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step23" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.65, -15.21, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step24" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.35, -15.39, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step25" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.05, -15.57, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step26" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.75, -15.75, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step27" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.45, -15.93, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step28" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.15, -16.11, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step29" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.85, -16.29, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step30" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.55, -16.47, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step31" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.25, -16.65, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step32" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.95, -16.83, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step33" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.65, -17.01, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step34" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.35, -17.19, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step35" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.05, -17.37, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step36" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.75, -17.55, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step37" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.45, -17.73, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step38" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.15, -17.91, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step39" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.15, -18.09, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Step40" type="MeshInstance3D" parent="Stairs/Flight3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.45, -18.27, 12.6)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Ramp" type="StaticBody3D" parent="Stairs/Flight3"]
+
+[node name="Collision" type="CollisionShape3D" parent="Stairs/Flight3/Ramp"]
+transform = Transform3D(-0.85749, -0.5145, 0, -0.5145, 0.85749, 0, 0, 0, -1, 5.4, -14.7866, 12.6)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Slab_Bottom" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, -18.51, 12.6)
+size = Vector3(5, 0.3, 1.4)
+material = ExtResource("floor")
+
+[node name="Ceiling_Bottom" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, -15.985, 12.6)
+size = Vector3(5.3, 0.15, 1.7)
+material = ExtResource("wall")
+
+[node name="Wall_Bottom_PosZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, -17.21, 13.375)
+size = Vector3(5.3, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_Bottom_NegZ" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, -17.21, 11.825)
+size = Vector3(5.3, 2.3, 0.15)
+material = ExtResource("wall")
+
+[node name="Opening_Landing1_from_Flight1" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.325, -2.99, 0)
+operation = 2
+size = Vector3(0.45, 4.1, 1.8)
+
+[node name="Opening_Landing1_to_Flight2" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -3.91, 1.275)
+operation = 2
+size = Vector3(1.6, 2.3, 0.45)
+
+[node name="Opening_Landing2_from_Flight2" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -9.11, 11.325)
+operation = 2
+size = Vector3(1.6, 4.1, 0.45)
+
+[node name="Opening_Landing2_to_Flight3" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.325, -10.03, 12.6)
+operation = 2
+size = Vector3(0.45, 2.3, 1.4)
+
+[node name="LoadPoint" type="Area3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1, 0)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Points/LoadPoint"]
+shape = SubResource("BoxShape3D_7")
+
+[node name="NoReturn" type="Area3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, -10.88, 12.6)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Points/NoReturn"]
+shape = SubResource("BoxShape3D_8")
+
+[node name="AttackPoint" type="Area3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -14.12, 12.6)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Points/AttackPoint"]
+shape = SubResource("BoxShape3D_9")
+
+[node name="Arrival" type="Area3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, -17.36, 12.6)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Points/Arrival"]
+shape = SubResource("BoxShape3D_10")
+
+[node name="Seal" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.305, -2.99, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Seal"]
+shape = SubResource("BoxShape3D_11")
+
+[node name="Mesh" type="MeshInstance3D" parent="Seal"]
+mesh = SubResource("BoxMesh_12")
+
+[node name="EndWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.525, -17.21, 12.6)
+
+[node name="Collision" type="CollisionShape3D" parent="EndWall"]
+shape = SubResource("BoxShape3D_13")
+
+[node name="Mesh" type="MeshInstance3D" parent="EndWall"]
+mesh = SubResource("BoxMesh_14")
+
+[node name="Realm" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, -18.36, 12.6)
+
+[node name="Ambush" type="Node3D" parent="."]
+script = ExtResource("ambush")
+
+[node name="FlickerPoint" type="Area3D" parent="Ambush"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -4.76, 2.4)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Ambush/FlickerPoint"]
+shape = SubResource("BoxShape3D_15")
+
+[node name="Climb" type="Path3D" parent="Ambush"]
+curve = SubResource("Curve3D_16")
+
+[node name="Glow" type="OmniLight3D" parent="Ambush"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, -17.16, 12.6)
+light_color = Color(0.55, 0.62, 0.8, 1)
+light_energy = 0.06
+omni_range = 22.0
+omni_attenuation = 0.6
+shadow_enabled = true
+
+[node name="Creature" type="Node3D" parent="Ambush"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -18.36, 12.6)
+
+[node name="Body" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("BoxMesh_17")
+
+[node name="Head" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, -0.05)
+mesh = SubResource("BoxMesh_18")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.35, 0)
+mesh = SubResource("BoxMesh_19")
+
+[node name="LegRight" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.35, 0)
+mesh = SubResource("BoxMesh_20")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1, -0.05)
+mesh = SubResource("BoxMesh_21")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1, -0.05)
+mesh = SubResource("BoxMesh_22")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 2.06, -0.171)
+mesh = SubResource("BoxMesh_24")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 2.06, -0.171)
+mesh = SubResource("BoxMesh_25")
+
+[connection signal="way_back_closed" from="." to="Ambush" method="fail_flashlight"]
+[connection signal="attack_point_reached" from="." to="Ambush" method="send_creature"]

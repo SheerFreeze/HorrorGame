@@ -20,6 +20,14 @@ enum Lunge { NONE, WARNING, RUSH }
 @export var scratch_shortest: float = 0.12
 @export var scratch_longest: float = 0.45
 
+@export_group("Look")
+## The real model shows. Off: the placeholder shapes, as before there was a model.
+@export var use_model: bool = true:
+	set(value):
+		use_model = value
+		if body != null:
+			body.shows_model = value
+
 var lunge: Lunge = Lunge.NONE
 
 var _wait_left: float = 0.0
@@ -27,8 +35,20 @@ var _lunge_left: float = 0.0
 var _scratch_left: float = 0.0
 
 
+func _ready() -> void:
+	if body != null:
+		body.shows_model = use_model
+
+
 func begin(_entity: Entity) -> void:
+	body.shows_model = use_model
 	_end_lunge()
+
+
+func stop(_entity: Entity) -> void:
+	_end_lunge()
+	body.shake = 0.0
+	body.stretch = 0.0
 
 
 func update(delta: float, entity: Entity) -> void:

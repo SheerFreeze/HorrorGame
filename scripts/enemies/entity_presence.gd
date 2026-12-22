@@ -34,6 +34,8 @@ var _senses: EntitySenses
 var _navigation: EntityNavigation
 var _lamp: LightFixture
 var _lamp_flicker: Vector2 = Vector2.ZERO
+var _lamp_color: Color = Color.WHITE
+var _tint: float = 0.0
 var _stay_left: float = 3.0
 var _blink_left: float = 2.0
 var _dart_left: float = 0.0
@@ -106,6 +108,7 @@ func spot() -> Vector3:
 func leave() -> void:
 	if place == Place.LAMP and is_instance_valid(_lamp):
 		_lamp.flicker_step = _lamp_flicker
+		_lamp.color = _lamp_color
 	_lamp = null
 	mimic.let_be()
 	place = Place.NOWHERE
@@ -160,6 +163,8 @@ func hide_in(lamp: LightFixture) -> bool:
 		leave()
 	_lamp = lamp
 	_lamp_flicker = lamp.flicker_step
+	_lamp_color = lamp.color
+	_tint = 0.0
 	place = Place.LAMP
 	looked = 0.0
 	_stay_left = _entity.lamp_stay_seconds
@@ -190,6 +195,9 @@ func _lamps_near_player() -> Array[LightFixture]:
 func _update_lamp(delta: float) -> void:
 	var tension: float = clampf(looked / maxf(_entity.lamp_look_seconds, 0.1), 0.0, 1.0)
 	_lamp.flicker_step = SLOW_FLICKER.lerp(FAST_FLICKER, sqrt(tension))
+	# Its light turns the entity's colour while it is in there.
+	_tint = move_toward(_tint, 1.0, delta / maxf(_entity.lamp_tint_seconds, 0.01))
+	_lamp.color = _lamp_color.lerp(_entity.lamp_tint, _entity.lamp_tint_amount * _tint)
 	_lamp.flicker(0.2)
 	if tension >= 1.0:
 		var lamp: LightFixture = _lamp

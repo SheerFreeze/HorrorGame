@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+
+[node name="RealmEntry" type="Node3D"]
+
+[node name="Floors" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Slab_Entry" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -0.15, 0)
+size = Vector3(40, 0.3, 40)
+material = ExtResource("stone")
+
+[node name="Label_Realm" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 2, 0)
+pixel_size = 0.01
+text = "The realm (stand-in)"

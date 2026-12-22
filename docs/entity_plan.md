@@ -20,6 +20,10 @@ How the user sees them (open this branch's folder in Godot, not the main one):
   right round. Tick again to repeat (after a restart, select Entity again).
 - Door hand: `scenes/test/route_test.tscn`, F6. About 6 s after waking, look at the bedroom door.
 - First enemy: the same scene; go out of the child's room into the left hall.
+- The house joins in: F5 in `scenes/main.tscn`, Entity > Testing: type a kind in House Kind Now (DoorOpens, DoorFoundOpen,
+  DoorShuts, Fan, Bulb, Fridge, Clock or Lamps; empty takes any), then tick House Now. The "Entity:" text shows "house: ...".
+  Each needs its thing in the level: a fan that is turning, a bulb in the cellar while the player is down there, a fridge,
+  the clock, two lamps or more that are on.
 
 Notes:
 - The follower kills even with `can_hunt` off; `can_haunt` stops it. Nothing in the game may explain or hint at its rule.
@@ -28,26 +32,187 @@ Notes:
 - Shining the flashlight on a window hides the figure outside. Not seen on screen: the figure upstairs, and the last small
   change to the follower’s face (closer, dimmer near walls).
 
-## Not built yet
-
-### The house joins in
+### The house joins in (built)
 - **Decided:** the house never shuts a door during a chase. When the player is not being chased, they may hear a door
   shut somewhere in the background.
-- Sanity below 85%, every 2 to 5 minutes, more often as sanity drops. 2% sanity if the player sees it happen, nothing
-  if they only find it afterwards.
-- A closed door opens slowly, a few rooms away. A door they shut is open when they come back, without a sound.
-  A door heard shutting is a real door: one they left open is now shut.
-- The ceiling fan slows to a stop as they walk under it, then turns the other way. The cellar bulb swings.
-  The fridge stands open in the dark. Below 50% only: the clock strikes thirteen, and lamps along a hall go out one
-  at a time toward the player.
-- Never locks the player in, never blocks the way on, never the same thing twice in a row.
+- `scripts/enemies/entity_house.gd`, the node `House` under the entity; numbers on the entity root in the group The house.
+  Only while the entity has no body, with `can_haunt` on, and never while a copy, the TV, the figure or the follower is at work.
+- Sanity below 85%, every 2 to 5 minutes; the wait runs up to 2.5 times faster as sanity drops (House Fastest). 2% sanity if
+  the player sees it happen in light, nothing if they only find it afterwards. Never the same kind twice in a row, unless
+  the level has had nothing else to offer for the shortest wait; then the same kind with another door.
+- A closed door 6 to 22 m away on the player's floor opens 35 degrees at 12 degrees a second. A door the player shut by
+  hand stands open at 75 degrees once they are 6 m away and cannot see it, without a sound. An open door out of sight
+  shuts fast and is heard (the door's own `creaking` and `swing_ended`).
+- A turning fan stops when the player walks under it (2 m), then turns backwards for 20 s. The cellar bulb is pushed
+  25 degrees while the player is in the cellar. A fridge out of sight opens and stays open. Below 50% only: the clock
+  strikes thirteen; up to 5 lit lamps within 25 m go out 0.9 s apart, the farthest first, and come back after 12 s.
+- It never touches: a locked door, a door with a key or a free side, a door about to lock, any door a part of the story
+  names in a `door_name` (DoorLock, StoryTrigger and the like), anything in the group `house_leaves_alone` or named in
+  House Leaves Alone, a door within 3 m of the player (6 by default), a door in the player's line of sight for the silent
+  and the shutting ones. No door shuts while the player hides under furniture. It never changes a lock. A hunt, or
+  `can_haunt` off, brings the lamps back and lets the fan go at once. A lamp that was off, blown or switched off
+  meanwhile stays so.
+- Signals on the entity for sound: `house_door_opened(door)`, `house_door_found_open(door)`, `house_door_shut(door)`,
+  `house_fan_stopped(fan)`, `house_fan_turned_back(fan)`, `house_bulb_swung(bulb)`, `house_fridge_opened(fridge)`,
+  `house_clock_struck_thirteen(clock)`, `house_lamp_went_out(lamp)`, `house_lamps_came_back()`, `house_seen(kind, place)`.
+  `stir_house(kind)` makes one come for the story.
+- Open: a door that opens by itself is not kept from being one the player must pass; it is never locked, so the way is
+  never shut. A story moment that must not be disturbed turns `uses_house` or `can_haunt` off for its length.
+- Seen on screen (pictures from `tests/entity_pictures.tscn -- --house`): the study door ajar in the flashlight, the placed
+  fridge open and lit in the dark kitchen, lamps in the great room going out toward the player and coming back. Not seen on
+  screen: the door while it moves, the door found open, the fan, the bulb and the clock (those only in the headless check).
 
-### The false catch
+### Outside: what watches from cover (built)
+- **Decided:** which form depends on where the player is: one among the trees, something in the tall grass, one behind
+  the corners of the windmill, barn and other buildings. In the open it stalks from a distance, lowers sanity, stays
+  out of sight and works its way closer. Shortly after being spotted it disappears and starts again further back at a
+  different spot. In the grass or at the barn it uses the shorter distance to start hunting. The player should always
+  question whether they saw it. **Decided:** if it reaches the player unnoticed in the open, it kills.
+- `scripts/enemies/entity_stalker.gd`, `scenes/enemies/entity_stalker.tscn`, the node `Stalker` under the entity; numbers
+  on the entity root in the group Outside. Only while the player has no roof overhead (not in the house, cellar, garage
+  or barn, not on a porch), only while the entity has no body, with `can_haunt` on, and not while a copy, the TV, the
+  figure, the follower or the house is at something. When the player goes in, it goes as soon as they do not see it.
+- Cover comes from the level as it is: every tree (pine and apple), the tiles of tall grass, and every solid CSG shape
+  that stands on the ground and is at least 1.2 m wide (house, garage, barn, silo, windmill, well, car). A low thing
+  such as the well or the car makes it crouch. Nothing is placed for it.
+- It comes after 20 to 50 s outside, and that long after each time. It starts 40 to 60 m away behind something that
+  hides it, or with nothing there, further off than it can be made out (55 m). It goes from cover to cover at 3 m/s,
+  2 to 6 s in each, and takes no step while the place it stands on or the next one is on the player's screen (with 12
+  degrees to spare) with nothing in between. In the tall grass it goes low, unseen, and the grass parts. With no
+  cover on the way it crosses the open while the player looks elsewhere, and stands still the moment they turn.
+- In 4 covers out of 10 it shows itself for 6 s: beside the trunk, leaning out past the corner, at the edge of the
+  grass. While it is somewhere the player could see it, they lose 0.4% sanity a second, and 3% while they look at it.
+- Spotted is: within 35 degrees of the middle of the screen for 0.4 s. It stays 1 s, slides back behind its cover (or
+  the next thing within 8 m, or sinks into the ground in 0.5 s where there is nothing), and 8 to 20 s later starts
+  again at 52 to 60 m on another side.
+- Each time it is not spotted it comes nearer: 22 m, then 15, then 8, and the fourth time to the player. Spotted, it
+  keeps one step further off again. Within 2 m, beside or behind them, it is in their face as the follower is and
+  they are dead 0.6 s later (`caught`, `is_physical` false, so the death screen goes dark without a scene). Coming all
+  the way from its start takes about 25 to 55 s at these numbers. Seeing it in time always saves the player.
+- In the tall grass, or within 10 m of a building, the player is not in the open: there it never kills by reaching
+  them. It comes to cover within 14 m unseen and then takes form there and hunts, the same hunt as indoors. With
+  `can_hunt` off it only watches there.
+- One time in 5 what comes is only a decoy: a post 18 to 40 m away that does nothing, costs nothing, and is gone when
+  the player has looked at it and away again.
+- So that hunts work outside, the entity can now walk on the land round the house up to the woods (`Outdoor Walk
+  Area` on `Navigation`), worked out roughly in a fraction of a second after the house is ready.
+- Signals on the entity for sound: `stalker_appeared(place, cover)` (cover is Trees, Grass, Corner, Open or Decoy),
+  `stalker_moved(place, cover)`, `stalker_spotted(place)`, `stalker_slipped_back(place)`,
+  `stalker_grass_parted(place)`, `stalker_struck(place)`, `stalker_gone(place)`. `stalk_player()` makes it come for
+  the story, `stalk_player(true)` all the way.
+- Stand-in looks: a thin black shape with a pale head, a post for the decoy, clumps of grass that sway where it is.
+- Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
+  the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
+
+### Sanity and light (built)
+- **Decided:** "the flashlight should not give you sanity back"; a lit house lamp does ("Yes, lamps do").
+- Without any light the player loses 0.3% a second. With only the flashlight on (charge above Light Weakest Charge) nothing
+  changes at all. In the light of a lit house light they regain 0.4% a second (`sanity_regained_in_light`), flashlight or not.
+- A house light is any light fixture that is lit: table and floor lamps, ceiling lights and fans, a TV, the open fridge,
+  the cellar bulb. It counts when its light is within its own Reach of the player's head with no wall in between: the same
+  test as before, only the flashlight no longer passes it. A lamp that is out, blown or switched off gives nothing.
+- Looking at the entity costs as before, whatever the light. The entity's own TV still takes sanity in its light.
+- With `can_haunt` off nothing takes sanity; a lit lamp still gives it back, the flashlight does nothing.
+- What follows: sanity now only comes back at lamps and after a hunt (60% once it is escaped); the 40% after a false catch
+  stays 40% until the player finds a lit lamp. Blown bulbs and the house putting lamps out matter more than before.
+
+### The Crawler's real model (built)
+- `Forms/Crawler` shows the Blender session's model (`scenes/enemies/crawler_body.tscn`, placed as `Body/Model`) in place of
+  the placeholder shapes. `Use Model` on the Crawler form (group Look) switches back to the placeholder; on by default.
+- The model has only a crawl, a scuttle and standing still. Our side (`scripts/enemies/entity_body.gd`) feeds it the speed
+  the body really moves at every frame (so its hands and knees keep pace with the floor), changes to the scuttle from
+  1.6 m/s, and stops it mid-step below 0.08 m/s.
+- What it has no pose for is done by moving the whole model, as stand-ins: forming and fading (the meshes fade over 1.2 s),
+  shaking before a lunge and in the light, low and drawn out in the rush, the front rearing up for each scratch at a door,
+  worked up while a lamp or a door holds it, jerking at each bullet, and sunk down and shaking while staggered. The climb
+  out of the well is the crawl moved up the shaft. It never tips forward as the placeholder did when staggered: its head
+  would go into the floor.
+- **Decided:** the Crawler chases at 3.0 m/s ("Raise it to 3.0"), just under the player's sprint of 3.2: the speed the
+  model's scuttle was made for. A sprinting player gains 0.2 m/s on it in a straight line (0.25 with its lunges counted:
+  it averages 2.95 m/s); a walking one (1.8) loses 1.2 m/s. The lunge (4.2 m/s for 0.8 s) and the well chase's own
+  speeds are unchanged.
+- Wanted from the model later: a fade value of its own, a flinch, a stagger, a lunge, a clawing pose and a climb.
+
+### What a shot does to the entity (built)
+- **Decided:** the gun is very limited and hardly helps. "Several hits should just buy about 5 seconds": a shot never
+  ends a hunt and never hurts it for good.
+- Its hunting body can be hit: the node `Hit` under the entity, one upright shape on layer 4, as high and wide as the
+  form says (Crawler 0.9 m high, 0.75 m round and 0.3 m ahead of its middle, to fit the model, Tall One up to 3.5 m and no taller than it stands under a low ceiling,
+  Still One 1.9 m). Walls and doors stop a bullet first. The player still walks through it as before.
+- 3 hits within 6 seconds stagger it for 5 seconds: it stays where it is, bowed over and shaking, and cannot catch,
+  lunge, look under a bed or work on a door. It still sees and hears, and hunts on from there.
+- A hit that does not stagger it slows it to 30% for a quarter of a second, so the hit shows.
+- While staggered, and for 8 seconds after it comes on again, hits do not count. So three rounds buy 5 seconds at
+  most once every 13 seconds: about 14 rounds a minute is all that can be put to use, and even then it is free to
+  come for 8 seconds out of every 13.
+- A hit on one that is wandering or searching makes it come for the player.
+- Without a body nothing is hit: lamps, eyes, the furniture copy, the figure, the follower and the watcher outside let
+  a bullet pass. (Earlier idea, not built: the furniture copy comes apart.)
+- Numbers: group `Shot` on the entity root (Can Be Shot, Shot Hits Needed, Shot Window Seconds, Shot Stagger Seconds,
+  Shot Immune Seconds, Shot Flinch Seconds, Shot Flinch Slowdown, Shot Starts Chase); per form Hit Height, Hit Radius
+  and Hits Needed Times. Testing: Stagger Now.
+- For sound and looks: `entity_shot(point, hits_so_far)` (0 when the hit did not count), `staggered(point)`,
+  `recovered`. `take_shot(point)` and `stagger()` do the same from outside; `is_staggered()`.
+- Open: the pistol does not tell the entity about the shot's noise, so it does not hear a shot that misses. The
+  pistol has the signal `fired`; one line on either side would do it. Earlier ideas not built: a different effect
+  per form (head shots only for the Tall One, nothing for the Still One).
+
+### The chase from the well (the entity's part is built)
+- **Decided:** the well is the last thing needed from outside. It comes out of the well and chases the player to the
+  house while the storm gets really bad (wind, trees, debris, the windmill breaking: not the entity's, not built here).
+  "We should make it to the house before it gets us." At the end "you should turn around and see it about to be at the
+  door as you close it and it hits the door and starts banging".
+- One call for the story: `chase_from_well(well, door)` on the entity. Both can be left out: the well is the node
+  called `Well` in the level, and any outside door counts (the doors on the ground with Outside in their name, or the
+  ones named in Well Chase Doors). It works whatever Can Hunt and Can Haunt say, since the story keeps those off until
+  its own moment. Everything else of the entity goes at once, and a hunt that is on ends.
+- The Crawler climbs out in 2.5 seconds (a stand-in: up the shaft, over the rim on the player's side, never through a
+  post). That is the head start. Measured from the rim: back door 18 m (5.8 s at a sprint, 10.2 s at a walk), mudroom
+  door 69 m (21.4 s, 38.1 s), front door 93 m (29.1 s, 51.7 s). The player has no stamina, so a sprint never runs out.
+- The run: it keeps 7 m behind someone who sprints, closing to 5 m as they near the door, by going faster or slower
+  (never under 2.7 m/s, never over 4.6). So a sprint is always enough and a walk (1.8 m/s) never is: a walker is caught
+  about 7 m short of the back door. Starting 1.5 s late still works; waiting until it is out does not. No lunges, and
+  light does not stop it. Bullets do what they always do (3 hits stop it 5 s).
+- The door: once the player is through an outside door they have 2.2 seconds before it is at the door. When the door
+  begins to shut it is about 3 m off (2 m at the mudroom door, where it comes along the wall) and in plain view; it gets
+  there as the door meets its frame, hits it 0.15 s later, then bangs about every 0.9 s for 8 seconds, each bang weaker
+  (1.0 down to 0.4), and goes where it stands. Nothing of the entity shows for 60 seconds after that.
+- It never opens a door in this chase. Any shut door between it and the player ends it the same way, whichever door.
+- Caught, the usual way: a player who walks, stops in the doorway, leaves the door open (2 s after stepping in), opens
+  the door again while it bangs, or runs off somewhere else. After 45 seconds outside it closes in whatever they do.
+- Numbers: group `Well chase` on the entity root. Testing: Chase From Well Now. `fade_away()` calls it off.
+- For the storm and for sound: `well_chase_started(well_place)`, `came_out_of_well(place)`,
+  `well_chase_reached_door(door)` (the door begins to shut in its face), `door_hit(door)`,
+  `door_banged(door, strength)`, `well_chase_over`; also `chasing` when it is out, `faded` when it goes, `caught`.
+- To know: the door has no way of its own to be struck, so the chase sets the door's angle itself for the blow (6
+  degrees, 3.5 for a bang). A real `shake()` on the door would be cleaner; that file is not the entity's.
+- Not built: what is needed at the well and the trigger, the storm, the trees and debris, the windmill, the sounds.
+
+
+### The false catch (built)
 - **Decided:** black screen as in a real death, then the player wakes up alone somewhere else in the house, in a place
-  they have already been.
-- About 1 catch in 6, at most once an hour, never the first catch. Black for 2 seconds longer than a real death.
-- The hunt is over, the flashlight is off, doors nearby stand open, sanity is 40%.
-- Never past a locked door or ahead of the route.
+  they have already been. The places they have been are remembered after a real death too ("Yes, remember them").
+- Only a catch by a hunting body can be false. A kill by the follower or by the watcher outside, `kill_player()` and a
+  catch in the chase from the well are always real.
+- About 1 catch in 6, at most once an hour, never the first catch of a game. It is decided at the moment of the catch
+  and stays the same until the player is awake; `caught` comes as ever, so nothing can tell it from a death before
+  the black lifts. Black for 2 seconds longer than a real death.
+- With the death scene on the player (`Death`, the UI session's): the whole kill and the dark play as for a death.
+  Then `Death` asks `is_catch_false()` and, in the dark, waits for `wake_elsewhere()` instead of starting the level
+  again. Without one, the entity uses its own black the same way.
+- Where they wake: a place they have stood in before (one is kept for every 2 m of floor, up to 400, kept in
+  `Progress` so it lasts the whole game and through a death), indoors, at least 12 m of walking from where they were
+  caught, on another floor when there is one, never with a locked door on the way there, never inside a wardrobe or
+  against furniture. They face the longest clear way into the room. With no such place the catch is real.
+- After waking: the hunt is over and the entity gone, the flashlight is off (the player can switch it on), the doors
+  within 6 m stand open (never locked ones, the story's, or ones the house leaves alone), sanity is 40% unless it was
+  lower, and nothing of the entity shows for 45 seconds. Nothing carried or done changes; the level is not started
+  again and the checkpoint is not touched.
+- Numbers: group `False catch` on the entity root. `Uses False Catch` off, or any node in the group
+  `no_false_catch_here`, means never. Testing: False Catch Next makes the next catch by a hunt a false one.
+- For sound: `false_catch_began(place)` with the catch, `woke_elsewhere(place)` when they stand there, still in the dark.
+
+## Not built yet
 
 ### It remembers where the player hides
 - **Decided:** it searches a place harder each time it is used. Rarely it already waits inside a place used too often:
@@ -70,23 +235,10 @@ Notes:
   runs screaming and falls by itself; the progression session puts it under `Body` of its scene.
 - Suggested numbers, in use there: 5 hits in the body or 2 in the head, runs at 7 m/s, a hit halves its speed.
 
-### Outside
-- **Decided:** which form depends on where the player is: one among the trees, something in the tall grass, one behind
-  the corners of the windmill, barn and other buildings. In the open it stalks from a distance, lowers sanity, stays
-  out of sight and works its way closer. Shortly after being spotted it disappears and starts again further back at a
-  different spot. In the grass or at the barn it uses the shorter distance to start hunting. The player should always
-  question whether they saw it.
-- Starts at 40 to 60 m, moves only while unseen, stays about 1 second after being spotted. Now and then what they spot
-  is only a tree or a post.
-- The walkable area now covers the house and its surroundings only (`Walk Area` on `Navigation`).
+### Things that happen outside
+- What watches from cover is built (above). These are separate.
 - Ideas for events: a light and someone in the bedroom window, the car's headlights, the windmill turning the wrong way,
   knocking in the well, barn doors open, one tree too many in the orchard, three seconds without rain sound.
-
-### What a shot does to the entity
-- **Decided:** the gun is very limited and hardly helps. The rest is open.
-- Idea: it cannot be killed. Crawler: knocked out of a lunge, 3 seconds. Tall One: only a head shot stops it, 4 seconds.
-  Still One: nothing, and the muzzle flash lets it come closer. Furniture copy: comes apart, the bullet is wasted.
-  It hears a shot anywhere in the house.
 
 ### Later
 - The Crawler climbs walls and ceilings, once the lunges have been tried in play.
@@ -95,6 +247,6 @@ Notes:
 
 ## Open questions for the user
 1. The first enemy: are 5 body hits or 2 head hits right?
-2. Outside: if it reaches the player unnoticed in the open, does a chase start (suggested), or does it kill?
-3. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
+2. Answered: outside, if it reaches the player unnoticed in the open, it kills.
+3. Answered: several hits on the entity buy about 5 seconds; a hunt never ends by it.
 4. Which events happen outside?
