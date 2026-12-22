@@ -40,12 +40,12 @@ func _run() -> void:
 		await _start_at(&"start", Vector3(15.7, 4.82, 3.3), [&"woke_up", &"hanger", &"hanger_lost", &"tape_heard",
 				&"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
 		await (_level.get_node("Route/Opening") as Opening).finished
-		_player.global_position = Vector3(3.66, 4.85, 5.2)
+		_player.global_position = Vector3(5.85, 4.85, 5.2)
 	if _part == "" or _part == "fight":
 		await _check_dying()
 		await _check_first_kill()
 	if _part == "door":
-		await _start_at(&"landing", Vector3(3.66, 4.85, 5.2), [&"woke_up", &"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
+		await _start_at(&"landing", Vector3(5.85, 4.85, 5.2), [&"woke_up", &"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
 		await _check_door_in_between()
 		await _check_hiding()
 	if _part == "downstairs":
@@ -207,7 +207,7 @@ func _leave_closet() -> void:
 func _go_into_hall() -> HallThing:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	_say(thing.state == HallThing.State.WAITING and not thing.visible, "nothing stands in the hall")
-	await _walk([Vector3(3.66, 0, 8.6)])
+	await _walk([Vector3(5.2, 0, 7.6), Vector3(3.66, 0, 8.6)])
 	await _use_door("Door_ChildsRoom_to_LeftHall", true)
 	_say(await _walk([Vector3(3.66, 0, 12.6)]), "goes out into the left hall")
 	await _frames(10)
@@ -265,7 +265,7 @@ func _check_door_in_between() -> void:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	var seen: Array[String] = _follow(thing)
 	var door: Door = Progress.find_door(_level, "Door_ChildsRoom_to_LeftHall")
-	_player.global_position = Vector3(3.66, 4.85, 5.2)
+	_player.global_position = Vector3(5.85, 4.85, 5.2)
 	thing.start()
 	_say(not door.is_open, "the door between them is shut")
 	var opened: Array[bool] = [false]
