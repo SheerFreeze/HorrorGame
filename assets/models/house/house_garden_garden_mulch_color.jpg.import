@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://iyi8xfd7kou0"
-path="res://.godot/imported/house_garden_garden_mulch_color.jpg-1e6bd66db9e1e84abd8067c0f7776008.ctex"
+path.s3tc="res://.godot/imported/house_garden_garden_mulch_color.jpg-1e6bd66db9e1e84abd8067c0f7776008.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4b2d51ad274815b7455cfe4c3aff2ae4"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/house/house_garden_garden_mulch_color.jpg"
-dest_files=["res://.godot/imported/house_garden_garden_mulch_color.jpg-1e6bd66db9e1e84abd8067c0f7776008.ctex"]
+dest_files=["res://.godot/imported/house_garden_garden_mulch_color.jpg-1e6bd66db9e1e84abd8067c0f7776008.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

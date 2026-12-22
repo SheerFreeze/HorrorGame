@@ -122,6 +122,10 @@
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/root_bin.tscn" id="f_86"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/boiler.tscn" id="f_87"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/coal_bin.tscn" id="f_88"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/ceiling_fan.tscn" id="lights_ceiling_fan"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/ceiling_light.tscn" id="lights_ceiling_light"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/outlet.tscn" id="lights_outlet"]
+[ext_resource type="PackedScene" path="res://scenes/props/lights/wall_switch.tscn" id="lights_wall_switch"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_pibwh"]
 size = Vector3(0.8, 0.12, 0.45)
@@ -173,6 +177,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.229451, 5.7027583, 0.32893
 
 [node name="TableLamp" parent="Rooms/Bedroom2" unique_id=2104975523 instance=ExtResource("4_a8y0u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.648518, 5.696711, 0.38328955)
+on_wall_switch = true
 
 [node name="Wardrobe" parent="Rooms/Bedroom2" unique_id=1854994729 instance=ExtResource("6_jkv2x")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.741363, 4.8, 9.673816)
@@ -190,6 +195,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.95, 4.8, 0.534)
 
 [node name="TableLamp" parent="Rooms/Bedroom3" unique_id=343121628 instance=ExtResource("4_a8y0u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.95, 5.7, 0.5)
+on_wall_switch = true
 
 [node name="BedBench" parent="Rooms/Bedroom3" unique_id=2108471575 instance=ExtResource("f_71")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.55, 4.8, 3.12)
@@ -217,6 +223,7 @@ transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, 
 
 [node name="FloorLamp" parent="Rooms/Bedroom3" unique_id=434533865 instance=ExtResource("f_5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.9, 4.8, 9.7)
+on_wall_switch = true
 
 [node name="Picture" parent="Rooms/Bedroom3" unique_id=204986694 instance=ExtResource("f_9")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49.6, 6.7, 10.166)
@@ -310,6 +317,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36.3, 0, 17)
 
 [node name="TableLamp" parent="Rooms/EntranceHall" unique_id=998549810 instance=ExtResource("4_a8y0u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.3, 0.945, 17)
+on_wall_switch = true
 
 [node name="WelcomeSign" parent="Rooms/EntranceHall" unique_id=756960963 instance=ExtResource("f_46")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.85, 1.9, 32.106)
@@ -396,6 +404,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.6, 0, 31.886)
 
 [node name="FloorLamp" parent="Rooms/GreatRoom" unique_id=1159415671 instance=ExtResource("f_5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0, 26.9)
+on_wall_switch = true
 
 [node name="GamesTable" parent="Rooms/GreatRoom" unique_id=601143928 instance=ExtResource("f_34")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 18.5)
@@ -432,6 +441,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.4, 0.945, 31.85)
 
 [node name="TableLamp" parent="Rooms/GreatRoom" unique_id=228587762 instance=ExtResource("4_a8y0u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.97, 0.627, 19.89)
+on_wall_switch = true
 
 [node name="Mug" parent="Rooms/GreatRoom" unique_id=14284349 instance=ExtResource("f_39")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0.473, 21.3)
@@ -639,6 +649,7 @@ transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107
 
 [node name="FloorLamp" parent="Rooms/Study" unique_id=170434337 instance=ExtResource("f_5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 10.9)
+on_wall_switch = true
 
 [node name="SideTable" parent="Rooms/Study" unique_id=1031855912 instance=ExtResource("19_fuf3a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 10.7)
@@ -651,6 +662,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0, 0.7)
 
 [node name="TableLamp" parent="Rooms/Study" unique_id=26126756 instance=ExtResource("4_a8y0u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0.96, 4.7)
+on_wall_switch = true
 
 [node name="BookStack" parent="Rooms/Study" unique_id=828956241 instance=ExtResource("f_7")]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 5.85, 0.96, 4.6)
@@ -764,15 +776,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.9, -2.555, 9.8)
 
 [node name="HangingBulb" parent="Rooms/Cellar" unique_id=804864520 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.3, -0.3, 28.6)
+on_wall_switch = true
 
 [node name="HangingBulb2" parent="Rooms/Cellar" unique_id=1030965521 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, -0.3, 28.5)
+on_wall_switch = true
 
 [node name="HangingBulb3" parent="Rooms/Cellar" unique_id=382698037 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, -0.3, 3.8)
+on_wall_switch = true
 
 [node name="HangingBulb4" parent="Rooms/Cellar" unique_id=1981660224 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -0.3, 15.2)
+on_wall_switch = true
 
 [node name="Laundry" type="Node3D" parent="Rooms" unique_id=1357921417]
 
@@ -873,6 +889,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.166, 4.8, 29.4)
 
 [node name="TableLamp" parent="Rooms/Bedroom1" unique_id=1234331160 instance=ExtResource("4_a8y0u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.17, 5.7, 26.2)
+on_wall_switch = true
 
 [node name="BedBench" parent="Rooms/Bedroom1" unique_id=1996841768 instance=ExtResource("f_71")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.55, 4.8, 27.8)
@@ -897,6 +914,7 @@ transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107
 
 [node name="FloorLamp" parent="Rooms/Bedroom1" unique_id=1204922757 instance=ExtResource("f_5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 4.8, 31.45)
+on_wall_switch = true
 
 [node name="Wardrobe" parent="Rooms/Bedroom1" unique_id=48815784 instance=ExtResource("6_jkv2x")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.1, 4.8, 31.686)
@@ -1187,6 +1205,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72, 4.8, 4.3)
 
 [node name="FloorLamp" parent="Rooms/Landing" unique_id=1182257625 instance=ExtResource("f_5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 4.8, 3.9)
+on_wall_switch = true
 
 [node name="Bookshelf" parent="Rooms/Landing" unique_id=137850656 instance=ExtResource("f_3")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.69, 4.8, 3)
@@ -1321,6 +1340,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.284, 4.8, 29.4)
 
 [node name="TableLamp" parent="Rooms/Bedroom4" unique_id=365046108 instance=ExtResource("4_a8y0u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.28, 5.7, 29.4)
+on_wall_switch = true
 
 [node name="BedBench" parent="Rooms/Bedroom4" unique_id=1933992692 instance=ExtResource("f_71")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 46.9, 4.8, 27.8)
@@ -1453,6 +1473,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.434, -2.7, 3.2)
 
 [node name="HangingBulb" parent="Rooms/CellarStorage" unique_id=299604393 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, -0.3, 5.1)
+on_wall_switch = true
 
 [node name="Workshop" type="Node3D" parent="Rooms" unique_id=1794453086]
 
@@ -1497,9 +1518,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -2.7, 21)
 
 [node name="HangingBulb" parent="Rooms/Workshop" unique_id=965721820 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.3, 22.3)
+on_wall_switch = true
 
 [node name="HangingBulb2" parent="Rooms/Workshop" unique_id=1981001196 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, -0.3, 27.5)
+on_wall_switch = true
 
 [node name="RootCellar" type="Node3D" parent="Rooms" unique_id=66836825]
 
@@ -1565,9 +1588,11 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32, -2.7, 24.3)
 
 [node name="HangingBulb" parent="Rooms/RootCellar" unique_id=1191481862 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, -0.3, 14.5)
+on_wall_switch = true
 
 [node name="HangingBulb2" parent="Rooms/RootCellar" unique_id=2059283250 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -0.3, 16.5)
+on_wall_switch = true
 
 [node name="MechanicalRoom" type="Node3D" parent="Rooms" unique_id=1886735739]
 
@@ -1588,6 +1613,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.9, -2.7, 8.1)
 
 [node name="HangingBulb" parent="Rooms/MechanicalRoom" unique_id=1483368828 instance=ExtResource("f_81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, -0.3, 4.4)
+on_wall_switch = true
 
 [node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
 
@@ -1604,3 +1630,277 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, -0.3, 4.4)
 [editable path="Night"]
 [editable path="Player"]
 [editable path="Entity"]
+
+[node name="CeilingFan" parent="Rooms/Study" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.121, 4.5, 5.852)
+rod_length = 1.25
+
+[node name="CeilingFan" parent="Rooms/GreatRoom" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.973, 4.5, 16.825)
+rod_length = 1.25
+
+[node name="CeilingFan2" parent="Rooms/GreatRoom" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.973, 4.5, 27.066)
+rod_length = 1.25
+
+[node name="CeilingFan" parent="Rooms/Bedroom1" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.778, 8.4, 25.603)
+rod_length = 0.35
+
+[node name="CeilingFan" parent="Rooms/Bedroom2" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.802, 8.4, 5.852)
+rod_length = 0.35
+
+[node name="CeilingFan" parent="Rooms/Bedroom3" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.743, 8.4, 6.218)
+rod_length = 0.35
+
+[node name="CeilingFan" parent="Rooms/Bedroom4" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.475, 8.4, 25.603)
+rod_length = 0.35
+
+[node name="CeilingFan" parent="Rooms/ChildsRoom" instance=ExtResource("lights_ceiling_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.658, 8.4, 6.584)
+rod_length = 0.35
+
+[node name="CeilingLight" parent="Rooms/PowderRoom" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.167, 4.5, 2.926)
+
+[node name="CeilingLight" parent="Rooms/CoatCloset" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.167, 4.5, 8.778)
+
+[node name="CeilingLight" parent="Rooms/BackHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.751, 4.5, 5.852)
+
+[node name="CeilingLight" parent="Rooms/DiningRoom" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.724, 4.5, 5.852)
+
+[node name="CeilingLight" parent="Rooms/Kitchen" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.794, 4.5, 5.852)
+
+[node name="CeilingLight2" parent="Rooms/Kitchen" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.304, 4.5, 5.852)
+
+[node name="CeilingLight" parent="Rooms/EntranceHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.724, 8.4, 21.946)
+brightness = 5.0
+reach = 16.0
+
+[node name="CeilingLight" parent="Rooms/RearHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.428, 4.5, 17.556)
+
+[node name="CeilingLight2" parent="Rooms/RearHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.428, 4.5, 27.798)
+
+[node name="CeilingLight" parent="Rooms/Pantry" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.012, 4.5, 14.63)
+
+[node name="CeilingLight" parent="Rooms/BroomCloset" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.864, 4.5, 14.63)
+
+[node name="CeilingLight" parent="Rooms/Laundry" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.206, 4.5, 20.483)
+
+[node name="CeilingLight" parent="Rooms/Mudroom" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.206, 4.5, 27.798)
+
+[node name="CeilingLight" parent="Rooms/HallBath" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.483, 8.4, 2.926)
+
+[node name="CeilingLight" parent="Rooms/LinenCloset" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.965, 8.4, 2.195)
+
+[node name="CeilingLight" parent="Rooms/LeftHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.389, 8.4, 13.167)
+
+[node name="CeilingLight2" parent="Rooms/LeftHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.167, 8.4, 13.167)
+
+[node name="CeilingLight" parent="Rooms/RightHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.183, 8.4, 13.167)
+
+[node name="CeilingLight2" parent="Rooms/RightHall" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.938, 8.4, 13.167)
+
+[node name="CeilingLight" parent="Rooms/Bedroom1Closet" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.926, 8.4, 17.922)
+
+[node name="CeilingLight" parent="Rooms/Bath1" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.63, 8.4, 19.751)
+
+[node name="CeilingLight" parent="Rooms/Bedroom3Closet" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.132, 8.4, 1.829)
+
+[node name="CeilingLight" parent="Rooms/Bedroom4Closet" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.132, 8.4, 17.922)
+
+[node name="CeilingLight" parent="Rooms/Bath4" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.817, 8.4, 19.751)
+
+[node name="CeilingLight" parent="Rooms/Landing" instance=ExtResource("lights_ceiling_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.724, 8.4, 5.852)
+
+[node name="WallSwitch" parent="Rooms/Study" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.106, 1.2, 11.628)
+
+[node name="WallSwitch" parent="Rooms/PowderRoom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.017, 1.2, 3.912)
+
+[node name="WallSwitch" parent="Rooms/CoatCloset" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.017, 1.2, 9.764)
+
+[node name="WallSwitch" parent="Rooms/BackHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.737, 1.2, 0.076)
+
+[node name="WallSwitch2" parent="Rooms/BackHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.525, 1.2, 11.628)
+
+[node name="WallSwitch" parent="Rooms/DiningRoom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36.51, 1.2, 11.628)
+
+[node name="WallSwitch" parent="Rooms/Kitchen" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 43.46, 1.2, 11.628)
+
+[node name="WallSwitch2" parent="Rooms/Kitchen" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.115, 1.2, 0.432)
+
+[node name="WallSwitch" parent="Rooms/GreatRoom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.87, 1.2, 22.011)
+
+[node name="WallSwitch2" parent="Rooms/GreatRoom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.525, 1.2, 11.78)
+
+[node name="WallSwitch3" parent="Rooms/GreatRoom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.106, 1.2, 11.78)
+
+[node name="WallSwitch" parent="Rooms/EntranceHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.395, 1.2, 32.111)
+
+[node name="WallSwitch2" parent="Rooms/EntranceHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.022, 1.2, 22.011)
+
+[node name="WallSwitch" parent="Rooms/RearHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.578, 1.2, 22.377)
+
+[node name="WallSwitch2" parent="Rooms/RearHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.46, 1.2, 11.78)
+
+[node name="WallSwitch" parent="Rooms/Pantry" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.998, 1.2, 11.78)
+
+[node name="WallSwitch" parent="Rooms/BroomCloset" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.735, 1.2, 11.78)
+
+[node name="WallSwitch" parent="Rooms/Laundry" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 52.192, 1.2, 23.333)
+
+[node name="WallSwitch" parent="Rooms/Mudroom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45.43, 1.2, 30.247)
+
+[node name="WallSwitch2" parent="Rooms/Mudroom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.983, 1.2, 28.784)
+
+[node name="WallSwitch" parent="Rooms/ChildsRoom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.643, 6, 10.165)
+
+[node name="WallSwitch" parent="Rooms/Bedroom2" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.48, 6, 9.398)
+
+[node name="WallSwitch" parent="Rooms/HallBath" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21.468, 6, 5.776)
+
+[node name="WallSwitch" parent="Rooms/LinenCloset" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.951, 6, 4.313)
+
+[node name="WallSwitch" parent="Rooms/LeftHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.48, 6, 10.673)
+
+[node name="WallSwitch2" parent="Rooms/LeftHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.764, 6, 16.017)
+
+[node name="WallSwitch" parent="Rooms/Bedroom1" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.764, 6, 16.169)
+
+[node name="WallSwitch" parent="Rooms/Bedroom1Closet" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.912, 6, 19.675)
+
+[node name="WallSwitch" parent="Rooms/Bath1" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.78, 6, 20.737)
+
+[node name="WallSwitch" parent="Rooms/Bedroom3" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.967, 6, 8.301)
+
+[node name="WallSwitch" parent="Rooms/Bedroom3Closet" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 55.118, 6, 3.582)
+
+[node name="WallSwitch" parent="Rooms/RightHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.967, 6, 10.673)
+
+[node name="WallSwitch2" parent="Rooms/RightHall" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.461, 6, 16.017)
+
+[node name="WallSwitch" parent="Rooms/Bedroom4" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.461, 6, 16.169)
+
+[node name="WallSwitch" parent="Rooms/Bath4" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 49.667, 6, 20.737)
+
+[node name="WallSwitch" parent="Rooms/Bedroom4Closet" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 55.118, 6, 19.675)
+
+[node name="WallSwitch" parent="Rooms/Landing" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.632, 6, 10.673)
+
+[node name="WallSwitch" parent="Rooms/Cellar" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.271, 1.2, 14.706)
+
+[node name="WallSwitch2" parent="Rooms/Cellar" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.278, -1.5, 25.6)
+
+[node name="WallSwitch" parent="Rooms/CellarStorage" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.36, -1.5, 6.106)
+
+[node name="WallSwitch" parent="Rooms/Workshop" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.091, -1.5, 27.321)
+
+[node name="WallSwitch" parent="Rooms/RootCellar" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.098, -1.5, 7.391)
+
+[node name="WallSwitch" parent="Rooms/MechanicalRoom" instance=ExtResource("lights_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.535, -1.5, 8.702)
+
+[node name="Outlet" parent="Rooms/Bedroom2" instance=ExtResource("lights_outlet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.149, 5.15, 0.076)
+
+[node name="Outlet" parent="Rooms/Bedroom3" instance=ExtResource("lights_outlet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.45, 5.15, 0.076)
+
+[node name="Outlet2" parent="Rooms/Bedroom3" instance=ExtResource("lights_outlet")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.4, 5.15, 10.165)
+
+[node name="Outlet" parent="Rooms/EntranceHall" instance=ExtResource("lights_outlet")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.426, 0.35, 17.5)
+
+[node name="Outlet" parent="Rooms/GreatRoom" instance=ExtResource("lights_outlet")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.6, 0.35, 32.111)
+
+[node name="Outlet2" parent="Rooms/GreatRoom" instance=ExtResource("lights_outlet")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.076, 0.35, 20.39)
+
+[node name="Outlet" parent="Rooms/Study" instance=ExtResource("lights_outlet")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.076, 0.35, 11.4)
+
+[node name="Outlet2" parent="Rooms/Study" instance=ExtResource("lights_outlet")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.076, 0.35, 5.2)
+
+[node name="Outlet" parent="Rooms/Bedroom1" instance=ExtResource("lights_outlet")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.48, 5.15, 26.7)
+
+[node name="Outlet2" parent="Rooms/Bedroom1" instance=ExtResource("lights_outlet")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.076, 5.15, 31.95)
+
+[node name="Outlet" parent="Rooms/Landing" instance=ExtResource("lights_outlet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.9, 5.15, 0.076)
+
+[node name="Outlet" parent="Rooms/Bedroom4" instance=ExtResource("lights_outlet")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.967, 5.15, 29.9)
