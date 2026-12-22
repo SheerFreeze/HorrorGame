@@ -26,7 +26,17 @@ func _ready() -> void:
 	_expect(await _hear("ready", _pistol.reloaded.emit, 0.3), false)
 	var wall := Node3D.new()
 	add_child(wall)
-	_expect(await _hear("hit a wall", _pistol.hit.emit.bind(Vector3(0, 1, -4), wall), 0.4), false)
+	_expect(await _hear("hit a wall at 5 m", _pistol.hit.emit.bind(Vector3(0, 1, -4), wall), 0.4), true)
+	_expect(await _hear("hit a wall at 20 m", _pistol.hit.emit.bind(Vector3(0, 1, -19), wall), 0.4), true)
+	var door_takes: Array[int] = [0]
+	($Camera/Pistol/PistolSounds/HitDoor as AudioStreamPlayer3D).finished.connect(func() -> void: door_takes[0] += 1)
+	var door: Door = (load("res://scenes/props/door.tscn") as PackedScene).instantiate()
+	add_child(door)
+	door.position = Vector3(0, 0, -4)
+	_expect(await _hear("hit a door at 5 m", _pistol.hit.emit.bind(Vector3(0, 1, -4), door.get_node("Hinge")), 0.5), true)
+	if door_takes[0] != 1:
+		_failed += 1
+		print("FAIL  ^ the door sound played %d times, not once" % door_takes[0])
 	var hurt := GDScript.new()
 	hurt.source_code = "extends Node3D\nfunc take_shot(_point: Vector3, _direction: Vector3) -> void:\n\tpass\n"
 	hurt.reload()
