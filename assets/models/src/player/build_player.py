@@ -322,7 +322,7 @@ def fit(obj, side):
 hand_r = hand.copy(); hand_r.data = hand.data.copy(); hand_r.name = "PlayerHandR"; scene.collection.objects.link(hand_r)
 placed = {"L": fit(hand, "L"), "R": fit(hand_r, "R")}
 
-# ================================================================ a watch hides the left join
+# ================================================================ a watch and a strap hide the joins
 def plain(name, color, roughness, metallic=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -390,7 +390,7 @@ def around_wrist(side, width, lift, watch):
 
 
 around_wrist("L", 0.021, 0.0045, True)       # a watch on the left wrist
-# The right wrist stays bare for now (Kyle, 2026-12-22): that hand is kept low in view, and its join is dealt with later.
+around_wrist("R", 0.016, 0.0045, False)      # a plain leather strap covers the join on the right (Kyle, 2026-12-22)
 
 for o in bpy.data.objects:
     o.select_set(o in (man, hand, hand_r) or o in wrist_things)

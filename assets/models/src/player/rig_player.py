@@ -206,7 +206,10 @@ print("POINTS WITHOUT A BONE, given their neighbour's:", len(lost))
 print("ARM LEAKS FIXED on", fixed, "points; forearm points", {k: len(a) for k, a in forearms.items()})
 for name in ("player_strap", "player_watch_steel", "player_watch_dial"):      # the watch is stiff, on the left forearm
     part = parts[name]
-    part.vertex_groups.new(name="forearm.L").add(range(len(part.data.vertices)), 1.0, "REPLACE")
+    for side in ("L", "R"):          # the watch on the left forearm, the strap on the right
+        mine = [v.index for v in part.data.vertices if (v.co.x > 0) == (side == "L")]
+        if mine:
+            part.vertex_groups.new(name="forearm." + side).add(mine, 1.0, "REPLACE")
 # A hand follows nothing above its own wrist.
 hands = parts["player_hand"]
 names = {g.index: g.name for g in hands.vertex_groups}
