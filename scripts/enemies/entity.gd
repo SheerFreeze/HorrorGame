@@ -1322,6 +1322,8 @@ func _use_form(new_form: EntityForm) -> void:
 	# Never two bodies at once.
 	if _body != null:
 		_body.rotation = Vector3.ZERO
+		_body.reel = 0.0
+		_body.jerk = 0.0
 	if _body != null and _body != new_form.body:
 		_body.come_apart()
 	form = new_form
@@ -1657,7 +1659,7 @@ func _update_hit(delta: float) -> void:
 		# Folded up under a low ceiling it is no taller than it looks.
 		height = minf(height, (_body as EntityTallBody)._height)
 	_hit.fit(height, form.hit_radius)
-	_hit.position.y = _body.position.y
+	_hit.position = Vector3(0.0, _body.position.y, -form.hit_forward)
 	_flinch_left -= delta
 	if _stagger_left <= 0.0:
 		_immune_left -= delta
@@ -1665,10 +1667,10 @@ func _update_hit(delta: float) -> void:
 		_hit_ages[index] += delta
 		if _hit_ages[index] > shot_window_seconds:
 			_hit_ages.remove_at(index)
-	# The stand-in look: it doubles over and shakes, and straightens when it comes on.
+	# How that looks is the body's: it doubles over or sinks down, and shakes.
 	_bow = move_toward(_bow, 1.0 if _stagger_left > 0.0 else 0.0, delta * (6.0 if _stagger_left > 0.0 else 2.0))
-	var jerk: float = _bow * 0.12 + (0.25 if _flinch_left > 0.0 else 0.0)
-	_body.rotation = Vector3(-0.55 * _bow + randf_range(-jerk, jerk), 0.0, randf_range(-jerk, jerk))
+	_body.reel = _bow
+	_body.jerk = _bow * 0.12 + (0.25 if _flinch_left > 0.0 else 0.0)
 
 
 ## Staggered: it keeps its place and does nothing, but still sees and hears.
@@ -1698,6 +1700,8 @@ func _forget_shots() -> void:
 	_bow = 0.0
 	if _body != null:
 		_body.rotation = Vector3.ZERO
+		_body.reel = 0.0
+		_body.jerk = 0.0
 
 
 ## Keeps its place and turns to the player, while its form does something of its own.
