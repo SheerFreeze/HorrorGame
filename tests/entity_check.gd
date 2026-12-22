@@ -35,6 +35,9 @@ func _run() -> void:
 		_level.add_child(_entity)
 	_entity.restart_when_caught = false
 	_entity.first_form_seconds = 100000.0
+	# They have parts of their own, and would get in the way of the others.
+	_entity.uses_figure = false
+	_entity.uses_follower = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -80,7 +83,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, placed or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, placed or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -89,6 +92,7 @@ func _run() -> void:
 		_check_routes()
 		await _check_forming()
 		await _check_door_and_catch()
+		await _check_childs_closet()
 		await _check_stairs()
 		await _check_light()
 	if part in ["", "form"]:
@@ -126,6 +130,12 @@ func _run() -> void:
 		await _check_light_floors()
 	if part in ["", "tv"]:
 		await _check_tv()
+	if part in ["", "off"]:
+		await _check_not_haunting()
+	if part in ["", "figure"]:
+		await _check_figure()
+	if part in ["", "follow"]:
+		await _check_follower()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -133,6 +143,8 @@ func _run() -> void:
 	# Last: the copy part ends by taking the entity out, and this starts the level again.
 	if part in ["", "haunt"]:
 		await _check_starting_over()
+	if part in ["", "follow"]:
+		await _check_dying_by_follower()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -213,6 +225,7 @@ func _check_routes() -> void:
 		"cellar": Vector3(28, -2.7, 24), "storage": Vector3(6, -2.7, 5), "mechanical room": Vector3(47, -2.7, 4),
 		"bedroom 2": Vector3(12.4, 4.8, 6), "child's room": Vector3(4, 4.8, 7), "bedroom 1": Vector3(8, 4.8, 22),
 		"bedroom 3": Vector3(48, 4.8, 5), "bedroom 4": Vector3(50, 4.8, 24), "hall bath": Vector3(20.5, 4.8, 3),
+		"child's closet": Vector3(5.8, 4.8, 1.8), "your closet": Vector3(8.8, 4.8, 1.8),
 	}
 	for room: String in rooms:
 		var goal: Vector3 = _entity._navigation.closest(rooms[room])
@@ -252,6 +265,18 @@ func _check_door_and_catch() -> void:
 	_say(reached >= 0.0 and opened >= 1.9 and opened < 2.2 and _log.count("scratch") >= 3, "a closed bedroom door holds it (reached after %.1f s, held %.1f s, %d scratches)" % [reached, opened, _log.count("scratch")])
 	var caught: float = await _wait_for("caught", 15.0)
 	_say(caught >= 0.0, "comes in and catches the player %.1f s later" % caught)
+
+
+## No form has to stop at the closet the player crawls into from their own.
+func _check_childs_closet() -> void:
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		_become(form_name)
+		await _place(Vector3(5.8, 4.85, 1.2), Vector3(3.6, 4.8, 9.0), Entity.State.CHASE)
+		# Away from the door, or the Still One stands still.
+		_look_at(Vector3(5.8, 5.5, 0.0))
+		var caught: float = await _wait_for("caught", 25.0)
+		_say(caught >= 0.0, "%s: comes into the child's closet and catches the player (%.1f s)" % [form_name, caught])
+	_become("Crawler")
 
 
 func _check_stairs() -> void:
@@ -1192,12 +1217,13 @@ func _copy_came_or_went(place: Vector3, what: String) -> void:
 
 ## Looks at every face of every part of it, a point each 5 cm: is one on the player's
 ## screen with nothing in the way? Slower and stricter than what the entity itself does.
-func _is_any_part_on_screen(piece: Node3D) -> bool:
+func _is_any_part_on_screen(piece: Node3D, see_through: Array[RID] = []) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var query := PhysicsRayQueryParameters3D.new()
 	query.from = camera.global_position
 	query.collision_mask = 1
 	var skipped: Array[RID] = [_player.get_rid()]
+	skipped.append_array(see_through)
 	if piece is CollisionObject3D:
 		skipped.append((piece as CollisionObject3D).get_rid())
 	for node: Node in piece.find_children("*", "CollisionObject3D", true, false):
@@ -1222,6 +1248,14 @@ func _is_any_part_on_screen(piece: Node3D) -> bool:
 	return false
 
 
+## Does in one go what it does bit by bit in the game.
+func _appear(mimic: EntityMimic) -> bool:
+	for _i: int in 40:
+		if mimic.appear():
+			return true
+	return false
+
+
 func _watch_copies() -> void:
 	if not _entity.copy_appeared.is_connected(_copy_came_or_went):
 		_entity.copy_appeared.connect(_copy_came_or_went.bind("appeared"))
@@ -1238,7 +1272,7 @@ func _count_copies(mimic: EntityMimic, spots: PackedVector3Array, tries: int) ->
 			_player.rotation.y = randf() * TAU
 			_player.get_node("Head").rotation.x = randf_range(-0.5, 0.1)
 			await _frames(1)
-			if not mimic.appear():
+			if not _appear(mimic):
 				continue
 			count += 1
 			var place: Vector3 = mimic.copy.global_position
@@ -1318,8 +1352,1008 @@ func _check_placed_furniture() -> void:
 	faults = _copy_faults.size() - faults
 	_say(faults == 0 and (count > 0 or spots.is_empty()), "placed furniture: %d copies near %d pieces, part of one seen coming or going %d times" % [count, spots.size(), faults])
 	_entity._presence.leave()
+	# The figure never stands inside any of it.
+	_watch_figure()
+	faults = _figure_faults.size()
+	var figures: Dictionary = await _count_figures(_entity._figure, 4)
+	var bad: PackedStringArray = figures["bad"]
+	figures.erase("bad")
+	_say(bad.is_empty() and _figure_faults.size() == faults and figures["hall"] + figures["doorway"] + figures["window"] > 0, "placed furniture: the figure stands free of it %s %s" % [figures, bad.slice(0, 5)])
+	_entity._figure.vanish()
+	await _check_follower_round_furniture()
 	_entity.can_hunt = true
 	await _put_rooms(false)
+
+
+const FIGURE_KINDS: PackedStringArray = ["hall", "doorway", "stairs", "window"]
+## Where the player stands to look for figures: halls, rooms, both floors and the cellar.
+const FIGURE_SPOTS: Array[Vector3] = [
+	Vector3(23.5, 4.85, 9), Vector3(28.5, 0.05, 25), Vector3(8, 0.05, 16), Vector3(12.4, 4.85, 6.5),
+	Vector3(47, 0.05, 9), Vector3(8, 4.85, 22), Vector3(28, -2.65, 24), Vector3(19.7, 0.05, 5.8),
+]
+
+var _figure_faults: Array[String] = []
+var _figure_why: StringName = &""
+var _panes: Array[RID] = []
+
+
+## The figure: where it stands, that it never shows coming or going, and what it does.
+func _check_figure() -> void:
+	var figure: EntityFigure = _entity._figure
+	_watch_figure()
+	_entity.can_hunt = false
+	_entity.copies_furniture = false
+	_entity.uses_tv = false
+	_lamp.set_on(false)
+	await _check_figure_places(figure)
+	await _check_figure_timing(figure)
+	await _check_figure_light(figure)
+	await _check_figure_staying(figure)
+	await _check_figure_closer(figure)
+	await _check_figure_stepping(figure)
+	await _check_figure_windows(figure)
+	await _check_figure_and_hunt(figure)
+	_check_figure_chance(figure)
+	_say(_figure_faults.is_empty(), "figure: never seen coming, moving or leaving %s" % [_figure_faults.slice(0, 5)])
+	figure.vanish()
+	_entity.uses_figure = false
+	_entity.can_hunt = true
+	_entity.copies_furniture = true
+	_entity.uses_tv = true
+
+
+func _watch_figure() -> void:
+	if not _panes.is_empty():
+		return
+	for node: Node in _level.find_children("*", "StaticBody3D", true, false):
+		if node.has_node("Glass"):
+			_panes.append((node as StaticBody3D).get_rid())
+	_entity.figure_appeared.connect(func(place: Vector3) -> void:
+		_log.append("figure_appeared")
+		_check_figure_unseen("coming", place))
+	_entity.figure_seen.connect(func(_p: Vector3) -> void: _log.append("figure_seen"))
+	_entity.figure_stayed.connect(func(_p: Vector3) -> void: _log.append("figure_stayed"))
+	_entity.figure_moved_closer.connect(func(place: Vector3) -> void:
+		_log.append("figure_closer")
+		_check_figure_unseen("moving", place))
+	_entity.figure_gone.connect(func(place: Vector3, why: StringName) -> void:
+		_log.append("figure_gone")
+		_figure_why = why
+		if why == &"Unseen":
+			_check_figure_unseen("leaving", place))
+
+
+func _check_figure_unseen(what: String, place: Vector3) -> void:
+	if _is_any_part_on_screen(_entity._figure, _panes):
+		_figure_faults.append("%s %s at %s, player at %s" % [FIGURE_KINDS[_entity._figure.kind], what, place, _player.global_position])
+
+
+## The player somewhere, no figure, and nothing else of the entity about.
+func _begin_figure(at: Vector3, look: Vector3) -> void:
+	var figure: EntityFigure = _entity._figure
+	figure.vanish()
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	figure.wait_left = 100000.0
+	_look_at(look)
+	await _frames(20)
+	_figure_why = &""
+	_log.clear()
+
+
+## Has it stand at a place of this kind. The player looks round until it does.
+func _get_figure(kind: EntityFigure.Kind, tries: int = 12) -> bool:
+	var figure: EntityFigure = _entity._figure
+	_entity.uses_figure = false
+	for _i: int in tries:
+		_look_at(_senses_eyes() + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 5.0)
+		await get_tree().physics_frame
+		figure._is_following = false
+		figure._try_kind(kind, null)
+		while figure._is_searching:
+			await get_tree().physics_frame
+		if figure.is_standing():
+			return true
+	return false
+
+
+## Something solid where it stands, or no floor right under it.
+func _figure_stands_badly(figure: EntityFigure) -> String:
+	var place: Vector3 = figure.global_position
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.25
+	shape.height = 1.9
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin = place + Vector3.UP * 1.1
+	query.collision_mask = 1
+	var hits: Array[Dictionary] = _level.get_world_3d().direct_space_state.intersect_shape(query, 1)
+	if not hits.is_empty():
+		return "inside " + String(_level.get_path_to(hits[0]["collider"] as Node))
+	var ray := PhysicsRayQueryParameters3D.create(place + Vector3.UP * 0.1, place + Vector3.DOWN * 0.1, 1)
+	return "in the air" if _level.get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else ""
+
+
+func _count_figures(figure: EntityFigure, rounds: int) -> Dictionary:
+	var result: Dictionary = {"bad": PackedStringArray()}
+	for kind: String in FIGURE_KINDS:
+		result[kind] = 0
+	for spot: Vector3 in FIGURE_SPOTS:
+		var at: Vector3 = _entity._navigation.closest(spot) + Vector3.UP * 0.05
+		await _begin_figure(at, at + Vector3(0, 1.6, -5))
+		for i: int in FIGURE_KINDS.size() * rounds:
+			var kind: EntityFigure.Kind = (i % FIGURE_KINDS.size()) as EntityFigure.Kind
+			if not await _get_figure(kind, 3):
+				continue
+			result[FIGURE_KINDS[kind]] += 1
+			var distance: float = figure.global_position.distance_to(_player.global_position)
+			var fault: String = _figure_stands_badly(figure)
+			if distance < _entity.figure_nearest - 0.1 or distance > _entity.figure_farthest + 0.1:
+				fault += " %.1f m away" % distance
+			if fault != "":
+				result["bad"].append("%s at %s: %s" % [FIGURE_KINDS[kind], figure.global_position, fault])
+			figure.vanish()
+	return result
+
+
+func _check_figure_places(figure: EntityFigure) -> void:
+	_say(figure.find_children("*", "CollisionObject3D", true, false).is_empty(), "figure: cannot be touched")
+	var result: Dictionary = await _count_figures(figure, 3)
+	var bad: PackedStringArray = result["bad"]
+	result.erase("bad")
+	var all_kinds: bool = true
+	for kind: String in FIGURE_KINDS:
+		all_kinds = all_kinds and result[kind] > 0
+	_say(all_kinds and bad.is_empty(), "figure: stands on the floor, free, 8 to 20 m away %s %s" % [result, bad.slice(0, 5)])
+
+
+func _check_figure_timing(figure: EntityFigure) -> void:
+	await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+	_entity.uses_figure = true
+	_entity._mind.sanity = 0.75
+	figure.wait_left = 0.0
+	await _frames(180)
+	_say(not figure.is_standing(), "figure: none while the player's mind is steady")
+	_entity._mind.sanity = 0.69
+	var came: float = await _wait_for("figure_appeared", 20.0)
+	_say(came >= 0.0 and figure.wait_left > 240.0 - 1.0 and figure.wait_left <= 480.0, "figure: comes below 70%% sanity (%.1f s), the next in %.0f s" % [came, figure.wait_left])
+	# Nobody looks: it leaves by itself.
+	_look_at(_senses_eyes() * 2.0 - figure.global_position)
+	var left: float = await _wait_for("figure_gone", 25.0)
+	_say(absf(left - _entity.figure_wait_seconds) < 1.0 and _figure_why == &"Unseen", "figure: leaves after %.1f s without being looked at" % left)
+	# Not while another trick is on.
+	await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+	_entity.uses_figure = true
+	_entity._mind.sanity = 0.6
+	_entity._presence.place = EntityPresence.Place.FURNITURE
+	_entity._presence.mimic.is_active = true
+	figure.wait_left = 0.0
+	await _frames(180)
+	_say(not figure.is_standing(), "figure: waits while a copy of furniture is about")
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	# The Testing tick, with a steady mind.
+	await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+	_entity.staying_figure_now = true
+	_say(await _wait_for("figure_appeared", 20.0) >= 0.0 and figure.will_stay, "figure: on demand, and that one stays")
+	_entity.can_haunt = false
+	_say(not figure.is_standing() and not figure.visible, "figure: gone at once with can_haunt off")
+	_entity.figure_now = true
+	await _frames(120)
+	_say(not figure.is_standing() and not figure._must_appear, "figure: the Testing tick does nothing then")
+	_entity.can_haunt = true
+	_say(figure.wait_left >= 30.0, "figure: waits again when it is back on (%.0f s)" % figure.wait_left)
+
+
+## Stands down the upper hall, not decided to stay.
+func _get_hall_figure(figure: EntityFigure) -> bool:
+	for kind: EntityFigure.Kind in [EntityFigure.Kind.HALL, EntityFigure.Kind.DOORWAY]:
+		await _begin_figure(FIGURE_SPOTS[0], FIGURE_SPOTS[0] + Vector3(0, 1.6, -5))
+		if await _get_figure(kind, 40):
+			figure.will_stay = false
+			_log.clear()
+			_look_at(_senses_eyes() * 2.0 - figure.global_position - Vector3.UP * 1.4)
+			await _frames(2)
+			_log.clear()
+			return true
+	_say(false, "figure: no place for the next check")
+	return false
+
+
+func _middle_of(figure: EntityFigure) -> Vector3:
+	return figure.global_position + Vector3.UP * 1.4
+
+
+func _check_figure_light(figure: EntityFigure) -> void:
+	if not await _get_hall_figure(figure):
+		return
+	var before: float = _entity.get_sanity()
+	_look_at(_middle_of(figure))
+	await _frames(3)
+	var first: float = before - _entity.get_sanity()
+	_say(_log.has("figure_seen") and absf(first - _entity.sanity_lost_by_figure) < 0.01, "figure: seeing it costs %.1f%%" % (first * 100.0))
+	before = _entity.get_sanity()
+	await _frames(120)
+	var cost: float = (before - _entity.get_sanity()) / 2.0
+	_say(absf(cost - _entity.sanity_lost_looking) < 0.005 and figure.is_standing() and _log.count("figure_seen") == 1, "figure: then %.3f a second, and it only stands there" % cost)
+	# The beam sweeps over it.
+	_look_at(_senses_eyes() + (_middle_of(figure) - _senses_eyes()).rotated(Vector3.UP, 0.6))
+	await _frames(30)
+	_player.flashlight._set_on(true)
+	await _frames(10)
+	var waits: bool = figure.phase == EntityFigure.Phase.STANDING
+	_look_at(_middle_of(figure))
+	var ticks: int = 0
+	var softly: bool = false
+	while figure.visible and ticks < 120:
+		await get_tree().physics_frame
+		softly = softly or (figure._solid > 0.2 and figure._solid < 0.8)
+		ticks += 1
+	_say(waits and softly and ticks < 30 and _figure_why == &"Light" and not _player.flashlight.is_blacked_out(), "figure: the beam makes it go in %.2f s, softly" % (ticks / 60.0))
+
+
+func _check_figure_staying(figure: EntityFigure) -> void:
+	if not await _get_hall_figure(figure):
+		return
+	figure.will_stay = true
+	_look_at(_middle_of(figure))
+	_player.flashlight._set_on(true)
+	var began: float = await _wait_for("figure_stayed", 1.0)
+	var stood: float = await _wait_for("figure_gone", 3.0)
+	var dark: bool = _player.flashlight.is_blacked_out() and _player.flashlight.is_on
+	var hidden: bool = not figure.visible
+	var ticks: int = 0
+	while _player.flashlight.is_blacked_out() and ticks < 300:
+		await get_tree().process_frame
+		ticks += 1
+	_say(began >= 0.0 and absf(stood - 1.0) < 0.1 and _figure_why == &"Stayed", "figure: one that stays is in the light for %.2f s" % stood)
+	_say(dark and hidden and absf(ticks / 60.0 - _entity.figure_black_seconds) < 0.1 and not figure.visible and _player.flashlight.is_on, "figure: the flashlight fails for %.2f s, and then nobody is there" % (ticks / 60.0))
+
+
+func _check_figure_closer(figure: EntityFigure) -> void:
+	# Not every place has room in front of it: some tries.
+	for _i: int in 8:
+		if not await _get_hall_figure(figure):
+			return
+		var place: Vector3 = figure.global_position
+		var before: float = _entity._senses.player_floor().distance_to(place)
+		_look_at(_middle_of(figure))
+		await _frames(20)
+		var still: bool = figure.global_position == place
+		_look_at(_senses_eyes() * 2.0 - _middle_of(figure))
+		await _frames(60)
+		if not _log.has("figure_closer"):
+			continue
+		var nearer: float = before - _player.global_position.distance_to(figure.global_position)
+		_look_at(_middle_of(figure))
+		await _frames(20)
+		_look_at(_senses_eyes() * 2.0 - _middle_of(figure))
+		await _frames(90)
+		_say(still and nearer > 0.6 and nearer < _entity.figure_closer_metres + 0.1 and _log.count("figure_closer") == 1 and _figure_stands_badly(figure) == "", "figure: %.1f m closer after looking away, only once" % nearer)
+		return
+	_say(false, "figure: never came closer")
+
+
+func _check_figure_stepping(figure: EntityFigure) -> void:
+	var out_of_sight: int = 0
+	for i: int in 4:
+		if not await _get_hall_figure(figure):
+			return
+		_look_at(_middle_of(figure))
+		await _frames(10)
+		var toward: Vector3 = _player.global_position - figure.global_position
+		toward.y = 0.0
+		var at: Vector3 = figure.global_position
+		var far: bool = figure.phase == EntityFigure.Phase.STANDING
+		_player.global_position = at + toward.normalized() * 5.8 + Vector3.UP * 0.05
+		var ticks: int = 0
+		while figure.visible and ticks < 240:
+			_look_at(at + Vector3.UP * 1.4)
+			await get_tree().physics_frame
+			ticks += 1
+		if far and not figure.visible and _figure_why == &"SteppedAside":
+			out_of_sight += 1
+		# Round the corner is nothing.
+		_player.global_position = at + Vector3.UP * 0.05
+		await _frames(20)
+		if figure.visible or figure.is_standing():
+			out_of_sight -= 1
+	_say(out_of_sight == 4, "figure: steps out of sight when the player comes near, and is not there any more (%d of 4)" % out_of_sight)
+
+
+func _check_figure_windows(figure: EntityFigure) -> void:
+	_entity.figure_next_window_chance = 1.0
+	var followed: int = 0
+	var tried: int = 0
+	for spot: Vector3 in [FIGURE_SPOTS[2], FIGURE_SPOTS[5], FIGURE_SPOTS[4]]:
+		await _begin_figure(spot, spot + Vector3(0, 1.6, -5))
+		if not await _get_figure(EntityFigure.Kind.WINDOW, 40):
+			continue
+		figure.will_stay = false
+		var first: Node3D = figure.window
+		_look_at(_middle_of(figure))
+		await _frames(10)
+		_player.flashlight._set_on(true)
+		await _wait_for("figure_gone", 2.0)
+		_player.flashlight._set_on(false)
+		tried += 1
+		_log.clear()
+		_entity.uses_figure = true
+		_entity._mind.sanity = 0.5
+		for i: int in 80:
+			# On to the next room now and then.
+			if i % 10 == 9:
+				_player.global_position = [FIGURE_SPOTS[1], FIGURE_SPOTS[2], FIGURE_SPOTS[4], FIGURE_SPOTS[5]].pick_random()
+			_look_at(_senses_eyes() + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 5.0)
+			if await _wait_for("figure_appeared", 0.5) >= 0.0:
+				break
+		if figure.is_standing() and figure.kind == EntityFigure.Kind.WINDOW and figure.window != first:
+			followed += 1
+			figure.was_seen = true
+			figure._vanish(&"Light")
+			_log.clear()
+			await _frames(180)
+			if figure.is_standing():
+				followed -= 1
+	_say(tried > 0 and followed == tried, "figure: may stand outside another window next, and then no more (%d of %d)" % [followed, tried])
+	_entity.figure_next_window_chance = 0.5
+
+
+func _check_figure_and_hunt(figure: EntityFigure) -> void:
+	if not await _get_hall_figure(figure):
+		return
+	_entity.can_hunt = true
+	_entity._state_time = 0.0
+	_entity._mind.sanity = 0.0
+	var took: float = await _wait_for("took_form", 20.0)
+	var why: StringName = _figure_why
+	await _frames(20)
+	var gone: bool = not figure.visible and not figure.is_standing()
+	_log.clear()
+	_entity.uses_figure = true
+	figure.wait_left = 0.0
+	_entity._mind.sanity = 0.5
+	_entity.show_figure()
+	await _frames(120)
+	_say(took >= 0.0 and gone and why == &"Hunt" and not _log.has("figure_appeared"), "figure: goes when a hunt starts, and none comes during it")
+	_entity.fade_away()
+	_entity.can_hunt = false
+	_entity.uses_figure = false
+
+
+func _check_figure_chance(figure: EntityFigure) -> void:
+	figure.vanish()
+	var staying: int = 0
+	_entity.set_block_signals(true)
+	for _i: int in 8000:
+		figure._put(Vector3(23.5, 4.8, 9))
+		staying += int(figure.will_stay)
+	_entity.set_block_signals(false)
+	figure.vanish()
+	_say(staying > 850 and staying < 1150, "figure: 1 in %.1f stays in the light (%d of 8000)" % [8000.0 / maxi(staying, 1), staying])
+
+
+## Round the great room, clear of what the checks put there.
+const FOLLOW_ROUND: PackedVector3Array = [Vector3(3, 0, 17), Vector3(13, 0, 17), Vector3(13, 0, 30), Vector3(3, 0, 30)]
+
+var _route: PackedVector3Array = []
+var _route_next: int = 0
+## Every place the player's feet were, and what is wrong with the steps behind them.
+var _feet: PackedVector3Array = []
+var _steps: PackedVector3Array = []
+var _step_loud: Array[float] = []
+var _follow_faults: Array[String] = []
+var _own_step_at: int = 0
+var _delays: Array[int] = []
+
+
+## The steps behind the player: when they come, where they are, and what turning round does.
+func _check_follower() -> void:
+	var follower: EntityFollower = _entity._follower
+	_watch_follower()
+	_entity.can_hunt = false
+	_entity.copies_furniture = false
+	_entity.uses_tv = false
+	_lamp.set_on(false)
+	await _check_follow_timing(follower)
+	await _check_follow_steps(follower)
+	await _check_follow_stopping(follower)
+	await _check_follow_quiet(follower)
+	await _check_follow_stairs(follower)
+	await _check_follow_not_turning(follower)
+	await _check_follow_turning(follower)
+	await _check_follow_death(follower)
+	await _check_follow_and_others(follower)
+	_check_follow_chance(follower)
+	_say(_follow_faults.is_empty(), "follower: every step is on the way the player walked, none through a wall %s" % [_follow_faults.slice(0, 5)])
+	follower.vanish()
+	_release_keys()
+	_entity.uses_follower = false
+	_entity.can_hunt = true
+	_entity.copies_furniture = true
+	_entity.uses_tv = true
+
+
+func _watch_follower() -> void:
+	if _entity.follower_gone.is_connected(_on_follower_gone):
+		return
+	_entity.follower_gone.connect(_on_follower_gone)
+	_entity.follower_stepped.connect(_on_follower_step)
+	_entity.follower_creaked.connect(func(_p: Vector3) -> void: _log.append("follower_creaked"))
+	_entity.follower_struck.connect(func(_p: Vector3) -> void: _log.append("follower_struck"))
+	_player.get_node("Footsteps").connect("stepped", func(_p: Vector3, _g: PlayerController.Gait, _db: float) -> void:
+		_log.append("own_step")
+		_own_step_at = Engine.get_physics_frames())
+
+
+func _on_follower_gone(_place: Vector3) -> void:
+	_log.append("follower_gone")
+
+
+func _on_follower_step(place: Vector3, loudness: float, surface: FootstepSurface) -> void:
+	_log.append("follower_step")
+	_delays.append(Engine.get_physics_frames() - _own_step_at)
+	var nearest: float = INF
+	for feet: Vector3 in _feet:
+		nearest = minf(nearest, feet.distance_to(place))
+	if nearest > 0.15:
+		_follow_faults.append("%.2f m off the way at %s" % [nearest, place])
+	if surface == null or loudness <= 0.0 or loudness > 1.0:
+		_follow_faults.append("loudness %.2f, surface %s" % [loudness, surface])
+	if not _steps.is_empty() and _steps[-1].distance_to(place) < 2.0 \
+			and not _entity._senses.first_hit(_steps[-1] + Vector3.UP * 1.0, place + Vector3.UP * 1.0, []).is_empty() \
+			and not _entity._senses.first_hit(_steps[-1] + Vector3.UP * 0.4, place + Vector3.UP * 0.4, []).is_empty() \
+			and _entity._navigation.path(_steps[-1], place).size() < 3:
+		_follow_faults.append("something solid between %s and %s" % [_steps[-1], place])
+	_steps.append(place)
+	_step_loud.append(loudness)
+
+
+func _release_keys() -> void:
+	for action: String in ["crawl", "crouch", "sprint", "move_forward", "move_back"]:
+		Input.action_release(action)
+
+
+## One frame of walking along the route, turning like a person does.
+func _walk_on() -> void:
+	var goal: Vector3 = _route[_route_next]
+	var gap: Vector3 = goal - _player.global_position
+	gap.y = 0.0
+	if gap.length() < 0.4:
+		_route_next = (_route_next + 1) % _route.size()
+	else:
+		var wanted: float = atan2(-gap.x, -gap.z)
+		_player.rotation.y += clampf(angle_difference(_player.rotation.y, wanted), -0.07, 0.07)
+	Input.action_press("move_forward")
+	await get_tree().physics_frame
+	_feet.append(_player.global_position)
+
+
+func _walk(seconds: float) -> void:
+	for _i: int in int(seconds * 60.0):
+		await _walk_on()
+
+
+func _walk_until(what: String, seconds: float) -> bool:
+	for _i: int in int(seconds * 60.0):
+		if _log.has(what):
+			return true
+		await _walk_on()
+	return _log.has(what)
+
+
+func _stand(seconds: float) -> void:
+	_release_keys()
+	for _i: int in int(seconds * 60.0):
+		await get_tree().physics_frame
+		_feet.append(_player.global_position)
+
+
+## The player walks a route, with nobody behind them.
+func _begin_walk(route: PackedVector3Array, metres: float) -> void:
+	_entity._follower.vanish()
+	await _place(route[0] + Vector3.UP * 0.05, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._follower.wait_left = 100000.0
+	_route = route
+	_route_next = 1
+	_look_at(route[1] + Vector3.UP * 1.6)
+	_feet.clear()
+	_steps.clear()
+	_delays.clear()
+	_step_loud.clear()
+	_player.velocity = Vector3.ZERO
+	# Put nearby is no new start for it, but here nothing from before may count.
+	_entity._follower._last_feet = Vector3.INF
+	await _stand(0.2)
+	_feet.clear()
+	await _walk(metres / _player.walk_speed)
+
+
+## Somebody behind the player, for as long as it takes.
+func _get_follower(kills: bool = true, visits: int = 0, route: PackedVector3Array = FOLLOW_ROUND) -> bool:
+	await _begin_walk(route, 7.0)
+	_entity._follower.visits = visits
+	_log.clear()
+	_entity.follow_player(kills)
+	if not await _walk_until("follower_step", 12.0):
+		_say(false, "follower: nobody came for the next check")
+		return false
+	_entity._follower._stay_left = 100000.0
+	await _walk(1.0)
+	return true
+
+
+## Turns by this many degrees on the spot or while walking, so many each frame.
+func _turn_by(degrees: float, each_frame: float) -> void:
+	var left: float = absf(degrees)
+	while left > 0.0:
+		var now: float = minf(each_frame, left)
+		_player.rotation.y += deg_to_rad(now) * signf(degrees)
+		left -= now
+		await get_tree().physics_frame
+		_feet.append(_player.global_position)
+
+
+func _check_follow_timing(follower: EntityFollower) -> void:
+	_entity.uses_follower = true
+	await _begin_walk(FOLLOW_ROUND, 7.0)
+	_log.clear()
+	_entity._mind.sanity = 0.8
+	follower.wait_left = 0.0
+	await _walk(5.0)
+	_say(not follower.is_following(), "follower: nobody while the player's mind is steady")
+	_entity._mind.sanity = 0.08
+	await _walk(3.0)
+	_say(not follower.is_following(), "follower: nobody when a hunt is near")
+	await _stand(0.5)
+	_entity._mind.sanity = 0.7
+	await _stand(3.0)
+	_say(not follower.is_following(), "follower: nobody while the player stands")
+	_entity._mind.sanity = 0.7
+	var came: bool = await _walk_until("follower_step", 8.0)
+	var wait: float = follower.wait_left
+	var stay: float = follower._stay_left
+	_say(came and wait > _entity.follow_shortest - 2.0 and wait <= _entity.follow_longest and stay > 18.0 and stay <= 40.0, "follower: comes below 75%% sanity, for %.0f s, the next in %.0f s" % [stay, wait])
+	_say(_entity._presence.place == EntityPresence.Place.NOWHERE and _entity.is_other_trick_on(), "follower: nothing else while it is there")
+	came = await _walk_until("follower_gone", stay + 1.0)
+	_log.clear()
+	await _walk(3.0)
+	_say(came and not _log.has("follower_step"), "follower: then the steps stop while the player walks on")
+	# Out in the open.
+	await _begin_walk([Vector3(28, 0, 60), Vector3(40, 0, 60)], 6.0)
+	_entity.follow_player()
+	await _walk(2.0)
+	_say(not follower.is_following(), "follower: only indoors")
+	follower.vanish()
+	# With the figure about.
+	await _begin_walk(FOLLOW_ROUND, 7.0)
+	_entity._figure._put(Vector3(3, 0, 30))
+	_entity._mind.sanity = 0.7
+	follower.wait_left = 0.0
+	for _i: int in 60:
+		await _walk_on()
+	_say(not follower.is_following(), "follower: waits while the figure is about")
+	_entity._figure.vanish()
+
+
+func _check_follow_steps(follower: EntityFollower) -> void:
+	var gaps: Array[float] = []
+	var delays: Array[int] = []
+	for visit: int in 3:
+		if not await _get_follower(true, visit * 2):
+			return
+		_delays.clear()
+		_log.clear()
+		await _walk(6.0)
+		gaps.append(follower._walked - follower._at)
+		delays.append_array(_delays)
+		if visit == 0:
+			_say(absi(_log.count("own_step") - _log.count("follower_step")) <= 1 and _log.count("own_step") > 8, "follower: a step for each of the player's (%d and %d)" % [_log.count("follower_step"), _log.count("own_step")])
+	_say(gaps[0] > gaps[1] and gaps[1] > gaps[2] and gaps[2] > 2.0 and gaps[0] < 6.0, "follower: closer each time %s" % [gaps])
+	delays.sort()
+	_say(delays[0] >= 6 and delays[-1] <= 9, "follower: %.2f to %.2f s after the player's step" % [delays[0] / 60.0, delays[-1] / 60.0])
+	var walking: float = _step_loud[-1]
+	Input.action_press("sprint")
+	await _walk(1.5)
+	_delays.clear()
+	await _walk(4.0)
+	Input.action_release("sprint")
+	_delays.sort()
+	_say(_delays.size() > 8 and _delays[-1] - _delays[0] >= 3 and _step_loud[-1] > walking, "follower: runs too, a little out of time (%.2f to %.2f s after), and louder %s" % [_delays[0] / 60.0, _delays[-1] / 60.0, [_delays.size(), walking, _step_loud[-1]]])
+
+
+## With the kill certain: whoever only stops is always safe.
+func _check_follow_stopping(follower: EntityFollower) -> void:
+	for visits: int in [0, 4]:
+		if not await _get_follower(true, visits):
+			return
+		await _walk_until("own_step", 2.0)
+		_player.flashlight._set_on(true)
+		_log.clear()
+		_release_keys()
+		var before: float = _entity.get_sanity()
+		await _stand(3.0)
+		var wanted: int = 1 if visits == 0 else 2
+		var own: int = _log.count("own_step")
+		# A step of the player's own as they come to a stop has its answer too.
+		var extra: int = _log.count("follower_step") - own
+		var lost: float = before - _entity.get_sanity() + 3.0 * _entity.sanity_regained_in_light
+		_say(extra >= wanted and extra <= wanted + 1 and follower.is_following() and absf(lost - wanted * 0.02) < 0.004, "follower: %d more after the player stops, %.1f%% sanity" % [extra, lost * 100.0])
+		_log.clear()
+		await _stand(1.6)
+		_say(_log == ["follower_gone"] and not follower.is_following(), "follower: gone after 4 s, with nothing else to notice %s" % [_log])
+	var safe: int = 0
+	for _i: int in 30:
+		if not await _get_follower(true, randi_range(0, 6)):
+			return
+		_log.clear()
+		await _stand(4.6)
+		# Once it is gone, turning round is nothing.
+		await _turn_by(180.0, 12.0)
+		await _stand(1.0)
+		safe += int(_log.has("follower_gone") and not _log.has("follower_struck") and not _log.has("caught"))
+	_say(safe == 30, "follower: stopping without turning is safe, %d of 30 with the kill certain" % safe)
+	# Stops and goes, again and again.
+	if not await _get_follower(true):
+		return
+	_log.clear()
+	for _i: int in 6:
+		await _stand(1.5)
+		await _walk(2.5)
+	_say(follower.is_following() and not _log.has("follower_struck") and not _log.has("follower_gone"), "follower: stopping for a moment does not shake it off")
+
+
+func _check_follow_quiet(follower: EntityFollower) -> void:
+	for action: String in ["crouch", "crawl"]:
+		if not await _get_follower():
+			return
+		Input.action_press(action)
+		await _walk(0.4)
+		_log.clear()
+		var place: Vector3 = _steps[-1]
+		await _walk(6.0)
+		_say(not _log.has("follower_step") and _log.count("follower_creaked") == 1 and follower._place_at(follower._at).distance_to(place) < 0.1 and follower.is_following(), "follower: %s: silence, and one creak where it stood" % action)
+		Input.action_release(action)
+		await _walk(3.0)
+		_say(_log.has("follower_step"), "follower: walks again with the player")
+
+
+func _check_follow_stairs(follower: EntityFollower) -> void:
+	# From the entrance hall up to the landing.
+	if not await _get_follower(true, 0, [Vector3(28, 0, 30), Vector3(22.8, 0, 24), Vector3(22.8, 2, 17), Vector3(22.8, 4.8, 9), Vector3(35, 4.8, 9)]):
+		return
+	var below: int = 0
+	var all: int = 0
+	for _i: int in 60 * 6:
+		var count: int = _steps.size()
+		await _walk_on()
+		if _steps.size() > count and _player.global_position.y > 1.5 and _player.global_position.y < 4.5:
+			all += 1
+			below += int(_steps[-1].y < _player.global_position.y - 0.6)
+	_say(all > 3 and below == all, "follower: on the stairs it is on the steps below (%d of %d)" % [below, all])
+	_say(follower.is_following() and not _log.has("follower_struck"), "follower: climbing is no turning round")
+
+
+func _check_follow_not_turning(follower: EntityFollower) -> void:
+	# Two times round the room: four bends each.
+	if not await _get_follower():
+		return
+	await _walk(46.0)
+	_say(follower.is_following() and not _log.has("follower_struck"), "follower: bends are walking, not turning round")
+	# Looks about by less than 120 degrees, walking and standing.
+	for side: float in [-1.0, 1.0]:
+		await _walk(5.0)
+		await _walk_out_of_bend(follower)
+		Input.action_release("move_forward")
+		await _turn_by(105.0 * side, 6.0)
+		await _stand(0.5)
+		await _turn_by(-105.0 * side, 6.0)
+		await _stand(0.3)
+	_say(follower.is_following() and not _log.has("follower_struck"), "follower: looking about by 105 degrees is nothing")
+	# Backwards, still looking ahead.
+	await _walk(3.0)
+	await _walk_out_of_bend(follower)
+	_release_keys()
+	Input.action_press("move_back")
+	for _i: int in 90:
+		await get_tree().physics_frame
+		_feet.append(_player.global_position)
+	Input.action_release("move_back")
+	_say(not _log.has("follower_struck"), "follower: walking backwards is no turning round")
+	# Through the house, round corners and through doors.
+	for goals: Array in [[Vector3(28.5, 0, 28), Vector3(47, 0, 9)], [Vector3(24, 4.8, 9), Vector3(50, 4.8, 24)]]:
+		_entity._navigation.closest(goals[0])
+		var way: PackedVector3Array = _entity._navigation.path(goals[0], goals[1])
+		_open_doors_on(way)
+		if not await _get_follower_there(way):
+			continue
+		for _i: int in 60 * 30:
+			if _player.global_position.distance_to(way[-1]) < 1.0 or not follower.is_following():
+				break
+			await _walk_on()
+		_say(not _log.has("follower_struck"), "follower: no turning round on the way through the house (%d bends, %d steps behind)" % [way.size() - 2, _steps.size()])
+	_close_doors()
+
+
+## Until the player goes straight on again, with some way left.
+func _walk_out_of_bend(follower: EntityFollower) -> void:
+	for _i: int in 600:
+		var left: Vector3 = _route[_route_next] - _player.global_position
+		if left.length() > 2.0 and rad_to_deg(_player.global_basis.z.angle_to(-follower._heading)) < 2.0:
+			return
+		await _walk_on()
+
+
+func _open_doors_on(way: PackedVector3Array) -> void:
+	for door: Door in _entity._navigation.doors:
+		var middle: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, 0.0))
+		for i: int in range(1, way.size()):
+			if Geometry3D.get_closest_point_to_segment(middle, way[i - 1], way[i]).distance_to(middle) < 1.5:
+				door.is_open = true
+				door._target_angle = door.open_angle
+				door._angle = door.open_angle
+				(door.get_node("Hinge") as Node3D).rotation_degrees.y = door.open_angle
+
+
+## Along a way that is walked only once: closing the doors again would be in the way.
+func _get_follower_there(way: PackedVector3Array) -> bool:
+	var angles: Dictionary[Door, bool] = {}
+	for door: Door in _entity._navigation.doors:
+		angles[door] = door.is_open
+	await _begin_walk(way, 0.0)
+	for door: Door in angles:
+		if angles[door]:
+			door.is_open = true
+			door._target_angle = door.open_angle
+			door._angle = door.open_angle
+			(door.get_node("Hinge") as Node3D).rotation_degrees.y = door.open_angle
+	_log.clear()
+	_entity._follower.visits = 0
+	_entity.follow_player(true)
+	if not await _walk_until("follower_step", 14.0):
+		_say(false, "follower: nobody came on the way through the house")
+		return false
+	_entity._follower._stay_left = 100000.0
+	return true
+
+
+func _check_follow_turning(follower: EntityFollower) -> void:
+	# On the spot: at once, in small steps, and while walking on.
+	for speed: float in [15.0, 0.8]:
+		if not await _get_follower():
+			return
+		await _stand(0.5)
+		_log.clear()
+		var turned: float = 0.0
+		while turned < 180.0 and not _log.has("follower_struck"):
+			# Rests now and then, never long enough for it to be gone.
+			await _turn_by(speed, speed)
+			turned += speed
+		_say(_log.has("follower_struck") and turned >= 104.0 and turned <= 150.0, "follower: turning round on the spot counts, %.1f degrees a frame (at %.0f)" % [speed, turned])
+		_entity.can_haunt = false
+		_entity.can_haunt = true
+	for each_frame: float in [6.0, 2.0, 1.2]:
+		if not await _get_follower():
+			return
+		_log.clear()
+		Input.action_press("move_forward")
+		await _turn_by(200.0, each_frame)
+		await _walk_straight(1.0)
+		_say(_log.has("follower_struck"), "follower: turning back while walking counts, %.0f degrees a second" % (each_frame * 60.0))
+		_entity.can_haunt = false
+		_entity.can_haunt = true
+	# Walking on while looking back over the shoulder.
+	if not await _get_follower():
+		return
+	_release_keys()
+	Input.action_press("move_back")
+	_log.clear()
+	await _turn_by(150.0, 15.0)
+	await _stand(0.1)
+	_say(_log.has("follower_struck"), "follower: looking back over the shoulder counts")
+	_entity.can_haunt = false
+	_entity.can_haunt = true
+	# Nobody there, as nearly always.
+	_entity.follow_kill_chance = 0.0
+	if not await _get_follower(false):
+		return
+	await _stand(0.9)
+	_log.clear()
+	var before: float = _entity.get_sanity()
+	await _turn_by(160.0, 10.0)
+	var lost: float = before - _entity.get_sanity()
+	await _walk_straight(1.5)
+	_say(absf(lost - 0.05) < 0.005 and _log.count("follower_gone") == 1 and not _log.has("follower_step") and not _log.has("follower_struck") and not (follower.get_node("Body") as Node3D).visible, "follower: mostly nobody is there, and it costs %.1f%%" % (lost * 100.0))
+	_entity.follow_kill_chance = 0.125
+
+
+func _walk_straight(seconds: float) -> void:
+	Input.action_press("move_forward")
+	for _i: int in int(seconds * 60.0):
+		await get_tree().physics_frame
+		_feet.append(_player.global_position)
+	Input.action_release("move_forward")
+
+
+func _check_follow_death(follower: EntityFollower) -> void:
+	var body: Node3D = follower.get_node("Body")
+	if not await _get_follower():
+		return
+	_player.flashlight._set_on(false)
+	_log.clear()
+	await _turn_by(180.0, 15.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var seen: bool = body.is_visible_in_tree() and camera.is_position_in_frustum(body.global_position) and follower._entity._senses.is_clear_to_eyes(body.global_position)
+	var struck: bool = _log.has("follower_struck") and not _log.has("caught") and _player.is_held()
+	var ticks: int = 0
+	while not _log.has("caught") and ticks < 120:
+		await get_tree().physics_frame
+		ticks += 1
+	_say(struck and seen and ticks > 20 and ticks < 40, "follower: in the player's face, and %.2f s later they are dead" % (ticks / 60.0))
+	await get_tree().process_frame
+	_say(not body.visible and not follower.is_following() and _entity.state == Entity.State.CAUGHT and _log.count("caught") == 1, "follower: dead the same way as in a hunt, once, and nothing is left standing there")
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# With the face to a wall, there is less room.
+	if not await _get_follower():
+		return
+	await _stand(0.3)
+	_player.global_position = _player.global_position
+	follower._must_kill = true
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(3, 3, 0.1)
+	wall.add_child(shape)
+	_level.add_child(wall)
+	wall.global_position = _player.global_position + _player.global_basis.z * 0.45 + Vector3.UP * 1.5
+	wall.rotation.y = _player.rotation.y
+	await _turn_by(180.0, 20.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var distance: float = camera.global_position.distance_to(body.global_position)
+	_say(_log.has("follower_struck") and distance < 0.4 and distance > 0.1, "follower: in front of a wall it is as near as it fits (%.2f m)" % distance)
+	wall.queue_free()
+	# Switched off in the middle of it.
+	_log.clear()
+	_entity.can_haunt = false
+	var gone: bool = not body.visible and not _player.is_held() and not follower.is_following()
+	await _frames(90)
+	_say(gone and not _log.has("caught") and _entity.state == Entity.State.GONE, "follower: can_haunt off in the middle of it: no death")
+	_entity.follow_now = true
+	_entity.follow_and_kill_now = true
+	await _walk(3.0)
+	_say(not follower.is_following() and not follower.is_wanted(), "follower: with can_haunt off the Testing ticks do nothing")
+	_entity.can_haunt = true
+
+
+func _check_follow_and_others(follower: EntityFollower) -> void:
+	# A hunt starts while it follows: it is gone, and turning round does nothing.
+	if not await _get_follower():
+		return
+	_log.clear()
+	_entity.can_hunt = true
+	_entity._state_time = 0.0
+	_entity._mind.sanity = 0.0
+	var took: bool = await _walk_until("took_form", 20.0)
+	var gone: bool = not follower.is_following() and _log.has("follower_gone")
+	_log.clear()
+	_entity.follow_player(true)
+	_release_keys()
+	await _turn_by(180.0, 15.0)
+	await _frames(30)
+	_say(took and gone and not _log.has("follower_struck") and not _log.has("follower_step") and not follower.is_wanted(), "follower: gone when a hunt starts, and never in one")
+	_entity.fade_away()
+	_entity.can_hunt = false
+	# The last of the sanity goes while it is in the player's face: one death, no hunt.
+	if not await _get_follower():
+		return
+	_entity.can_hunt = true
+	_entity._state_time = 0.0
+	_log.clear()
+	_release_keys()
+	await _turn_by(180.0, 15.0)
+	_entity._mind.sanity = 0.0
+	await _frames(90)
+	_say(_log.count("caught") == 1 and not _log.has("took_form") and not _entity.is_physical, "follower: no hunt while it strikes, or after")
+	_entity.can_hunt = false
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# A door shut behind the player holds it: here a wall that comes down.
+	if not await _get_follower():
+		return
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(3, 3, 0.1)
+	wall.add_child(shape)
+	_level.add_child(wall)
+	wall.global_position = _player.global_position + _player.global_basis.z * 1.5 + Vector3.UP * 1.5
+	wall.rotation.y = _player.rotation.y
+	var side: Vector3 = _player.global_basis.z
+	var at: Vector3 = wall.global_position
+	_steps.clear()
+	_log.clear()
+	var ended: bool = await _walk_until("follower_gone", 6.0)
+	var through: int = 0
+	for place: Vector3 in _steps:
+		through += int((place - at).dot(side) < 0.0)
+	_say(ended and through == 0, "follower: a door shut behind the player ends it, it walks through nothing")
+	wall.queue_free()
+
+
+func _check_follow_chance(follower: EntityFollower) -> void:
+	var killed: int = 0
+	_entity.set_block_signals(true)
+	follower.set_block_signals(true)
+	for _i: int in 8000:
+		follower.phase = EntityFollower.Phase.FOLLOWING
+		follower._must_kill = false
+		follower._answer_turn()
+		killed += int(follower.is_striking())
+		follower.vanish()
+	follower.set_block_signals(false)
+	_entity.set_block_signals(false)
+	_entity._mind.sanity = 1.0
+	_say(killed > 850 and killed < 1150, "follower: turning round kills 1 time in %.1f (%d of 8000)" % [8000.0 / maxi(killed, 1), killed])
+
+
+## Past the furniture that is placed in the main scene.
+func _check_follower_round_furniture() -> void:
+	_watch_follower()
+	_follow_faults.clear()
+	var steps: int = 0
+	var struck: int = 0
+	for goals: Array in [[Vector3(28.5, 0, 28), Vector3(8, 0, 16)], [Vector3(8, 0, 16), Vector3(47, 0, 9)], [Vector3(24, 4.8, 9), Vector3(8, 4.8, 22)]]:
+		var way: PackedVector3Array = _entity._navigation.path(_entity._navigation.closest(goals[0]), _entity._navigation.closest(goals[1]))
+		_open_doors_on(way)
+		if not await _get_follower_there(way):
+			continue
+		for _i: int in 60 * 30:
+			if _player.global_position.distance_to(way[-1]) < 1.0 or not _entity._follower.is_following():
+				break
+			await _walk_on()
+		steps += _steps.size()
+		struck += _log.count("follower_struck")
+	_say(steps > 20 and struck == 0 and _follow_faults.is_empty(), "placed furniture: %d steps behind the player, all on their way %s" % [steps, _follow_faults.slice(0, 5)])
+	_entity._follower.vanish()
+	_release_keys()
+	_close_doors()
+
+
+## Killed by it, with the level starting again as it does in the game.
+func _check_dying_by_follower() -> void:
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(2)
+	var died: Array[bool] = [false]
+	entity.caught.connect(func() -> void: died[0] = true)
+	entity._follower._strike_left = 0.3
+	entity._follower._must_kill = true
+	entity._follower.phase = EntityFollower.Phase.FOLLOWING
+	entity._follower._answer_turn()
+	await _frames(45)
+	var black: bool = (entity.get_node("Screen/Black") as ColorRect).color.a == 1.0
+	await get_tree().create_timer(3.0).timeout
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again != null and not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+		await _frames(2)
+	var player: PlayerController = again._player if again != null else null
+	_say(died[0] and black and player != null and not is_instance_valid(entity) and again.state == Entity.State.GONE and not again._follower.is_following() \
+			and again._follower.visits == 0 and not player.is_held() and player.is_physics_processing(), "follower: its kill starts the level again, clean")
 
 
 ## What is placed in the main scene goes into the level, or out of it again.
@@ -1379,7 +2413,7 @@ func _check_copy_places(mimic: EntityMimic) -> void:
 		for i: int in spot[1]:
 			_player.rotation.y = TAU * i / 7.0
 			await _frames(1)
-			if not mimic.appear():
+			if not _appear(mimic):
 				continue
 			await _frames(1)
 			count += 1
@@ -1469,18 +2503,28 @@ func _check_copy_turning(mimic: EntityMimic) -> void:
 	_say(mimic.copy.global_position == at, "furniture: stays in its place")
 
 
-## Walks at the copy until the hand has hold. Returns false if it never does.
+## Walks at the copy until the hand has hold, from another side if something is in the way.
+## Returns false if it never does.
 func _walk_into_hand(mimic: EntityMimic) -> bool:
-	# From the side away from the original, which would be in the way.
+	# First from the side away from the original, which would be in the way.
 	var away: Vector3 = (mimic.copy.global_position - mimic.original.global_position).normalized() * 2.2
-	_player.global_position = mimic.copy.global_position + away + Vector3.UP * 0.05
-	Input.action_press("move_forward")
-	for _i: int in 600:
-		if _log.has("hand_grabbed"):
-			return true
-		if mimic.copy != null:
-			_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
-		await get_tree().physics_frame
+	for side: float in [0.0, 50.0, -50.0]:
+		if mimic.copy == null:
+			break
+		_player.global_position = mimic.copy.global_position + away.rotated(Vector3.UP, deg_to_rad(side)) + Vector3.UP * 0.05
+		_player.velocity = Vector3.ZERO
+		Input.action_press("move_forward")
+		for _i: int in 200:
+			if _log.has("hand_grabbed"):
+				return true
+			if mimic.copy != null:
+				_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
+			await get_tree().physics_frame
+		var against: Array[String] = []
+		for index: int in _player.get_slide_collision_count():
+			against.append(String((_player.get_slide_collision(index).get_collider() as Node).get_path()))
+		print("      no hand from %d degrees: player %s, copy %s, original %s, against %s, %s" % [side, _player.global_position,
+				mimic.spot(), mimic.original.global_position if mimic.original != null else Vector3.INF, against, mimic.describe()])
 	return false
 
 
@@ -1564,16 +2608,28 @@ func _check_copy_roaches(mimic: EntityMimic) -> void:
 
 ## Out of sanity by the hand: the hunt waits until it has let go. No copies in a hunt.
 func _check_copy_and_hunt(mimic: EntityMimic) -> void:
-	if not await _get_copy(Vector3(8, 0.05, 16), true, false):
-		_say(false, "furniture: no copy before the hunt")
-		return
-	_entity._mind.sanity = 0.12
-	_entity.can_hunt = true
-	_entity._state_time = 0.0
-	var ok: bool = await _walk_into_hand(mimic)
-	Input.action_release("move_forward")
+	var ok: bool = false
+	# The copy stands anywhere round the chair, and the way to it is not always free.
+	for turn: int in 3:
+		if not await _get_copy(Vector3(8, 0.05, 16), true, false):
+			_say(false, "furniture: no copy before the hunt")
+			return
+		_entity._mind.sanity = 0.12
+		_entity.can_hunt = true
+		# In light, which gives sanity back: that must not call the hunt off.
+		_player.flashlight._set_on(true)
+		_entity._state_time = 0.0
+		ok = await _walk_into_hand(mimic)
+		Input.action_release("move_forward")
+		if ok:
+			break
+		print("no hand: turn %d, player %s, copy %s, original %s" % [turn, _player.global_position,
+				mimic.copy.global_position if mimic.copy != null else Vector3.INF, mimic.original.global_position if mimic.original != null else Vector3.INF])
+		_entity.can_hunt = false
 	_say(ok and _entity.get_sanity() <= 0.0, "hand: can take the last of the sanity")
 	var early: bool = false
+	if not ok:
+		return
 	while not _log.has("hand_let_go"):
 		early = early or _entity.is_physical
 		await get_tree().physics_frame
@@ -1677,6 +2733,257 @@ func _get_tv(tv: Television, scare: bool) -> void:
 	await _begin_tv(tv, TV_ROOM, TV_AWAY, 0.5)
 	if not await _tv_comes(tv):
 		_say(false, "TV: did not come on for the next check")
+
+
+var _haunts: Array[String] = []
+
+
+## With can_haunt off there is nothing of it without a body, whatever was going on.
+func _check_not_haunting() -> void:
+	var mimic: EntityMimic = _entity._presence.mimic
+	var tv: Television = (load("res://scenes/props/furniture/living/tv_stand.tscn") as PackedScene).instantiate()
+	tv.position = TV_AT
+	_level.add_child(tv)
+	var chair: Node3D = (load("res://scenes/props/furniture/dining/dining_chair.tscn") as PackedScene).instantiate()
+	chair.position = Vector3(8, 0, 20)
+	_level.add_child(chair)
+	_entity.can_hunt = false
+	for name: String in ["copy_appeared", "roaches_started"]:
+		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
+	for name: String in ["hand_grabbed", "hand_let_go"]:
+		_entity.connect(name, func() -> void: _log.append(name))
+	_entity.tv_came_on.connect(func(_t: Television) -> void: _log.append("tv_on"))
+	_entity.tv_calming.connect(func(_t: Television) -> void: _log.append("tv_calming"))
+	_entity.tv_scared.connect(func(_t: Television, _i: StringName) -> void: _log.append("tv_scared"))
+	_entity.tv_died.connect(func(_t: Television) -> void: _log.append("tv_died"))
+	_watch_haunting(_entity)
+	var pieces: PackedStringArray = _entity.copied_pieces
+	var usual: Array = [_entity.jump_shortest, _entity.jump_longest, _entity.copy_shortest, _entity.copy_longest, _entity.tv_shortest, _entity.tv_longest]
+	await _check_off_with_lamp_and_eyes()
+	await _check_off_with_copy(mimic)
+	await _check_off_with_tv(tv)
+	await _check_off_stays_quiet(tv, mimic)
+	await _check_off_and_hunt()
+	await _check_off_and_on(tv, usual)
+	await _check_off_from_the_start()
+	_lamp.set_on(false)
+	_entity.copied_pieces = pieces
+	_entity.hand_chance = 0.75
+	_entity.roach_chance = 0.75
+	_entity.can_haunt = true
+	_entity.can_hunt = true
+	tv.queue_free()
+	chair.queue_free()
+	await _frames(3)
+
+
+func _watch_haunting(entity: Entity) -> void:
+	for name: String in ["seen", "shuffled", "copy_appeared", "copy_turned", "hand_reached", "roaches_started"]:
+		entity.connect(name, func(_p: Vector3) -> void: _haunts.append(name))
+	entity.jumped.connect(func(_p: Vector3, _l: bool) -> void: _haunts.append("jumped"))
+	entity.tv_came_on.connect(func(_t: Television) -> void: _haunts.append("tv_came_on"))
+	entity.lamp_blown.connect(func(_l: LightFixture) -> void: _haunts.append("lamp_blown"))
+
+
+## Everything about to happen all the time, for an entity that has to keep quiet.
+func _make_eager(entity: Entity) -> void:
+	entity.jump_shortest = 0.1
+	entity.jump_longest = 0.2
+	entity.copy_shortest = 0.1
+	entity.copy_longest = 0.2
+	entity.copy_sanity_below = 1.0
+	entity.tv_shortest = 0.1
+	entity.tv_longest = 0.2
+	entity.tv_sanity_below = 1.0
+	entity.tv_scare_chance = 1.0
+
+
+func _check_off_with_lamp_and_eyes() -> void:
+	_lamp.repair()
+	_lamp.set_on(true)
+	await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 30.5), Entity.State.GONE)
+	var steady: Vector2 = _lamp.flicker_step
+	_entity._presence.hide_in(_lamp)
+	_look_at(_lamp.light.global_position)
+	await _frames(120)
+	var hidden: bool = _entity._presence.place == EntityPresence.Place.LAMP and _lamp.flicker_step != steady
+	_entity.can_haunt = false
+	var gone: bool = _entity._presence.place == EntityPresence.Place.NOWHERE and _lamp.flicker_step == steady
+	await _frames(20)
+	var energy: float = _lamp.light.light_energy
+	var steady_light: bool = true
+	for _i: int in 60:
+		await get_tree().physics_frame
+		steady_light = steady_light and is_equal_approx(_lamp.light.light_energy, energy)
+	_say(hidden and gone and steady_light and _lamp.is_lit() and is_equal_approx(energy, _lamp.brightness), "can_haunt off: it leaves the lamp, which shines as before")
+	_entity.can_haunt = true
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	var found: bool = false
+	for _i: int in 200:
+		if _entity._presence._show_eyes():
+			found = true
+			break
+		await get_tree().physics_frame
+	_entity.can_haunt = false
+	_say(found and not (_entity.get_node("Presence/Eyes") as Node3D).visible and _entity._presence.place == EntityPresence.Place.NOWHERE, "can_haunt off: the eyes are gone at once")
+	_entity.can_haunt = true
+
+
+func _check_off_with_copy(mimic: EntityMimic) -> void:
+	if not await _get_copy(Vector3(8, 0.05, 16), true, true):
+		_say(false, "can_haunt off: no copy to take away")
+		return
+	var ok: bool = await _walk_into_hand(mimic)
+	Input.action_release("move_forward")
+	mimic.roaches.start(mimic.copy.global_position, 0.3, [])
+	await _frames(20)
+	var before: bool = ok and _player.is_held() and mimic.roaches.count() > 0
+	_entity.can_haunt = false
+	var clean: bool = not _player.is_held() and not mimic.hand.is_out() and not mimic.hand.visible \
+			and mimic.copy == null and mimic.roaches.count() == 0 and not mimic.roaches.is_going \
+			and mimic.roaches.multimesh.visible_instance_count == 0
+	await _frames(3)
+	if not (before and clean and mimic.get_child_count() == 2 and _log.count("hand_let_go") == 1):
+		print("      walked into it: %s, before: %s, clean: %s, children: %d, let go: %d, log: %s" % [ok, before, clean, mimic.get_child_count(), _log.count("hand_let_go"), _log])
+	_say(before and clean and mimic.get_child_count() == 2 and _log.count("hand_let_go") == 1, "can_haunt off: the hand lets go, the copy and the roaches are gone at once")
+	_entity.can_haunt = true
+	# Left to go unseen, in plain view: that one goes too.
+	if await _get_copy(Vector3(8, 0.05, 16), false, false):
+		_look_at(mimic.copy.global_position + Vector3.UP * 0.4)
+		await _frames(5)
+		_entity._presence.leave()
+		await _frames(10)
+		var waits: bool = mimic.copy != null
+		_entity.can_haunt = false
+		_say(waits and mimic.copy == null, "can_haunt off: a copy that waits to go unseen goes at once")
+		_entity.can_haunt = true
+	else:
+		_say(false, "can_haunt off: no second copy")
+
+
+func _check_off_with_tv(tv: Television) -> void:
+	for phase: String in ["tv_on", "tv_calming", "tv_scared"]:
+		_entity.can_haunt = true
+		await _get_tv(tv, true)
+		if phase != "tv_on":
+			tv.interact(_player)
+		await _wait_for(phase, 2.0)
+		await _frames(3)
+		var before: bool = tv.is_lit() and _entity._tv.phase != EntityTv.Phase.OFF
+		_entity.can_haunt = false
+		_say(before and _is_tv_clean(tv) and _entity._tv.phase == EntityTv.Phase.OFF and _log.has("tv_died"), "can_haunt off: the TV goes dead and clean after %s" % phase)
+
+
+## A long time in the dark with everything due, and the Testing ticks pressed.
+func _check_off_stays_quiet(tv: Television, mimic: EntityMimic) -> void:
+	_entity.can_haunt = true
+	await _begin_copy(Vector3(8, 0.05, 16), Vector3(8, 1.6, 11))
+	_entity.can_haunt = false
+	_make_eager(_entity)
+	_entity._presence._stay_left = 0.0
+	_entity._presence._copy_left = 0.0
+	_entity._tv.wait_left = 0.0
+	_entity._mind.sanity = 0.4
+	_lamp.set_on(false)
+	_haunts.clear()
+	_entity.copy_furniture_now = true
+	_entity.tv_scare_now = true
+	await _frames(60 * 20)
+	var dark: float = _entity.get_sanity()
+	_lamp.set_on(true)
+	tv.set_on(true)
+	_look_at(_lamp.light.global_position)
+	await _frames(60 * 20)
+	_say(_haunts.is_empty() and mimic.copy == null and not _entity._presence._must_copy and not _entity._tv._must_scare, "can_haunt off: 40 s with everything due and nothing comes %s" % [_haunts])
+	_say(is_equal_approx(dark, 0.4) and _entity.get_sanity() >= dark, "can_haunt off: neither the dark nor looking costs sanity (%.3f, then %.3f in light)" % [dark, _entity.get_sanity()])
+	_say(tv.is_lit() and _lamp.is_lit() and not _lamp.is_broken, "can_haunt off: a TV and a lamp the player switched on stay on")
+	_entity.show_state = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_say((_entity.get_node("Screen/State") as Label).text.contains("Can Haunt is off"), "can_haunt off: Show State says so")
+	_entity.show_state = false
+	tv.set_on(false)
+
+
+func _check_off_and_hunt() -> void:
+	_entity.can_haunt = true
+	_entity.can_hunt = true
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.CHASE)
+	await _frames(10)
+	_entity.can_haunt = false
+	var same: bool = _entity.is_physical and _entity.state == Entity.State.CHASE and _entity.can_hunt
+	_say(same and await _wait_for("caught", 30.0) >= 0.0, "can_haunt off: a running hunt goes on and catches")
+	await _place(Vector3(28.5, 0.05, 25), Vector3(8, 0, 30.5), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity.take_form()
+	_say(await _wait_for("took_form", 20.0) >= 0.0, "can_haunt off: it can still hunt")
+	_entity.fade_away()
+	_entity.can_hunt = false
+
+
+## On again: the usual waits, from the beginning.
+func _check_off_and_on(tv: Television, usual: Array) -> void:
+	await _begin_copy(Vector3(8, 0.05, 16), Vector3(8, 1.6, 11))
+	_entity.jump_shortest = usual[0]
+	_entity.jump_longest = usual[1]
+	_entity.copy_shortest = usual[2]
+	_entity.copy_longest = usual[3]
+	_entity._presence._stay_left = 0.0
+	_entity._presence._copy_left = 0.0
+	_entity._tv.wait_left = 0.0
+	_entity._mind.sanity = 0.4
+	tv.set_on(false)
+	_haunts.clear()
+	_entity.can_haunt = true
+	var copy_wait: float = _entity._presence._copy_left
+	var tv_wait: float = _entity._tv.wait_left
+	await _frames(int(_entity.jump_shortest * 60.0) - 5)
+	var early: int = _haunts.size()
+	_log.clear()
+	var came: float = await _wait_for("jumped", 30.0)
+	_say(early == 0 and copy_wait >= _entity.copy_shortest and tv_wait >= 10.0 and came >= 0.0, "can_haunt on again: nothing at once (copy in %.0f s, TV in %.0f s), then it haunts again" % [copy_wait, tv_wait])
+	_entity.tv_shortest = usual[4]
+	_entity.tv_longest = usual[5]
+	_entity.tv_scare_chance = 0.1
+	_entity.copy_sanity_below = 0.8
+	_entity.tv_sanity_below = 0.6
+	_entity.can_haunt = false
+
+
+## Off before the entity starts: set in a scene, as in the Inspector, and set from code.
+func _check_off_from_the_start() -> void:
+	var path: String = "user://entity_check_off.tscn"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string('[gd_scene format=3]\n[ext_resource type="PackedScene" path="res://scenes/enemies/entity.tscn" id="1"]\n[node name="Level" type="Node3D"]\n[node name="Entity" parent="." instance=ExtResource("1")]\ncan_haunt = false\n')
+	file.close()
+	_player.flashlight._set_on(false)
+	_lamp.set_on(true)
+	for from_code: bool in [false, true]:
+		var parent: Node3D
+		if from_code:
+			parent = Node3D.new()
+			parent.add_child((load("res://scenes/enemies/entity.tscn") as PackedScene).instantiate())
+			(parent.get_child(0) as Entity).can_haunt = false
+		else:
+			parent = (load(path) as PackedScene).instantiate()
+		var other: Entity = parent.get_child(0) as Entity
+		other.can_hunt = false
+		_make_eager(other)
+		_haunts.clear()
+		_watch_haunting(other)
+		_level.add_child(parent)
+		if not other._navigation.is_ready:
+			await other._navigation.ready_to_walk
+		other._mind.sanity = 0.4
+		await _frames(60 * 15)
+		_say(other._player != null and not other.can_haunt and _haunts.is_empty() and other.get_sanity() >= 0.4 - 0.0001, "can_haunt off before the start, %s: nothing comes %s" % ["from code" if from_code else "in the scene", _haunts])
+		other.can_haunt = true
+		await _frames(60 * 3)
+		_say(not _haunts.is_empty(), "then on: it starts to haunt")
+		parent.queue_free()
+		await _frames(3)
+	DirAccess.remove_absolute(path)
 
 
 func _is_tv_clean(tv: Television) -> bool:

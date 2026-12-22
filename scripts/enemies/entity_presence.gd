@@ -73,8 +73,8 @@ func update(delta: float) -> void:
 			_wait_to_copy()
 			place = Place.FURNITURE
 			return
-		# No good place, or the player might see it. Soon again.
-		_copy_left = 1.0
+		# Not made yet, no good place, or the player might see it. Soon again.
+		_copy_left = 0.05
 	if place == Place.LAMP and (not is_instance_valid(_lamp) or not _lamp.is_lit()):
 		# Somebody switched its lamp off.
 		leave()
@@ -114,6 +114,19 @@ func leave() -> void:
 	_dart_left = 0.0
 	_eyes.visible = false
 	_stay_left = randf_range(_entity.jump_shortest, _entity.jump_longest)
+
+
+## Gone this instant with everything that belongs to it, seen or not.
+func vanish() -> void:
+	_must_copy = false
+	leave()
+	mimic.vanish()
+
+
+## All the waits begin again.
+func start_afresh() -> void:
+	_stay_left = randf_range(_entity.jump_shortest, _entity.jump_longest)
+	_wait_to_copy()
 
 
 ## Turns up as a copy of furniture as soon as it can do so unseen. For testing.

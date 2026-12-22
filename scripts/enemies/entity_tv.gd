@@ -60,7 +60,18 @@ func setup(entity: Entity, senses: EntitySenses) -> void:
 	_entity = entity
 	_senses = senses
 	chance = _entity.tv_scare_chance
-	wait_left = randf_range(10.0, 60.0)
+	start_afresh()
+
+
+## The wait begins again, never shorter than what was left of it.
+func start_afresh() -> void:
+	wait_left = maxf(wait_left, randf_range(10.0, 60.0))
+
+
+## Off this instant, and nothing asked for is still to come.
+func vanish() -> void:
+	_must_scare = false
+	turn_off()
 
 
 ## Called while the entity has no body.
