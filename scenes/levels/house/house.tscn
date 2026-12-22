@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dh66y05ow1x86"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/house/cellar.tscn" id="1_01ind"]
 [ext_resource type="PackedScene" path="res://scenes/levels/house/ground_floor.tscn" id="2_1dbvh"]
 [ext_resource type="PackedScene" path="res://scenes/levels/house/upper_floor.tscn" id="3_1doe2"]
-[ext_resource type="PackedScene" path="res://scenes/levels/house/porch.tscn" id="4_porch"]
+[ext_resource type="PackedScene" uid="uid://bmnv0xpnn1ddl" path="res://scenes/levels/house/porch.tscn" id="4_porch"]
 
 [node name="House" type="Node3D" unique_id=1752254129]
 
@@ -13,4 +13,4 @@
 
 [node name="UpperFloor" parent="." unique_id=526009951 instance=ExtResource("3_1doe2")]
 
-[node name="Porch" parent="." instance=ExtResource("4_porch")]
+[node name="Porch" parent="." unique_id=1276446449 instance=ExtResource("4_porch")]
