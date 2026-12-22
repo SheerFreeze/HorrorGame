@@ -170,6 +170,7 @@ func _run() -> void:
 	if part in ["", "haunt"]:
 		await _check_lamps()
 		await _check_presence()
+		await _check_sanity_and_light()
 		await _check_other_lights()
 		await _check_television()
 		await _check_one_body()
@@ -518,6 +519,63 @@ func _check_lamps() -> void:
 	await _frames(5)
 	_say(_lamp.is_lit(), "lamps come back when it fades")
 	_entity.lamp_pop_chance = 0.3
+
+
+## The flashlight only stops the dark taking sanity; a lit house light gives it back.
+func _check_sanity_and_light() -> void:
+	var uses: Array[bool] = [_entity.uses_figure, _entity.uses_follower, _entity.uses_house, _entity.uses_stalker]
+	_entity.uses_figure = false
+	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
+	_lamp.repair()
+	_lamp.set_on(false)
+	await _place(Vector3(8, 0.05, 20.5), Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._tv.wait_left = 100000.0
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	var changes: Array[float] = []
+	# Flashlight only for a minute, dark for 20 s, the lamp for 20 s, the lamp and the
+	# flashlight together for 20 s.
+	for step: int in 4:
+		_entity._mind.sanity = 0.5
+		_lamp.set_on(step >= 2)
+		_player.flashlight._set_on(step == 0 or step == 3)
+		var seconds: int = 60 if step == 0 else 20
+		for _i: int in seconds * 60:
+			_player.flashlight.charge = 1.0
+			_entity._presence._stay_left = 100000.0
+			await get_tree().physics_frame
+		changes.append(_entity.get_sanity() - 0.5)
+	_player.flashlight._set_on(false)
+	_say(is_zero_approx(changes[0]), "sanity: a minute with only the flashlight changes nothing (%.4f)" % changes[0])
+	_say(absf(changes[1] + 20.0 * _entity.sanity_lost_in_dark) < 0.002, "sanity: the dark takes %.1f%% in 20 s" % (-changes[1] * 100.0))
+	_say(absf(changes[2] - 20.0 * _entity.sanity_regained_in_light) < 0.002 and absf(changes[3] - changes[2]) < 0.0005,
+			"sanity: a lit lamp gives %.1f%% back in 20 s, the same with the flashlight on too (%.1f%%)" % [changes[2] * 100.0, changes[3] * 100.0])
+	# Out of the lamp's reach it is the dark again, lit or not.
+	_entity._mind.sanity = 0.5
+	_player.global_position = Vector3(11, 0.05, _lamp.global_position.z - _lamp.reach - 1.5)
+	await _frames(300)
+	var far: float = _entity.get_sanity() - 0.5
+	_player.global_position = Vector3(8, 0.05, 20.5)
+	# Looking at the entity in that lamp costs as ever, lamp or no lamp.
+	_entity._mind.sanity = 0.5
+	_entity._presence.hide_in(_lamp)
+	_look_at(_lamp.light.global_position)
+	await _frames(180)
+	var looking: float = _entity.get_sanity() - 0.5
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_say(far < -0.01 and looking < -0.05, "sanity: beyond the lamp's reach the dark takes it again (%.1f%% in 5 s); looking at it in the lit lamp still costs (%.1f%% in 3 s)" % [-far * 100.0, -looking * 100.0])
+	_lamp.repair()
+	_entity.uses_figure = uses[0]
+	_entity.uses_follower = uses[1]
+	_entity.uses_house = uses[2]
+	_entity.uses_stalker = uses[3]
+	_entity._mind.sanity = 1.0
 
 
 func _check_presence() -> void:
@@ -2066,7 +2124,8 @@ func _check_follow_stopping(follower: EntityFollower) -> void:
 		var own: int = _log.count("own_step")
 		# A step of the player's own as they come to a stop has its answer too.
 		var extra: int = _log.count("follower_step") - own
-		var lost: float = before - _entity.get_sanity() + 3.0 * _entity.sanity_regained_in_light
+		# The flashlight is on: it gives nothing back, so all of this is the follower's.
+		var lost: float = before - _entity.get_sanity()
 		_say(extra >= wanted and extra <= wanted + 1 and follower.is_following() and absf(lost - wanted * 0.02) < 0.004, "follower: %d more after the player stops, %.1f%% sanity" % [extra, lost * 100.0])
 		_log.clear()
 		await _stand(1.6)
@@ -2702,7 +2761,7 @@ func _check_copy_and_hunt(mimic: EntityMimic) -> void:
 			return
 		_entity._mind.sanity = 0.12
 		_entity.can_hunt = true
-		# In light, which gives sanity back: that must not call the hunt off.
+		# With the flashlight on, which stops the dark taking more: that must not call the hunt off.
 		_player.flashlight._set_on(true)
 		_entity._state_time = 0.0
 		ok = await _walk_into_hand(mimic)

@@ -112,6 +112,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.
+  The dark takes sanity; the flashlight only stops that and gives nothing back (the user's rule); standing in the light of a lit house light (any of the `light_fixtures`, within its Reach, nothing in between) gives it back.
   Its behaviour numbers are on its root, in groups. Each hunt it takes one of its forms, the nodes under `Forms` (`Crawler`, `TallOne` and `StillOne`; it may change form where the player cannot see it once it has lost them):
   what differs per form (speed, sight, hearing, doors, light, lunges) is set on that node, with Enabled and Chance. `Only Form` on the root always takes
   one form, and `take_form("Crawler")` or ticking Take Form Now in the running game makes it come at once. `Body` holds the look of the placeholder; the Crawler shows its real model instead (`Body/Model`, the Blender session's `scenes/enemies/crawler_body.tscn`: change that only there), and `Use Model` on `Forms/Crawler` switches back to the placeholder. `Show State` prints what it is doing.

@@ -104,6 +104,18 @@ Notes:
 - Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
   the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
 
+### Sanity and light (built)
+- **Decided:** "the flashlight should not give you sanity back"; a lit house lamp does ("Yes, lamps do").
+- Without any light the player loses 0.3% a second. With only the flashlight on (charge above Light Weakest Charge) nothing
+  changes at all. In the light of a lit house light they regain 0.4% a second (`sanity_regained_in_light`), flashlight or not.
+- A house light is any light fixture that is lit: table and floor lamps, ceiling lights and fans, a TV, the open fridge,
+  the cellar bulb. It counts when its light is within its own Reach of the player's head with no wall in between: the same
+  test as before, only the flashlight no longer passes it. A lamp that is out, blown or switched off gives nothing.
+- Looking at the entity costs as before, whatever the light. The entity's own TV still takes sanity in its light.
+- With `can_haunt` off nothing takes sanity; a lit lamp still gives it back, the flashlight does nothing.
+- What follows: sanity now only comes back at lamps and after a hunt (60% once it is escaped); the 40% after a false catch
+  stays 40% until the player finds a lit lamp. Blown bulbs and the house putting lamps out matter more than before.
+
 ### The Crawler's real model (built)
 - `Forms/Crawler` shows the Blender session's model (`scenes/enemies/crawler_body.tscn`, placed as `Body/Model`) in place of
   the placeholder shapes. `Use Model` on the Crawler form (group Look) switches back to the placeholder; on by default.

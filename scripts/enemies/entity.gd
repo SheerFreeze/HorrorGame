@@ -348,9 +348,9 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Lost each second while looking straight at it.
 @export var sanity_lost_looking: float = 0.045
 @export var sanity_lost_when_lamp_blows: float = 0.12
-## Lost each second without any light.
+## Lost each second without any light. The flashlight stops this, but gives nothing back.
 @export var sanity_lost_in_dark: float = 0.003
-## Regained each second in light, while not looking at it.
+## Regained each second in the light of a lit lamp, while not looking at it.
 @export var sanity_regained_in_light: float = 0.004
 ## What the player has left after getting away from a hunt.
 @export_range(0.05, 1.0) var sanity_after_hunt: float = 0.6
@@ -1227,9 +1227,9 @@ func _change_state(new_state: State) -> void:
 ## Without a body: hides here and there, and works on the player's mind.
 func _haunt(delta: float) -> void:
 	if not can_haunt:
-		# Light still steadies the player; nothing takes sanity away.
-		if not _is_hunt_due() and _senses.player_has_light(light_weakest_charge):
-			_mind.update(delta, 0.0, true, self)
+		# A lit lamp still steadies the player; nothing takes sanity away.
+		if not _is_hunt_due() and _senses.player_is_in_house_light():
+			_mind.update(delta, 0.0, true, true, self)
 		return
 	_update_follower(delta)
 	if state != State.GONE:
@@ -1257,7 +1257,8 @@ func _haunt(delta: float) -> void:
 		# Too late: light does not call off a hunt that only waits to begin.
 		return
 	if not in_tv_light or gaze > 0.0:
-		_mind.update(delta, gaze, _senses.player_has_light(light_weakest_charge), self)
+		var by_lamp: bool = _senses.player_is_in_house_light()
+		_mind.update(delta, gaze, by_lamp or _senses.player_has_light(light_weakest_charge), by_lamp, self)
 
 
 func _update_follower(delta: float) -> void:
