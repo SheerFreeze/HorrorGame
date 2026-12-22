@@ -279,7 +279,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 4.8, 16.52)
 [node name="DevPanel" parent="." unique_id=504869078 instance=ExtResource("12_dev")]
 
 [node name="Entity" parent="." unique_id=628430895 instance=ExtResource("20_entity")]
-show_state = true
 
 [node name="FootstepZones" parent="." unique_id=1331568588 instance=ExtResource("14_a8y0u")]
 
