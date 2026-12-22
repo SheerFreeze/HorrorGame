@@ -570,6 +570,12 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Lost when it was inside. It never kills.
 @export_range(0.0, 1.0) var sanity_lost_by_waiting: float = 0.2
 
+@export_group("Shadow smoke")
+## Dark smoke swirls around its hunting body and trails behind it, and round the figure
+## that stands in the house. No light comes from it: in the dark it is not seen, in the
+## flashlight it is a darker, torn shape. Sizes are on each form. Off: none of it.
+@export var uses_shadow: bool = true
+
 @export_group("Lamp stand-off")
 ## A player who stands in the light of a lit house light while it hunts is safe for a
 ## moment: it draws back into the dark beyond the light and waits, the lamp flickers
@@ -813,6 +819,7 @@ var _bow: float = 0.0
 @onready var _false: EntityFalseCatch = $FalseCatch
 @onready var _hiding: EntityHiding = $Hiding
 @onready var _standoff: EntityStandoff = $Standoff
+@onready var _shadow: EntityShadow = $Shadow
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
 
@@ -1391,6 +1398,7 @@ func _on_ready_to_walk() -> void:
 	_well.setup(self, _player, _senses, _navigation, _mover)
 	_false.setup(self, _player, _navigation)
 	_standoff.setup(self, _player, _senses, _navigation, _mover, _lamps)
+	_shadow.setup(self)
 	_house.setup(self, _senses, _navigation)
 	_hiding.setup(self, _player, _senses, _navigation, _mover)
 	_stalker.setup(self, _player, _senses, _navigation)

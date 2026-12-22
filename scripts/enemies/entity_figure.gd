@@ -81,6 +81,7 @@ var _away: float = 0.0
 var _lit: float = 0.0
 var _lamp_check_left: float = 0.0
 var _solid: float = 0.0
+var _swirl: ShadowSwirl
 var _step_to: Vector3 = Vector3.ZERO
 var _step_left: float = 0.0
 ## Seconds left in which it may stand outside the next window.
@@ -90,6 +91,7 @@ var _is_following: bool = false
 
 func _ready() -> void:
 	top_level = true
+	_swirl = get_node_or_null("Swirl") as ShadowSwirl
 	for mesh: Node in find_children("*", "GeometryInstance3D"):
 		_meshes.append(mesh as GeometryInstance3D)
 	_show(0.0)
@@ -427,8 +429,16 @@ func _end(why: StringName) -> void:
 
 
 func _show(solid: float) -> void:
+	var before: float = _solid
 	_solid = clampf(solid, 0.0, 1.0)
 	visible = _solid > 0.0
+	if _swirl != null:
+		# The smoke round it comes and goes with it.
+		var wanted: bool = _solid >= before and _solid > 0.0 and _entity != null and _entity.uses_shadow
+		if wanted and not _swirl.is_gathered():
+			_swirl.gather(0.0)
+		elif not wanted and _swirl.is_gathered():
+			_swirl.come_apart(_entity.figure_dissolve_seconds * _solid if _entity != null else 0.0)
 	for mesh: GeometryInstance3D in _meshes:
 		mesh.set_instance_shader_parameter("solid", _solid)
 

@@ -29,6 +29,9 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_false_catch.gd" id="25_false"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_hiding.gd" id="26_hiding"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_standoff.gd" id="27_standoff"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_shadow.gd" id="28_shadow"]
+[ext_resource type="PackedScene" path="res://scenes/effects/shadow_swirl.tscn" id="29_swirl"]
+[ext_resource type="PackedScene" path="res://scenes/effects/shadow_wisps.tscn" id="30_wisps"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 [ext_resource type="PackedScene" path="res://scenes/audio/chase_drone.tscn" id="chase_drone"]
 
@@ -185,11 +188,24 @@ script = ExtResource("26_hiding")
 [node name="Standoff" type="Node" parent="."]
 script = ExtResource("27_standoff")
 
+[node name="Shadow" type="Node3D" parent="."]
+script = ExtResource("28_shadow")
+
+[node name="Swirl" parent="Shadow" instance=ExtResource("29_swirl")]
+starts_gathered = false
+
+[node name="Wisps" parent="Shadow" instance=ExtResource("30_wisps")]
+starts_trailing = false
+
 [node name="Forms" type="Node" parent="."]
 
 [node name="Crawler" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
 script = ExtResource("10_crawler")
 body = NodePath("../../Body")
+shadow_radius = 1.0
+shadow_height = 0.9
+wisps_width = 0.6
+wisps_height = 0.7
 chase_speed = 3.0
 hit_height = 0.9
 hit_radius = 0.75
@@ -200,6 +216,10 @@ search_seconds = 15.0
 [node name="TallOne" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
 script = ExtResource("11_tall")
 body = NodePath("../../TallBody")
+shadow_radius = 0.6
+shadow_height = 3.3
+wisps_width = 0.3
+wisps_height = 3.0
 hit_height = 3.5
 hit_radius = 0.35
 wander_speed = 1.5
@@ -222,6 +242,10 @@ catch_distance = 1.8
 [node name="StillOne" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
 script = ExtResource("13_still")
 body = NodePath("../../StillBody")
+shadow_radius = 0.55
+shadow_height = 1.9
+wisps_width = 0.3
+wisps_height = 1.7
 hit_height = 1.9
 hit_radius = 0.35
 silent = true

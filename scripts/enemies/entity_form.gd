@@ -63,6 +63,20 @@ extends Node
 ## The hits that stagger it (Shot Hits Needed on the entity), times this.
 @export_range(0.1, 10.0, 0.1) var hits_needed_times: float = 1.0
 
+@export_group("Shadow smoke")
+## Dark smoke swirls around this form's body. Off: this form has none.
+@export var shadow: bool = true
+## Metres from its middle to the smoke: about half its width, and a bit.
+@export_range(0.1, 5.0, 0.05) var shadow_radius: float = 0.7
+## Metres from the floor to the top of the smoke.
+@export_range(0.1, 6.0, 0.05) var shadow_height: float = 1.6
+## It leaves dark wisps behind as it moves, thickest at its Chase Speed. They hang for
+## 2.5 s, also after it has stopped.
+@export var shadow_wisps: bool = true
+## Metres from its middle within which the wisps are left, and how high they reach.
+@export_range(0.05, 3.0, 0.05) var wisps_width: float = 0.35
+@export_range(0.1, 6.0, 0.05) var wisps_height: float = 1.5
+
 
 ## It just took this form.
 func begin(_entity: Entity) -> void:

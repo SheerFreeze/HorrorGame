@@ -149,6 +149,7 @@ func _run() -> void:
 	if part in ["", "form"]:
 		await _check_lunges()
 		await _check_picking_a_form()
+		await _check_shadow()
 	if part in ["", "tall"]:
 		_entity._use_form(_entity.get_node("Forms/TallOne"))
 		await _check_tall_hunt()
@@ -840,6 +841,58 @@ func _check_picking_a_form() -> void:
 	_entity.get_node("Forms/StillOne").enabled = true
 	other.queue_free()
 	await _frames(2)
+
+
+## The dark smoke round its hunting body: there with the body, sized for the form, gone with it.
+func _check_shadow() -> void:
+	var shadow: EntityShadow = _entity._shadow
+	var faults: Array[String] = []
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		var form: EntityForm = _entity.get_node("Forms/" + form_name)
+		_become(form_name)
+		_entity.only_form = StringName(form_name)
+		await _place(Vector3(12.4, 4.85, 6.5), Vector3(8, 0, 30.5), Entity.State.WANDER)
+		_entity._mover.go_to(_entity._navigation.closest(Vector3(8, 0, 18)))
+		await _frames(150)
+		var tall: float = form.shadow_height if not form.body is EntityTallBody else minf(form.shadow_height, (form.body as EntityTallBody).height_now())
+		if not (shadow.is_there() and shadow.swirl.is_gathered() and shadow.swirl.get_shown() == 1.0 and shadow.swirl.get_node("Smoke").visible):
+			faults.append("%s: no smoke round it (%.2f)" % [form_name, shadow.swirl.get_shown()])
+		if not (shadow.swirl.radius == form.shadow_radius and absf(shadow.swirl.height - tall) < 0.06 and shadow.wisps.width == form.wisps_width and shadow.wisps.full_speed == form.chase_speed):
+			faults.append("%s: the smoke is not its size (%.2f wide, %.2f high)" % [form_name, shadow.swirl.radius, shadow.swirl.height])
+		if not (shadow.wisps.is_trailing() and shadow.wisps.get_amount() > 0.2):
+			faults.append("%s: no wisps behind it as it walks (%.2f)" % [form_name, shadow.wisps.get_amount()])
+		if absf(shadow.global_position.y - form.body.global_position.y) > 0.01 or shadow.global_position.distance_to(_entity.global_position) > 0.5:
+			faults.append("%s: the smoke is not at its feet" % form_name)
+		# Staggered it stays where it is.
+		_entity.stagger()
+		await _frames(60)
+		if not _entity.is_staggered() or shadow.wisps.get_amount() > 0.01:
+			faults.append("%s: wisps while it stands still (%.2f)" % [form_name, shadow.wisps.get_amount()])
+		_entity.fade_away()
+		await _frames(int(form.body.change_seconds * 60.0) + 10)
+		if shadow.is_there() or shadow.swirl.get_shown() > 0.0 or shadow.swirl.get_node("Smoke").visible or shadow.wisps.is_trailing():
+			faults.append("%s: smoke left when it is gone (%.2f)" % [form_name, shadow.swirl.get_shown()])
+	_say(faults.is_empty(), "smoke: each form has dark smoke round it and wisps behind it while it walks, its own size, at its feet, and none once it is gone %s" % [faults])
+	# Switched off: for one form, and for all of it.
+	_become("Crawler")
+	_entity.only_form = &"Crawler"
+	var crawler: EntityForm = _entity.get_node("Forms/Crawler")
+	crawler.shadow = false
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(8, 0, 30.5), Entity.State.WANDER)
+	await _frames(100)
+	var none_for_form: bool = not shadow.is_there() and shadow.swirl.get_shown() == 0.0 and not shadow.wisps.is_trailing()
+	crawler.shadow = true
+	crawler.shadow_wisps = false
+	await _frames(100)
+	var swirl_only: bool = shadow.is_there() and shadow.swirl.get_shown() == 1.0 and not shadow.wisps.is_trailing()
+	crawler.shadow_wisps = true
+	_entity.uses_shadow = false
+	await _frames(100)
+	_say(none_for_form and swirl_only and not shadow.is_there() and shadow.swirl.get_shown() == 0.0,
+			"smoke: off for a form, wisps off for a form, and Uses Shadow off for all of it (%s, %s, %.2f)" % [none_for_form, swirl_only, shadow.swirl.get_shown()])
+	_entity.uses_shadow = true
+	_entity.fade_away()
+	await _frames(5)
 
 
 ## Only the lights on the floor it is on count, whatever height they hang at.
@@ -1769,6 +1822,8 @@ func _middle_of(figure: EntityFigure) -> Vector3:
 func _check_figure_light(figure: EntityFigure) -> void:
 	if not await _get_hall_figure(figure):
 		return
+	var swirl: ShadowSwirl = figure.get_node("Swirl") as ShadowSwirl
+	var with_smoke: bool = swirl.is_gathered() and swirl.get_shown() == 1.0
 	var before: float = _entity.get_sanity()
 	_look_at(_middle_of(figure))
 	await _frames(3)
@@ -1792,6 +1847,8 @@ func _check_figure_light(figure: EntityFigure) -> void:
 		softly = softly or (figure._solid > 0.2 and figure._solid < 0.8)
 		ticks += 1
 	_say(waits and softly and ticks < 30 and _figure_why == &"Light" and not _player.flashlight.is_blacked_out(), "figure: the beam makes it go in %.2f s, softly" % (ticks / 60.0))
+	await _frames(5)
+	_say(with_smoke and not swirl.is_gathered() and swirl.get_shown() == 0.0, "figure: dark smoke stands round it, and goes with it (%s, %.2f)" % [with_smoke, swirl.get_shown()])
 
 
 func _check_figure_staying(figure: EntityFigure) -> void:
