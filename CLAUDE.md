@@ -94,6 +94,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   To put `blood_spatter.tscn` on a wall, turn it 90 degrees around X. Change the size on the `Decal`, or scale the root.
 - `furniture/kitchen/fridge.tscn` (`scripts/props/fridge.gd`) opens with E and is one of the lights: its light shines while the door is open. It is hollow, so things can stand on the shelves.
   `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
+- `storage/key_box.tscn` (`scripts/props/key_box.gd`): a key box for the wall (origin at its middle, back on the wall, front +Z) with three number wheels. E turns a wheel one number on;
+  when they show `Code` the door opens and the node `Key` inside can be taken (it gives `outside_key`; swap it for anything else). `Open Id` keeps it open after dying: give each box its own.
+  Its signals `dial_turned`, `opened` and `rattled` are for sounds. Check it with `tests/key_box_check.tscn` (headless).
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
   Those sounds are `scenes/audio/clock_sounds.tscn`, inside the clock; an empty slot is silent. Check: `tests/clock_sounds_check.tscn` (headless).
