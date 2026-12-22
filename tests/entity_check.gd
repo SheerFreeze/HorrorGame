@@ -16,16 +16,54 @@ var _rooms: Node3D
 var _own_pieces: Array[Node3D] = []
 ## The level the checks run in. Another one: -- --scene=res://scenes/other.tscn
 var _scene: String = "res://scenes/main.tscn"
+var _copy: String = ""
 
 
 func _ready() -> void:
 	_run.call_deferred()
 
 
+## The story (`Route`) locks doors, holds the player and keeps the entity away until its
+## moment, so the checks run in a copy of the level without it. The copy is a file, because
+## the level is started again from its file after a death.
+func _without_story(path: String) -> String:
+	var level: Node = (load(path) as PackedScene).instantiate()
+	var route: Node = level.get_node_or_null("Route")
+	if route == null:
+		level.free()
+		return path
+	level.remove_child(route)
+	route.free()
+	var packed: PackedScene = PackedScene.new()
+	packed.pack(level)
+	level.free()
+	_copy = "user://entity_check_level_%d.tscn" % OS.get_process_id()
+	if ResourceSaver.save(packed, _copy) != OK:
+		push_error("could not save the level without the story")
+		return path
+	return _copy
+
+
+func _exit_tree() -> void:
+	if _copy != "":
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_copy))
+
+
+## True when the screen has gone black for a death: the entity's own black, or the
+## player's death scene (`Player/Death`) when the level has one.
+func _is_black(entity: Entity) -> bool:
+	if (entity.get_node("Screen/Black") as ColorRect).color.a == 1.0:
+		return true
+	var scene: Node = get_tree().current_scene
+	var black: CanvasItem = scene.get_node_or_null("Player/Death/Screen/Black") as CanvasItem if scene != null else null
+	return black != null and black.is_visible_in_tree()
+
+
 func _run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--scene="):
 			_scene = argument.trim_prefix("--scene=")
+	_scene = _without_story(_scene)
 	_level = (load(_scene) as PackedScene).instantiate()
 	# The one in the main scene, or a new one if it has been taken out.
 	_entity = _level.get_node_or_null("Entity")
@@ -38,6 +76,8 @@ func _run() -> void:
 	# They have parts of their own, and would get in the way of the others.
 	_entity.uses_figure = false
 	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -83,7 +123,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, placed or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -136,6 +176,10 @@ func _run() -> void:
 		await _check_figure()
 	if part in ["", "follow"]:
 		await _check_follower()
+	if part in ["", "house"]:
+		await _check_house()
+	if part in ["", "outside"]:
+		await _check_outside()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -145,6 +189,8 @@ func _run() -> void:
 		await _check_starting_over()
 	if part in ["", "follow"]:
 		await _check_dying_by_follower()
+	if part in ["", "outside"]:
+		await _check_dying_outside()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -1361,6 +1407,7 @@ func _check_placed_furniture() -> void:
 	_say(bad.is_empty() and _figure_faults.size() == faults and figures["hall"] + figures["doorway"] + figures["window"] > 0, "placed furniture: the figure stands free of it %s %s" % [figures, bad.slice(0, 5)])
 	_entity._figure.vanish()
 	await _check_follower_round_furniture()
+	await _check_house_placed()
 	_entity.can_hunt = true
 	await _put_rooms(false)
 
@@ -2344,7 +2391,7 @@ func _check_dying_by_follower() -> void:
 	entity._follower.phase = EntityFollower.Phase.FOLLOWING
 	entity._follower._answer_turn()
 	await _frames(45)
-	var black: bool = (entity.get_node("Screen/Black") as ColorRect).color.a == 1.0
+	var black: bool = _is_black(entity)
 	await get_tree().create_timer(3.0).timeout
 	await _frames(30)
 	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
@@ -2807,8 +2854,13 @@ func _check_off_with_lamp_and_eyes() -> void:
 	_look_at(_lamp.light.global_position)
 	await _frames(120)
 	var hidden: bool = _entity._presence.place == EntityPresence.Place.LAMP and _lamp.flicker_step != steady
+	var warm: Color = Color(1.0, 0.72, 0.42)
+	var red: Color = _lamp.light.light_color
+	_say(hidden and red.g < 0.25 and red.b < 0.2 and red.r > 0.9, "in a lamp its light turns red %s" % red)
 	_entity.can_haunt = false
 	var gone: bool = _entity._presence.place == EntityPresence.Place.NOWHERE and _lamp.flicker_step == steady
+	await _frames(2)
+	_say(_lamp.color.is_equal_approx(warm) and _lamp.light.light_color.is_equal_approx(warm), "and is its own colour again when it leaves %s" % _lamp.light.light_color)
 	await _frames(20)
 	var energy: float = _lamp.light.light_energy
 	var steady_light: bool = true
@@ -3229,3 +3281,1258 @@ func _check_tv_taken_away(tv: Television) -> void:
 	other.queue_free()
 	_entity.copies_furniture = true
 	await _frames(3)
+
+
+# The house joins in
+
+const HOUSE_GREAT := Vector3(9.5, 0.05, 26.0)
+const HOUSE_KITCHEN := Vector3(47.5, 0.05, 5.8)
+const HOUSE_STORY_DOOR: String = "Door_CoatCloset_to_BackHall"
+
+var _house_watched: bool = false
+## The doors it moved, in order.
+var _house_doors: Array[Door] = []
+var _house_lamps: Array[LightFixture] = []
+## The kinds that happened, in order.
+var _house_kinds: PackedStringArray = []
+var _door_sounds: int = 0
+
+
+func _watch_house() -> void:
+	if _house_watched:
+		return
+	_house_watched = true
+	_entity.house_door_opened.connect(func(door: Door) -> void: _house_happened("DoorOpens", door))
+	_entity.house_door_found_open.connect(func(door: Door) -> void: _house_happened("DoorFoundOpen", door))
+	_entity.house_door_shut.connect(func(door: Door) -> void: _house_happened("DoorShuts", door))
+	_entity.house_fan_stopped.connect(func(_f: CeilingFan) -> void: _house_happened("Fan", null))
+	_entity.house_fan_turned_back.connect(func(_f: CeilingFan) -> void: _log.append("house FanBack"))
+	_entity.house_bulb_swung.connect(func(_b: HangingBulb) -> void: _house_happened("Bulb", null))
+	_entity.house_fridge_opened.connect(func(_f: Fridge) -> void: _house_happened("Fridge", null))
+	_entity.house_clock_struck_thirteen.connect(func(_c: GrandfatherClock) -> void: _house_happened("Clock", null))
+	_entity.house_lamp_went_out.connect(func(lamp: LightFixture) -> void:
+		if _house_lamps.is_empty():
+			_house_happened("Lamps", null)
+		_house_lamps.append(lamp))
+	_entity.house_lamps_came_back.connect(func() -> void:
+		_house_lamps.clear()
+		_log.append("house LampsBack"))
+	_entity.house_seen.connect(func(kind: StringName, _p: Vector3) -> void: _log.append("house seen %s" % kind))
+
+
+func _house_happened(kind: String, door: Door) -> void:
+	_log.append("house " + kind)
+	_house_kinds.append(kind)
+	if door != null:
+		_house_doors.append(door)
+
+
+func _begin_house(at: Vector3, look: Vector3, sanity: float) -> void:
+	var house: EntityHouse = _entity._house
+	house.vanish()
+	_entity._figure.vanish()
+	_entity._follower.vanish()
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	house.wait_left = 100000.0
+	house.last_kind = -1
+	house.dry_time = 0.0
+	house._last_thing = null
+	house._shut_by_player.clear()
+	_look_at(look)
+	_entity._mind.sanity = sanity
+	_house_lamps.clear()
+	_log.clear()
+
+
+func _set_door(door: Door, degrees: float) -> void:
+	door.place(degrees, door.locked)
+	(door.get_node("Hinge") as Node3D).rotation_degrees.y = degrees
+
+
+func _house_door(door_name: String) -> Door:
+	for door: Door in _entity._navigation.doors:
+		if String(door.name) == door_name:
+			return door
+	return null
+
+
+func _add_piece(path: String, at: Vector3) -> Node3D:
+	var piece: Node3D = (load(path) as PackedScene).instantiate()
+	piece.position = at
+	_level.add_child(piece)
+	return piece
+
+
+func _check_house() -> void:
+	var house: EntityHouse = _entity._house
+	_watch_house()
+	_entity.uses_house = true
+	_entity.can_hunt = false
+	_entity.copies_furniture = false
+	_entity.uses_tv = false
+	_lamp.set_on(false)
+	var usual: Array = [_entity.house_shut_farthest, _entity.house_fridge_farthest, _entity.house_fan_back_seconds, _entity.house_lamp_seconds, _entity.house_lamps_dark_seconds, _entity.house_clock_distance]
+	_entity.house_shut_farthest = 80.0
+	_entity.house_fridge_farthest = 80.0
+	_entity.house_clock_distance = 80.0
+	# A lock of the story on one door, and another door simply locked.
+	var lock := DoorLock.new()
+	lock.door_name = HOUSE_STORY_DOOR
+	lock.starts_locked = false
+	_level.add_child(lock)
+	house.find_story_doors()
+	var locked_door: Door = _house_door("Door_PowderRoom_to_BackHall")
+	locked_door.place(0.0, true)
+	var locks: Dictionary[Door, bool] = {}
+	for door: Door in _entity._navigation.doors:
+		locks[door] = door.locked
+		door.creaking.connect(func(_s: float) -> void: _door_sounds += 1)
+		door.swing_started.connect(func(_s: bool) -> void: _door_sounds += 1)
+	_house_doors.clear()
+	await _check_house_timing(house)
+	await _check_house_door_opening(house)
+	await _check_house_door_found_open(house)
+	await _check_house_door_shutting(house)
+	await _check_house_fan(house)
+	await _check_house_bulb(house)
+	await _check_house_fridge(house)
+	await _check_house_clock(house)
+	await _check_house_lamps(house)
+	await _check_house_mix(house)
+	await _check_house_and_others(house)
+	var bad: PackedStringArray = []
+	for door: Door in _house_doors:
+		if door.locked or String(door.name) == HOUSE_STORY_DOOR or door == locked_door:
+			bad.append(String(door.name))
+	var changed: int = 0
+	for door: Door in locks:
+		if door.locked != locks[door]:
+			changed += 1
+	_say(_house_doors.size() > 20 and bad.is_empty() and changed == 0, "house: of %d doors moved, none was locked or named by the story %s, and %d locks changed" % [_house_doors.size(), bad, changed])
+	house.vanish()
+	locked_door.place(0.0, false)
+	lock.free()
+	house.find_story_doors()
+	_close_doors()
+	_entity.house_shut_farthest = usual[0]
+	_entity.house_fridge_farthest = usual[1]
+	_entity.house_fan_back_seconds = usual[2]
+	_entity.house_lamp_seconds = usual[3]
+	_entity.house_lamps_dark_seconds = usual[4]
+	_entity.house_clock_distance = usual[5]
+	_entity.uses_house = false
+	_entity.can_hunt = true
+	_entity.copies_furniture = true
+	_entity.uses_tv = true
+
+
+func _house_why_not() -> String:
+	var house: EntityHouse = _entity._house
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	return str([house.describe(), house.phase, house.last_kind, house.dry_time, _entity.is_other_trick_on(), _entity._presence.place, _entity._presence.mimic.copy, _entity._presence.gaze,
+			_entity._tv.phase, _entity._figure.is_standing(), _entity._follower.is_following(), _entity.is_player_grabbed(), _entity.state, _entity.get_sanity(), house._free_doors().size(),
+			study.is_open, study.locked, study.degrees_left(), house._middle(study).distance_to(_entity.player_eyes()), _player.global_position, _entity.uses_house, _entity.can_haunt])
+
+
+func _check_house_timing(house: EntityHouse) -> void:
+	# Steady enough: nothing, however long it has been.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.9)
+	house.wait_left = 0.0
+	await _frames(240)
+	var quiet: bool = _house_kinds.is_empty()
+	# Below 85% the wait runs, and faster the less there is left.
+	_entity._mind.sanity = 0.84
+	house.wait_left = 1000.0
+	await _frames(60)
+	var slow: float = 1000.0 - house.wait_left
+	_entity._mind.sanity = 0.0
+	house.wait_left = 1000.0
+	await _frames(60)
+	var fast: float = 1000.0 - house.wait_left
+	_say(quiet and absf(slow - 1.0) < 0.1 and absf(fast - 1.0 / _entity.house_fastest) < 0.15, "house: nothing at 90%% sanity; a second of waiting takes %.2f s off at 84%% and %.2f s at none" % [slow, fast])
+	# When the wait is over something happens, and the next wait is 2 to 5 minutes.
+	_entity._mind.sanity = 0.8
+	house.wait_left = 0.5
+	var took: float = await _wait_for("house DoorOpens", 6.0)
+	_say(took > 0.4 and house.wait_left >= _entity.house_shortest - 1.0 and house.wait_left <= _entity.house_longest, "house: it comes when the wait is over (%.1f s), and the next is %d s away %s" % [took, roundi(house.wait_left), "" if took > 0.0 else _house_why_not()])
+	# Nothing but doors here: no second door right after, but one after a long quiet time, and another door.
+	await _begin_house(Vector3(42.4, 0.05, 21.9), Vector3(42.4, 0.05, 30.0), 0.8)
+	house.wait_left = 0.0
+	await _wait_for("house DoorOpens", 4.0)
+	var first: Door = _house_doors[_house_doors.size() - 1]
+	_log.clear()
+	house.wait_left = 0.0
+	await _frames(540)
+	var not_twice: bool = not _log.has("house DoorOpens") and house.dry_time > 3.0
+	house.dry_time = _entity.house_shortest
+	var again: bool = await _wait_for("house DoorOpens", 4.0) >= 0.0
+	_say(not_twice and again and _house_doors[_house_doors.size() - 1] != first and is_zero_approx(house.dry_time), "house: with nothing but doors, no second one in a row until it has been quiet for the shortest wait, and then another door %s" % [[not_twice, again]])
+	# Switched off: nothing, but asking for one still works.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.3)
+	_house_kinds.clear()
+	_entity.uses_house = false
+	house.wait_left = 0.0
+	await _frames(180)
+	var off: bool = _house_kinds.is_empty()
+	_entity.stir_house(&"DoorOpens")
+	var asked: bool = await _wait_for("house DoorOpens", 3.0) >= 0.0
+	_entity.uses_house = true
+	_say(off and asked, "house: Uses House off means nothing by itself, and one asked for still comes")
+
+
+func _check_house_door_opening(house: EntityHouse) -> void:
+	# Many times over: always a closed door far enough off, on this floor.
+	var faults: PackedStringArray = []
+	var names: Dictionary[String, bool] = {}
+	var seconds: float = 0.0
+	for round: int in 12:
+		var at: Vector3 = HOUSE_GREAT if round % 2 == 0 else Vector3(42.4, 0.05, 21.9)
+		await _begin_house(at, at + Vector3.BACK, 0.7)
+		_entity.stir_house(&"DoorOpens")
+		if await _wait_for("house DoorOpens", 3.0) < 0.0:
+			faults.append("none came")
+			continue
+		var door: Door = _house_doors[_house_doors.size() - 1]
+		names[String(door.name)] = true
+		var distance: float = house._middle(door).distance_to(_entity.player_eyes())
+		if distance < _entity.house_door_nearest or distance > _entity.house_door_farthest or absf(door.global_position.y) > 1.0:
+			faults.append("%s at %.1f m" % [door.name, distance])
+		var ticks: int = 0
+		while not is_zero_approx(door.degrees_left()) and ticks < 600:
+			await get_tree().physics_frame
+			ticks += 1
+		seconds = ticks / 60.0
+		if not door.is_ajar() or absf(absf(door.target_degrees()) - _entity.house_door_ajar_degrees) > 0.1 or house.is_busy():
+			faults.append("%s ends at %.0f degrees" % [door.name, door.target_degrees()])
+		# It is still a door: the player opens it the rest of the way.
+		door.interact(_player)
+		if door.is_ajar() or not door.is_open:
+			faults.append("%s cannot be opened wide" % door.name)
+	_say(faults.is_empty() and names.size() >= 2 and absf(seconds - _entity.house_door_ajar_degrees / _entity.house_door_slow_speed) < 0.3, "house: a closed door 6 to 22 m off opens to %d degrees in %.1f s; %d different doors %s" % [roundi(_entity.house_door_ajar_degrees), seconds, names.size(), faults.slice(0, 4)])
+	# Only one door is left to it, and the player stands 2.5 m from it: nothing.
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	var others: PackedStringArray = []
+	for door: Door in _entity._navigation.doors:
+		if door != study:
+			others.append(String(door.name))
+	_entity.house_leaves_alone = others
+	await _begin_house(Vector3(4.9, 0.05, 14.2), HOUSE_GREAT, 0.7)
+	_entity.stir_house(&"DoorOpens")
+	await _frames(120)
+	var near: bool = _house_kinds.is_empty() or not _log.has("house DoorOpens")
+	# From 6.5 m with the flashlight on it: it opens, and seeing it costs 2%.
+	await _begin_house(Vector3(4.9, 0.05, 18.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	_player.flashlight._set_on(true)
+	await _frames(10)
+	var before: float = _entity.get_sanity()
+	_entity.stir_house(&"DoorOpens")
+	await _wait_for("house seen DoorOpens", 5.0)
+	var lost: float = before - _entity.get_sanity()
+	await _frames(240)
+	var once: bool = _log.count("house seen DoorOpens") == 1
+	# The same in the dark: they only find it later, and that costs nothing.
+	await _begin_house(Vector3(4.9, 0.05, 18.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	before = _entity.get_sanity()
+	_entity.stir_house(&"DoorOpens")
+	var came: bool = await _wait_for("house DoorOpens", 3.0) >= 0.0
+	await _frames(240)
+	var dark: float = before - _entity.get_sanity()
+	_say(near and once and absf(lost - _entity.sanity_lost_by_house) < 0.005 and came and dark < 0.018 and not _log.has("house seen DoorOpens"), "house: never a door 2.5 m from the player; seeing one open costs %.1f%% once; in the dark it is not seen (%.1f%% is the dark itself)" % [lost * 100.0, dark * 100.0])
+	_entity.house_leaves_alone = PackedStringArray()
+
+
+func _check_house_door_found_open(house: EntityHouse) -> void:
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	# A door nobody shut by hand is never found open.
+	await _begin_house(HOUSE_KITCHEN, HOUSE_KITCHEN + Vector3.FORWARD, 0.7)
+	_entity.stir_house(&"DoorFoundOpen")
+	await _frames(90)
+	var untouched: bool = not _log.has("house DoorFoundOpen")
+	# The player opens and shuts the study door.
+	await _begin_house(Vector3(4.9, 0.05, 14.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	study.interact(_player)
+	await _frames(90)
+	study.interact(_player)
+	await _frames(90)
+	var knows: bool = house._shut_by_player.has(study) and not study.is_open
+	# Not while they stand there, and not while they could see it from across the room.
+	_entity.stir_house(&"DoorFoundOpen")
+	await _frames(90)
+	var not_near: bool = not _log.has("house DoorFoundOpen")
+	_player.global_position = Vector3(9.5, 0.05, 20.0)
+	_look_at(HOUSE_GREAT)
+	await _frames(90)
+	var not_in_sight: bool = not _log.has("house DoorFoundOpen")
+	# They go to the kitchen: now it stands open, and nothing was heard.
+	_player.global_position = HOUSE_KITCHEN
+	_door_sounds = 0
+	var before: float = _entity.get_sanity()
+	var came: bool = await _wait_for("house DoorFoundOpen", 3.0) >= 0.0
+	await _frames(30)
+	var lost: float = before - _entity.get_sanity()
+	_say(untouched and knows and not_near and not_in_sight and came and study.is_open and absf(absf(study.target_degrees()) - _entity.house_found_open_degrees) < 0.1 \
+			and is_zero_approx(study.degrees_left()) and _door_sounds == 0 and lost < 0.005 and not study.locked, \
+			"house: a door the player shut stands open at %d degrees once they are away, never near or in sight, without a sound (%d) or a cost %s" % [roundi(absf(study.target_degrees())), _door_sounds, [untouched, knows, not_near, not_in_sight, came]])
+	# And it is not done twice to the same shutting.
+	_set_door(study, 0.0)
+	_log.clear()
+	_entity.stir_house(&"DoorFoundOpen")
+	await _frames(90)
+	_say(not _log.has("house DoorFoundOpen"), "house: a door it opened that way is not opened again until the player shuts it again")
+
+
+func _check_house_door_shutting(house: EntityHouse) -> void:
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	var story: Door = _house_door(HOUSE_STORY_DOOR)
+	# The player left the study door open and is in the kitchen. The story's door is open too.
+	await _begin_house(HOUSE_KITCHEN, HOUSE_KITCHEN + Vector3.FORWARD, 0.7)
+	_set_door(study, study.open_angle)
+	_set_door(story, story.open_angle)
+	_entity.stir_house(&"DoorShuts")
+	var came: bool = await _wait_for("house DoorShuts", 3.0) >= 0.0
+	var heard: Array[bool] = [false]
+	study.swing_ended.connect(func(is_shut: bool) -> void: heard[0] = is_shut, CONNECT_ONE_SHOT)
+	await _frames(90)
+	var shut: bool = came and _house_doors[_house_doors.size() - 1] == study and not study.is_open and heard[0] and not study.locked
+	study.interact(_player)
+	_say(shut and study.is_open and story.is_open, "house: a door left open shuts out of sight, is heard, is not locked and opens again; the story's door stays open")
+	# Not one they can see.
+	await _begin_house(Vector3(4.9, 0.05, 18.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	_set_door(study, study.open_angle)
+	_entity.stir_house(&"DoorShuts")
+	await _frames(120)
+	var in_sight: bool = not _log.has("house DoorShuts") and study.is_open
+	# Not while they hide.
+	await _begin_house(HOUSE_KITCHEN, HOUSE_KITCHEN + Vector3.FORWARD, 0.7)
+	_set_door(study, study.open_angle)
+	await _crawl_under_bed()
+	_entity.stir_house(&"DoorShuts")
+	await _frames(120)
+	var hidden: bool = _entity.is_player_hidden() and not _log.has("house DoorShuts") and study.is_open
+	Input.action_release("crawl")
+	house.vanish()
+	# Never in a chase.
+	await _place(HOUSE_KITCHEN, Vector3(40, 0, 22), Entity.State.CHASE)
+	_set_door(study, study.open_angle)
+	_entity.stir_house(&"DoorShuts")
+	_entity.house_now = true
+	await _frames(120)
+	var chase: bool = not _log.has("house DoorShuts") and study.is_open and not house._must
+	_entity.fade_away()
+	_say(in_sight and hidden and chase, "house: no door shuts in the player's sight, while they hide, or in a chase %s" % [[in_sight, hidden, chase]])
+
+
+func _check_house_fan(house: EntityHouse) -> void:
+	var fan: CeilingFan = _add_piece("res://scenes/props/lights/ceiling_fan.tscn", Vector3(9.5, 4.5, 20.0)) as CeilingFan
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.7)
+	fan.spin_up_time = 1.0
+	_entity.house_fan_back_seconds = 3.0
+	# A fan that is not turning is nothing to stop.
+	_entity.stir_house(&"Fan")
+	await _frames(60)
+	var still: bool = house.phase == EntityHouse.Phase.IDLE
+	fan.is_fan_on = true
+	fan.set_on(true)
+	await _frames(120)
+	# It waits until the player walks under it.
+	await _frames(60)
+	var waits: bool = house.phase == EntityHouse.Phase.FAN_WAITS and not _log.has("house Fan") and not house.is_busy()
+	_player.global_position = Vector3(9.5, 0.05, 20.6)
+	var stopped: bool = await _wait_for("house Fan", 2.0) >= 0.0
+	await _frames(75)
+	var stands: bool = absf(fan._speed) < 1.0
+	var back: float = await _wait_for("house FanBack", 3.0)
+	await _frames(90)
+	var backwards: bool = fan._speed < -fan.turns_per_minute * 0.5
+	await _frames(240)
+	_say(still and waits and stopped and stands and back >= 0.0 and backwards and not house.is_busy() and fan._speed > fan.turns_per_minute * 0.5 and fan.is_on, \
+			"house: the fan stops when the player walks under it, turns back and is itself again after %d s %s" % [roundi(_entity.house_fan_back_seconds), [still, waits, stopped, stands, back, backwards]])
+	fan.free()
+
+
+func _check_house_bulb(_house: EntityHouse) -> void:
+	var bulb: HangingBulb = _add_piece("res://scenes/props/lights/hanging_bulb.tscn", Vector3(27.0, -0.3, 16.1)) as HangingBulb
+	var pushes: Array[float] = []
+	bulb.pushed.connect(func(degrees: float) -> void: pushes.append(degrees))
+	# From the floor above: nothing.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.7)
+	_entity.stir_house(&"Bulb")
+	await _frames(90)
+	var above: bool = pushes.is_empty()
+	var cellar: Vector3 = _entity._navigation.closest(Vector3(28.5, -2.7, 16.1)) + Vector3.UP * 0.05
+	await _begin_house(cellar, Vector3(27.0, -0.8, 16.1), 0.7)
+	_entity.stir_house(&"Bulb")
+	var came: bool = await _wait_for("house Bulb", 3.0) >= 0.0
+	_say(above and came and pushes.size() == 1 and is_equal_approx(pushes[0], _entity.house_bulb_push) and cellar.y < -1.0, "house: the cellar bulb swings %s degrees while the player is down there, not from upstairs" % [pushes])
+	bulb.free()
+
+
+func _check_house_fridge(_house: EntityHouse) -> void:
+	var fridge: Fridge = _add_piece("res://scenes/props/furniture/kitchen/fridge.tscn", Vector3(47.5, 0.0, 1.0)) as Fridge
+	# Not while they are in the kitchen with it.
+	await _begin_house(HOUSE_KITCHEN, Vector3(47.5, 1.0, 1.0), 0.7)
+	_entity.stir_house(&"Fridge")
+	await _frames(120)
+	var in_sight: bool = not fridge.is_open
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.7)
+	_entity.stir_house(&"Fridge")
+	var came: bool = await _wait_for("house Fridge", 3.0) >= 0.0
+	await _frames(120)
+	var lit: bool = fridge.is_open and fridge.is_lit()
+	# One that stands open already is left alone.
+	_log.clear()
+	_entity.stir_house(&"Fridge")
+	await _frames(90)
+	_say(in_sight and came and lit and not _log.has("house Fridge"), "house: the fridge opens while nobody is in the kitchen, and its light shines %s" % [[in_sight, came, lit]])
+	fridge.free()
+
+
+func _check_house_clock(_house: EntityHouse) -> void:
+	var clock: GrandfatherClock = _add_piece("res://scenes/props/furniture/living/grandfather_clock.tscn", Vector3(2.5, 0.0, 20.0)) as GrandfatherClock
+	clock.seconds_between_strokes = 0.5
+	var strokes: Array[int] = [0]
+	clock.struck.connect(func(_left: int) -> void: strokes[0] += 1)
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.4)
+	_entity.stir_house(&"Clock")
+	var came: bool = await _wait_for("house Clock", 3.0) >= 0.0
+	await _frames(480)
+	_say(came and strokes[0] == 13, "house: the clock strikes %d" % strokes[0])
+	clock.free()
+
+
+func _house_lamps_make() -> Array[LightFixture]:
+	var lamps: Array[LightFixture] = []
+	for at: Vector3 in [Vector3(12, 0.8, 29), Vector3(9, 0.8, 25), Vector3(6, 0.8, 21), Vector3(4, 0.8, 18)]:
+		var lamp: LightFixture = _add_piece("res://scenes/props/lights/table_lamp.tscn", at) as LightFixture
+		lamp.set_on(true)
+		lamps.append(lamp)
+	return lamps
+
+
+func _check_house_lamps(house: EntityHouse) -> void:
+	var lamps: Array[LightFixture] = _house_lamps_make()
+	# The fourth is blown, and the test's own lamp is switched off.
+	lamps[3].pop()
+	_entity.house_lamp_seconds = 0.5
+	_entity.house_lamps_dark_seconds = 3.0
+	await _begin_house(Vector3(13, 0.05, 31), Vector3(6, 0.8, 21), 0.4)
+	var before: float = _entity.get_sanity()
+	_entity.stir_house(&"Lamps")
+	await _wait_for("house Lamps", 3.0)
+	var order: Array[LightFixture] = []
+	var times: PackedFloat32Array = []
+	var ticks: int = 0
+	while ticks < 150:
+		if _house_lamps.size() > order.size():
+			order.append(_house_lamps[order.size()])
+			times.append(ticks / 60.0)
+		await get_tree().physics_frame
+		ticks += 1
+	var toward: bool = order == [lamps[2], lamps[1], lamps[0]]
+	var paced: bool = times.size() == 3 and absf(times[1] - times[0] - 0.5) < 0.1 and absf(times[2] - times[1] - 0.5) < 0.1
+	var dark: bool = lamps[0].is_out and lamps[1].is_out and lamps[2].is_out and not _lamp.is_out and house.is_busy()
+	var lost: float = before - _entity.get_sanity()
+	# The player switches the middle one off in the dark: it stays off afterwards.
+	lamps[1].set_on(false)
+	var back: bool = await _wait_for("house LampsBack", 5.0) >= 0.0
+	await _frames(5)
+	_say(toward and paced and dark and back and lamps[0].is_lit() and lamps[2].is_lit() and not lamps[1].is_on and not lamps[1].is_out \
+			and lamps[3].is_broken and not lamps[3].is_out and not _lamp.is_on and not _lamp.is_out and not house.is_busy() and lost < 0.03, \
+			"house: lamps go out toward the player %s apart and come back; one blown, one off and one switched off meanwhile stay so; seen once (%.1f%%) %s" % [times, lost * 100.0, [toward, paced, dark, back]])
+	# Below 50% only, when nobody asks for it.
+	lamps[1].set_on(true)
+	for lamp: LightFixture in lamps:
+		lamp.free()
+
+
+## Many in a row, by themselves: never the same kind twice, and the big ones only below 50%.
+func _check_house_mix(house: EntityHouse) -> void:
+	var fridge: Fridge = _add_piece("res://scenes/props/furniture/kitchen/fridge.tscn", Vector3(47.5, 0.0, 1.0)) as Fridge
+	var clock: GrandfatherClock = _add_piece("res://scenes/props/furniture/living/grandfather_clock.tscn", Vector3(2.5, 0.0, 20.0)) as GrandfatherClock
+	var lamps: Array[LightFixture] = _house_lamps_make()
+	var counts: Array[Dictionary] = []
+	var twice: int = 0
+	for sanity: float in [0.6, 0.3]:
+		await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, sanity)
+		_house_kinds.clear()
+		var open_door: Door = _house_door("Door_Kitchen_to_Pantry")
+		for round: int in 40:
+			_entity._mind.sanity = sanity
+			_set_door(open_door, open_door.open_angle)
+			house.wait_left = 0.0
+			house._retry_left = 0.0
+			await _frames(3)
+			house.stop()
+			fridge.close_door()
+			if round % 8 == 7:
+				_close_doors()
+		var count: Dictionary = {}
+		for i: int in _house_kinds.size():
+			count[_house_kinds[i]] = (count.get(_house_kinds[i], 0) as int) + 1
+			if i > 0 and _house_kinds[i] == _house_kinds[i - 1]:
+				twice += 1
+		counts.append(count)
+	var big_above: int = (counts[0].get("Clock", 0) as int) + (counts[0].get("Lamps", 0) as int)
+	var big_below: int = (counts[1].get("Clock", 0) as int) + (counts[1].get("Lamps", 0) as int)
+	_say(twice == 0 and big_above == 0 and big_below > 0 and counts[0].size() >= 3, "house: by itself never the same twice in a row (%d); at 60%% %s, at 30%% %s" % [twice, counts[0], counts[1]])
+	for lamp: LightFixture in lamps:
+		lamp.free()
+	fridge.free()
+	clock.free()
+
+
+func _check_house_and_others(house: EntityHouse) -> void:
+	var lamps: Array[LightFixture] = _house_lamps_make()
+	var clock: GrandfatherClock = _add_piece("res://scenes/props/furniture/living/grandfather_clock.tscn", Vector3(2.5, 0.0, 20.0)) as GrandfatherClock
+	_entity.house_lamps_dark_seconds = 1000.0
+	# While another scare of the entity shows, nothing; right after, it comes.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.4)
+	_entity.set_physics_process(false)
+	_entity._tv.phase = EntityTv.Phase.STATIC
+	house.stir(&"Clock")
+	for _i: int in 120:
+		house.update(1.0 / 60.0)
+	var waited: bool = not _log.has("house Clock")
+	_entity._tv.phase = EntityTv.Phase.OFF
+	for _i: int in 30:
+		house.update(1.0 / 60.0)
+	_entity.set_physics_process(true)
+	_say(waited and _log.has("house Clock"), "house: nothing while another scare shows, and it comes right after")
+	# Can Haunt off: the lamps it put out are back at once, and nothing more comes.
+	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
+	_entity.stir_house(&"Lamps")
+	await _wait_for("house Lamps", 3.0)
+	await _frames(100)
+	var out: bool = lamps[0].is_out and lamps[2].is_out
+	_entity.can_haunt = false
+	var back: bool = lamps[0].is_lit() and lamps[1].is_lit() and lamps[2].is_lit() and not house.is_busy()
+	_house_kinds.clear()
+	_entity.stir_house(&"Clock")
+	_entity.house_now = true
+	house.wait_left = 0.0
+	await _frames(180)
+	var quiet: bool = _house_kinds.is_empty() and not house._must
+	_entity.can_haunt = true
+	_say(out and back and quiet and house.wait_left >= _entity.house_shortest - 1.0, "house: Can Haunt off brings the lamps back at once and keeps it quiet %s" % [[out, back, quiet]])
+	# A hunt begins while the lamps are out: they are back before it has its body.
+	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
+	_entity.stir_house(&"Lamps")
+	await _wait_for("house Lamps", 3.0)
+	await _frames(100)
+	out = lamps[0].is_out and lamps[2].is_out
+	_entity.can_hunt = true
+	_entity.take_form()
+	var took: bool = await _wait_for("took_form", 20.0) >= 0.0
+	var order: bool = _log.has("house LampsBack") and _log.find("house LampsBack") < _log.find("took_form")
+	_house_kinds.clear()
+	_entity.stir_house(&"Clock")
+	await _frames(90)
+	_say(out and took and order and not house.is_busy() and _house_kinds.is_empty() and not house._must, "house: a hunt brings the lamps back first, and nothing of the house happens in one %s" % [[out, took, order]])
+	_entity.fade_away()
+	_entity.can_hunt = false
+	for lamp: LightFixture in lamps:
+		lamp.free()
+	clock.free()
+
+
+## With everything that is placed in the level: nothing breaks, no lock or story door is
+## touched, and every light is left as it was found.
+func _check_house_placed() -> void:
+	var house: EntityHouse = _entity._house
+	_watch_house()
+	house.find_story_doors()
+	var lights: Dictionary[LightFixture, Array] = {}
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		lights[lamp] = [lamp.is_on, lamp.is_out, lamp.is_broken]
+	var locks: Dictionary[Door, bool] = {}
+	for door: Door in _entity._navigation.doors:
+		locks[door] = door.locked
+	var uses: Array = [_entity.copies_furniture, _entity.uses_tv]
+	_entity.uses_house = true
+	_entity.copies_furniture = false
+	_entity.uses_tv = false
+	_house_doors.clear()
+	_house_kinds.clear()
+	var cellar: Vector3 = _entity._navigation.closest(Vector3(28.5, -2.7, 16.1)) + Vector3.UP * 0.05
+	for at: Vector3 in [HOUSE_GREAT, Vector3(30.7, 0.05, 21.9), cellar, _entity._navigation.closest(Vector3(20, 4.8, 12)) + Vector3.UP * 0.05]:
+		await _begin_house(at, at + Vector3.FORWARD, 0.3)
+		for round: int in 30:
+			_entity._mind.sanity = 0.3
+			# As if it had been quiet for a long time: with little placed, the same kind may come again.
+			house.dry_time = 1000.0
+			house.wait_left = 0.0
+			house._retry_left = 0.0
+			await _frames(4)
+			house.stop()
+	house.vanish()
+	await _frames(10)
+	var count: Dictionary = {}
+	for kind: String in _house_kinds:
+		count[kind] = (count.get(kind, 0) as int) + 1
+	var bad: PackedStringArray = []
+	for door: Door in _house_doors:
+		if door.locked or door.key_id != &"" or house._story_doors.has(String(door.name)):
+			bad.append(String(door.name))
+	for door: Door in locks:
+		if door.locked != locks[door]:
+			bad.append("lock of %s" % door.name)
+	for lamp: LightFixture in lights:
+		# A fridge it opened shows its light; that one is closed again here.
+		if lamp is Fridge:
+			(lamp as Fridge).close_door()
+			continue
+		if lights[lamp] != [lamp.is_on, lamp.is_out, lamp.is_broken]:
+			bad.append("light %s" % lamp.name)
+	_say(not _house_kinds.is_empty() and bad.is_empty(), "placed furniture: the house joins in with what is there %s, and leaves locks, story doors (%d) and lights alone %s" % [count, house._story_doors.size(), bad.slice(0, 5)])
+	_close_doors()
+	_entity.uses_house = false
+	_entity.copies_furniture = uses[0]
+	_entity.uses_tv = uses[1]
+
+# Outside.
+
+## Open ground west of the house: the orchard on one side, the garage on another.
+const OUT_OPEN: Vector3 = Vector3(-95, 0.05, 50)
+## Open ground with the woods to the north.
+const OUT_WOODS: Vector3 = Vector3(20, 0.05, -112)
+const OUT_GRASS: Vector3 = Vector3(150, 0.05, 100)
+const OUT_BARN: Vector3 = Vector3(100, 0.05, -55)
+
+var _stalk_last: Vector3 = Vector3.INF
+var _stalk_seen_moving: int = 0
+var _stalk_seen_arriving: int = 0
+var _stalk_nearest: float = INF
+var _stalk_was_out: bool = false
+var _stalk_starts: PackedVector3Array = []
+var _stalk_start_gaps: PackedFloat32Array = []
+var _stalk_kinds: Dictionary[String, int] = {}
+
+
+## The player stands outside, nothing is out there yet, and nothing comes by itself.
+func _begin_outside(at: Vector3, look: Vector3) -> void:
+	var stalker: EntityStalker = _entity._stalker
+	stalker.vanish()
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	stalker.wait_left = 100000.0
+	stalker.unnoticed = 0
+	stalker._last_side = Vector3.ZERO
+	stalker._starts_far = false
+	_look_at(look)
+	await _frames(90)
+	_stalk_last = Vector3.INF
+	_stalk_seen_moving = 0
+	_stalk_seen_arriving = 0
+	_stalk_nearest = INF
+	_stalk_was_out = false
+	_stalk_starts.clear()
+	_stalk_start_gaps.clear()
+	_log.clear()
+
+
+## Is any of it on the player's screen right now, near enough and with nothing in the way?
+func _stalker_on_screen(stalker: EntityStalker) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	# Further off than it can be made out in the dark, measured to its middle.
+	if camera.global_position.distance_to(stalker.place + Vector3.UP * stalker.stance * 0.5) > _entity.stalk_sight_distance:
+		return false
+	for up: float in [0.2, stalker.stance * 0.5, stalker.stance - 0.08]:
+		var point: Vector3 = stalker.place + Vector3.UP * up
+		if camera.is_position_in_frustum(point) \
+				and _entity._senses.is_clear_to_eyes(point) and stalker._grass_between(camera.global_position, stalker.place + Vector3.UP * (stalker.stance - 0.08)) < 2.5:
+			return true
+	return false
+
+
+## One frame of the game, and what the watcher did in it.
+func _outside_frame() -> void:
+	await get_tree().physics_frame
+	var stalker: EntityStalker = _entity._stalker
+	var is_out: bool = stalker.is_out() and stalker.phase != EntityStalker.Phase.DECOY and stalker.phase != EntityStalker.Phase.STRIKING
+	if not is_out:
+		_stalk_last = Vector3.INF
+		_stalk_was_out = false
+		return
+	var on_screen: bool = _stalker_on_screen(stalker)
+	if not _stalk_was_out:
+		_stalk_was_out = true
+		_stalk_starts.append(stalker.place)
+		_stalk_start_gaps.append(stalker.place.distance_to(_player.global_position))
+		if on_screen:
+			_stalk_seen_arriving += 1
+			print("      turned up in view: ", stalker.describe(), " at ", stalker.place, ", player at ", _player.global_position)
+	var moved: bool = _stalk_last != Vector3.INF and stalker.place.distance_to(_stalk_last) > 0.001
+	_stalk_last = stalker.place
+	_stalk_nearest = minf(_stalk_nearest, stalker.place.distance_to(_player.global_position))
+	_stalk_kinds[String(EntityStalker.KIND_NAMES[stalker.kind])] = 1
+	if moved and on_screen and (stalker.phase == EntityStalker.Phase.HIDING or stalker.phase == EntityStalker.Phase.MOVING):
+		_stalk_seen_moving += 1
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		print("      seen moving: ", stalker.describe(), " at ", stalker.place, ", player at ", _player.global_position, ", %.1f degrees off the middle of the screen" % rad_to_deg((-camera.global_basis.z).angle_to(stalker.place + Vector3.UP - camera.global_position)))
+
+
+func _outside_frames(count: int) -> void:
+	for _i: int in count:
+		await _outside_frame()
+
+
+## Until a signal shows up in the log. Returns the seconds it took, or -1.
+func _outside_until(what: String, seconds: float) -> float:
+	for i: int in int(seconds * 60.0):
+		if _log.has(what):
+			return i / 60.0
+		await _outside_frame()
+	return -1.0
+
+
+## Keeps asking it to come all the way, until `what` is in the log or it is within
+## `metres` of the player. Returns the seconds the last time took, or -1.
+func _outside_reach(what: String, metres: float, seconds: float) -> float:
+	var stalker: EntityStalker = _entity._stalker
+	var began: int = 0
+	for i: int in int(seconds * 60.0):
+		if what != "" and _log.has(what):
+			return (i - began) / 60.0
+		if metres > 0.0 and stalker.is_out() and stalker.place.distance_to(_player.global_position) < metres:
+			return (i - began) / 60.0
+		if not stalker.is_out() and not stalker.is_wanted() and _entity.state == Entity.State.GONE:
+			_entity.stalk_and_reach_now = true
+			began = i
+		await _outside_frame()
+	return -1.0
+
+
+## The player keeps looking round, as someone on their guard would, and may walk.
+func _look_round(seconds: float, walks: bool, until: String = "") -> void:
+	var rate: float = 1.0
+	var left: int = 0
+	if walks:
+		Input.action_press("move_forward")
+	for _i: int in int(seconds * 60.0):
+		if until != "" and _log.has(until):
+			break
+		if left <= 0:
+			left = randi_range(40, 200)
+			rate = randf_range(0.4, 1.5) * (1.0 if randf() < 0.5 else -1.0)
+			if randf() < 0.15:
+				rate *= 4.0
+				left = randi_range(8, 20)
+		left -= 1
+		# Someone who sees a shape looks at it for a moment.
+		var stalker: EntityStalker = _entity._stalker
+		if stalker.is_out() and _stalker_on_screen(stalker) and stalker.phase != EntityStalker.Phase.DECOY:
+			var camera: Camera3D = get_viewport().get_camera_3d()
+			var gap: Vector3 = stalker.place - camera.global_position
+			var wanted: float = atan2(-gap.x, -gap.z)
+			_player.rotation.y += clampf(angle_difference(_player.rotation.y, wanted), -0.05, 0.05)
+		else:
+			_player.rotation.y += deg_to_rad(rate)
+		await _outside_frame()
+	Input.action_release("move_forward")
+
+
+func _quick_stalker() -> void:
+	_entity.stalk_shortest = 0.0
+	_entity.stalk_longest = 0.0
+	_entity.stalk_back_shortest = 0.5
+	_entity.stalk_back_longest = 1.0
+	_entity.stalk_pause_shortest = 0.2
+	_entity.stalk_pause_longest = 0.6
+	_entity.stalk_speed = 8.0
+	_entity.stalk_show_seconds = 2.0
+	_entity.stalk_decoy_chance = 0.0
+
+
+func _check_outside() -> void:
+	var stalker: EntityStalker = _entity._stalker
+	var navigation: EntityNavigation = _entity._navigation
+	var defaults: Dictionary[String, Variant] = {}
+	for name: String in ["stalk_shortest", "stalk_longest", "stalk_back_shortest", "stalk_back_longest", "stalk_pause_shortest", "stalk_pause_longest",
+			"stalk_speed", "stalk_show_seconds", "stalk_show_chance", "stalk_decoy_chance", "stalk_give_up_seconds", "stalk_first_reach"]:
+		defaults[name] = _entity.get(name)
+	# That takes its time on the clock, however fast the frames go here.
+	var waited: int = Time.get_ticks_msec()
+	while not navigation.is_outdoors_ready and Time.get_ticks_msec() - waited < 30000:
+		await get_tree().physics_frame
+	_say(navigation.is_outdoors_ready and navigation.bake_seconds < 3.0 and navigation.outdoor_bake_seconds < 6.0,
+			"outside: the land round the house can be walked on %.2f s after the house (which took %.2f s)" % [navigation.outdoor_bake_seconds, navigation.bake_seconds])
+	var ways: int = 0
+	for spot: Vector3 in [OUT_OPEN, OUT_WOODS, OUT_GRASS, OUT_BARN, Vector3(-34, 0, 62), Vector3(34, 0, 72), Vector3(-110, 0, 130), Vector3(122, 0, -55)]:
+		var goal: Vector3 = navigation.closest(Vector3(20, 0, 20))
+		var points: PackedVector3Array = navigation.path(navigation.closest(spot), goal)
+		if navigation.is_on_outdoor_map(spot) and points.size() > 1 and points[points.size() - 1].distance_to(goal) < 0.6:
+			ways += 1
+	_say(ways == 8 and not navigation.is_on_outdoor_map(Vector3(20, 0, 20)), "outside: it can walk from the orchard, the woods, the grass, the barn and the garage into the house (%d of 8)" % ways)
+	var kinds: Dictionary[int, int] = {}
+	var round_ones: int = 0
+	for cover: EntityStalker.Cover in stalker._covers:
+		kinds[cover.kind] = kinds.get(cover.kind, 0) + 1
+		round_ones += int(cover.is_round and cover.kind == EntityStalker.Kind.CORNER)
+	print("      cover: %d trunks, %d corners and %d round things, %d tiles of grass, %d buildings" % [kinds.get(EntityStalker.Kind.TREES, 0),
+			kinds.get(EntityStalker.Kind.CORNER, 0) - round_ones, round_ones, stalker._grass.size(), stalker._buildings.size()])
+	_say(kinds.get(EntityStalker.Kind.TREES, 0) > 1000 and stalker._grass.size() == 48 and stalker._buildings.size() >= 6 and round_ones >= 2
+			and stalker._is_in_grass(OUT_GRASS) and not stalker._is_in_grass(OUT_OPEN) and stalker._is_close_country(OUT_BARN) and not stalker._is_close_country(OUT_OPEN),
+			"outside: it finds its cover in the level by itself: trunks, grass, buildings")
+	for name: String in ["stalker_spotted", "stalker_slipped_back", "stalker_grass_parted", "stalker_struck", "stalker_gone"]:
+		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
+	_entity.stalker_appeared.connect(func(_p: Vector3, cover: StringName) -> void: _log.append("stalker_appeared"); _log.append("appeared " + cover))
+	_entity.stalker_moved.connect(func(_p: Vector3, _c: StringName) -> void: _log.append("stalker_moved"))
+	_entity.uses_stalker = true
+	await _check_outside_where(stalker)
+	await _check_outside_looking(stalker)
+	await _check_outside_unnoticed(stalker)
+	await _check_outside_saved(stalker)
+	await _check_outside_decoy(stalker)
+	await _check_outside_grass(stalker)
+	await _check_outside_barn(stalker)
+	await _check_outside_off(stalker)
+	for name: String in defaults:
+		_entity.set(name, defaults[name])
+	await _check_outside_default(stalker)
+	stalker.vanish()
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	_entity.uses_stalker = false
+	_release_keys()
+	_player.let_go()
+	await _frames(5)
+	_say(not stalker.is_out() and not stalker.get_node("Shape").visible and not stalker.get_node("Decoy").visible and not stalker.get_node("Grass").visible
+			and not _player.is_held(), "outside: nothing of it is left in the level")
+
+
+## Only outside, and gone when the player goes in.
+func _check_outside_where(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	var where: Array[bool] = []
+	for spot: Vector3 in [OUT_OPEN, OUT_GRASS, Vector3(20, 0.2, 20), Vector3(13.9, 5.0, 4.0), Vector3(20, 0.3, 36), Vector3(-34, 0.05, 52), Vector3(122, 0.05, -55)]:
+		await _begin_outside(spot, spot + Vector3(0, 1.6, -5))
+		where.append(stalker.is_player_outdoors)
+	_say(where == [true, true, false, false, false, false, false], "outside: it knows the open from the house, the upper floor, the porch, the garage and the barn %s" % [where])
+	# Indoors nothing comes, even when asked.
+	await _begin_outside(Vector3(20, 0.2, 20), Vector3(20, 1.6, 10))
+	_entity.stalk_now = true
+	stalker.wait_left = 0.0
+	await _outside_frames(240)
+	_say(not stalker.is_out() and stalker.is_wanted(), "outside: nothing while the player is indoors, and it waits for them to come out")
+	# Out there, then the player goes in.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_now = true
+	_entity.stalk_pause_shortest = 3.0
+	_entity.stalk_pause_longest = 3.0
+	await _outside_frames(120)
+	var was_out: bool = stalker.is_out()
+	var gap: float = stalker.place.distance_to(_player.global_position)
+	var kind: String = String(EntityStalker.KIND_NAMES[stalker.kind])
+	_say(was_out and (gap >= 39.0 and gap <= 61.0 or (gap > _entity.stalk_sight_distance and kind == "Open")) and _stalk_seen_arriving == 0 and _entity.is_other_trick_on(),
+			"outside: it starts %.0f m away (%s), where the player does not see it" % [gap, kind.to_lower()])
+	_player.global_position = Vector3(20, 0.2, 20)
+	await _outside_frames(150)
+	_say(was_out and not stalker.is_out() and _log.has("stalker_gone") and _stalk_seen_moving == 0, "outside: when the player goes in, it goes")
+
+
+## Someone who keeps looking round: it is never seen moving, and it never gets them.
+func _check_outside_looking(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	# At its own pace: only the waits between two times are cut short.
+	_entity.stalk_speed = 3.0
+	_entity.stalk_pause_shortest = 2.0
+	_entity.stalk_pause_longest = 6.0
+	_entity.stalk_show_seconds = 6.0
+	_entity.stalk_show_chance = 0.4
+	var seen_moving: int = 0
+	var most_unnoticed: int = 0
+	var arriving: int = 0
+	var times: int = 0
+	var spotted: int = 0
+	var slipped: int = 0
+	var sides_ok: bool = true
+	var nearest: float = INF
+	_stalk_kinds.clear()
+	for spot: Vector3 in [OUT_OPEN, OUT_WOODS, Vector3(60, 0.05, 80)]:
+		await _begin_outside(spot, spot + Vector3(0, 1.6, -5))
+		stalker.wait_left = 0.0
+		var sanity: float = _entity.get_sanity()
+		await _look_round(150.0, spot == OUT_OPEN, "stalker_struck")
+		most_unnoticed = maxi(most_unnoticed, stalker.unnoticed)
+		seen_moving += _stalk_seen_moving
+		arriving += _stalk_seen_arriving
+		times += _stalk_starts.size()
+		spotted += _log.count("stalker_spotted")
+		slipped += _log.count("stalker_slipped_back")
+		nearest = minf(nearest, _stalk_nearest)
+		if _log.has("stalker_spotted") and _entity.get_sanity() >= sanity:
+			sides_ok = false
+	print("      looking round for 450 s: %d times out, %d spotted, %d slipped back, nearest %.1f m, unnoticed at most %d times in a row, cover %s" % [times, spotted, slipped, nearest, most_unnoticed, _stalk_kinds.keys()])
+	_say(times >= 6 and seen_moving == 0 and arriving == 0, "outside: over %d times it is never seen moving and never turns up in view (%d, %d)" % [times, seen_moving, arriving])
+	_say(spotted >= 3 and slipped >= spotted - 3 and sides_ok, "outside: looked at, it is spotted (%d times), slips back (%d), and it costs sanity" % [spotted, slipped])
+	_say(not _log.has("stalker_struck") and not _log.has("caught") and _entity.state == Entity.State.GONE, "outside: a player who keeps looking round is never reached")
+	_say(_stalk_kinds.size() >= 2, "outside: it uses what is there: %s" % [_stalk_kinds.keys()])
+	# Spotted: it stays a moment, slips back, and starts again further off on another side.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 30.0
+	_entity.stalk_back_shortest = 0.5
+	_entity.stalk_now = true
+	var shown: bool = await _outside_until("stalker_appeared", 40.0) >= 0.0
+	await _outside_frames(90)
+	var shape: Node3D = stalker.get_node("Shape")
+	var from: Vector3 = stalker.place
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	var took: float = await _outside_until("stalker_spotted", 3.0)
+	var stayed: float = await _outside_until("stalker_slipped_back", 6.0)
+	var first: Vector3 = (from - _player.global_position).normalized()
+	_say(shown and shape != null and took >= 0.3 and took < 1.0 and stayed >= _entity.stalk_stay_seconds and stayed < _entity.stalk_stay_seconds + 2.5,
+			"outside: looked at for %.2f s it is spotted, and %.2f s later it is out of sight again" % [took, stayed])
+	_entity.stalk_show_chance = 0.0
+	_stalk_starts.clear()
+	_stalk_start_gaps.clear()
+	_look_at(_player.global_position + first * 5.0 + Vector3.UP * 1.6)
+	await _outside_frames(240)
+	var again: bool = _stalk_starts.size() >= 1
+	var other: float = first.dot((_stalk_starts[0] - _player.global_position).normalized()) if again else 1.0
+	_say(again and other < 0.5 and _stalk_start_gaps[0] >= 51.0, "outside: then it starts again on another side (%.2f) and further off (%.0f m)" % [other, _stalk_start_gaps[0] if again else 0.0])
+
+
+## Not looked at, it comes nearer each time, and in the end it kills.
+func _check_outside_unnoticed(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	stalker.wait_left = 0.0
+	var reached: PackedFloat32Array = []
+	for i: int in 10:
+		# One that gives up, because the player looks where it wants to go, does not count.
+		if reached.size() == 3:
+			break
+		_log.clear()
+		_stalk_nearest = INF
+		var before: int = stalker.unnoticed
+		stalker.wait_left = 0.0
+		await _outside_until("stalker_gone", 60.0)
+		if stalker.unnoticed > before:
+			reached.append(_stalk_nearest)
+	reached.resize(3)
+	_say( absf(reached[0] - 22.0) < 2.5 and absf(reached[1] - 15.0) < 2.5 and absf(reached[2] - 8.0) < 2.5 and stalker.unnoticed == 3 and not _log.has("stalker_struck"),
+			"outside: not looked at, it comes to %.0f, %.0f and %.0f m and goes again" % [reached[0], reached[1], reached[2]])
+	_log.clear()
+	_stalk_nearest = INF
+	var took: float = await _outside_until("stalker_struck", 120.0)
+	var held: bool = _player.is_held()
+	var body: Node3D = _entity._follower.get_node("Body")
+	await get_tree().process_frame
+	var in_face: bool = body.is_visible_in_tree() and get_viewport().get_camera_3d().is_position_in_frustum(body.global_position)
+	var gap: float = _stalk_nearest
+	var died: float = await _outside_until("caught", 3.0)
+	_say(took >= 0.0 and held and in_face and gap < 2.6 and died > 0.3 and died < 0.8 and _log.count("caught") == 1 and not _entity.is_physical and _stalk_seen_moving == 0,
+			"outside: the fourth time it reaches them from %.1f m unseen, is in their face, and %.2f s later they are dead" % [gap, died])
+	await _outside_frames(30)
+	_say(not body.visible and not stalker.is_out() and _entity.state == Entity.State.CAUGHT and not _log.has("follower_struck") and not _log.has("follower_gone"),
+			"outside: dead the same way as in a hunt, and the follower says nothing")
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+
+
+## Seeing it in time saves the player, however near it is.
+func _check_outside_saved(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	_entity.stalk_speed = 4.0
+	var saved: int = 0
+	var nearest: float = INF
+	for at: float in [10.0, 5.0, 2.6]:
+		await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+		await _outside_reach("", at, 120.0)
+		_log.clear()
+		nearest = minf(nearest, stalker.place.distance_to(_player.global_position))
+		_look_at(stalker.place + Vector3.UP * 1.2)
+		var spotted: bool = await _outside_until("stalker_spotted", 2.0) >= 0.0
+		var slipped: bool = await _outside_until("stalker_slipped_back", 5.0) >= 0.0
+		await _outside_frames(60)
+		if spotted and slipped and not _log.has("stalker_struck") and not _log.has("caught") and stalker.unnoticed == 0:
+			saved += 1
+		else:
+			print("      not saved at %.1f: spotted %s slipped %s struck %s caught %s unnoticed %d" % [at, spotted, slipped, _log.has("stalker_struck"), _log.has("caught"), stalker.unnoticed])
+	_say(saved == 3 and nearest < 3.2 and _stalk_seen_moving == 0, "outside: turning to look saves the player every time, even with it %.1f m behind them (%d of 3)" % [nearest, saved])
+	# Standing right beside them it does nothing while they have it on the screen.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_spot_seconds = 100000.0
+	await _outside_reach("", 4.0, 120.0)
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	_player.rotation.y += deg_to_rad(45.0)
+	await _outside_frames(240)
+	var waited: bool = stalker.is_out() and not _log.has("stalker_struck") and _stalk_seen_moving == 0
+	_entity.stalk_spot_seconds = 0.4
+	_say(waited, "outside: seen from the corner of the eye it stands still and does not strike")
+	stalker.vanish()
+
+
+func _check_outside_decoy(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_decoy_chance = 1.0
+	_entity.stalk_decoy_seconds = 100000.0
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	stalker.wait_left = 0.0
+	await _outside_until("appeared Decoy", 10.0)
+	var decoy: Node3D = stalker.get_node("Decoy")
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var gap: float = stalker.place.distance_to(_player.global_position)
+	var unseen: bool = not camera.is_position_in_frustum(stalker.place + Vector3.UP) or not _entity._senses.is_clear_to_eyes(stalker.place + Vector3.UP)
+	await _outside_frames(120)
+	_say(stalker.phase == EntityStalker.Phase.DECOY and decoy.is_visible_in_tree() and not stalker.get_node("Shape").visible and gap >= 17.0 and gap <= 41.0 and unseen,
+			"outside: a decoy stands %.0f m away, put there while the player did not look" % gap)
+	var sanity: float = _entity.get_sanity()
+	_entity.sanity_lost_in_dark = 0.0
+	var at: Vector3 = stalker.place
+	_look_at(at + Vector3.UP * 1.2)
+	await _outside_frames(180)
+	var stays: bool = stalker.phase == EntityStalker.Phase.DECOY and stalker.place == at and not _log.has("stalker_spotted") and is_equal_approx(_entity.get_sanity(), sanity)
+	_look_at(_player.global_position * 2.0 - at + Vector3.UP * 1.6)
+	await _outside_frames(30)
+	_say(stays and not stalker.is_out() and not decoy.visible and not _log.has("stalker_struck"), "outside: looked at it does nothing and costs nothing; looked away from, it is gone")
+	_entity.stalk_decoy_chance = 0.0
+	_entity.stalk_show_chance = 0.0
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_now = true
+	await _outside_frames(120)
+	_say(stalker.is_out() and stalker.phase != EntityStalker.Phase.DECOY, "outside: asked for, it is never a decoy")
+	stalker.vanish()
+
+
+## In the tall grass it does not kill by reaching the player: it begins a hunt from close by.
+func _check_outside_grass(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_speed = 5.0
+	_entity.stalk_show_chance = 0.0
+	_entity.only_form = &"Crawler"
+	await _begin_outside(OUT_GRASS, OUT_GRASS + Vector3(0, 1.6, -5))
+	Input.action_press("move_forward")
+	var took: float = await _outside_reach("took_form", 0.0, 120.0)
+	Input.action_release("move_forward")
+	var gap: float = _entity.global_position.distance_to(_player.global_position)
+	var parted: int = _log.count("stalker_grass_parted")
+	_say(took >= 0.0 and _entity.is_physical and gap <= _entity.stalk_hunt_distance + 3.0 and not stalker.is_out() and not _log.has("stalker_struck") and _stalk_seen_moving == 0,
+			"outside: in the tall grass it takes form %.0f m from the player after %.0f s and hunts" % [gap, took])
+	_say(parted >= 3 and _stalk_kinds.has("Grass"), "outside: the grass parts where it moves (%d times)" % parted)
+	# The hunt gets to them through the grass.
+	_entity._start_chase()
+	var caught: float = await _wait_for("caught", 40.0)
+	_say(caught >= 0.0, "outside: a hunt in the grass reaches the player (%.1f s)" % caught)
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# A hunt that begins by itself outside finds a place out there, and gets through the orchard.
+	await _place(Vector3(-110, 0.05, 130), Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_log.clear()
+	_entity.take_form()
+	var formed: float = await _wait_for("took_form", 10.0)
+	var from: float = _entity.global_position.distance_to(_player.global_position)
+	_entity._start_chase()
+	var got: float = await _wait_for("caught", 40.0)
+	_say(formed >= 0.0 and from >= _entity.form_nearest - 0.5 and from <= _entity.form_farthest + 0.5 and got >= 0.0, "outside: a hunt among the apple trees starts %.0f m off and gets to the player in %.1f s" % [from, got])
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# Indoors it still takes form indoors.
+	await _place(Vector3(20, 0.2, 20), Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_log.clear()
+	_entity.take_form()
+	await _wait_for("took_form", 10.0)
+	_say(_entity.is_physical and _entity._navigation.walk_area.has_point(_entity.global_position), "outside: with the player indoors it still takes form in the house")
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# From outside the grass it is only seen when it comes to the edge.
+	await _begin_outside(Vector3(81, 0.05, 100), Vector3(96, 1.3, 101))
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 3.0
+	_entity.stalk_spot_seconds = 100000.0
+	var cover := EntityStalker.Cover.new()
+	cover.kind = EntityStalker.Kind.GRASS
+	cover.at = Vector3(96, -0.02, 101)
+	stalker._cover = cover
+	stalker._begin(EntityStalker.Kind.GRASS, cover.at, EntityStalker.LOW)
+	stalker.reach = 0.0
+	stalker.phase = EntityStalker.Phase.HIDING
+	stalker._pause_left = 0.5
+	await _outside_frames(20)
+	var deep: bool = stalker._is_visible_now or _stalker_on_screen(stalker)
+	_log.clear()
+	var at_edge: bool = false
+	var edge: Vector3 = Vector3.ZERO
+	for _i: int in 600:
+		await _outside_frame()
+		if stalker.phase == EntityStalker.Phase.SHOWING and stalker._is_visible_now and stalker._show_left > 0.0:
+			at_edge = true
+			edge = stalker.place
+		if at_edge and stalker.phase == EntityStalker.Phase.HIDING:
+			break
+	_say(not deep and at_edge and stalker._is_in_grass(edge) and not stalker._is_in_grass(edge + Vector3(-1.2, 0, 0)) and stalker.phase == EntityStalker.Phase.HIDING
+			and not stalker._is_visible_now and not _stalker_on_screen(stalker) and _log.has("appeared Grass") and _log.count("stalker_grass_parted") >= 4,
+			"outside: deep in the grass it is not seen; it comes to the edge %.1f m in, shows itself, and goes back in" % (edge.x - 88.0))
+	_entity.stalk_spot_seconds = 0.4
+	stalker.vanish()
+
+
+func _check_outside_barn(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	await _begin_outside(OUT_BARN, OUT_BARN + Vector3(0, 1.6, 5))
+	_stalk_kinds.clear()
+	var took: float = await _outside_reach("took_form", 0.0, 120.0)
+	var gap: float = _entity.global_position.distance_to(_player.global_position)
+	_say(took >= 0.0 and _entity.is_physical and gap <= _entity.stalk_hunt_distance + 3.0 and not _log.has("stalker_struck") and _stalk_seen_moving == 0,
+			"outside: by the barn it comes round the buildings and takes form %.0f m away after %.0f s (cover %s)" % [gap, took, _stalk_kinds.keys()])
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# With no hunting allowed it only watches there.
+	_entity.can_hunt = false
+	await _begin_outside(OUT_BARN, OUT_BARN + Vector3(0, 1.6, 5))
+	_entity.stalk_and_reach_now = true
+	await _outside_until("stalker_gone", 60.0)
+	_say(not _log.has("took_form") and not _log.has("stalker_struck") and not _entity.is_physical, "outside: with Can Hunt off it only watches by the barn, and does not kill there")
+	_entity.can_hunt = true
+	# It leans out from a corner, and what it leans out from is really between them.
+	await _begin_outside(OUT_BARN, OUT_BARN + Vector3(0, 1.6, 5))
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 4.0
+	_entity.stalk_hunts_from_cover = false
+	var leaned: bool = false
+	var hidden_before: bool = false
+	for _i: int in 7200:
+		await _outside_frame()
+		if not stalker.is_out() and not stalker.is_wanted():
+			_entity.stalk_and_reach_now = true
+		if stalker.phase == EntityStalker.Phase.HIDING and stalker.kind == EntityStalker.Kind.CORNER and stalker._cover != null and not stalker._cover.is_round:
+			hidden_before = not stalker._is_in_sight(stalker.place, stalker.stance, _entity._senses.player_eyes(), 0.11)
+		if stalker.phase == EntityStalker.Phase.SHOWING and stalker.kind == EntityStalker.Kind.CORNER and not stalker._cover.is_round and stalker._show_left < 2.5:
+			leaned = stalker._is_in_sight(stalker.place, stalker.stance, _entity._senses.player_eyes(), 0.11)
+			break
+	_say(hidden_before and leaned, "outside: at a corner it is out of sight, then leans out into sight")
+	_entity.stalk_hunts_from_cover = true
+	stalker.vanish()
+
+
+func _check_outside_off(stalker: EntityStalker) -> void:
+	_quick_stalker()
+	_entity.stalk_show_chance = 0.0
+	# By itself only with Uses Stalker.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.uses_stalker = false
+	stalker.wait_left = 0.0
+	await _outside_frames(180)
+	var none: bool = not stalker.is_out()
+	_entity.stalk_now = true
+	await _outside_frames(120)
+	_say(none and stalker.is_out(), "outside: with Uses Stalker off nothing comes by itself, and Stalk Now still works")
+	_entity.uses_stalker = true
+	# Can Haunt off in the middle of it.
+	_log.clear()
+	var sanity: float = _entity.get_sanity()
+	_entity.can_haunt = false
+	var gone: bool = not stalker.is_out() and not stalker.get_node("Shape").visible and _log.has("stalker_gone")
+	_entity.stalk_now = true
+	_entity.stalk_and_reach_now = true
+	stalker.wait_left = 0.0
+	await _outside_frames(300)
+	_say(gone and not stalker.is_out() and not stalker.is_wanted() and _entity.get_sanity() >= sanity and not _log.has("stalker_struck"),
+			"outside: with Can Haunt off it is gone at once, and the Testing ticks do nothing")
+	_entity.can_haunt = true
+	# A hunt takes it away.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.stalk_now = true
+	await _outside_frames(120)
+	var was_out: bool = stalker.is_out()
+	_entity.take_form()
+	await _wait_for("took_form", 10.0)
+	await _frames(120)
+	_say(was_out and _entity.is_physical and not stalker.is_out() and not stalker.get_node("Shape").visible, "outside: when a hunt begins it is not out there as well")
+	_entity.fade_away()
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+	# Sanity: none while it is hidden, a little where it could be seen, more looked at.
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	_entity.sanity_lost_in_dark = 0.0
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 100000.0
+	_entity.stalk_spot_seconds = 100000.0
+	_entity.stalk_pause_shortest = 3.0
+	_entity.stalk_pause_longest = 3.0
+	_entity.stalk_now = true
+	await _outside_frames(100)
+	var hidden: float = _entity.get_sanity()
+	await _outside_frames(60)
+	hidden -= _entity.get_sanity()
+	await _outside_until("stalker_appeared", 30.0)
+	await _outside_frames(120)
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	_player.rotation.y += deg_to_rad(50.0)
+	await _outside_frames(5)
+	var aside: float = _entity.get_sanity()
+	await _outside_frames(60)
+	aside -= _entity.get_sanity()
+	_look_at(stalker.place + Vector3.UP * 1.2)
+	await _outside_frames(5)
+	var looked: float = _entity.get_sanity()
+	await _outside_frames(60)
+	looked -= _entity.get_sanity()
+	_say(is_zero_approx(hidden) and absf(aside - _entity.sanity_lost_by_stalker) < 0.001 and absf(looked - _entity.sanity_lost_by_seeing_stalker) < 0.003,
+			"outside: sanity lost in a second: %.3f hidden, %.3f where it could be seen, %.3f looked at" % [hidden, aside, looked])
+	_entity.stalk_spot_seconds = 0.4
+	stalker.vanish()
+
+
+## With the numbers as they are in the Inspector: how long one time takes.
+func _check_outside_default(stalker: EntityStalker) -> void:
+	await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
+	var took: float = await _outside_reach("stalker_struck", 0.0, 400.0)
+	print("      with the numbers as they are, coming all the way to a player who never looks round took %.0f s" % took)
+	_say(took > 15.0 and _stalk_seen_moving == 0, "outside: at its own pace it takes %.0f s from 40 to 60 m off to the player's back" % took)
+	await _outside_until("caught", 3.0)
+	_entity._change_state(Entity.State.GONE)
+	_entity._state_time = -100000.0
+
+
+func _check_dying_outside() -> void:
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(2)
+	var died: Array[bool] = [false]
+	entity.caught.connect(func() -> void: died[0] = true)
+	var player: PlayerController = entity._player
+	player.global_position = OUT_OPEN
+	entity.stalk_speed = 8.0
+	entity.stalk_pause_shortest = 0.2
+	entity.stalk_pause_longest = 0.4
+	entity.stalk_show_chance = 0.0
+	entity.stalk_and_reach_now = true
+	for _i: int in 3600:
+		await get_tree().physics_frame
+		if died[0]:
+			break
+	await _frames(10)
+	var black: bool = _is_black(entity)
+	await get_tree().create_timer(3.0).timeout
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again != null and not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+		await _frames(2)
+	player = again._player if again != null else null
+	_say(died[0] and black and player != null and not is_instance_valid(entity) and again.state == Entity.State.GONE and not again._stalker.is_out()
+			and again._stalker.visits == 0 and again._stalker.unnoticed == 0 and not player.is_held() and player.is_physics_processing(), "outside: its kill starts the level again, clean")

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/entity.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_house.gd" id="21_house"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_navigation.gd" id="2_navigation"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mover.gd" id="3_mover"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_senses.gd" id="4_senses"]
@@ -20,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_tv.tscn" id="18_tv"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_figure.tscn" id="19_figure"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_follower.tscn" id="20_follower"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/entity_stalker.tscn" id="22_stalker"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
@@ -144,6 +146,11 @@ script = ExtResource("15_mimic")
 [node name="Figure" parent="." instance=ExtResource("19_figure")]
 
 [node name="Follower" parent="." instance=ExtResource("20_follower")]
+
+[node name="Stalker" parent="." instance=ExtResource("22_stalker")]
+
+[node name="House" type="Node" parent="."]
+script = ExtResource("21_house")
 
 [node name="Forms" type="Node" parent="."]
 
