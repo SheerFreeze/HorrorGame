@@ -3956,7 +3956,11 @@ var _stalk_kinds: Dictionary[String, int] = {}
 func _begin_outside(at: Vector3, look: Vector3) -> void:
 	var stalker: EntityStalker = _entity._stalker
 	stalker.vanish()
+	# Not by itself while the player is put in place: one that came then would be out
+	# already, never asked to come all the way, and stop at its usual distance.
+	stalker.wait_left = 100000.0
 	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	stalker.vanish()
 	_entity.is_physical = false
 	_entity._body.come_apart()
 	_entity._presence.leave()
