@@ -27,7 +27,7 @@ const MAIN_SPOTS: Array[Array] = [
 	["hall_looking_up", Vector3(30.7, 0.1, 24.0), Vector3(30.7, 7.0, 15.0), true],
 	["under_attic_hatch", Vector3(51.0, 4.9, 12.0), Vector3(54.3, 8.4, 12.0), true],
 	["attic_at_hatch", Vector3(51.5, 8.7, 12.0), Vector3(54.3, 7.5, 12.3), true],
-	["hidden_passage", Vector3(76.0, -3.1, 22.3), Vector3(82.0, -2.6, 22.3), true],
+	["hidden_passage", Vector3(76.0, -2.65, 22.3), Vector3(82.0, -2.2, 22.3), true],
 	["yard_at_woods", Vector3(28.5, 0.3, 60.0), Vector3(-80.0, 3.0, 120.0), true],
 	["road", Vector3(28.5, 0.3, 226.0), Vector3(28.5, 4.0, 16.0), true],
 	["well", Vector3(150.0, 0.3, 128.0), Vector3(150.0, 1.0, 135.0), true],
@@ -156,6 +156,12 @@ func _finish(code: int) -> void:
 
 
 func _stand(place: Vector3, target: Vector3, flashlight_on: bool) -> void:
+	# The hidden passage is a crawl space: go in ducked, and stay so while there.
+	if place.y < -2.0 and place.x > 60.0:
+		Input.action_press("crouch")
+		await get_tree().create_timer(0.8).timeout
+	else:
+		Input.action_release("crouch")
 	_player.global_position = place
 	_player.velocity = Vector3.ZERO
 	_player.flashlight.charge = 1.0
