@@ -65,6 +65,11 @@ func _run() -> void:
 			_scene = argument.trim_prefix("--scene=")
 	_scene = _without_story(_scene)
 	_level = (load(_scene) as PackedScene).instantiate()
+	# The well stands where these checks were written for, behind the house, wherever it is
+	# in the game: -- --real-well leaves it, to try the run as it is.
+	var well_node: Node3D = _level.find_child("Well", true, false) as Node3D
+	if well_node != null and not OS.get_cmdline_user_args().has("--real-well"):
+		well_node.position = WELL_PLACE
 	# The one in the main scene, or a new one if it has been taken out.
 	_entity = _level.get_node_or_null("Entity")
 	if _entity == null:
@@ -4759,7 +4764,8 @@ func _check_shot() -> void:
 	_entity.fade_away()
 
 
-const WELL_START := Vector3(22.0, 0.05, -18.1)
+const WELL_PLACE := Vector3(22.0, 0.0, -20.0)
+var WELL_START := Vector3(22.0, 0.05, -18.1)
 var _well_seen: Array[bool] = []
 var _well_strengths: Array[float] = []
 var _well_doors: Array[Door] = []
@@ -4792,6 +4798,11 @@ func _check_well() -> void:
 	var back: Door = _level.find_child("Door_Outside_to_BackHall", true, false) as Door
 	var side: Door = _level.find_child("Door_Mudroom_to_Outside", true, false) as Door
 	var front: Door = _level.find_child("Door_EntranceHall_to_Outside", true, false) as Door
+	if OS.get_cmdline_user_args().has("--real-well"):
+		var real: Node3D = _level.find_child("Well", true, false) as Node3D
+		var toward: Vector3 = ((front.global_position - real.global_position) * Vector3(1, 0, 1)).normalized()
+		WELL_START = real.global_position + toward * 1.9 + Vector3.UP * 0.05
+		print("      the well as it stands in the game, at %s" % real.global_position)
 	# How far it is from the well to each door, for someone who starts at the rim.
 	await _place(WELL_START, Vector3(20, 0, 20), Entity.State.GONE)
 	well._find_doors()
@@ -4858,6 +4869,7 @@ func _check_well() -> void:
 	_say(late and run["caught"], "well: a player who starts 1.5 s late still makes it (%.1f m at the nearest); one who waits until it is out does not" % late_gap)
 	# Someone who runs off into the woods instead: it has its patience, and then it has them.
 	_entity.well_chase_longest_seconds = 5.0
+	_entity.well_chase_longest_times = 0.0
 	run = await _well_run(back, _player.sprint_speed, "away", 0.3)
 	_say(run["caught"] and run["caught_time"] > 8.0 and run["caught_time"] < 22.0, "well: a player who sprints away from the house is caught too, here %.0f s after a patience of 5 s" % run["caught_time"])
 	_entity.well_chase_longest_seconds = 45.0

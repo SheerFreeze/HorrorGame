@@ -293,7 +293,7 @@ func _run(delta: float) -> void:
 		if _through == null:
 			wanted = lerpf(_entity.well_chase_gap_at_door, _entity.well_chase_gap_at_start, clampf(_door_way / _first_door_way, 0.0, 1.0))
 			# Nobody outruns it for ever: past its patience it closes in whatever they do.
-			wanted *= clampf(1.0 - (_outside_time - _entity.well_chase_longest_seconds) / CLOSE_IN_SECONDS, 0.0, 1.0)
+			wanted *= clampf(1.0 - (_outside_time - _patience()) / CLOSE_IN_SECONDS, 0.0, 1.0)
 		speed = clampf(_player_speed + (gap - wanted) * GAIN, _entity.well_chase_slowest, _entity.well_chase_fastest)
 	if _entity._flinch_left > 0.0:
 		speed *= _entity.shot_flinch_slowdown
@@ -418,6 +418,13 @@ func _think() -> void:
 		door = best_door
 		_door_way = fmod(best, 1000.0)
 
+
+
+## Seconds outside before it closes in: what is set, or longer when the well is so far off
+## that even a sprint to the door takes more than that.
+func _patience() -> float:
+	var sprint: float = maxf(float(_player.get("sprint_speed")) if _player.get("sprint_speed") != null else 3.2, 0.1)
+	return maxf(_entity.well_chase_longest_seconds, _first_door_way / sprint * _entity.well_chase_longest_times)
 
 func _walk(delta: float, speed: float, to: Vector3) -> void:
 	# It never opens a door in this chase.

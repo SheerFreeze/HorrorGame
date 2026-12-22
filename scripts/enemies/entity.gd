@@ -547,6 +547,9 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Seconds a player can stay outside before it closes in on them whatever they do. Long
 ## enough to run round the house to the farthest door.
 @export var well_chase_longest_seconds: float = 45.0
+## It also waits at least this many times a sprint from the well to the door, so a well
+## far out in the field still leaves time to make it.
+@export_range(0.0, 3.0, 0.05) var well_chase_longest_times: float = 1.4
 ## Seconds the player has to shut the door once they are through it. Then it is at the door.
 @export var well_chase_door_seconds: float = 2.2
 ## How fast it covers the last bit to a door that is shutting (m/s).
