@@ -127,7 +127,7 @@ func resolutions() -> Array[Vector2i]:
 	var screen: Vector2i = screen_size()
 	var sizes: Array[Vector2i] = []
 	for size: Vector2i in RESOLUTIONS:
-		if size.x < screen.x and size.y < screen.y:
+		if size.x <= screen.x and size.y <= screen.y and size != screen:
 			sizes.append(size)
 	sizes.append(screen)
 	return sizes
@@ -226,11 +226,11 @@ func _apply_display() -> void:
 
 ## High is the look as set in the project settings. The lower levels only change how
 ## finely things are drawn, never the light itself: buildings stay just as dark.
+## The softness of the moon's shadow stays as it is: any lower and moonlight comes through walls.
 ## The rain thins itself out (scripts/effects/rain_quality.gd).
 func _apply_quality(quality: Quality) -> void:
 	var window: Window = get_window()
 	var shadow_size: int = ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")
-	var soft_moon: int = ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality")
 	var soft_lamps: int = ProjectSettings.get_setting("rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality")
 	var smoothing: int = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
 	var mist_size: int = ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_size")
@@ -240,17 +240,14 @@ func _apply_quality(quality: Quality) -> void:
 		Quality.MEDIUM:
 			shadow_size = 4096
 			smoothing = Viewport.MSAA_2X
-			soft_moon = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
 		Quality.LOW:
 			shadow_size = 2048
 			smoothing = Viewport.MSAA_DISABLED
 			screen_smoothing = Viewport.SCREEN_SPACE_AA_FXAA
-			soft_moon = RenderingServer.SHADOW_QUALITY_HARD
 			soft_lamps = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
 			mist_size = 48
 			mist_depth = 48
 	RenderingServer.directional_shadow_atlas_set_size(shadow_size, true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(soft_moon)
 	RenderingServer.positional_soft_shadow_filter_set_quality(soft_lamps)
 	RenderingServer.environment_set_volumetric_fog_volume_size(mist_size, mist_depth)
 	window.msaa_3d = smoothing as Viewport.MSAA
