@@ -85,10 +85,17 @@ func _run() -> void:
 		await _wait(3)
 		_check("a false catch plays a death scene like a real one", dying.get(&"is_dying") == true and current_scene.find_children("*", "DeathScene", true, false).size() == 1 and not again.is_physics_processing())
 		var waited: float = 0.0
-		while not woke[0] and waited < 12.0:
+		while dying.get(&"is_dying") == true and waited < 12.0:
 			await process_frame
 			waited += root.get_process_delta_time()
 		await _wait(3)
+		_check("eyes opening: the black is fading, the view is out of focus, the player can move already", (dying.get_node("Screen/Blur") as Control).visible and (dying.get_node("Screen/Black") as Control).visible and (dying.get_node("Screen/Black") as Control).modulate.a < 1.0 and again.is_physics_processing() and not woke[0])
+		var clearing: float = 0.0
+		while not woke[0] and clearing < 8.0:
+			await process_frame
+			clearing += root.get_process_delta_time()
+		await _wait(3)
+		_check("the view is sharp again after %.1f s" % clearing, woke[0] and not (dying.get_node("Screen/Blur") as Control).visible and clearing > 3.0 and clearing < 5.0)
 		_check("then no new level: the player wakes where the enemy put them (%.1f s)" % waited, woke[0] and is_instance_valid(again) and current_scene.get_node("Player") == again and again.global_position.distance_to(Vector3(28, 0.2, 60)) < 1.0 and faker.get(&"woke_calls") == 1)
 		_check("and is given back whole: moving, view, gun, crosshair, no black, no scene left", again.is_physics_processing() and again.is_processing_unhandled_input() and (again.get_node("Head/Camera") as Camera3D).transform.is_equal_approx(look) and (again.get_node("HUD") as CanvasLayer).visible and not (dying.get_node("Screen/Black") as Control).visible and dying.get(&"is_dying") == false and current_scene.find_children("*", "DeathScene", true, false).is_empty() and faker.visible and faker.get(&"restart_when_caught") == true)
 		faker.queue_free()

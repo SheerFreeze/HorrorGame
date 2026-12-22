@@ -8,6 +8,12 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/note_page.tscn" id="6_note"]
 [ext_resource type="Script" path="res://scripts/player/death.gd" id="7_death"]
 [ext_resource type="PackedScene" path="res://scenes/deaths/death_by_hands.tscn" id="8_hands"]
+[ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="9_crosshair"]
+[ext_resource type="Shader" path="res://resources/ui/wake_blur.gdshader" id="10_blur"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = ExtResource("10_blur")
+shader_parameter/amount = 0.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.2
@@ -38,12 +44,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.14, 0)
 
 [node name="Pistol" parent="Head/Camera" instance=ExtResource("5_pistol")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, -0.15, -0.38)
+aim_position = Vector3(-0.0005, -0.052, -0.32)
 
 [node name="Footsteps" parent="." instance=ExtResource("3_footsteps")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Crosshair" type="Label" parent="HUD"]
+script = ExtResource("9_crosshair")
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -80,6 +88,16 @@ scenes = Array[PackedScene]([ExtResource("8_hands")])
 
 [node name="Screen" type="CanvasLayer" parent="Death"]
 layer = 7
+
+[node name="Blur" type="ColorRect" parent="Death/Screen"]
+visible = false
+material = SubResource("ShaderMaterial_blur")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Black" type="ColorRect" parent="Death/Screen"]
 anchors_preset = 15

@@ -26,6 +26,13 @@ const UNSEEN: StringName = &"unseen"
 @export var restart: bool = true
 ## Off: enemies keep their own way of ending it.
 @export var listen_to_enemies: bool = true
+@export_group("Waking after a catch that was not a death")
+## The black fades away like eyes opening.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var wake_fade_seconds: float = 1.4
+## How long the view takes to come into focus, counted from the same moment.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var wake_blur_seconds: float = 4.0
+## How far out of focus it starts. 0 is sharp.
+@export_range(0.0, 6.0, 0.1) var wake_blur: float = 4.5
 
 var is_dying: bool = false
 static var _last: PackedScene
@@ -34,13 +41,16 @@ var _scene: DeathScene
 var _hidden_killer: Node3D
 var _camera_before: Transform3D
 var _pistol_was_shown: bool = true
+var _eyes: Tween
 
 @onready var _player: PlayerController = get_parent()
 @onready var _black: ColorRect = $Screen/Black
+@onready var _blur: ColorRect = $Screen/Blur
 
 
 func _ready() -> void:
 	_black.hide()
+	_blur.hide()
 	if listen_to_enemies:
 		_listen.call_deferred()
 
@@ -72,6 +82,7 @@ func kill(killer: Node3D, kind: StringName = &"") -> void:
 	if is_dying:
 		return
 	is_dying = true
+	_stop_waking()
 	started.emit()
 	for screen: Node in get_tree().get_nodes_in_group(&"open_screen"):
 		screen.call(&"close")
@@ -129,9 +140,34 @@ func _wake() -> void:
 	(_player.get_node("HUD") as CanvasLayer).show()
 	_player.pistol.visible = _pistol_was_shown
 	_player.pistol.process_mode = Node.PROCESS_MODE_INHERIT
-	_black.hide()
 	is_dying = false
+	await _open_eyes()
 	woke.emit()
+
+
+## The black fades and the view comes slowly into focus. The player can already move.
+func _open_eyes() -> void:
+	_set_blur(wake_blur)
+	_blur.show()
+	_eyes = create_tween().set_parallel()
+	_eyes.tween_property(_black, "modulate:a", 0.0, wake_fade_seconds).set_trans(Tween.TRANS_SINE)
+	_eyes.tween_method(_set_blur, wake_blur, 0.0, wake_blur_seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _eyes.finished
+	_stop_waking()
+	_black.hide()
+
+
+func _set_blur(amount: float) -> void:
+	(_blur.material as ShaderMaterial).set_shader_parameter(&"amount", amount)
+
+
+## Also when something kills for real while the eyes are still opening.
+func _stop_waking() -> void:
+	if _eyes != null:
+		_eyes.kill()
+		_eyes = null
+	_blur.hide()
+	_black.modulate.a = 1.0
 
 
 func _pick(kind: StringName) -> DeathScene:
