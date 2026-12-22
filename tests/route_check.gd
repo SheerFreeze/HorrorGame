@@ -14,6 +14,10 @@ var _entity: Entity
 var _failed: int = 0
 var _log: Array[String] = []
 ## room, fight or downstairs. Empty: all of it in one go.
+## What is done by the time he can go outside.
+const OUTSIDE_DONE: Array[StringName] = [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing", &"outside_door_tried",
+		&"phone_tried", &"phone_rang", &"body_found_gone", &"call_heard", &"outside_key", &"car_keys_gone", &"cellar_locks_seen"]
+
 var _part: String = ""
 var _tape_first: bool = OS.get_cmdline_user_args().has("--tape-first")
 
@@ -38,6 +42,22 @@ func _run() -> void:
 		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing",
 				&"outside_door_tried", &"phone_tried", &"phone_rang", &"body_found_gone", &"call_heard", &"outside_key", &"car_keys_gone", &"cellar_locks_seen"])
 		await _check_journal()
+		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+		get_tree().quit(_failed)
+		return
+	if _part == "clock":
+		get_tree().current_scene = null
+		get_tree().change_scene_to_file(LEVEL)
+		await _new_level()
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), OUTSIDE_DONE)
+		await _check_clock_puzzle()
+		Progress.clear()
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		var after_run: Array[StringName] = [&"cellar_key_well", &"storm_run_done"]
+		after_run.append_array(OUTSIDE_DONE)
+		await _start_at(&"after_storm", Vector3(19.0, 0.05, 12.57), after_run)
+		await _check_storm_trip()
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 		get_tree().quit(_failed)
 		return
@@ -921,7 +941,7 @@ func _check_journal() -> void:
 	await _frames(3)
 	var page: NotePage = _player.get_node("NotePage")
 	_say(page.visible and Journal.notes().size() == 1 and told.has(&"note"), "a note that is read is kept")
-	_say(journal.thoughts().size() == 7 and journal.thoughts()[5]["done"] and told.has(&"thought"), "reading it crosses out one thought and writes the next")
+	_say(journal.thoughts().size() == 8 and journal.thoughts()[5]["done"] and told.has(&"thought"), "reading it crosses out one thought and writes the next two")
 	page.close()
 	note.interact(_player)
 	page.close()
@@ -943,4 +963,193 @@ func _check_journal() -> void:
 	await _new_level()
 	await _frames(10)
 	journal = _level.get_node("Route/Journal")
-	_say(Journal.notes().size() == 1 and journal.thoughts().size() == 7 and not journal.is_open, "and so does dying")
+	_say(Journal.notes().size() == 1 and journal.thoughts().size() == 8 and not journal.is_open, "and so does dying")
+
+
+## The second house key: the watch down the drain, the wrench from the garage, the hands of
+## the grandfather clock and the strongbox across the house.
+func _check_clock_puzzle() -> void:
+	var time: Vector2i = WatchScreen.time_for()
+	_say(time.y % 5 == 0 and not [2, 3, 4, 5, 6].has(time.x), "the watch's time is on a five-minute mark and not one the clocks pass in the night: %d:%02d" % [time.x, time.y])
+	_say(WatchScreen.time_for() == time, "and it stays the same")
+	var sink: Node3D = _level.get_node("Rooms/HallBath/Sink")
+	var puzzle: Node3D = _level.get_node("Route/ClockPuzzle")
+	var drain_watch: Node3D = puzzle.get_node("DrainWatch")
+	_say(drain_watch.global_position.distance_to(sink.global_position) < 0.05 and drain_watch.global_basis.z.dot(sink.global_basis.z) > 0.99, "the drain and the pipe are where the upstairs sink stands")
+	var front: Vector3 = sink.to_global(Vector3(0.0, 0.05, 1.3))
+	await _stand_at(front)
+	await _use("Route/ClockPuzzle/DrainWatch/Drain", Vector3.ZERO)
+	_say(Progress.has(&"drain_seen") and _log[-1].contains("drain"), "something is down the drain")
+	_look_at(puzzle.get_node("DrainWatch/Pipe").global_position)
+	await _frames(5)
+	_say(not _player._prompt.text.contains("pipe"), "the pipe cannot be reached while the cupboard is shut: %s" % _player._prompt.text)
+	(sink.get_node("Door1") as CabinetDoor).open(0.05)
+	(sink.get_node("Door2") as CabinetDoor).open(0.05)
+	await _frames(30)
+	await _stand_at(front)
+	await _use("Route/ClockPuzzle/DrainWatch/Pipe", Vector3.ZERO)
+	_say(Progress.has(&"pipe_tried") and not Progress.has(&"drain_watch") and _log[-1].contains("wrench"), "by hand the pipe will not turn: he needs a wrench")
+	var trip: StormTrip = _level.get_node("Route/Outside/StormTrip")
+	_say(not trip.is_running, "no trip in a storm: the doors are not shut for the night")
+	var wrench: Node3D = puzzle.get_node("Wrench")
+	await _stand_at(wrench.global_position + Vector3(0.0, -0.85, 1.1))
+	_say(_player.is_on_floor() and _player.global_position.distance_to(wrench.global_position) < 1.6, "he can stand at the bench in the garage")
+	await _use("Route/ClockPuzzle/Wrench", Vector3(0.0, 0.03, 0.0))
+	_say(Progress.has(&"wrench") and not is_instance_valid(wrench), "the wrench is his")
+	await _stand_at(front)
+	await _use("Route/ClockPuzzle/DrainWatch/Pipe", Vector3.ZERO)
+	var watch: WatchScreen = _level.get_node("Route/WatchScreen")
+	var watch_face: DialFace = watch.get_node("Screen/Face")
+	_say(Progress.has(&"drain_watch") and watch.visible, "with it the pipe comes apart, and he holds the watch up")
+	_say(Vector2i(watch_face.hour, watch_face.minute) == time and watch_face.is_watch, "its hands show the time, and nothing writes it out")
+	_say(not _log.any(func(text: String) -> bool: return text.contains("%d:%02d" % [time.x, time.y])), "not in any line either")
+	await _press("interact")
+	await _frames(5)
+	_say(not watch.visible, "E puts it away")
+	_say(puzzle.get_node_or_null("DrainWatch/Drain") == null and (puzzle.get_node("DrainWatch/Pipe") as DrainPipe).get_prompt() == "", "nothing more to do at the sink")
+	var journal: Journal = _level.get_node("Route/Journal")
+	var kept: Array = Journal.notes().map(func(note: Dictionary) -> String: return note["id"])
+	_say(kept.has("drain_watch"), "the journal keeps the watch: %s" % [kept])
+	journal.open()
+	await _frames(3)
+	journal.read_again(kept.find("drain_watch"))
+	await _frames(3)
+	_say(not journal.is_open and watch.visible, "and from there it is held up again")
+	watch.close()
+	Progress.add(&"note_piece_2")
+	var table: TornNoteScreen = _level.get_node("Route/TornNote")
+	table.open()
+	await _frames(3)
+	table.close()
+	kept = Journal.notes().map(func(note: Dictionary) -> String: return note["id"])
+	_say(kept.has("torn_note"), "the torn note is kept as well, once a piece is found")
+	journal.open()
+	await _frames(3)
+	journal.read_again(kept.find("torn_note"))
+	await _frames(3)
+	_say(table.visible and (table.get_node("Screen/Table/Piece2") as Control).visible and not (table.get_node("Screen/Table/Piece1") as Control).visible,
+			"and from the journal its table is laid out again, with the pieces he has")
+	table.close()
+	# The clock.
+	var clock: GrandfatherClock = _level.find_children("*", "GrandfatherClock", true, false)[0]
+	var setter: ClockSetter = puzzle.get_node("ClockSetter")
+	var box: Strongbox = puzzle.get_node("Strongbox")
+	var sets: Array = []
+	setter.hands_set.connect(func(hour: int, minute: int, is_right: bool) -> void: sets.append([hour, minute, is_right]))
+	_say(setter.global_position.distance_to(clock.global_position) < 0.01, "the setter has put itself on the grandfather clock")
+	await _stand_at(clock.to_global(Vector3(0.0, 0.05, 1.2)))
+	var sanity: float = _entity.get_sanity()
+	await _use("Route/ClockPuzzle/ClockSetter", Vector3(0.0, 2.25, 0.1))
+	var face: DialFace = setter.get_node("Layer/Screen/Face")
+	_say(setter.is_open and face.can_set and setter.is_in_group(&"open_screen"), "E on its face shows the face close up")
+	_say(face.hour == clock.get_hour(), "with the hands where the clock has them: %d:%02d" % [face.hour, face.minute])
+	await _press("interact")
+	await _frames(5)
+	_say(not setter.is_open and sets.is_empty() and _entity.get_sanity() > sanity - 0.03, "stepping back without touching the hands costs nothing")
+	# Dragging the long hand to the 3 and the short one to the 9.
+	setter.open()
+	var middle: Vector2 = face.size * 0.5
+	for drag: Array in [[middle + Vector2(0.0, -200.0), middle + Vector2(200.0, 0.0)], [middle + Vector2(10.0, -60.0), middle + Vector2(-80.0, 0.0)]]:
+		face.set_hands(12, 0) if drag[0].y < middle.y - 100.0 else null
+		var press: InputEventMouseButton = InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = true
+		press.position = drag[0]
+		face._gui_input(press)
+		var move: InputEventMouseMotion = InputEventMouseMotion.new()
+		move.position = drag[1]
+		face._gui_input(move)
+		var release: InputEventMouseButton = InputEventMouseButton.new()
+		release.button_index = MOUSE_BUTTON_LEFT
+		release.position = drag[1]
+		face._gui_input(release)
+	_say(face.minute == 15 and face.hour == 9, "the hands are dragged: the long one in steps of five, the short one from hour to hour (%d:%02d)" % [face.hour, face.minute])
+	var wrong: Vector2i = Vector2i(time.x, (time.y + 5) % 60)
+	face.turn_to(wrong.x, wrong.y)
+	sanity = _entity.get_sanity()
+	setter.close()
+	await _frames(5)
+	_say(sets == [[wrong.x, wrong.y, false]] and clock.get_hour() == wrong.x, "stepping back sets the clock to a wrong time")
+	_say(_entity.get_sanity() < sanity - 0.07, "that costs sanity: %.2f to %.2f" % [sanity, _entity.get_sanity()])
+	_say(not Progress.has(&"clock_time_set") and not box.is_open, "and nothing opens")
+	await _stand_at(box.to_global(Vector3(0.0, 0.05, 1.1)))
+	await _use("Route/ClockPuzzle/Strongbox", Vector3(0.0, 0.2, 0.18))
+	_say(Progress.has(&"strongbox_tried") and not Progress.has(&"cellar_key_house_2") and _log[-1].contains("keyhole"), "across the house the strongbox is still shut")
+	setter.open()
+	face.turn_to(time.x, time.y)
+	sanity = _entity.get_sanity()
+	setter.close()
+	await _frames(60)
+	_say(sets.size() == 2 and sets[1][2] and Progress.has(&"clock_time_set"), "the watch's time on the clock is the right one")
+	_say(_entity.get_sanity() < sanity - 0.07, "and it costs the same, so the clock gives nothing away")
+	_say(box.is_open and (box.get_node("Lid") as Node3D).rotation_degrees.x < -90.0, "the strongbox stands open, though he is nowhere near it")
+	await _stand_at(box.to_global(Vector3(0.0, 0.05, 1.1)))
+	await _use("Route/ClockPuzzle/Strongbox", Vector3(0.0, 0.2, 0.18))
+	_say(Progress.has(&"cellar_key_house_2") and not (box.get_node("Key") as Node3D).visible, "and the second cellar key is in it")
+	_say(box.get_prompt() == "", "then it is empty")
+	Progress.save_checkpoint(&"landing", Transform3D(Basis.IDENTITY, Vector3(19.0, 4.85, 12.57)), _level)
+	get_tree().reload_current_scene()
+	await _new_level()
+	await _frames(10)
+	box = _level.get_node("Route/ClockPuzzle/Strongbox")
+	_say(box.is_open and not (box.get_node("Key") as Node3D).visible, "after dying it still stands open and empty")
+	_say(_level.get_node_or_null("Route/ClockPuzzle/DrainWatch/Drain") == null and _level.get_node_or_null("Route/ClockPuzzle/Wrench") == null, "and the watch and the wrench are not there to be taken twice")
+	_say(WatchScreen.time_for() == time, "the time is the same")
+
+
+## The doors are shut for the night and he still has no wrench: one trip out, hunted.
+func _check_storm_trip() -> void:
+	var trip: StormTrip = _level.get_node("Route/Outside/StormTrip")
+	var doors: Array[Door] = []
+	for door_name: String in ["Door_EntranceHall_to_Outside", "Door_Outside_to_BackHall", "Door_Mudroom_to_Outside"]:
+		doors.append(Progress.find_door(_level, door_name))
+	var heard: Array[String] = []
+	trip.started.connect(func() -> void: heard.append("started"))
+	trip.went_out.connect(func() -> void: heard.append("out"))
+	trip.hunt_sent.connect(func() -> void: heard.append("hunt"))
+	trip.came_in.connect(func() -> void: heard.append("in"))
+	trip.ended.connect(func() -> void: heard.append("ended"))
+	trip.message_after = 0.2
+	trip.first_hunt_after = 0.5
+	trip.hunt_every = 1.0
+	await _frames(20)
+	_say(not trip.is_running and doors.all(func(door: Door) -> bool: return door.locked and door.key_id == &""), "after the run every outside door is shut for the night")
+	doors[0].interact(_player)
+	await _frames(20)
+	_say(doors[0].locked, "and the key does nothing")
+	Progress.add(&"pipe_tried")
+	await _frames(30)
+	_say(trip.is_running and heard == ["started"], "once he has tried the pipe he has to go out for the wrench")
+	_say(_log[-1].contains("garage"), "a line says so: %s" % _log[-1])
+	_say(doors.all(func(door: Door) -> bool: return door.key_id == &"outside_key"), "and the doors take their key again")
+	doors[0].interact(_player)
+	await _frames(20)
+	_say(not doors[0].locked, "the front door unlocks")
+	var asked: Array[bool] = [false]
+	await _stand_at(Vector3(-30.0, 0.05, 40.0))
+	await _frames(20)
+	_say(heard == ["started", "out"], "outside: %s" % [heard])
+	_entity.fade_away()
+	await _frames(100)
+	asked[0] = heard.count("hunt") >= 1
+	_say(asked[0], "out there the entity is sent to hunt him")
+	await _frames(90)
+	_say(heard.count("hunt") >= 2, "and again while he stays out: %s" % [heard])
+	await _stand_at(Vector3(19.0, 0.05, 12.57))
+	await _frames(30)
+	_say(heard.has("in") and trip.is_running, "back inside without the wrench, nothing is over")
+	doors[0].interact(_player)
+	await _frames(60)
+	Progress.add(&"wrench")
+	await _frames(30)
+	_say(doors[0].is_open and trip.is_running, "nor with the wrench while a door stands open")
+	doors[0].interact(_player)
+	await _frames(120)
+	_say(not trip.is_running and heard[-1] == "ended" and Progress.has(&"storm_trip_done"), "inside with the wrench and the doors shut: it is over")
+	_say(doors.all(func(door: Door) -> bool: return door.locked and door.key_id == &""), "and the doors are shut for good")
+	Progress.save_checkpoint(&"after_storm", Transform3D(Basis.IDENTITY, Vector3(19.0, 0.05, 12.57)), _level)
+	get_tree().reload_current_scene()
+	await _new_level()
+	await _frames(30)
+	trip = _level.get_node("Route/Outside/StormTrip")
+	_say(not trip.is_running and Progress.find_door(_level, "Door_EntranceHall_to_Outside").locked, "and stay so after dying")
