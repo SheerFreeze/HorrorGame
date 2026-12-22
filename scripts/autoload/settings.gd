@@ -209,7 +209,9 @@ func _apply_display() -> void:
 	var window: Window = get_window()
 	var fullscreen: bool = _values["display"]["fullscreen"]
 	var resolution: Vector2i = _values["display"]["resolution"]
-	window.scaling_3d_scale = clampf(float(resolution.y) / screen_size().y, 0.25, 1.0) if fullscreen else 1.0
+	# The smaller of the two, so a size that is only narrower than the screen counts too.
+	var part: Vector2 = Vector2(resolution) / Vector2(screen_size())
+	window.scaling_3d_scale = clampf(minf(part.x, part.y), 0.25, 1.0) if fullscreen else 1.0
 	# The game shown inside the Godot editor cannot change its own window.
 	if Engine.is_embedded_in_editor():
 		return
