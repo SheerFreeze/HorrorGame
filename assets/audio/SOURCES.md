@@ -26,6 +26,12 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `clock/tick/`, `clock/tock/`, `clock/stop/` | [Tick tock pendulum family clock](https://freesound.org/people/Vrymaa/sounds/797574/) | Vrymaa | CC0 1.0 | One tick (0:23.8), one tock (0:22.7) and the last knock (1:19.4), mono, high-pass 60 to 80 Hz |
 | `clock/bell/` | [Clock, grandfather, bell dong](https://freesound.org/people/TRP/sounds/577091/) | TRP | CC0 1.0 | One stroke (1:12.6, 5.1 s with a 3.4 s fade out), mono, high-pass 45 Hz, low-pass 2.2 kHz after the hit to remove ticks and clicks |
 | `switches/bulb_pop/` (3 takes) | Made for this game from generated noise and tones | - | Ours | None |
+| `doors/slow_creak/` | [DOOR LONG CREAK 5](https://freesound.org/people/HowardV/sounds/393801/) | HowardV | CC0 1.0 | The first 6 s, mono, high-pass 100 Hz, highs down 3 dB above 5 kHz |
+| `doors/lock_turn/`, `doors/unlock_turn/` | [Bathroom Door Lock](https://freesound.org/people/swiftoid/sounds/184308/) | swiftoid | CC0 1.0 | One lock and one unlock, mono, 96 to 48 kHz, high-pass 120 Hz |
+| `doors/soft_latch/` (4 takes) | the `close_interior` recording | jedg | CC0 1.0 | As `close_interior`, plus low-pass 4 kHz |
+| `opening/floorboard/` | [Floorboard creak](https://freesound.org/people/kbnevel/sounds/119837/) | kbnevel | CC0 1.0 | The first two creaks, high-pass 100 Hz, low-pass 2.5 kHz |
+| `hall_enemy/big_step_01` to `03` | The wood footsteps (Phil25), played at about half speed, with a generated thud under them | Phil25 | CC0 1.0 | Stand-ins, made by `scripts/tools/audio/hall_enemy_sounds.py` |
+| `hall_enemy/scream_01.wav` | Made for this game from generated noise and tones, by the same script | - | Ours | Stand-in |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.

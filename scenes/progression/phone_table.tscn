@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/phone.gd" id="1_phone"]
+[ext_resource type="PackedScene" path="res://scenes/props/clutter/phone_table.tscn" id="2_look"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(0.28, 0.2, 0.26)
+
+[node name="PhoneTable" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_phone")
+dead_tone_text = "[test: a dead tone]"
+growl_text = "[test: something grunts and growls, closer and closer]"
+ring_text = "[test: a phone rings upstairs]"
+ring_stopped_text = "[test: the ringing stops in the middle of a ring]"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("Shape_reach")
+
+[node name="Look" parent="." instance=ExtResource("2_look")]

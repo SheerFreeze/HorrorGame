@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/progression/route.tscn" id="2_route"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/bedroom/bed_single.tscn" id="3_bed"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/bedroom/nightstand.tscn" id="4_nightstand"]
+
+[sub_resource type="BoxMesh" id="Mesh_pillow"]
+size = Vector3(0.8, 0.12, 0.45)
+
+[node name="RouteTest" type="Node3D"]
+
+[node name="Main" parent="." instance=ExtResource("1_main")]
+
+[node name="Route" parent="." instance=ExtResource("2_route")]
+
+[node name="FurnitureToPlace" type="Node3D" parent="."]
+
+[node name="ChildsBed" parent="FurnitureToPlace" instance=ExtResource("3_bed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 4.8, 1.8)
+
+[node name="Pillow" type="MeshInstance3D" parent="FurnitureToPlace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 5.8, 0.95)
+mesh = SubResource("Mesh_pillow")
+
+[node name="Bedroom1Nightstand" parent="FurnitureToPlace" instance=ExtResource("4_nightstand")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 4.8, 16.52)

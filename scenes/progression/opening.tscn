@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/opening.gd" id="1_opening"]
+[ext_resource type="PackedScene" path="res://scenes/audio/opening_sounds.tscn" id="2_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/door_hand.tscn" id="3_hand"]
+[ext_resource type="Resource" path="res://resources/items/pistol.tres" id="4_gun"]
+[ext_resource type="Resource" path="res://resources/items/clip.tres" id="5_clip"]
+[ext_resource type="PackedScene" path="res://scenes/props/clutter/travel_bag.tscn" id="6_bag"]
+
+[node name="Opening" type="Node3D"]
+script = ExtResource("1_opening")
+hand_scene = ExtResource("3_hand")
+gun = ExtResource("4_gun")
+clip = ExtResource("5_clip")
+
+[node name="BedView" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.9, 6.05, 1.05)
+
+[node name="StandPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 4.82, 3.3)
+
+[node name="HallLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.9, 6.7, 10.6)
+visible = false
+light_color = Color(1, 0.76, 0.5, 1)
+light_energy = 6.0
+shadow_enabled = true
+omni_range = 14.0
+
+[node name="OpeningSounds" parent="." instance=ExtResource("2_sounds")]
+
+[node name="HandLight" type="SpotLight3D" parent="."]
+transform = Transform3D(-0.85001, 0.081008, -0.5205, 0, 0.9881, 0.15378, 0.52677, 0.13072, -0.8399, 14.9, 6.9, 4.4)
+visible = false
+light_color = Color(0.7, 0.76, 0.88, 1)
+light_energy = 1.3
+light_specular = 0.2
+spot_range = 7.0
+spot_attenuation = 0.6
+spot_angle = 34.0
+spot_angle_attenuation = 3.0
+
+[node name="Bag" parent="." instance=ExtResource("6_bag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 4.8, 2.35)
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Black" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
