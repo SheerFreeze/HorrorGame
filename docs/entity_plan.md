@@ -104,6 +104,30 @@ Notes:
 - Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
   the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
 
+### What a shot does to the entity (built)
+- **Decided:** the gun is very limited and hardly helps. "Several hits should just buy about 5 seconds": a shot never
+  ends a hunt and never hurts it for good.
+- Its hunting body can be hit: the node `Hit` under the entity, one upright shape on layer 4, as high and wide as the
+  form says (Crawler 1.1 m high and 0.6 m round, Tall One up to 3.5 m and no taller than it stands under a low ceiling,
+  Still One 1.9 m). Walls and doors stop a bullet first. The player still walks through it as before.
+- 3 hits within 6 seconds stagger it for 5 seconds: it stays where it is, bowed over and shaking, and cannot catch,
+  lunge, look under a bed or work on a door. It still sees and hears, and hunts on from there.
+- A hit that does not stagger it slows it to 30% for a quarter of a second, so the hit shows.
+- While staggered, and for 8 seconds after it comes on again, hits do not count. So three rounds buy 5 seconds at
+  most once every 13 seconds: about 14 rounds a minute is all that can be put to use, and even then it is free to
+  come for 8 seconds out of every 13.
+- A hit on one that is wandering or searching makes it come for the player.
+- Without a body nothing is hit: lamps, eyes, the furniture copy, the figure, the follower and the watcher outside let
+  a bullet pass. (Earlier idea, not built: the furniture copy comes apart.)
+- Numbers: group `Shot` on the entity root (Can Be Shot, Shot Hits Needed, Shot Window Seconds, Shot Stagger Seconds,
+  Shot Immune Seconds, Shot Flinch Seconds, Shot Flinch Slowdown, Shot Starts Chase); per form Hit Height, Hit Radius
+  and Hits Needed Times. Testing: Stagger Now.
+- For sound and looks: `entity_shot(point, hits_so_far)` (0 when the hit did not count), `staggered(point)`,
+  `recovered`. `take_shot(point)` and `stagger()` do the same from outside; `is_staggered()`.
+- Open: the pistol does not tell the entity about the shot's noise, so it does not hear a shot that misses. The
+  pistol has the signal `fired`; one line on either side would do it. Earlier ideas not built: a different effect
+  per form (head shots only for the Tall One, nothing for the Still One).
+
 ## Not built yet
 
 ### The false catch
@@ -139,12 +163,6 @@ Notes:
 - Ideas for events: a light and someone in the bedroom window, the car's headlights, the windmill turning the wrong way,
   knocking in the well, barn doors open, one tree too many in the orchard, three seconds without rain sound.
 
-### What a shot does to the entity
-- **Decided:** the gun is very limited and hardly helps. The rest is open.
-- Idea: it cannot be killed. Crawler: knocked out of a lunge, 3 seconds. Tall One: only a head shot stops it, 4 seconds.
-  Still One: nothing, and the muzzle flash lets it come closer. Furniture copy: comes apart, the bullet is wasted.
-  It hears a shot anywhere in the house.
-
 ### Later
 - The Crawler climbs walls and ceilings, once the lunges have been tried in play.
 - The entity uses `open_wide()` on doors that are ajar, once the route branch is in main.
@@ -153,5 +171,5 @@ Notes:
 ## Open questions for the user
 1. The first enemy: are 5 body hits or 2 head hits right?
 2. Answered: outside, if it reaches the player unnoticed in the open, it kills.
-3. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
+3. Answered: several hits on the entity buy about 5 seconds; a hunt never ends by it.
 4. Which events happen outside?
