@@ -3,6 +3,8 @@
 [ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
+[ext_resource type="Script" path="res://scripts/props/one_side_movable.gd" id="push"]
+[ext_resource type="PackedScene" path="res://scenes/progression/key_item.tscn" id="key"]
 
 [sub_resource type="BoxMesh" id="Box_wood"]
 material = ExtResource("wood")
@@ -201,6 +203,9 @@ size = Vector3(0.7836, 2.3, 1.5)
 
 [sub_resource type="BoxShape3D" id="Shape_65"]
 size = Vector3(1.2, 1.9, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_66"]
+size = Vector3(0.5, 0.5, 0.5)
 
 [node name="AtticMaze" type="Node3D"]
 
@@ -892,6 +897,13 @@ shape = SubResource("Shape_64")
 
 [node name="Blocker" type="StaticBody3D" parent="Shortcut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.6, 8.55, 13.85)
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("push")
+id = &"attic_shortcut_open"
+prompt = "Pull it aside"
+moves_by = Vector3(0.78, 0, 1.5)
+seconds = 1.6
 
 [node name="Mesh" type="MeshInstance3D" parent="Shortcut/Blocker"]
 transform = Transform3D(1.2, 0, 0, 0, 1.9, 0, 0, 0, 1, 0, 0.95, 0)
@@ -900,6 +912,23 @@ mesh = SubResource("Box_dark")
 [node name="Collision" type="CollisionShape3D" parent="Shortcut/Blocker"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("Shape_65")
+
+[node name="KeyPlace" type="Node3D" parent="."]
+
+[node name="Crate" type="StaticBody3D" parent="KeyPlace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.33, 8.55, 15.95)
+
+[node name="Mesh" type="MeshInstance3D" parent="KeyPlace/Crate"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.25, 0)
+mesh = SubResource("Box_wood")
+
+[node name="Collision" type="CollisionShape3D" parent="KeyPlace/Crate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Shape_66")
+
+[node name="Key" parent="KeyPlace" instance=ExtResource("key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.33, 9.05, 15.95)
+id = &"cellar_key_house_1"
 
 [node name="Spots" type="Node3D" parent="."]
 
@@ -965,6 +994,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.08, 8.55, 6.1)
 
 [node name="Empty05" type="Marker3D" parent="Spots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.98, 8.55, 6.1)
-
-[node name="Key" type="Marker3D" parent="Spots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.58, 8.55, 15.4)
