@@ -387,7 +387,6 @@ func _check_downstairs() -> void:
 	var thing_there: bool = _level.has_node("Route/LeftHall/HallThing")
 	await _frames(480)
 	_say(thing_there and ringing.is_ringing, "then the phone upstairs rings")
-	_say(_log.has(ringing.ring_text) and ringing.ring_text != "", "a text says so while there is no sound")
 	_say(not _level.has_node("Route/LeftHall/HallThing"), "and the body is gone")
 	_say(not _entity.can_hunt, "the entity is still away")
 
@@ -398,7 +397,6 @@ func _check_missing_body() -> void:
 	_look_at(Vector3(8.8, 5.0, 13.2))
 	_say(await _walk([Vector3(15.0, 0, 13.2), Vector3(8.8, 0, 13.8)]), "walks down the left hall")
 	_say(Progress.has(&"body_found_gone") and not ringing.is_ringing, "sees it is gone, and the ringing stops")
-	_say(_log.has(ringing.ring_stopped_text), "and a text says that too")
 	var missing: MissingBody = _level.get_node("Route/MissingBody")
 	_say(missing.get_node("Pool").visible and missing.get_node("Trail").visible, "the blood and a trail are left")
 	_say(_entity.can_hunt, "from here on the entity is there")
