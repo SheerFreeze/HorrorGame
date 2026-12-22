@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/descent/descent.tscn" id="descent"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="wall"]
+[ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="floor"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.55, 0.7, 1)
+ambient_light_energy = 0.02
+
+[node name="DescentTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Descent" parent="." instance=ExtResource("descent")]
+realm_parts = Array[String](["res://scenes/levels/realm/realm_entry.tscn", "res://scenes/levels/realm/realm_far.tscn"])
+unload = Array[NodePath]([NodePath("../StandInHouse")])
+
+[node name="StandInHouse" type="Node3D" parent="."]
+
+[node name="Passage" type="CSGCombiner3D" parent="StandInHouse"]
+use_collision = true
+
+[node name="Slab_HiddenPassage" type="CSGBox3D" parent="StandInHouse/Passage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.15, 0)
+size = Vector3(8, 0.3, 2.2)
+material = ExtResource("floor")
+
+[node name="Ceiling_HiddenPassage" type="CSGBox3D" parent="StandInHouse/Passage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.075, 0)
+size = Vector3(8, 0.15, 2.2)
+material = ExtResource("wall")
+
+[node name="Wall_HiddenPassage_Back" type="CSGBox3D" parent="StandInHouse/Passage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -1.175)
+size = Vector3(8, 1, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_HiddenPassage_Front" type="CSGBox3D" parent="StandInHouse/Passage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, 1.175)
+size = Vector3(8, 1, 0.15)
+material = ExtResource("wall")
+
+[node name="Wall_HiddenPassage_End" type="CSGBox3D" parent="StandInHouse/Passage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.075, 0.5, 0)
+size = Vector3(0.15, 1, 2.5)
+material = ExtResource("wall")
+
+[node name="Rooms" type="Node3D" parent="StandInHouse"]
+
+[node name="Piece01" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece02" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece03" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece04" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece05" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece06" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece07" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece08" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5, -4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece09" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece10" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece11" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece12" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece13" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece14" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece15" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece16" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5, -2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece17" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece18" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece19" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece20" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece21" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece22" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece23" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece24" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5, 0)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece25" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece26" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece27" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece28" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece29" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece30" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece31" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece32" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5, 2)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece33" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece34" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece35" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece36" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece37" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece38" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece39" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Piece40" type="CSGBox3D" parent="StandInHouse/Rooms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5, 4)
+size = Vector3(1, 1, 1)
+material = ExtResource("wall")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.8, 0.05, 0)
