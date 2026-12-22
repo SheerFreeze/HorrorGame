@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/entity_figure.gd" id="1_figure"]
+[ext_resource type="Shader" path="res://resources/enemies/entity_figure.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_figure"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="SphereMesh" id="SphereMesh_Head"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.1
+height = 0.29
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_Neck"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.045
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_Shoulders"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.075
+height = 0.46
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_Chest"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.15
+height = 0.62
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_Hips"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.125
+height = 0.4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_LegLeft"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.07
+height = 1.06
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_LegRight"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.07
+height = 1.06
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ArmLeft"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.045
+height = 1.12
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ArmRight"]
+material = SubResource("ShaderMaterial_figure")
+radius = 0.045
+height = 1.18
+
+[node name="Figure" type="Node3D"]
+script = ExtResource("1_figure")
+
+[node name="Shape" type="Node3D" parent="."]
+
+[node name="Head" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9928, -0.1197, 0, 0.1197, 0.9928, 0, 0, 0, 1, 0.015, 1.955, 0)
+mesh = SubResource("SphereMesh_Head")
+
+[node name="Neck" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.76, 0)
+mesh = SubResource("CapsuleMesh_Neck")
+
+[node name="Shoulders" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("CapsuleMesh_Shoulders")
+
+[node name="Chest" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 1.4, 0)
+mesh = SubResource("CapsuleMesh_Chest")
+
+[node name="Hips" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 1.07, 0)
+mesh = SubResource("CapsuleMesh_Hips")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9998, 0.02, 0, -0.02, 0.9998, 0, 0, 0, 1, -0.09, 0.53, 0)
+mesh = SubResource("CapsuleMesh_LegLeft")
+
+[node name="LegRight" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9998, -0.02, 0, 0.02, 0.9998, 0, 0, 0, 1, 0.09, 0.53, 0)
+mesh = SubResource("CapsuleMesh_LegRight")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9988, 0.05, 0, -0.05, 0.9988, 0, 0, 0, 1, -0.255, 1.08, 0)
+mesh = SubResource("CapsuleMesh_ArmLeft")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.9988, -0.05, 0, 0.05, 0.9988, 0, 0, 0, 1, 0.255, 1.05, 0)
+mesh = SubResource("CapsuleMesh_ArmRight")
