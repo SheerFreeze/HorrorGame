@@ -411,7 +411,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.98, 1.4, 28.95)
 [node name="CarKeys" type="Node3D" parent="."]
 
 [node name="KeyRack" parent="CarKeys" instance=ExtResource("tried_thing")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.5, 1.5, 32.12)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.55, 1.55, 32.12)
 id = &"car_keys_gone"
 prompt = "The key rack"
 message = "[test: your car keys are gone]"
@@ -464,10 +464,10 @@ script = ExtResource("shown")
 needs = &"outside_key"
 
 [node name="Smear01" parent="MudTrail" instance=ExtResource("mud_smear")]
-transform = Transform3D(-0.51450, 0, 0.85749, 0, 1, 0, -0.85749, 0, -0.51450, 29.250, 0.000, 30.750)
+transform = Transform3D(-0.85169, 0, 0.52404, 0, 1, 0, -0.52404, 0, -0.85169, 33.080, 0.000, 30.450)
 
 [node name="Smear02" parent="MudTrail" instance=ExtResource("mud_smear")]
-transform = Transform3D(-0.61345, 0, 0.78973, 0, 1, 0, -0.78973, 0, -0.61345, 30.750, 0.000, 29.850)
+transform = Transform3D(-0.64361, 0, 0.76535, 0, 1, 0, -0.76535, 0, -0.64361, 34.550, 0.000, 28.800)
 
 [node name="Smear03" parent="MudTrail" instance=ExtResource("mud_smear")]
 transform = Transform3D(-0.21498, 0, 0.97662, 0, 1, 0, -0.97662, 0, -0.21498, 32.500, 0.000, 29.050)
@@ -509,10 +509,10 @@ transform = Transform3D(-0.99701, 0, 0.07732, 0, 1, 0, -0.07732, 0, -0.99701, 41
 transform = Transform3D(0.11971, 0, 0.99281, 0, 1, 0, -0.99281, 0, 0.11971, 42.950, 0.000, 13.500)
 
 [node name="HandUnderRack" parent="MudTrail" instance=ExtResource("mud_hand")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 28.38, 1.05, 32.12)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 32.42, 1.05, 32.12)
 
 [node name="HandUnderRack2" parent="MudTrail" instance=ExtResource("mud_hand")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 28.7, 0.62, 32.12)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 32.72, 0.62, 32.12)
 
 [node name="HandByCellarDoor" parent="MudTrail" instance=ExtResource("mud_hand")]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 43.38, 0.9, 14.56)
