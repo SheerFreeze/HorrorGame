@@ -69,6 +69,29 @@ func _run() -> void:
 		await _wait(3)
 		_check("an enemy with its restart off is left alone", not again.get_node("Death").get(&"is_dying"))
 	if again != null:
+		# A catch that is not a real death: the same up to the black, then the player wakes elsewhere.
+		var code := GDScript.new()
+		code.source_code = "extends Node3D\nvar restart_when_caught := true\nvar woke_calls := 0\nfunc is_catch_false() -> bool:\n\treturn true\nfunc wake_elsewhere() -> void:\n\twoke_calls += 1\n\tget_parent().get_node(\"Player\").global_position = Vector3(28, 0.2, 60)\n"
+		code.reload()
+		var faker := Node3D.new()
+		faker.set_script(code)
+		current_scene.add_child(faker)
+		faker.global_position = again.global_position - again.global_basis.z * 1.2
+		var dying: Node = again.get_node("Death")
+		var look: Transform3D = (again.get_node("Head/Camera") as Camera3D).transform
+		var woke: Array[bool] = [false]
+		dying.connect(&"woke", func() -> void: woke[0] = true)
+		dying.call(&"_on_caught", faker)
+		await _wait(3)
+		_check("a false catch plays a death scene like a real one", dying.get(&"is_dying") == true and current_scene.find_children("*", "DeathScene", true, false).size() == 1 and not again.is_physics_processing())
+		var waited: float = 0.0
+		while not woke[0] and waited < 12.0:
+			await process_frame
+			waited += root.get_process_delta_time()
+		await _wait(3)
+		_check("then no new level: the player wakes where the enemy put them (%.1f s)" % waited, woke[0] and is_instance_valid(again) and current_scene.get_node("Player") == again and again.global_position.distance_to(Vector3(28, 0.2, 60)) < 1.0 and faker.get(&"woke_calls") == 1)
+		_check("and is given back whole: moving, view, gun, crosshair, no black, no scene left", again.is_physics_processing() and again.is_processing_unhandled_input() and (again.get_node("Head/Camera") as Camera3D).transform.is_equal_approx(look) and (again.get_node("HUD") as CanvasLayer).visible and not (dying.get_node("Screen/Black") as Control).visible and dying.get(&"is_dying") == false and current_scene.find_children("*", "DeathScene", true, false).is_empty() and faker.visible and faker.get(&"restart_when_caught") == true)
+		faker.queue_free()
 		var other: Node = again.get_node("Death")
 		other.set(&"restart", false)
 		other.call(&"kill", null, &"unseen")
