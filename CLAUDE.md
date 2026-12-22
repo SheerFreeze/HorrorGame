@@ -120,15 +120,16 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight`, `door` and `downstairs`
   can run side by side, `--tape-first` tries the other order. `tests/route_pictures.tscn` draws it.
 - `scenes/player/pistol.tscn` (`scripts/player/pistol.gd`): the pistol in the player's hand. It shoots on layers 1 and 4; anything with `take_shot(point, direction)` can be hit.
-  Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; it reloads only when empty, so no round is lost. Bullets leave holes, also on the far side of a door.
+  Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; R takes the clip out and loads loose rounds from the box of ammo (`ammo.tres`) one by one; the trigger breaks it off. Times are on its root. Bullets leave holes, also on the far side of a door.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
-  `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. A new kind of item is an `Item` file in `resources/items/`; put it in the
+  `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. Ammo is the item `ammo`, counted in loose rounds; the gun's own rounds are `Inventory.rounds`. A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
 - Notes to read: `NotePage` on the player (`scenes/ui/note_page.tscn`); `open(title, text)` shows one, about 15 lines at most. The game keeps running behind it too.
   A screen that does not pause the game joins the group `open_screen` and has `close()`, so Esc closes it before pausing.
+- Checks for the menus, settings, bag, chest and notes are in `tests/ui/`, each with its run line at the top. They draw, press real keys, and put the player's settings back at the end.
 - `scenes/dev/dev_panel.tscn` is the F1 panel for tuning while playing, plus FPS, draw calls and triangles. It is for development
   only and removes itself from exported releases. Add a slider as one line in `SLIDERS` in `scripts/dev/dev_panel.gd`.
 - New windows: instance `scenes/props/window.tscn` and turn on Editable Children to resize it.

@@ -188,7 +188,7 @@ Check the build doc first: some may have been answered since.
 - Do the figure, the follower's face and the door hand look right?
 - Does the stretch from waking up to the phone call play right?
 - What happened to the family on the tape, and how is that recording made?
-- The gun reloads only when it is empty, so no rounds are lost. Is that right?
+- The gun now loads loose rounds one by one from a box of ammo (the owner's direction). Still to ask: seconds per round (now 0.6), and whether pulling the trigger should break it off (it does now).
 - What happens if the stalker outside reaches the player unnoticed? Suggested: a chase with a second's head start.
 - Does the player see the rounds left only in the bag, or on the screen? Suggested: only in the bag.
 - Does the user make the TV scare's hit, or is a stand-in wanted for now?

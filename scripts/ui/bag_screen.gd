@@ -7,6 +7,8 @@ extends CanvasLayer
 @export_range(1.0, 10.0, 0.1, "suffix:m") var chest_reach: float = 3.0
 
 const FULL_CHARGE: float = 0.99
+## The item that holds loose rounds for the gun.
+const AMMO: StringName = &"ammo"
 
 var _chest: StorageChest
 
@@ -101,7 +103,12 @@ func _describe() -> void:
 		action = "Click to hold it."
 	elif slot.item.charge > 0.0:
 		action = "Click to put them in the flashlight."
-	_about.text = "%s  %s" % [slot.item.description, action]
+	elif slot.item.id == AMMO:
+		action = "%s loads them, one by one." % Settings.key_name("reload")
+	var about: String = slot.item.description
+	if slot.item.rounds > 0:
+		about = "%d of %d rounds left." % [Inventory.rounds, slot.item.rounds]
+	_about.text = "%s  %s" % [about, action]
 
 
 func _on_hand_pressed() -> void:
