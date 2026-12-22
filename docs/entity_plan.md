@@ -104,6 +104,61 @@ Notes:
 - Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
   the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
 
+### What a shot does to the entity (built)
+- **Decided:** the gun is very limited and hardly helps. "Several hits should just buy about 5 seconds": a shot never
+  ends a hunt and never hurts it for good.
+- Its hunting body can be hit: the node `Hit` under the entity, one upright shape on layer 4, as high and wide as the
+  form says (Crawler 1.1 m high and 0.6 m round, Tall One up to 3.5 m and no taller than it stands under a low ceiling,
+  Still One 1.9 m). Walls and doors stop a bullet first. The player still walks through it as before.
+- 3 hits within 6 seconds stagger it for 5 seconds: it stays where it is, bowed over and shaking, and cannot catch,
+  lunge, look under a bed or work on a door. It still sees and hears, and hunts on from there.
+- A hit that does not stagger it slows it to 30% for a quarter of a second, so the hit shows.
+- While staggered, and for 8 seconds after it comes on again, hits do not count. So three rounds buy 5 seconds at
+  most once every 13 seconds: about 14 rounds a minute is all that can be put to use, and even then it is free to
+  come for 8 seconds out of every 13.
+- A hit on one that is wandering or searching makes it come for the player.
+- Without a body nothing is hit: lamps, eyes, the furniture copy, the figure, the follower and the watcher outside let
+  a bullet pass. (Earlier idea, not built: the furniture copy comes apart.)
+- Numbers: group `Shot` on the entity root (Can Be Shot, Shot Hits Needed, Shot Window Seconds, Shot Stagger Seconds,
+  Shot Immune Seconds, Shot Flinch Seconds, Shot Flinch Slowdown, Shot Starts Chase); per form Hit Height, Hit Radius
+  and Hits Needed Times. Testing: Stagger Now.
+- For sound and looks: `entity_shot(point, hits_so_far)` (0 when the hit did not count), `staggered(point)`,
+  `recovered`. `take_shot(point)` and `stagger()` do the same from outside; `is_staggered()`.
+- Open: the pistol does not tell the entity about the shot's noise, so it does not hear a shot that misses. The
+  pistol has the signal `fired`; one line on either side would do it. Earlier ideas not built: a different effect
+  per form (head shots only for the Tall One, nothing for the Still One).
+
+### The chase from the well (the entity's part is built)
+- **Decided:** the well is the last thing needed from outside. It comes out of the well and chases the player to the
+  house while the storm gets really bad (wind, trees, debris, the windmill breaking: not the entity's, not built here).
+  "We should make it to the house before it gets us." At the end "you should turn around and see it about to be at the
+  door as you close it and it hits the door and starts banging".
+- One call for the story: `chase_from_well(well, door)` on the entity. Both can be left out: the well is the node
+  called `Well` in the level, and any outside door counts (the doors on the ground with Outside in their name, or the
+  ones named in Well Chase Doors). It works whatever Can Hunt and Can Haunt say, since the story keeps those off until
+  its own moment. Everything else of the entity goes at once, and a hunt that is on ends.
+- The Crawler climbs out in 2.5 seconds (a stand-in: up the shaft, over the rim on the player's side, never through a
+  post). That is the head start. Measured from the rim: back door 18 m (5.8 s at a sprint, 10.2 s at a walk), mudroom
+  door 69 m (21.4 s, 38.1 s), front door 93 m (29.1 s, 51.7 s). The player has no stamina, so a sprint never runs out.
+- The run: it keeps 7 m behind someone who sprints, closing to 5 m as they near the door, by going faster or slower
+  (never under 2.7 m/s, never over 4.6). So a sprint is always enough and a walk (1.8 m/s) never is: a walker is caught
+  about 7 m short of the back door. Starting 1.5 s late still works; waiting until it is out does not. No lunges, and
+  light does not stop it. Bullets do what they always do (3 hits stop it 5 s).
+- The door: once the player is through an outside door they have 2.2 seconds before it is at the door. When the door
+  begins to shut it is about 3 m off (2 m at the mudroom door, where it comes along the wall) and in plain view; it gets
+  there as the door meets its frame, hits it 0.15 s later, then bangs about every 0.9 s for 8 seconds, each bang weaker
+  (1.0 down to 0.4), and goes where it stands. Nothing of the entity shows for 60 seconds after that.
+- It never opens a door in this chase. Any shut door between it and the player ends it the same way, whichever door.
+- Caught, the usual way: a player who walks, stops in the doorway, leaves the door open (2 s after stepping in), opens
+  the door again while it bangs, or runs off somewhere else. After 45 seconds outside it closes in whatever they do.
+- Numbers: group `Well chase` on the entity root. Testing: Chase From Well Now. `fade_away()` calls it off.
+- For the storm and for sound: `well_chase_started(well_place)`, `came_out_of_well(place)`,
+  `well_chase_reached_door(door)` (the door begins to shut in its face), `door_hit(door)`,
+  `door_banged(door, strength)`, `well_chase_over`; also `chasing` when it is out, `faded` when it goes, `caught`.
+- To know: the door has no way of its own to be struck, so the chase sets the door's angle itself for the blow (6
+  degrees, 3.5 for a bang). A real `shake()` on the door would be cleaner; that file is not the entity's.
+- Not built: what is needed at the well and the trigger, the storm, the trees and debris, the windmill, the sounds.
+
 ## Not built yet
 
 ### The false catch
@@ -139,12 +194,6 @@ Notes:
 - Ideas for events: a light and someone in the bedroom window, the car's headlights, the windmill turning the wrong way,
   knocking in the well, barn doors open, one tree too many in the orchard, three seconds without rain sound.
 
-### What a shot does to the entity
-- **Decided:** the gun is very limited and hardly helps. The rest is open.
-- Idea: it cannot be killed. Crawler: knocked out of a lunge, 3 seconds. Tall One: only a head shot stops it, 4 seconds.
-  Still One: nothing, and the muzzle flash lets it come closer. Furniture copy: comes apart, the bullet is wasted.
-  It hears a shot anywhere in the house.
-
 ### Later
 - The Crawler climbs walls and ceilings, once the lunges have been tried in play.
 - The entity uses `open_wide()` on doors that are ajar, once the route branch is in main.
@@ -153,5 +202,5 @@ Notes:
 ## Open questions for the user
 1. The first enemy: are 5 body hits or 2 head hits right?
 2. Answered: outside, if it reaches the player unnoticed in the open, it kills.
-3. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
+3. Answered: several hits on the entity buy about 5 seconds; a hunt never ends by it.
 4. Which events happen outside?

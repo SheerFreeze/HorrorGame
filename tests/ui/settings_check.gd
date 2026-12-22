@@ -7,7 +7,7 @@ func _run() -> void:
 	var s: Node = root.get_node("Settings")
 	print("screen ", s.screen_size(), " window ", root.size, " options ", s.resolutions(), " embedded ", Engine.is_embedded_in_editor())
 	_check("starts at defaults", s.get_value("sound", "master") == 100.0 and s.mouse_scale == 1.0)
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = _level()
 	root.add_child(main)
 	menu = main.get_node("PauseMenu")
 	var player: Node3D = main.get_node("Player")

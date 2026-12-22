@@ -367,7 +367,7 @@ size = Vector3(0.05, 1.8, 3.5)
 material = ExtResource("5_6g34a")
 
 [node name="Well" type="CSGCombiner3D" parent="Buildings" unique_id=811254304]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 135)
 use_collision = true
 
 [node name="Ring" type="CSGCylinder3D" parent="Buildings/Well" unique_id=680270454]

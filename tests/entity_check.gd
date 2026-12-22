@@ -65,6 +65,11 @@ func _run() -> void:
 			_scene = argument.trim_prefix("--scene=")
 	_scene = _without_story(_scene)
 	_level = (load(_scene) as PackedScene).instantiate()
+	# The well stands where these checks were written for, behind the house, wherever it is
+	# in the game: -- --real-well leaves it, to try the run as it is.
+	var well_node: Node3D = _level.find_child("Well", true, false) as Node3D
+	if well_node != null and not OS.get_cmdline_user_args().has("--real-well"):
+		well_node.position = WELL_PLACE
 	# The one in the main scene, or a new one if it has been taken out.
 	_entity = _level.get_node_or_null("Entity")
 	if _entity == null:
@@ -180,6 +185,12 @@ func _run() -> void:
 		await _check_house()
 	if part in ["", "outside"]:
 		await _check_outside()
+	# Also: -- --part=shot, what bullets do to it.
+	if part in ["", "shot"]:
+		await _check_shot()
+	# Also: -- --part=well, the chase from the well to the house.
+	if part in ["", "well"]:
+		await _check_well()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -508,6 +519,8 @@ func _check_presence() -> void:
 	_lamp.repair()
 	_lamp.set_on(true)
 	await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 30.5), Entity.State.GONE)
+	# It may have gone into the lamp by itself in the meantime: out first, so this is the lamp's own pace.
+	_entity._presence.leave()
 	var steady: Vector2 = _lamp.flicker_step
 	_entity._presence.hide_in(_lamp)
 	_look_at(_lamp.light.global_position)
@@ -1258,7 +1271,8 @@ func _copy_came_or_went(place: Vector3, what: String) -> void:
 	# When it goes, the copy is still there until the end of the frame.
 	for node: Node in _entity._presence.mimic.get_children():
 		if node.scene_file_path.contains("/furniture/") and _is_any_part_on_screen(node as Node3D):
-			_copy_faults.append("%s %s in view at %s" % [node.scene_file_path.get_file().get_basename(), what, place])
+			var camera: Camera3D = get_viewport().get_camera_3d()
+			_copy_faults.append("%s %s in view at %s (seen from %s, looking %s)" % [node.scene_file_path.get_file().get_basename(), what, place, camera.global_position, -camera.global_basis.z])
 
 
 ## Looks at every face of every part of it, a point each 5 cm: is one on the player's
@@ -1374,13 +1388,26 @@ func _check_placed_furniture() -> void:
 		rooms += 1
 		# As near to it as one can walk: the top of a bed looks walkable too.
 		var points: PackedVector3Array = _entity._navigation.path(Vector3(28.5, 0.0, 22.0), piece.global_position)
-		var goal: Vector3 = Vector3.INF if points.is_empty() else points[points.size() - 1]
+		# The last point of the way there that is on the floor: the top of a bed, a wardrobe
+		# or a floor lamp can look walkable too, and nobody stands up there.
+		var last: int = points.size() - 1
+		while last > 0 and absf(points[last].y - piece.global_position.y) > 0.6:
+			last -= 1
+		var goal: Vector3 = Vector3.INF if points.is_empty() else points[last]
+		# Not inside the piece itself either: a player put into a floor lamp is pushed up
+		# onto it. Beside it, on the side the way there comes from.
+		var flat: Vector3 = (goal - piece.global_position) * Vector3(1, 0, 1)
+		if not points.is_empty() and flat.length() < 0.8:
+			var back: Vector3 = (points[maxi(last - 1, 0)] - piece.global_position) * Vector3(1, 0, 1)
+			if back.length() < 0.1:
+				back = Vector3.BACK
+			goal = _entity._navigation.closest(Vector3(piece.global_position.x, goal.y, piece.global_position.z) + back.normalized() * 0.9)
 		if goal.distance_to(piece.global_position) > 2.5:
 			missed.append(String(room.name))
 			continue
-		await _place(goal + Vector3.UP * 0.05, points[maxi(points.size() - 4, 0)], Entity.State.CHASE)
+		await _place(goal + Vector3.UP * 0.05, points[maxi(last - 3, 0)], Entity.State.CHASE)
 		if await _wait_for("caught", 40.0) < 0.0:
-			missed.append("%s (%s)" % [room.name, Entity.State.keys()[_entity.state]])
+			missed.append("%s (%s, it %s, player %s, %.1f m apart, %s)" % [room.name, Entity.State.keys()[_entity.state], _entity.global_position, _player.global_position, _entity.global_position.distance_to(_player.global_position), _log.slice(maxi(_log.size() - 6, 0))])
 	_say(rooms > 0 and missed.is_empty(), "placed furniture: reaches and takes the player in all %d rooms that have some %s" % [rooms, missed])
 	# Copies of what stands there, wherever it stands.
 	_watch_copies()
@@ -4536,3 +4563,432 @@ func _check_dying_outside() -> void:
 	player = again._player if again != null else null
 	_say(died[0] and black and player != null and not is_instance_valid(entity) and again.state == Entity.State.GONE and not again._stalker.is_out()
 			and again._stalker.visits == 0 and again._stalker.unnoticed == 0 and not player.is_held() and player.is_physics_processing(), "outside: its kill starts the level again, clean")
+
+
+## Bullets: several hits in a short time buy a few seconds, and nothing more.
+var _shots: Array[int] = []
+
+
+func _shoot_at(point: Vector3) -> void:
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	# The pistol's own bullet, without its spread.
+	_player.pistol._send_bullet(camera.global_position, camera.global_position.direction_to(point))
+
+
+## As _place(), and as when it takes form: no hits are left from the hunt before.
+func _place_to_shoot(player_at: Vector3, entity_at: Vector3, state: Entity.State) -> void:
+	await _place(player_at, entity_at, state)
+	_entity._forget_shots()
+
+
+func _shoot_body(times: int = 1) -> void:
+	for _i: int in times:
+		_shoot_at(_entity.global_position + Vector3.UP * minf(_entity.form.hit_height * 0.5, 0.8))
+
+
+func _check_shot() -> void:
+	var hit: EntityHit = _entity.get_node("Hit")
+	_entity.entity_shot.connect(func(_p: Vector3, hits: int) -> void:
+		_shots.append(hits)
+		_log.append("entity_shot"))
+	_entity.staggered.connect(func(_p: Vector3) -> void: _log.append("staggered"))
+	_entity.recovered.connect(func() -> void: _log.append("recovered"))
+	_say(_entity.shot_hits_needed == 3 and _entity.shot_window_seconds == 6.0 and _entity.shot_stagger_seconds == 5.0 and _entity.shot_immune_seconds == 8.0 and _entity.shot_flinch_seconds == 0.25,
+			"shot: 3 hits within 6 s stagger it for 5 s, then 8 s in which hits do not count")
+	var others: int = 0
+	for body: Node in _entity.find_children("*", "CollisionObject3D", true, false):
+		if body != hit and ((body as CollisionObject3D).collision_layer & 0b1000) != 0:
+			others += 1
+	_say(others == 0 and hit.collision_mask == 0 and (_player.collision_mask & 0b1000) == 0,
+			"shot: only its hunting body can be hit (%d other parts), and the player walks through that part as before" % others)
+	# Each form, by the pistol's own bullet from across the great room.
+	var player_at := Vector3(8, 0.05, 20)
+	var entity_at := Vector3(8, 0, 27)
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		_become(form_name)
+		await _place_to_shoot(player_at, entity_at, Entity.State.WANDER)
+		_entity._mover.stop()
+		_entity.shot_starts_chase = false
+		await _frames(3)
+		_shots.clear()
+		# The Tall One is as tall as it stands just now, which may be folded.
+		var height: float = ((hit.get_node("Shape") as CollisionShape3D).shape as CylinderShape3D).height
+		# Its feet are on the floor, a little under the path it walks.
+		var base: Vector3 = hit.global_position
+		_shoot_at(base + Vector3.UP * (height - 0.1))
+		_shoot_at(base + Vector3.UP * 0.15)
+		var on: int = _shots.size()
+		_shoot_at(base + Vector3.UP * (height + 0.45))
+		_shoot_at(base + Vector3.RIGHT * (_entity.form.hit_radius + 0.4) + Vector3.UP * 0.5)
+		_say(on == 2 and _shots.size() == 2 and hit.is_on(), "shot: the %s can be hit from head to foot (%.1f m high), and a bullet past it misses" % [form_name, height])
+		_entity.shot_starts_chase = true
+	_become("Crawler")
+	# A hit on one that has not found the player brings it.
+	await _place_to_shoot(player_at, entity_at, Entity.State.WANDER)
+	await _frames(3)
+	_shoot_body()
+	_say(_entity.state == Entity.State.CHASE and _log.has("chasing"), "shot: a hit on one that is wandering makes it come")
+	# Fewer hits than it takes do not stop it.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	var before: Vector3 = _entity.global_position
+	_shoot_body(2)
+	await _frames(12)
+	var flinch: float = _entity.global_position.distance_to(before)
+	await _frames(12)
+	var after: float = _entity.global_position.distance_to(before) - flinch
+	var caught: float = await _wait_for("caught", 10.0)
+	_say(_shots == [1, 2] and not _log.has("staggered") and flinch < after * 0.6 and caught >= 0.0,
+			"shot: two hits only slow it for a moment (%.2f m in 0.2 s, then %.2f m), and it catches the player %.1f s later" % [flinch, after, caught])
+	# Three stagger it. The player then stands right against it.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	_shoot_body(3)
+	var stopped: bool = _log.has("staggered") and _entity.is_staggered()
+	before = _entity.global_position
+	_player.global_position = before + Vector3(0, 0.05, -0.6)
+	var ticks: int = 0
+	var moved: float = 0.0
+	while not _log.has("recovered") and ticks < 600:
+		_look_at(_entity.global_position + Vector3.UP * 0.5)
+		if ticks == 60:
+			_shoot_body(3)
+		await get_tree().physics_frame
+		ticks += 1
+		moved = maxf(moved, _entity.global_position.distance_to(before))
+	var safe: bool = not _log.has("caught") and not _log.has("about_to_lunge") and not _log.has("lunged")
+	_say(stopped and _shots == [1, 2, 3, 0, 0, 0] and absf(ticks / 60.0 - 5.0) < 0.1 and moved < 0.05 and safe,
+			"shot: three hits stagger it for %.2f s: it stays where it is (%.2f m), more hits change nothing, and a player against it is not caught" % [ticks / 60.0, moved])
+	caught = await _wait_for("caught", 4.0)
+	_say(caught >= 0.0 and _entity.state == Entity.State.CAUGHT, "shot: then it comes on and catches them (%.1f s)" % caught)
+	await _frames(3)
+	_say(not hit.is_on(), "shot: it cannot be hit once it has caught the player")
+	# Staggered behind the player's back, it still knows where they went.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(3)
+	_player.global_position = Vector3(12, 0.05, 22)
+	caught = await _wait_for("caught", 12.0)
+	_say(_log.has("recovered") and caught > 5.0, "shot: after it, the hunt goes on to where the player went (caught after %.1f s)" % caught)
+	# Just up again, hits do not count for a while.
+	_entity.shot_stagger_seconds = 1.0
+	_entity.shot_immune_seconds = 2.0
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	_entity.stagger()
+	await _wait_for("recovered", 2.0)
+	_log.erase("staggered")
+	_shoot_body(3)
+	var ignored: bool = _shots == [0, 0, 0] and not _log.has("staggered")
+	await _frames(125)
+	_shoot_body(3)
+	_say(ignored and _log.has("staggered") and _shots == [0, 0, 0, 1, 2, 3], "shot: for a while after it gets up hits do not count, then they do again %s" % str(_shots))
+	_entity.shot_stagger_seconds = 5.0
+	_entity.shot_immune_seconds = 8.0
+	# Old hits are forgotten.
+	_entity.shot_window_seconds = 1.0
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	_shoot_body(2)
+	await _frames(70)
+	_shoot_body(2)
+	var forgot: bool = not _log.has("staggered")
+	_shoot_body()
+	_say(forgot and _log.has("staggered") and _shots == [1, 2, 1, 2, 3], "shot: hits older than the window are forgotten %s" % str(_shots))
+	_entity.shot_window_seconds = 6.0
+	# A form can take more.
+	_entity.form.hits_needed_times = 2.0
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(5)
+	var not_yet: bool = not _log.has("staggered")
+	_shoot_body()
+	_say(not_yet and _log.has("staggered"), "shot: a form with Hits Needed Times 2 takes six")
+	_entity.form.hits_needed_times = 1.0
+	# A wall and a closed door stop the bullet first.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.WANDER)
+	_entity._mover.stop()
+	await _frames(3)
+	_shots.clear()
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	var aim: Vector3 = _entity.global_position + Vector3.UP * 0.5
+	var only_it := PhysicsRayQueryParameters3D.create(camera.global_position, aim + camera.global_position.direction_to(aim), 0b1000)
+	var on_line: bool = not _entity.get_world_3d().direct_space_state.intersect_ray(only_it).is_empty()
+	_shoot_at(aim)
+	_say(on_line and _shots.is_empty(), "shot: a bullet does not reach it through a wall")
+	# Without a body there is nothing to hit.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_entity.fade_away()
+	await _frames(3)
+	_shots.clear()
+	_shoot_at(entity_at + Vector3.UP * 0.5)
+	var gone: bool = _shots.is_empty() and not hit.is_on()
+	_lamp.repair()
+	_lamp.set_on(true)
+	_entity._presence.hide_in(_lamp)
+	await _frames(3)
+	_shoot_at(_lamp.light.global_position)
+	_entity.take_shot(_lamp.light.global_position)
+	_say(gone and _shots.is_empty() and not hit.is_on() and _entity._presence.place == EntityPresence.Place.LAMP, "shot: without a body nothing is hit, in a lamp either")
+	_entity._presence.leave()
+	_lamp.set_on(false)
+	# Can Be Shot off, and Can Hunt off.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	_entity.can_be_shot = false
+	await _frames(3)
+	_shots.clear()
+	_shoot_body(3)
+	var through: bool = _shots.is_empty() and not hit.is_on() and not _entity.is_staggered()
+	_entity.can_be_shot = true
+	await _frames(3)
+	_shoot_body()
+	var again: bool = _shots == [1]
+	_entity.can_hunt = false
+	await _frames(3)
+	_shoot_at(entity_at + Vector3.UP * 0.5)
+	_say(through and again and _shots == [1] and not hit.is_on() and not _entity.is_physical, "shot: Can Be Shot off lets bullets through, and with Can Hunt off there is no body to hit")
+	_entity.can_hunt = true
+	# A stagger ends with the hunt.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(3)
+	_entity.fade_away()
+	await _frames(40)
+	_say(not _entity.is_staggered() and _entity._body.rotation.is_zero_approx() and not _log.has("recovered"), "shot: a hunt that ends while it is staggered leaves nothing behind")
+	await _place(player_at, entity_at, Entity.State.GONE)
+	_entity.fade_away()
+
+
+const WELL_PLACE := Vector3(22.0, 0.0, -20.0)
+var WELL_START := Vector3(22.0, 0.05, -18.1)
+var _well_seen: Array[bool] = []
+var _well_strengths: Array[float] = []
+var _well_doors: Array[Door] = []
+
+
+## The chase from the well to the house.
+func _check_well() -> void:
+	var well: EntityWellChase = _entity._well
+	var navigation: EntityNavigation = _entity._navigation
+	var waited: int = Time.get_ticks_msec()
+	while not navigation.is_outdoors_ready and Time.get_ticks_msec() - waited < 30000:
+		await get_tree().physics_frame
+	for name: String in ["well_chase_started", "came_out_of_well"]:
+		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
+	_entity.well_chase_over.connect(func() -> void: _log.append("well_chase_over"))
+	_entity.well_chase_reached_door.connect(func(door: Door) -> void:
+		_log.append("well_chase_reached_door")
+		_well_doors.append(door)
+		# What the player has before them as the door begins to shut.
+		_well_seen.append(_entity._senses.is_clear_to_eyes(_entity.global_position + Vector3.UP * 0.4)))
+	_entity.door_hit.connect(func(door: Door) -> void:
+		_log.append("door_hit")
+		_well_doors.append(door))
+	_entity.door_banged.connect(func(_d: Door, strength: float) -> void:
+		_log.append("door_banged")
+		_well_strengths.append(strength))
+	_say(_entity.well_chase_form == &"Crawler" and _entity.well_chase_climb_seconds == 2.5 and _entity.well_chase_gap_at_start == 7.0 and _entity.well_chase_gap_at_door == 5.0
+			and _entity.well_chase_slowest == 2.7 and _entity.well_chase_fastest == 4.6 and _entity.well_chase_door_seconds == 2.2 and _entity.well_chase_bang_seconds == 8.0,
+			"well: the Crawler climbs out in 2.5 s, keeps 7 m behind closing to 5 m, never slower than 2.7 m/s, and bangs for 8 s")
+	var back: Door = _level.find_child("Door_Outside_to_BackHall", true, false) as Door
+	var side: Door = _level.find_child("Door_Mudroom_to_Outside", true, false) as Door
+	var front: Door = _level.find_child("Door_EntranceHall_to_Outside", true, false) as Door
+	if OS.get_cmdline_user_args().has("--real-well"):
+		var real: Node3D = _level.find_child("Well", true, false) as Node3D
+		var toward: Vector3 = ((front.global_position - real.global_position) * Vector3(1, 0, 1)).normalized()
+		WELL_START = real.global_position + toward * 1.9 + Vector3.UP * 0.05
+		print("      the well as it stands in the game, at %s" % real.global_position)
+	# How far it is from the well to each door, for someone who starts at the rim.
+	await _place(WELL_START, Vector3(20, 0, 20), Entity.State.GONE)
+	well._find_doors()
+	var ways: PackedStringArray = []
+	for door: Door in [back, side, front]:
+		var points: PackedVector3Array = navigation.path(navigation.closest(WELL_START), navigation.closest(well._stand_point(door, true)))
+		var metres: float = EntityNavigation.path_length(points)
+		ways.append("%s %.0f m, %.1f s at a sprint, %.1f s at a walk" % [String(door.name).trim_prefix("Door_"), metres, metres / _player.sprint_speed, metres / _player.walk_speed])
+	print("      from the well: " + "; ".join(ways))
+	_say(well._doors.size() == 3 and well._doors.has(back) and well._doors.has(side) and well._doors.has(front) and well._inside_sign[back] == 1.0,
+			"well: it knows the three doors that lead outside, and which side is indoors")
+	# Someone who runs for the back door, gets in and shuts it. Everything else of it is on.
+	_entity.uses_figure = true
+	_entity.uses_follower = true
+	_entity.uses_house = true
+	_entity.uses_stalker = true
+	_entity.well_chase_quiet_seconds = 3.0
+	var run: Dictionary = await _well_run(back, _player.sprint_speed, "shut", 0.3)
+	_entity.uses_figure = false
+	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
+	_say(run["began"] and run["came_out"] > 2.4 and run["came_out"] < 2.7 and run["head_start"] > 6.0, "well: it is out of the well %.2f s after the call, the player %.1f m ahead by then" % [run["came_out"], run["head_start"]])
+	_say(not run["caught"] and run["nearest"] > 2.5 and run["at_crossing"] > 3.0 and run["at_crossing"] < 7.0, "well: a player who sprints makes it: never nearer than %.1f m, %.1f m behind as they step in" % [run["nearest"], run["at_crossing"]])
+	_say(run["when_shut"] >= 2.0 and run["when_shut"] <= 4.0 and _well_seen == [true], "well: as the door begins to shut it is %.1f m from it, in plain view %s" % [run["when_shut"], _well_seen])
+	_say(run["hit_after"] >= 0.0 and run["hit_after"] < 0.5 and _well_doors == [back, back], "well: it hits that door %.2f s after it has shut" % run["hit_after"])
+	var falling: bool = _well_strengths.size() > 1 and _well_strengths[0] > 0.9 and _well_strengths[-1] < 0.55
+	_say(_well_strengths.size() >= 6 and _well_strengths.size() <= 12 and falling and run["banged_for"] > 7.8 and run["banged_for"] < 8.3,
+			"well: then %d bangs in %.1f s, from %.2f down to %.2f" % [_well_strengths.size(), run["banged_for"], _well_strengths[0] if not _well_strengths.is_empty() else -1.0, _well_strengths[-1] if not _well_strengths.is_empty() else -1.0])
+	_say(run["never_opened"] and not _log.has("door_opened") and run["shook"] > 2.0, "well: it never opens the door, which gives %.1f degrees under the blow" % run["shook"])
+	_say(run["alone"] and run["tricks_off"], "well: nothing else of it shows from the call until it has gone")
+	_say(_log.has("well_chase_over") and _log.has("faded") and not _entity.is_physical and _entity.state == Entity.State.GONE and well.phase == EntityWellChase.Phase.QUIET,
+			"well: it goes from behind the shut door")
+	await _frames(200)
+	_say(not well.is_on() and not _entity.is_other_trick_on(), "well: after the quiet time the entity is as it was")
+	# Someone who walks.
+	_entity.well_chase_bang_seconds = 1.5
+	_entity.well_chase_quiet_seconds = 0.0
+	run = await _well_run(back, _player.walk_speed, "shut", 0.3)
+	_say(run["caught"] and run["caught_at"] > 3.0 and _entity.state == Entity.State.CAUGHT and not _log.has("well_chase_over"), "well: a player who walks is caught %.0f m short of the door, the usual way" % run["caught_at"])
+	# Someone who gets in and leaves the door open, and someone who stops in the doorway.
+	run = await _well_run(back, _player.sprint_speed, "open", 0.3)
+	_say(run["caught"] and run["inside"] and not _log.has("door_hit"), "well: a player who leaves the door open is caught inside, %.1f s after stepping in" % run["caught_after_in"])
+	run = await _well_run(back, _player.sprint_speed, "doorway", 0.3)
+	_say(run["caught"] and not _log.has("door_hit"), "well: a player who stops in the doorway is caught")
+	# Someone who opens the door again while it bangs.
+	_entity.well_chase_bang_seconds = 8.0
+	run = await _well_run(back, _player.sprint_speed, "reopen", 0.3)
+	_say(run["caught"] and _log.has("door_hit") and _log.has("door_banged"), "well: a player who opens the door again while it bangs is caught")
+	# The other way round the house, with Can Hunt and Can Haunt off as the story has them.
+	_entity.well_chase_bang_seconds = 1.5
+	_entity.can_haunt = false
+	_entity.can_hunt = false
+	run = await _well_run(side, _player.sprint_speed, "shut", 0.3)
+	_say(run["began"] and not run["caught"] and _well_doors == [side, side] and run["when_shut"] >= 1.5 and run["when_shut"] <= 4.0 and _log.has("well_chase_over"),
+			"well: it works the same at the mudroom door, %.0f m on, and with Can Hunt and Can Haunt off (%.1f m off as that door shuts)" % [run["way"], run["when_shut"]])
+	_entity.can_hunt = true
+	_entity.can_haunt = true
+	# A player who is slow to start still makes it; one who waits for it does not.
+	run = await _well_run(back, _player.sprint_speed, "shut", 1.5)
+	var late: bool = not run["caught"]
+	var late_gap: float = run["nearest"]
+	run = await _well_run(back, _player.sprint_speed, "shut", 3.2)
+	_say(late and run["caught"], "well: a player who starts 1.5 s late still makes it (%.1f m at the nearest); one who waits until it is out does not" % late_gap)
+	# Someone who runs off into the woods instead: it has its patience, and then it has them.
+	_entity.well_chase_longest_seconds = 5.0
+	_entity.well_chase_longest_times = 0.0
+	run = await _well_run(back, _player.sprint_speed, "away", 0.3)
+	_say(run["caught"] and run["caught_time"] > 8.0 and run["caught_time"] < 22.0, "well: a player who sprints away from the house is caught too, here %.0f s after a patience of 5 s" % run["caught_time"])
+	_entity.well_chase_longest_seconds = 45.0
+	# Called off by the story.
+	await _place(WELL_START, Vector3(20, 0, 20), Entity.State.GONE)
+	_entity.chase_from_well()
+	await _wait_for("came_out_of_well", 5.0)
+	var again: bool = not _entity.chase_from_well()
+	_entity.fade_away()
+	await _frames(5)
+	_say(again and _log.has("well_chase_over") and not well.is_on() and not _entity.is_physical and _entity.state == Entity.State.GONE, "well: it cannot be asked for twice at once, and Fade Away calls it off")
+	_entity.well_chase_bang_seconds = 8.0
+	_entity.well_chase_quiet_seconds = 60.0
+	await _place(Vector3(8, 0.05, 20), Vector3(20, 0, 20), Entity.State.GONE)
+
+
+## The player runs from the well to a door at this pace, starting `late` seconds after the
+## call. `how`: shut (in and shut it), open (in, door left open), doorway (stops in it) or
+## reopen (shuts it, and opens it again at the first bang).
+func _well_run(door: Door, pace: float, how: String, late: float) -> Dictionary:
+	var well: EntityWellChase = _entity._well
+	var navigation: EntityNavigation = _entity._navigation
+	await _place(WELL_START, Vector3(20, 0, 20), Entity.State.GONE)
+	_well_seen.clear()
+	_well_strengths.clear()
+	_well_doors.clear()
+	var inside: float = well._inside_sign.get(door, 1.0)
+	var approach: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, -inside * 1.1))
+	var within: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, inside * (0.0 if how == "doorway" else 1.7)))
+	var points: PackedVector3Array = navigation.path(navigation.closest(WELL_START), navigation.closest(Vector3(22, 0, -110) if how == "away" else approach))
+	var result: Dictionary = {"began": _entity.chase_from_well(), "caught": false, "came_out": -1.0, "head_start": 0.0, "nearest": INF, "at_crossing": -1.0,
+			"when_shut": -1.0, "hit_after": -1.0, "banged_for": -1.0, "never_opened": true, "shook": 0.0, "alone": true, "tricks_off": true, "inside": false,
+			"caught_at": 0.0, "caught_time": -1.0, "caught_after_in": -1.0, "way": EntityNavigation.path_length(points)}
+	var next: int = 1
+	var stage: int = 0
+	var wait: float = 0.0
+	var time: float = 0.0
+	var shut_at: float = -1.0
+	var hit_at: float = -1.0
+	var in_at: float = -1.0
+	var step: float = 1.0 / 60.0
+	while time < 90.0:
+		await get_tree().physics_frame
+		time += step
+		var here: Vector3 = _player.global_position
+		if time >= late:
+			match stage:
+				0:
+					var left: float = pace * step
+					while left > 0.0 and next < points.size():
+						# Along the ground: the way itself runs a little above it.
+						var to := Vector3(points[next].x, here.y, points[next].z)
+						var gap: float = here.distance_to(to)
+						if gap > left:
+							here = here.move_toward(to, left)
+							break
+						here = to
+						left -= gap
+						next += 1
+					if next >= points.size() and how != "away":
+						stage = 1
+						if not door.is_open:
+							door.interact(_player)
+				1:
+					if door.degrees_left() < 45.0:
+						stage = 2
+				2:
+					here = here.move_toward(Vector3(within.x, here.y, within.z), pace * step)
+					if Vector2(here.x - within.x, here.z - within.z).length() < 0.05:
+						stage = 3
+						wait = 0.4
+						in_at = time
+						result["inside"] = how != "doorway"
+				3:
+					wait -= step
+					if wait <= 0.0:
+						stage = 4
+						if how == "shut" or how == "reopen":
+							_look_at(door.to_global(Vector3(door.width * 0.5, 1.2, 0.0)))
+							door.interact(_player)
+				4:
+					if how == "reopen" and _log.has("door_banged") and not door.is_open:
+						door.interact(_player)
+			_player.global_position = Vector3(here.x, here.y, here.z)
+			_player.velocity = Vector3.ZERO
+		var apart: float = _entity.global_position.distance_to(_player.global_position)
+		if OS.has_environment("WELL_DEBUG") and int(time * 60.0) % 15 == 0:
+			print("        %.2f s stage %d apart %.1f gap %.1f way %.1f pspeed %.1f phase %d at_door %s it %s pl %s" % [time, stage, apart, well.gap, well._door_way, well._player_speed, well.phase, _entity._mover.is_at_door, _entity.global_position, _player.global_position])
+		if _log.has("came_out_of_well") and result["came_out"] < 0.0:
+			result["came_out"] = time
+			result["head_start"] = apart
+		if result["came_out"] >= 0.0 and stage <= 2:
+			result["nearest"] = minf(result["nearest"], apart)
+		if well._through != null and result["at_crossing"] < 0.0:
+			result["at_crossing"] = apart
+		if well.gap_when_shut >= 0.0 and result["when_shut"] < 0.0:
+			result["when_shut"] = well.gap_when_shut
+		if stage == 4 and how == "shut" and door.is_open:
+			result["never_opened"] = false
+		if stage == 4 and not door.is_open and door.degrees_left() == 0.0 and shut_at < 0.0:
+			shut_at = time
+		if _log.has("door_hit") and hit_at < 0.0:
+			hit_at = time
+			result["hit_after"] = time - shut_at
+		if hit_at >= 0.0:
+			result["shook"] = maxf(result["shook"], absf(rad_to_deg((door.get_node("Hinge") as Node3D).rotation.y)))
+		if well.is_chasing():
+			if _entity._presence.place != EntityPresence.Place.NOWHERE or _entity._figure.is_standing() or _entity._follower.is_following() \
+					or _entity._house.is_busy() or _entity._stalker.is_out() or _entity._tv.phase != EntityTv.Phase.OFF:
+				result["alone"] = false
+			if not _entity.is_other_trick_on():
+				result["tricks_off"] = false
+		if _log.has("caught"):
+			result["caught"] = true
+			result["caught_time"] = time
+			result["caught_at"] = Vector2(_player.global_position.x - approach.x, _player.global_position.z - approach.z).length()
+			result["caught_after_in"] = time - in_at if in_at >= 0.0 else -1.0
+			break
+		if _log.has("well_chase_over"):
+			result["banged_for"] = time - hit_at
+			break
+	return result
