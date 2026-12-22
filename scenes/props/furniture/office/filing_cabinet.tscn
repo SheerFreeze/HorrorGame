@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.2902, 0.3098, 0.2941, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = SubResource("Mat_1")
+size = Vector3(0.56, 1.6, 0.72)
+
+[sub_resource type="BoxShape3D" id="Shape_Body"]
+size = Vector3(0.56, 1.6, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.3373, 0.3608, 0.3412, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer1"]
+material = SubResource("Mat_2")
+size = Vector3(0.52, 0.36, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer2"]
+material = SubResource("Mat_2")
+size = Vector3(0.52, 0.36, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer3"]
+material = SubResource("Mat_2")
+size = Vector3(0.52, 0.36, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer4"]
+material = SubResource("Mat_2")
+size = Vector3(0.52, 0.36, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_Handle1"]
+material = ExtResource("metal")
+size = Vector3(0.16, 0.025, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Handle2"]
+material = ExtResource("metal")
+size = Vector3(0.16, 0.025, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Handle3"]
+material = ExtResource("metal")
+size = Vector3(0.16, 0.025, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Handle4"]
+material = ExtResource("metal")
+size = Vector3(0.16, 0.025, 0.03)
+
+[node name="FilingCabinet" type="StaticBody3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_Body")
+
+[node name="Drawer1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0.365)
+mesh = SubResource("Mesh_Drawer1")
+
+[node name="Drawer2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.365)
+mesh = SubResource("Mesh_Drawer2")
+
+[node name="Drawer3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99, 0.365)
+mesh = SubResource("Mesh_Drawer3")
+
+[node name="Drawer4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.365)
+mesh = SubResource("Mesh_Drawer4")
+
+[node name="Handle1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.385)
+mesh = SubResource("Mesh_Handle1")
+
+[node name="Handle2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 0.385)
+mesh = SubResource("Mesh_Handle2")
+
+[node name="Handle3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0.385)
+mesh = SubResource("Mesh_Handle3")
+
+[node name="Handle4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.385)
+mesh = SubResource("Mesh_Handle4")

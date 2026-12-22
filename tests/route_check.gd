@@ -2,7 +2,7 @@ extends Node
 ## Plays the route by itself, from waking up to the end of the phone call: walks it with the
 ## real player, uses what it finds, dies, and comes back at the checkpoint.
 ## Run: godot --headless --fixed-fps 60 --path . res://tests/route_check.tscn
-## In parts, side by side: -- --part=room, -- --part=fight, -- --part=downstairs.
+## In parts, side by side: -- --part=room, -- --part=fight, -- --part=downstairs, -- --part=door (only in parts).
 ## --tape-first plays the tape before trying the hanger. It stops at the first dead end.
 
 const LEVEL: String = "res://scenes/test/route_test.tscn"
@@ -44,6 +44,10 @@ func _run() -> void:
 	if _part == "" or _part == "fight":
 		await _check_dying()
 		await _check_first_kill()
+	if _part == "door":
+		await _start_at(&"landing", Vector3(3.66, 4.85, 5.2), [&"woke_up", &"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
+		await _check_door_in_between()
+		await _check_hiding()
 	if _part == "downstairs":
 		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
 		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing"])
@@ -171,7 +175,10 @@ func _check_closet() -> void:
 
 func _try_hanger() -> void:
 	await _walk([Vector3(5.85, 0, 2.6)])
-	_look_at(Vector3(6.2, 5.55, 3.56))
+	_look_at(Vector3(6.0, 6.5, 3.56))
+	await _frames(5)
+	_say(_player._prompt.text.contains("Try the latch"), "also with the eyes at the top of the door")
+	_look_at(Vector3(6.2, 5.75, 3.56))
 	await _frames(5)
 	_say(_player._prompt.text.contains("Try the latch"), "the hanger can be tried")
 	for i: int in 3:
@@ -187,31 +194,47 @@ func _leave_closet() -> void:
 	if latch.is_open and latch.is_ajar() or not latch.is_open:
 		latch.interact(_player)
 	await _frames(80)
-	Input.action_press("crouch")
-	await _frames(40)
-	_say(await _walk([Vector3(5.85, 0, 2.9), Vector3(5.85, 0, 5.2)], 30.0), "comes out in the child's room")
-	Input.action_release("crouch")
-	await _frames(40)
+	_say(await _walk([Vector3(5.85, 0, 2.9), Vector3(5.85, 0, 5.2)], 30.0), "walks out into the child's room")
 	_say((_level.get_node("Route/LeftHall/HangerOnPillow") as Node3D).visible, "the hanger lies on the pillow")
 
 
 func _go_into_hall() -> HallThing:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
-	_say(thing.state == HallThing.State.WAITING, "the thing waits in the hall")
+	_say(thing.state == HallThing.State.WAITING and not thing.visible, "nothing stands in the hall")
 	await _walk([Vector3(3.66, 0, 8.6)])
 	await _use_door("Door_ChildsRoom_to_LeftHall", true)
 	_say(await _walk([Vector3(3.66, 0, 12.6)]), "goes out into the left hall")
 	await _frames(10)
-	_say(thing.state != HallThing.State.WAITING, "it notices")
+	_say(thing.state != HallThing.State.WAITING, "something sets off")
 	return thing
 
 
+## Writes down what the thing does and when, in seconds from the first footstep.
+func _follow(thing: HallThing) -> Array[String]:
+	var seen: Array[String] = []
+	var began: int = Engine.get_physics_frames()
+	var note: Callable = func(what: String) -> void:
+		if seen.is_empty() or seen[-1] != what:
+			seen.append(what)
+			print("      %s at %.1f s" % [what, (Engine.get_physics_frames() - began) / 60.0])
+	thing.stepped.connect(func() -> void: note.call("walks" if thing.state == HallThing.State.WALKING else "runs"))
+	thing.screamed.connect(func() -> void: note.call("screams"))
+	thing.caught_player.connect(func() -> void: note.call("catches"))
+	return seen
+
+
 func _check_dying() -> void:
+	var slowest: Array[float] = [100.0]
+	var seen: Array[String] = _follow(_level.get_node("Route/LeftHall/HallThing"))
 	await _go_into_hall()
 	_say(not Progress.has(&"landing"), "no landing checkpoint yet")
+	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
+	while thing.state in [HallThing.State.WALKING, HallThing.State.COMING]:
+		slowest[0] = minf(slowest[0], thing.velocity.length())
+		await get_tree().physics_frame
 	await _new_level()
 	await _frames(20)
-	_say(true, "it catches a player who does nothing")
+	_say(seen == ["walks", "screams", "runs", "catches"] and slowest[0] > 1.0, "it catches a player who does nothing: %s, never slower than %.1f m/s" % [seen, slowest[0]])
 	_say(Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == 13, "the ammo is back")
 	var opening: Opening = _level.get_node("Route/Opening")
 	var door: Door = Progress.find_door(_level, "Door_Bedroom2_to_Outside")
@@ -231,14 +254,93 @@ func _check_dying() -> void:
 	await _leave_closet()
 
 
+## Shutting the door of the child's room on it does not help.
+func _check_door_in_between() -> void:
+	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
+	var seen: Array[String] = _follow(thing)
+	var door: Door = Progress.find_door(_level, "Door_ChildsRoom_to_LeftHall")
+	_player.global_position = Vector3(3.66, 4.85, 5.2)
+	thing.start()
+	_say(not door.is_open, "the door between them is shut")
+	var opened: Array[bool] = [false]
+	door.swing_started.connect(func(_from_shut: bool) -> void: opened[0] = true)
+	await _new_level()
+	await _frames(20)
+	_say(opened[0] and seen[-1] == "catches", "it opens a shut door and gets the player")
+
+
+## Under the bed and in the child's closet it gets the player. It does not fit through the hole
+## to the other closet: it goes away, and comes again when the player is back in the hall.
+func _check_hiding() -> void:
+	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
+	var caught: Array[bool] = [false]
+	thing.caught_player.connect(func() -> void: caught[0] = true)
+	var places: Dictionary[String, Vector3] = {
+		"under the child's bed": (_level.get_node("FurnitureToPlace/ChildsBed") as Node3D).global_position,
+		"in the child's closet": Vector3(5.85, 4.8, 1.0),
+		"in the corner of it": Vector3(4.8, 4.8, 0.5),
+		"in the hole behind it": Vector3(7.31, 4.8, 1.83),
+	}
+	for place: String in places:
+		thing = _level.get_node("Route/LeftHall/HallThing")
+		caught[0] = false
+		if not thing.caught_player.has_connections():
+			thing.caught_player.connect(func() -> void: caught[0] = true)
+		await _crawl_to(places[place])
+		thing.start()
+		await _new_level()
+		Input.action_release("crawl")
+		_say(caught[0], "it gets a player %s" % place)
+		await _frames(60)
+	thing = _level.get_node("Route/LeftHall/HallThing")
+	await _crawl_to(Vector3(9.8, 4.8, 1.0))
+	thing.start()
+	var left: int = 60 * 40
+	while (thing.state != HallThing.State.WAITING or thing.visible) and left > 0:
+		await _frames(1)
+		left -= 1
+	_say(left > 0, "it cannot get into your closet, and goes away")
+	thing.start()
+	while thing.state != HallThing.State.LEAVING:
+		await _frames(1)
+	_player.global_position = Vector3(1.5, 4.85, 8.0)
+	await _frames(20)
+	_say(thing.state == HallThing.State.COMING, "it turns back when the player comes out behind it")
+	await _new_level()
+	thing = _level.get_node("Route/LeftHall/HallThing")
+	await _frames(60)
+	Input.action_release("crawl")
+	_player.global_position = Vector3(3.66, 4.85, 11.4)
+	await _frames(10)
+	_say(thing.state == HallThing.State.WALKING and thing.visible, "back in the hall, it comes again")
+	await _new_level()
+	_say(true, "and gets the player")
+
+
+func _crawl_to(place: Vector3) -> void:
+	Input.action_press("crawl")
+	await _frames(60)
+	_player.global_position = place + Vector3.UP * 0.05
+	await _frames(30)
+
+
 func _check_first_kill() -> void:
+	var seen: Array[String] = _follow(_level.get_node("Route/LeftHall/HallThing"))
 	var thing: HallThing = await _go_into_hall()
 	var began: int = Engine.get_physics_frames()
+	# Without a window the gun cannot aim, so it shoots as straight as when aiming.
+	_player.pistol.spread_hip = _player.pistol.spread_aimed
 	while thing.state != HallThing.State.DEAD and Engine.get_physics_frames() - began < 1800:
 		_look_at(thing.global_position + Vector3.UP * 1.2)
 		if thing.state == HallThing.State.COMING:
 			_player.pistol.shoot()
-		await _frames(20)
+		await _frames(18)
+		if not is_instance_valid(thing):
+			_say(false, "the player is quick enough to kill it")
+			_stuck()
+			return
+	_say(seen.has("runs"), "it still came running, even with every shot a hit")
+	print("      killed %.1f m away" % thing.global_position.distance_to(_player.global_position))
 	_say(thing.state == HallThing.State.DEAD, "it can be killed (%d rounds left)" % Inventory.rounds)
 	_say((_level.get_node("Route/MissingBody/Pool") as Node3D).is_visible_in_tree(), "blood under it")
 	var pistol: Pistol = _player.pistol
@@ -279,6 +381,7 @@ func _check_downstairs() -> void:
 	var thing_there: bool = _level.has_node("Route/LeftHall/HallThing")
 	await _frames(480)
 	_say(thing_there and ringing.is_ringing, "then the phone upstairs rings")
+	_say(_log.has(ringing.ring_text) and ringing.ring_text != "", "a text says so while there is no sound")
 	_say(not _level.has_node("Route/LeftHall/HallThing"), "and the body is gone")
 	_say(not _entity.can_hunt, "the entity is still away")
 
@@ -289,6 +392,7 @@ func _check_missing_body() -> void:
 	_look_at(Vector3(8.8, 5.0, 13.2))
 	_say(await _walk([Vector3(15.0, 0, 13.2), Vector3(8.8, 0, 13.8)]), "walks down the left hall")
 	_say(Progress.has(&"body_found_gone") and not ringing.is_ringing, "sees it is gone, and the ringing stops")
+	_say(_log.has(ringing.ring_stopped_text), "and a text says that too")
 	var missing: MissingBody = _level.get_node("Route/MissingBody")
 	_say(missing.get_node("Pool").visible and missing.get_node("Trail").visible, "the blood and a trail are left")
 	_say(_entity.can_hunt, "from here on the entity is there")

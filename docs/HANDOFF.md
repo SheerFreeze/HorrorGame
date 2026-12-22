@@ -67,7 +67,7 @@ All run with `godot --headless --path <folder> <test>`. Import first in a new fo
 |---|---|
 | `--fixed-fps 60 res://tests/entity_check.tscn` | `RESULT: PASS (0 failed)`, about a minute. Parts can run side by side: `-- --part=hide` |
 | the same with `-- --scene=res://scenes/<copy>.tscn` | The same, in a copy of the main scene with unsaved furniture |
-| `res://tests/doors_check.tscn`, `footsteps_check`, `rain_check`, `tv_sounds_check`, `clicks_check` | They end without errors |
+| `res://tests/doors_check.tscn`, `footsteps_check`, `rain_check`, `tv_sounds_check`, `clicks_check`, `clock_sounds_check` | They end without errors; the footsteps and clock ones print `RESULT: PASS (0 failed)` |
 | `--quit-after 300` (main scene) and `res://scenes/ui/main_menu.tscn` | They start without errors |
 | `res://tests/door_hand_check.tscn` | On the entity branch only, until it is merged |
 | `--path . -s res://tests/ui/bag_check.gd` and the others in `tests/ui/` | On the UI branch until it is merged. They draw and press real keys: one at a time, without `--headless`, hands off the mouse |
@@ -79,7 +79,7 @@ Run the whole entity check in one go as well as in parts: some faults only show 
 
 - The house and property, the night look and rain, and the first furnished rooms (see Rooms and props).
 - The entity with three hunting forms (Crawler, Tall One, Still One), copies of furniture, the hand from below, and the TV scare.
-- Doors, footsteps, rain, TV static, and flashlight, switch and lamp clicks.
+- Doors, footsteps, rain, TV static, the grandfather clock, and flashlight, switch and lamp clicks. The clock itself is not placed yet.
 - Main menu, pause menu, settings with brightness and key bindings, bag, storage chest, pistol and clips as items.
 - The note page and the keys to shoot, aim and reload. They get used once the progression branch is merged.
 - Story props in `scenes/props/clutter`, `closet`, `items` and `blood`. Placed in the route on the progression branch, not in `main.tscn`. Their look is not approved yet.
@@ -93,7 +93,7 @@ Each waits for the user to try it and say it is ready.
 | `claude/progression-690869` | The path from waking up to the end of the phone call, with the real props, the note page and the entity's door hand; the pistol that shoots, checkpoints, and the opening's sounds. Play it in `res://scenes/test/route_test.tscn` | Merges cleanly. The user plays it first |
 | `claude/entity-049148` | The figure in the hall, the footsteps that follow you, the hand that closes the bedroom door, `can_haunt` (switches off everything without a body), a cheaper furniture copy, and `docs/entity_plan.md`: what is decided, suggested and open for the entity | Fits `main`. The user looks at the figure, the follower's face and the door hand first |
 | `claude/ui-settings-776d3c` | Nine checks for the menus, settings, bag and notes, in `tests/ui/` | Merges cleanly |
-| `claude/sound-clock` | The scripts that cut the sounds, in `scripts/tools/audio/` (they need Node.js). The clock's sounds are next | Merges cleanly |
+| `claude/sound-clock` | Already in `main`: the clock's sounds and the sound cutting scripts. The next sounds go on here | - |
 | `claude/sound-4b679d` | The opening's sounds. The progression branch already contains them | Do not merge it by itself |
 | `claude/sound-tv`, `claude/sound-clicks` | Already in `main` | - |
 
@@ -122,7 +122,7 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 1. The user plays the route test. Then progression and entity are merged, one at a time.
 2. After the phone call: finding the way out of the house. Where the door key is and what guards it.
 3. Entity: the first enemy in the upstairs left hall, the remaining scares, what a shot does to it, then the stalker outside.
-4. Sounds: the clock, then the gun, the hanger, the tape and the TV scare's hit.
+4. Sounds: house creaks, wind and woods, then the gun, the hanger, the tape and the TV scare's hit.
 5. Saving to disk, so Continue in the main menu can work.
 
 ## Rooms and props
@@ -146,20 +146,14 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 - **Main menu:** Continue is greyed out until the game can save to disk. Leaving to the main menu loses the run without asking.
 - **Starting scene:** F5 starts in the house. A finished build should start in `scenes/ui/main_menu.tscn`; the user has not decided when.
 - **Pistol and clip** are items without a model, and are not placed.
-- **Silent so far:** the bag, chest, notes, menus, fridge and clock.
+- **Silent so far:** the bag, chest, notes, menus and fridge.
 - **Not tried on the laptop:** graphics levels, brightness and menu loading time.
 
 ## Sounds to make
 
 In this order:
-1. The grandfather clock: ticks, hour strike and stopping dead.
-2. House creaks, wind and woods.
-3. One sound for picking things up, with the pistol and its clips (suggested, not agreed).
-
-Files the user still has to download for the clock (all CC0):
-- Bell, one of the two: [deep](https://freesound.org/people/TRP/sounds/577091/) or [off-key](https://freesound.org/people/Fission9/sounds/459811/)
-- [Ticks](https://freesound.org/people/3bagbrew/sounds/73351/)
-- [Stopping](https://freesound.org/people/Vrymaa/sounds/797574/)
+1. House creaks, wind and woods.
+2. One sound for picking things up, with the pistol and its clips (suggested, not agreed).
 
 The TV scare's hit is made by the user: 48 kHz, 24-bit, mono WAV, peak -3 dBFS, attack under 5 ms, about 0.5 s plus its tail. It goes in
 `Scare` on the top node of `scenes/audio/tv_sounds.tscn`. The user also makes the scare hits, drones and chase music; the sound session helps.
@@ -192,7 +186,6 @@ Check the build doc first: some may have been answered since.
 - The gun reloads only when it is empty, so no rounds are lost. Is that right?
 - What happens if the stalker outside reaches the player unnoticed? Suggested: a chase with a second's head start.
 - Does the player see the rounds left only in the bag, or on the screen? Suggested: only in the bag.
-- Which bell for the clock, deep or off-key?
 - Does the user make the TV scare's hit, or is a stand-in wanted for now?
 - Is the look of the story props and the note page right?
 - Which rooms get a storage chest?

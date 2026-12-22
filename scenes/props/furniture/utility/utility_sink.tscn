@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+[ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="porcelain"]
+
+[sub_resource type="BoxMesh" id="Mesh_Front"]
+material = ExtResource("porcelain")
+size = Vector3(0.8, 0.4, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_Front"]
+size = Vector3(0.8, 0.4, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Back"]
+material = ExtResource("porcelain")
+size = Vector3(0.8, 0.5, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(0.8, 0.5, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Left"]
+material = ExtResource("porcelain")
+size = Vector3(0.05, 0.4, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_Left"]
+size = Vector3(0.05, 0.4, 0.52)
+
+[sub_resource type="BoxMesh" id="Mesh_Right"]
+material = ExtResource("porcelain")
+size = Vector3(0.05, 0.4, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_Right"]
+size = Vector3(0.05, 0.4, 0.52)
+
+[sub_resource type="BoxMesh" id="Mesh_Bottom"]
+material = ExtResource("porcelain")
+size = Vector3(0.72, 0.04, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_Bottom"]
+size = Vector3(0.72, 0.04, 0.52)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg1"]
+material = ExtResource("metal")
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg1"]
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg2"]
+material = ExtResource("metal")
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg2"]
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg3"]
+material = ExtResource("metal")
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg3"]
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg4"]
+material = ExtResource("metal")
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg4"]
+size = Vector3(0.04, 0.6, 0.04)
+
+[sub_resource type="CylinderMesh" id="Mesh_Tap"]
+material = ExtResource("metal")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.16
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Spout"]
+material = ExtResource("metal")
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.2
+radial_segments = 20
+rings = 0
+
+[node name="UtilitySink" type="StaticBody3D"]
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.28)
+mesh = SubResource("Mesh_Front")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.28)
+shape = SubResource("Shape_Front")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.28)
+mesh = SubResource("Mesh_Back")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.28)
+shape = SubResource("Shape_Back")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.8, 0)
+mesh = SubResource("Mesh_Left")
+
+[node name="LeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.8, 0)
+shape = SubResource("Shape_Left")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0.8, 0)
+mesh = SubResource("Mesh_Right")
+
+[node name="RightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0.8, 0)
+shape = SubResource("Shape_Right")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("Mesh_Bottom")
+
+[node name="BottomCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("Shape_Bottom")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.3, -0.25)
+mesh = SubResource("Mesh_Leg1")
+
+[node name="Leg1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.3, -0.25)
+shape = SubResource("Shape_Leg1")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.3, -0.25)
+mesh = SubResource("Mesh_Leg2")
+
+[node name="Leg2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.3, -0.25)
+shape = SubResource("Shape_Leg2")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.3, 0.25)
+mesh = SubResource("Mesh_Leg3")
+
+[node name="Leg3Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.3, 0.25)
+shape = SubResource("Shape_Leg3")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.3, 0.25)
+mesh = SubResource("Mesh_Leg4")
+
+[node name="Leg4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.3, 0.25)
+shape = SubResource("Shape_Leg4")
+
+[node name="Tap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, -0.25)
+mesh = SubResource("Mesh_Tap")
+
+[node name="Spout" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.24, -0.16)
+mesh = SubResource("Mesh_Spout")

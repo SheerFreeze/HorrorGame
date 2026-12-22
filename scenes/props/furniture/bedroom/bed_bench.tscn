@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_fabric.tres" id="fabric"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_Seat"]
+material = ExtResource("fabric")
+size = Vector3(1.6, 0.16, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Seat"]
+size = Vector3(1.6, 0.16, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg1"]
+material = ExtResource("wood")
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg1"]
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg2"]
+material = ExtResource("wood")
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg2"]
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg3"]
+material = ExtResource("wood")
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg3"]
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg4"]
+material = ExtResource("wood")
+size = Vector3(0.06, 0.42, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_Leg4"]
+size = Vector3(0.06, 0.42, 0.06)
+
+[node name="BedBench" type="StaticBody3D"]
+
+[node name="Seat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("Mesh_Seat")
+
+[node name="SeatCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Shape_Seat")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.21, -0.19)
+mesh = SubResource("Mesh_Leg1")
+
+[node name="Leg1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.21, -0.19)
+shape = SubResource("Shape_Leg1")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.21, -0.19)
+mesh = SubResource("Mesh_Leg2")
+
+[node name="Leg2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.21, -0.19)
+shape = SubResource("Shape_Leg2")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.21, 0.19)
+mesh = SubResource("Mesh_Leg3")
+
+[node name="Leg3Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.21, 0.19)
+shape = SubResource("Shape_Leg3")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.21, 0.19)
+mesh = SubResource("Mesh_Leg4")
+
+[node name="Leg4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.21, 0.19)
+shape = SubResource("Shape_Leg4")

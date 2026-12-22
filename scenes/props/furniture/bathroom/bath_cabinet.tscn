@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+[ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="porcelain"]
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = ExtResource("porcelain")
+size = Vector3(0.7, 2, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Body"]
+size = Vector3(0.7, 2, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorLine"]
+material = ExtResource("dark")
+size = Vector3(0.01, 1.84, 0.006)
+
+[sub_resource type="BoxMesh" id="Mesh_KnobLeft"]
+material = ExtResource("metal")
+size = Vector3(0.025, 0.08, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_KnobRight"]
+material = ExtResource("metal")
+size = Vector3(0.025, 0.08, 0.025)
+
+[node name="BathCabinet" type="StaticBody3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Shape_Body")
+
+[node name="DoorLine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.212)
+mesh = SubResource("Mesh_DoorLine")
+
+[node name="KnobLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 1.05, 0.225)
+mesh = SubResource("Mesh_KnobLeft")
+
+[node name="KnobRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.05, 0.225)
+mesh = SubResource("Mesh_KnobRight")
