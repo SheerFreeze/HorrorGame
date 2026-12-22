@@ -13,7 +13,7 @@ func _item(id: String, title: String) -> Resource:
 func _run() -> void:
 	await _begin()
 	var inv: Node = root.get_node("Inventory")
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = _level()
 	root.add_child(main)
 	menu = main.get_node("PauseMenu")
 	var player: CharacterBody3D = main.get_node("Player")

@@ -132,6 +132,12 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   It only moves where the player cannot see it, now and then lets itself be seen, and looked at it slips back and starts again further off on another side. Each time it is
   not spotted it comes nearer (22, 15, 8 m), and the fourth time it reaches a player in the open and kills them: `caught`, as in a hunt. In the grass or within 10 m of a
   building it begins a hunt from cover instead. 1 time in 5 it is only a post. `stalk_player()` starts it, `stalk_player(true)` makes it come all the way; its signals start with `stalker_`.
+  Bullets (`Shot` on its root): its hunting body can be hit through the node `Hit` (layer 4, sized by the form: Hit Height and Hit Radius). 3 hits within 6 s stagger it for 5 s:
+  it stays where it is and cannot catch, lunge or work on doors, then hunts on. For 8 s after that hits do not count. It is never hurt for good, and without a body nothing is hit.
+  A hit on one that has not found the player brings it. `take_shot(point)` and `stagger()` do the same from outside; signals `entity_shot(point, hits_so_far)`, `staggered(point)`, `recovered`.
+  The chase from the well (`Well chase` on its root, `scripts/enemies/entity_well_chase.gd`): `chase_from_well()` makes it climb out of the node `Well` and chase the player to the house,
+  whatever Can Hunt and Can Haunt say. It keeps 7 to 5 m behind a sprint and catches a walk. Through an outside door and the door shut within 2.2 s: it hits that door, bangs for 8 s and goes.
+  It never opens a door then. Only the entity's part: the trigger, the storm and the sounds are others'. Signals: `well_chase_started`, `came_out_of_well`, `well_chase_reached_door`, `door_hit`, `door_banged(door, strength)`, `well_chase_over`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
@@ -157,6 +163,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
+- Dying: the node `Death` on the player (`scripts/player/death.gd`) plays one of its `Scenes` through the player's own eyes, keeps the screen black for a moment and starts the level again.
+  Anything that kills calls `kill(killer, kind)`; it also takes over by itself from any enemy that has `restart_when_caught` on and a signal `caught` or `caught_player`. Something without a body gives no scene, only the dark.
+  A death scene (`scenes/deaths/`, `scripts/deaths/death_scene.gd`) has its origin at the player's feet with -Z toward the killer. Its animation `kill` moves `Killer`, `Victim` and `Victim/Eyes`, which the camera follows; `Killers` on its root says who kills this way (empty: anyone).
+  All of it is stand-in: `scenes/deaths/stand_in_killer.tscn` and `scenes/player/player_body.tscn` (origin at the feet, front -Z) are boxes, to be replaced by the models. The signal `beat` (lunge, grab, lift, slam, stab, end) is for sounds. Check: `tests/ui/death_check.gd` (`-- film` saves pictures).
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
   `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. Ammo is the item `ammo`, counted in loose rounds; the gun's own rounds are `Inventory.rounds`. A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
