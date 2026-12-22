@@ -1,5 +1,5 @@
 """Writes the crawler with its bones and its actions to ../../creatures/crawler.glb for Godot.
-Run after build_crawler.py and animate_crawler.py:
+Run after build_crawler.py, add_maw.py, animate_crawler.py and kill_crawler.py:
     blender --background crawler.blend --python export_crawler.py
 In Godot it faces +Z (Blender's -Y) and stands on the floor at its origin."""
 import bpy, os
@@ -11,7 +11,7 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 scene = bpy.context.scene
 rig = bpy.data.objects["CrawlerRig"]
 for o in bpy.data.objects:
-    o.select_set(o.name in ("CrawlerRig", "CrawlerBody", "CrawlerTongue"))
+    o.select_set(o.name in ("CrawlerRig", "CrawlerBody", "CrawlerTongue", "CrawlerMaw"))
 bpy.context.view_layer.objects.active = rig
 # The rest pose is the figure as it was modelled; the actions hold everything else.
 rig.animation_data.action = None
