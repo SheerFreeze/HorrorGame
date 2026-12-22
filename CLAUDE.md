@@ -80,7 +80,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
     Move or delete whole tiles; for new grass, use the editor's MultiMesh "Populate Surface" with
     `resources/nature/tall_grass_clump.res`.
   - `Boundary`: invisible walls 45 m into the woods.
-- `scenes/levels/descent/descent.tscn` (`scripts/levels/descent.gd`): the stairs down from the end of the cellar's hidden passage (origin on the floor there, first going +X): three flights, two bends. Not placed yet: its origin goes on the outer face of the passage's end wall (world X 80.5422, Y -2.7, Z 22.31136); the mouth is closed above 1 m, so the player crawls in.
+- `scenes/levels/descent/descent.tscn` (`scripts/levels/descent.gd`): the stairs down from the end of the cellar's hidden passage (origin on the floor there, first going +X): three flights, two bends. Not placed yet; the passage's end wall is open for it (`Opening_HiddenPassage_to_Stairs` in `cellar.tscn`, as wide and high as the passage: 2.04 by 1 m). Its origin goes on the outer face of that wall (world X 80.5422, Y -2.7, Z 22.31136); the mouth is closed above 1 m, so the player crawls in.
   The areas under `Points` say where things happen while the player walks: at `LoadPoint` the scenes in `Realm Parts` start loading in the background and are put under `Realm` one at a time;
   at `NoReturn` the wall `Seal` closes the stairs behind, out of sight, and the nodes in `Unload` go a few pieces per frame; `AttackPoint` only gives the signal `attack_point_reached` (for the creature); `Arrival` is the bottom.
   Its node `Ambush` (`scripts/levels/stair_ambush.gd`) is what happens on the way: from `FlickerPoint` the flashlight flickers worse and worse, at `NoReturn` it fails for good and `Glow` (kept very faint) comes up from below,
@@ -175,6 +175,13 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `Death` on the player asks `is_catch_false()` and waits for `wake_elsewhere()`; without it the entity does the same with its own black. Kills by the follower, the watcher outside and the well chase are always real.
   `uses_false_catch` off, or a node in the group `no_false_catch_here`, means never. Signals: `false_catch_began(place)`, `woke_elsewhere(place)`. Check: `-- --part=false`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
+- `scenes/effects/shadow_swirl.tscn` (`scripts/effects/shadow_swirl.gd`): dark smoke that swirls around a body. Put it under any monster node with its origin on the floor at the feet;
+  it needs nothing from that node's script. It gives off no light: unseen in the dark, a darker torn shape in the flashlight. Strength, Radius, Height, Puff Size, Swirl Speed, Rise and Colour are on its root
+  (read when the game runs); the number of puffs is `Amount` on `Smoke`. `gather(seconds)` and `come_apart(seconds)` bring it and send it away, with the signals `gathered` and `came_apart`.
+  Its shaders are in `resources/effects/`. Check: `tests/shadow_swirl_check.tscn` (headless); with a window and `-- --out=<folder>` it draws pictures.
+- `scenes/effects/shadow_wisps.tscn` (`scripts/effects/shadow_wisps.gd`): dark wisps left behind a monster as it moves, made of the same smoke as the swirl. Put it under any monster node, origin on the floor at the feet;
+  it watches how fast that node moves by itself. Still leaves nothing, faster leaves more (Still Speed, Full Speed), and a jump to another place leaves none. Strength, Width, Height, Puff Size, Growth, Rise, Drift and Colour are on its root;
+  how long a wisp lasts is `Lifetime` on `Smoke`. `stop_trailing()` and `start_trailing()` turn it off and on. Check: `tests/shadow_wisps_check.tscn` (headless); with a window and `-- --out=<folder>` it draws pictures.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
