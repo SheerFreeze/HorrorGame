@@ -84,7 +84,29 @@ func _ready() -> void:
 	for spot: Node3D in spots.get_children():
 		if _headroom(spot.global_position + Vector3(0, 1.0, 0)) < 1.8 or absf(_floor_under(spot.global_position + Vector3(0, 1.0, 0)) - FLOOR) > 0.05:
 			bad.append(spot.name)
-	_check("all %d marked spots stand in open floor" % spots.get_child_count(), bad.is_empty() and spots.get_child_count() == _plan["tips"].size() + 1, str(bad))
+	_check("all %d marked spots stand in open floor" % spots.get_child_count(), bad.is_empty() and spots.get_child_count() == _plan["tips"].size(), str(bad))
+	# The walker now stands in the key's square.
+	Progress.clear()
+	var key: Node3D = get_node("House/AtticMaze/KeyPlace/Key")
+	_check("the key lies within reach of its square", key.global_position.distance_to(walker.global_position) < 2.2 and key.global_position.y - FLOOR < 1.2, str(key.global_position))
+	key.call("interact", walker)
+	_check("taking it gives one of the cellar door's keys", Progress.has(&"cellar_key_house_1"))
+	var blocker: OneSideMovable = get_node("House/AtticMaze/Shortcut/Blocker")
+	var hatch_side := Node3D.new()
+	add_child(hatch_side)
+	hatch_side.global_position = _middle(start) + Vector3(1.0, 0, 0)
+	var refusals: Array[int] = [0]
+	blocker.refused.connect(func() -> void: refusals[0] += 1)
+	blocker.interact(hatch_side)
+	await get_tree().create_timer(blocker.seconds + 0.3).timeout
+	_check("from the hatch side it does not move", refusals[0] == 1 and not blocker.is_moved and _blocked(_middle(start) + Vector3(1.05, 0, 0), _middle(goal) + Vector3(1.05, 0, 0)))
+	blocker.interact(walker)
+	await get_tree().create_timer(blocker.seconds + 0.3).timeout
+	_check("from the key side it moves and stays moved", blocker.is_moved and Progress.has(&"attic_shortcut_open"))
+	var back: bool = await _walk(walker, _middle(goal) + Vector3(0.75, 0, 0), 4.0) and await _walk(walker, Vector3(56.3, 0, 12.3), 6.0)
+	_check("then it is a few steps back to the top of the ladder", back, str(walker.global_position))
+	back = await _walk(walker, Vector3(52.0, 0, 12.0), 10.0)
+	_check("and down the ladder to the hall", back and walker.global_position.y < 5.2, str(walker.global_position))
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 
