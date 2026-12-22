@@ -3,6 +3,8 @@ extends Node
 ## Every storage chest shows the same things, so nothing needed gets left behind.
 
 signal weapon_changed
+## Something went into the bag or the hand. `count` is how many of them fitted.
+signal picked_up(item: Item, count: int)
 ## A chest in the level was opened. The bag screen shows it.
 signal chest_opened(chest: StorageChest)
 
@@ -28,6 +30,8 @@ func pick_up(item: Item, count: int = 1) -> int:
 	var left: int = _put_in(item, count)
 	if item.rounds > 0 and left < count:
 		rounds = item.rounds
+	if left < count:
+		picked_up.emit(item, count - left)
 	return left
 
 

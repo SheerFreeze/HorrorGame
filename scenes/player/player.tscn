@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/deaths/death_by_hands.tscn" id="8_hands"]
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="9_crosshair"]
 [ext_resource type="Shader" path="res://resources/ui/wake_blur.gdshader" id="10_blur"]
+[ext_resource type="PackedScene" path="res://scenes/audio/pickup_sounds.tscn" id="pickup_sounds"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("10_blur")
@@ -107,3 +108,5 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+
+[node name="PickupSounds" parent="." instance=ExtResource("pickup_sounds")]

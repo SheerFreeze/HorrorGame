@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/pickup_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/pickup/keys_takes.tres" id="Keys"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/pickup/paper_takes.tres" id="Paper"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/pickup/bag_takes.tres" id="Bag"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/pickup/gun_takes.tres" id="Gun"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/wire_takes.tres" id="Wire"]
+
+[node name="PickupSounds" type="Node"]
+script = ExtResource("script")
+
+[node name="Keys" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Keys")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Paper" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Paper")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Bag" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Bag")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Gun" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Gun")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Wire" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Wire")
+max_polyphony = 2
+bus = &"Effects"
