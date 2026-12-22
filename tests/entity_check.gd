@@ -3156,7 +3156,7 @@ func _check_off_and_on(tv: Television, usual: Array) -> void:
 
 ## Off before the entity starts: set in a scene, as in the Inspector, and set from code.
 func _check_off_from_the_start() -> void:
-	var path: String = "user://entity_check_off.tscn"
+	var path: String = "user://entity_check_off_%d.tscn" % OS.get_process_id()
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string('[gd_scene format=3]\n[ext_resource type="PackedScene" path="res://scenes/enemies/entity.tscn" id="1"]\n[node name="Level" type="Node3D"]\n[node name="Entity" parent="." instance=ExtResource("1")]\ncan_haunt = false\n')
 	file.close()
