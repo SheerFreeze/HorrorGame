@@ -29,10 +29,13 @@ func _run() -> void:
 	get_tree().current_scene = level
 	var player: PlayerController = level.get_node("Player")
 	var pillar: Vector3 = Vector3(-3.4213, 0.0, 39.2021)
-	# In the yard, a few steps from the porch, flashlight on the second pillar.
-	player.global_position = pillar + Vector3(1.6, 1.0, 4.2)
-	player.flashlight.turn_on()
+	# On the porch, a few steps from the second pillar, flashlight on it.
+	# The story puts the player in the bedroom when the level starts: let it, then move.
 	await _frames(120)
+	player.global_position = pillar + Vector3(4.5, 0.3, -3.2)
+	player.velocity = Vector3.ZERO
+	player.flashlight.turn_on()
+	await _frames(20)
 	var eyes: Vector2 = player.view_toward(pillar + Vector3.UP * 1.5)
 	player.set_view(eyes.x, eyes.y)
 	await _frames(30)
@@ -41,11 +44,15 @@ func _run() -> void:
 	player.set_view(eyes.x, eyes.y)
 	await _frames(30)
 	await _save("porch_game_flashlight_rail")
+	eyes = player.view_toward(pillar + Vector3(30.0, 1.4, -3.0))
+	player.set_view(eyes.x, eyes.y)
+	await _frames(30)
+	await _save("porch_game_flashlight_along")
 	# Close, under a plain lamp, to check the models themselves.
 	player.flashlight.black_out(30.0)
 	var lamp: OmniLight3D = OmniLight3D.new()
 	level.add_child(lamp)
-	lamp.global_position = pillar + Vector3(1.2, 2.2, 2.2)
+	lamp.global_position = pillar + Vector3(1.5, 2.2, -2.0)
 	lamp.omni_range = 9.0
 	lamp.light_energy = 1.6
 	var view: Camera3D = Camera3D.new()
@@ -55,7 +62,9 @@ func _run() -> void:
 	for shot: Array in [["porch_game_pillar", Vector3(1.9, 1.7, 4.4), Vector3(0.6, 1.7, 0.0)],
 			["porch_game_base", Vector3(0.9, 0.7, 1.3), Vector3(0.2, 0.35, 0.0)],
 			["porch_game_capital", Vector3(1.0, 2.5, 1.7), Vector3(0.0, 3.3, 0.0)],
-			["porch_game_rail", Vector3(0.5, 1.5, 1.7), Vector3(1.8, 0.6, 0.0)]]:
+			["porch_game_rail", Vector3(0.5, 1.5, 1.7), Vector3(1.8, 0.6, 0.0)],
+			["porch_game_floor", Vector3(2.6, 1.2, -2.6), Vector3(0.3, 0.0, -0.3)],
+			["porch_game_ceiling", Vector3(3.0, 1.2, -4.5), Vector3(0.0, 3.7, 0.0)]]:
 		view.look_at_from_position(pillar + (shot[1] as Vector3), pillar + (shot[2] as Vector3))
 		await _frames(20)
 		await _save(shot[0] as String)

@@ -91,9 +91,9 @@ def floor_textures():
     streak = smear(fbm(s, 256, 2, rng), 0, 320, 40)                 # fibres
     warp = smear(fbm(s, 3, 3, rng), 0, 512, 16)
     across = (np.arange(s) / s)[None, :]
-    rings = (0.5 + 0.5 * np.sin(2 * np.pi * (5 * across + 2.2 * warp))) ** 2      # the darker lines of the grain
+    rings = (0.5 + 0.5 * np.sin(2 * np.pi * (9 * across + 0.9 * warp))) ** 2      # the darker lines of the grain
     cloud = fbm(s, 4, 4, rng)
-    colour = np.array([0.50, 0.33, 0.20])[None, None, :] * ((0.72 + 0.30 * streak) * (1 - 0.30 * rings) * (0.90 + 0.20 * cloud))[..., None]
+    colour = np.array([0.50, 0.33, 0.20])[None, None, :] * ((0.72 + 0.30 * streak) * (1 - 0.13 * rings) * (0.90 + 0.20 * cloud))[..., None]
     worn = step(fbm(s, 6, 4, rng) * 0.7 + 0.3 * streak, 0.60 - 0.28 * WEAR, 0.72 - 0.28 * WEAR)      # the stain walked and rained off
     grey = np.array([0.40, 0.38, 0.35])[None, None, :] * (0.65 + 0.55 * streak)[..., None]
     colour = colour * (1 - worn[..., None] * (0.45 + 0.5 * WEAR)) + grey * worn[..., None] * (0.45 + 0.5 * WEAR)
