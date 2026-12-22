@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/progression/arrival.gd" id="1_arrival"]
 [ext_resource type="Script" path="res://scripts/progression/arrival_scene.gd" id="2_scene"]
 [ext_resource type="PackedScene" path="res://scenes/props/clutter/travel_bag.tscn" id="3_bag"]
+[ext_resource type="PackedScene" path="res://scenes/audio/arrival_sounds.tscn" id="arrival_sounds"]
 
 [sub_resource type="StandardMaterial3D" id="dark"]
 albedo_color = Color(0.05, 0.05, 0.055, 1)
@@ -237,3 +238,5 @@ grow_horizontal = 0
 grow_vertical = 0
 text = "E   Skip"
 horizontal_alignment = 2
+
+[node name="ArrivalSounds" parent="." instance=ExtResource("arrival_sounds")]
