@@ -2,7 +2,7 @@ class_name ChaseDrone
 extends Node
 ## The drone of a chase. It is dark and quiet while the entity is far and opens up as it comes close:
 ## a low-pass on the bus `Chase` follows the distance. Scene: scenes/audio/chase_drone.tscn, inside the entity.
-## It plays while its parent, the entity, is chasing. Anything else can work it with `start()`, `stop()`
+## It plays while its parent, the entity, has a body and is after the player. Anything else can work it with `start()`, `stop()`
 ## and `set_distance()`.
 
 ## The drone itself: a loop. Empty is silent.
@@ -11,6 +11,9 @@ extends Node
 		stream = value
 		if is_node_ready():
 			_drone.stream = value
+## On: it plays from the moment the entity has taken form, also while it still wanders and searches.
+## Off: only while it chases.
+@export var before_it_sees_you: bool = true
 @export_group("Loudness")
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var near_db: float = -1.5
 @export_range(-60.0, 12.0, 0.5, "suffix:dB") var far_db: float = -16.0
@@ -30,6 +33,8 @@ extends Node
 @export_range(0.05, 20.0, 0.05, "suffix:s") var fade_out: float = 4.0
 ## How fast the filter follows the distance.
 @export_range(0.02, 5.0, 0.01, "suffix:s") var follow_time: float = 0.4
+
+const HUNTING: Array[Entity.State] = [Entity.State.WANDER, Entity.State.INVESTIGATE, Entity.State.SEARCH]
 
 var _on: bool = false
 var _level: float = 0.0
@@ -76,7 +81,7 @@ func get_cutoff_hz() -> float:
 
 func _process(delta: float) -> void:
 	if _hunter != null:
-		_on = _hunter.state == Entity.State.CHASE
+		_on = _hunter.state == Entity.State.CHASE or (before_it_sees_you and _hunter.state in HUNTING)
 	_level = move_toward(_level, 1.0 if _on else 0.0, delta / (fade_in if _on else fade_out))
 	var wanted: float = clampf(inverse_lerp(far_metres, near_metres, _metres()), 0.0, 1.0)
 	_closeness = lerpf(_closeness, wanted, 1.0 - exp(-delta / follow_time))

@@ -41,6 +41,7 @@ func _process(_delta: float) -> void:
 		return
 	if _entity.state != _was:
 		_was = _entity.state
-		print("Drone test: %s at %.1f m" % [Entity.State.keys()[_was], _entity.global_position.distance_to(camera.global_position)])
-	_readout.text = "%s   %.1f m   low-pass %d Hz" % [
-		Entity.State.keys()[_entity.state], _entity.global_position.distance_to(camera.global_position), roundi(_drone.get_cutoff_hz())]
+		print("Drone test: %s at %.1f m, low-pass %d Hz" % [Entity.State.keys()[_was], _entity.global_position.distance_to(camera.global_position), roundi(_drone.get_cutoff_hz())])
+	_readout.text = "%s   %.1f m   low-pass %d Hz   drone %s" % [
+		Entity.State.keys()[_entity.state], _entity.global_position.distance_to(camera.global_position), roundi(_drone.get_cutoff_hz()),
+		"on" if ($Main/Entity/ChaseDrone/Drone as AudioStreamPlayer).playing else "off"]
