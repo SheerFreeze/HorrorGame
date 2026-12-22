@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/progression/route.tscn" id="2_route"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/bedroom/bed_single.tscn" id="3_bed"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/bedroom/nightstand.tscn" id="4_nightstand"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/bedroom/desk.tscn" id="5_desk"]
 
 [sub_resource type="BoxMesh" id="Mesh_pillow"]
 size = Vector3(0.8, 0.12, 0.45)
@@ -25,3 +26,6 @@ mesh = SubResource("Mesh_pillow")
 
 [node name="Bedroom1Nightstand" parent="FurnitureToPlace" instance=ExtResource("4_nightstand")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 4.8, 16.52)
+
+[node name="StudyDesk" parent="FurnitureToPlace" instance=ExtResource("5_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.12, 0, 0.75)

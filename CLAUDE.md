@@ -94,6 +94,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   To put `blood_spatter.tscn` on a wall, turn it 90 degrees around X. Change the size on the `Decal`, or scale the root.
 - `furniture/kitchen/fridge.tscn` (`scripts/props/fridge.gd`) opens with E and is one of the lights: its light shines while the door is open. It is hollow, so things can stand on the shelves.
   `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
+- `storage/key_box.tscn` (`scripts/props/key_box.gd`): a key box for the wall (origin at its middle, back on the wall, front +Z) with three number wheels. E turns a wheel one number on;
+  when they show `Code` the door opens and the node `Key` inside can be taken (it gives `outside_key`; swap it for anything else). `Open Id` keeps it open after dying: give each box its own.
+  Its signals `dial_turned`, `opened` and `rattled` are for sounds. Check it with `tests/key_box_check.tscn` (headless).
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
   Those sounds are `scenes/audio/clock_sounds.tscn`, inside the clock; an empty slot is silent. Check: `tests/clock_sounds_check.tscn` (headless).
@@ -121,6 +124,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. So far it plays from waking up to the end of the phone call.
   Placeable pieces: `key_item.tscn`, `note.tscn` (opens the note page), `movable.tscn` (pushed aside once), `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door),
   `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is the first enemy (its look is `scenes/enemies/hall_enemy_body.tscn`, made on the entity branch: change it on both): out of sight until `start()`, then footsteps to the corner (`LeftHall/Corner`) and a screaming charge without a pause; its numbers are on its root. Where it does not fit (the hole between the closets) it waits outside, leaves, and comes again when the player is back in the hall.
+  The way out (mechanics only, places are stand-ins): three `note_piece.tscn` lie around the house; `torn_note.tscn` is the table where they are dragged and snap together, and it gives `scenes/props/storage/key_box.tscn` (the PC session's) its number; the box holds the key `outside_key`.
+  The box's number is rolled once a game (`TornNoteScreen.code_for`, kept with `Progress.remember_value`) and stays the same after dying. Check: `-- --part=wayout`.
   The nodes under `Locks` lock doors of the house by name, so locks never go in the floor scenes.
   The autoload `Progress` (`scripts/autoload/progress.gd`) is one list of names of what has been taken, read or happened, plus the last
   checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between.

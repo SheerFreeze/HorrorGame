@@ -1,0 +1,525 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/key_box.gd" id="box"]
+[ext_resource type="Script" path="res://scripts/props/key_box_dial.gd" id="dial"]
+[ext_resource type="Script" path="res://scripts/progression/key_item.gd" id="key"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/door_key.tscn" id="key_look"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_paint"]
+albedo_color = Color(0.2, 0.24, 0.21, 1)
+metallic = 0.3
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_inside"]
+albedo_color = Color(0.1, 0.11, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_wheel"]
+albedo_color = Color(0.62, 0.58, 0.47, 1)
+metallic = 0.2
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="Mesh_back"]
+material = SubResource("Mat_inside")
+size = Vector3(0.26, 0.34, 0.006)
+
+[sub_resource type="BoxMesh" id="Mesh_side"]
+material = SubResource("Mat_paint")
+size = Vector3(0.008, 0.34, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_cap"]
+material = SubResource("Mat_paint")
+size = Vector3(0.26, 0.008, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_shelf"]
+material = SubResource("Mat_paint")
+size = Vector3(0.244, 0.006, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_plate_strip"]
+material = SubResource("Mat_paint")
+size = Vector3(0.26, 0.022, 0.008)
+
+[sub_resource type="BoxMesh" id="Mesh_plate_post"]
+material = SubResource("Mat_paint")
+size = Vector3(0.02, 0.056, 0.008)
+
+[sub_resource type="BoxMesh" id="Mesh_plate_end"]
+material = SubResource("Mat_paint")
+size = Vector3(0.03, 0.056, 0.008)
+
+[sub_resource type="BoxMesh" id="Mesh_door"]
+material = SubResource("Mat_paint")
+size = Vector3(0.26, 0.237, 0.008)
+
+[sub_resource type="BoxMesh" id="Mesh_knob"]
+material = ExtResource("metal")
+size = Vector3(0.016, 0.05, 0.014)
+
+[sub_resource type="CylinderMesh" id="Mesh_wheel"]
+material = SubResource("Mat_wheel")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.04
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_hook"]
+material = ExtResource("metal")
+top_radius = 0.004
+bottom_radius = 0.004
+height = 0.034
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxShape3D" id="Shape_plate"]
+size = Vector3(0.26, 0.1, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape_door"]
+size = Vector3(0.26, 0.237, 0.012)
+
+[sub_resource type="BoxShape3D" id="Shape_dial"]
+size = Vector3(0.05, 0.066, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_key"]
+size = Vector3(0.07, 0.04, 0.15)
+
+[node name="KeyBox" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("box")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0.045)
+shape = SubResource("Shape_plate")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.003)
+mesh = SubResource("Mesh_back")
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.126, 0, 0.046)
+mesh = SubResource("Mesh_side")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.126, 0, 0.046)
+mesh = SubResource("Mesh_side")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.166, 0.046)
+mesh = SubResource("Mesh_cap")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.166, 0.046)
+mesh = SubResource("Mesh_cap")
+
+[node name="Shelf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0.045)
+mesh = SubResource("Mesh_shelf")
+
+[node name="PlateTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.081, 0.086)
+mesh = SubResource("Mesh_plate_strip")
+
+[node name="PlateBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.159, 0.086)
+mesh = SubResource("Mesh_plate_strip")
+
+[node name="PlatePost1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, -0.12, 0.086)
+mesh = SubResource("Mesh_plate_post")
+
+[node name="PlatePost2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, -0.12, 0.086)
+mesh = SubResource("Mesh_plate_post")
+
+[node name="PlateEndLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, -0.12, 0.086)
+mesh = SubResource("Mesh_plate_end")
+
+[node name="PlateEndRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115, -0.12, 0.086)
+mesh = SubResource("Mesh_plate_end")
+
+[node name="Hook" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.1, 0.022)
+mesh = SubResource("Mesh_hook")
+
+[node name="Key" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.034, 0.03)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("key")
+id = &"outside_key"
+
+[node name="Reach" type="CollisionShape3D" parent="Key"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+shape = SubResource("Shape_key")
+
+[node name="Look" parent="Key" instance=ExtResource("key_look")]
+
+[node name="Dial1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, -0.12, 0.058)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("dial")
+
+[node name="Reach" type="CollisionShape3D" parent="Dial1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+shape = SubResource("Shape_dial")
+
+[node name="Wheel" type="Node3D" parent="Dial1"]
+
+[node name="Rim" type="MeshInstance3D" parent="Dial1/Wheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_wheel")
+
+[node name="Number0" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, -0, 1, 0, 0, 0.0406)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "0"
+font_size = 40
+
+[node name="Number1" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.80902, 0.58779, 0, -0.58779, 0.80902, 0, 0.02386, 0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "1"
+font_size = 40
+
+[node name="Number2" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.30902, 0.95106, 0, -0.95106, 0.30902, 0, 0.03861, 0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "2"
+font_size = 40
+
+[node name="Number3" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.30902, 0.95106, 0, -0.95106, -0.30902, 0, 0.03861, -0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "3"
+font_size = 40
+
+[node name="Number4" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.80902, 0.58779, 0, -0.58779, -0.80902, 0, 0.02386, -0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "4"
+font_size = 40
+
+[node name="Number5" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, -0, -1, 0, 0, -0.0406)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "5"
+font_size = 40
+
+[node name="Number6" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.80902, -0.58779, 0, 0.58779, -0.80902, 0, -0.02386, -0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "6"
+font_size = 40
+
+[node name="Number7" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.30902, -0.95106, 0, 0.95106, -0.30902, 0, -0.03861, -0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "7"
+font_size = 40
+
+[node name="Number8" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.30902, -0.95106, 0, 0.95106, 0.30902, 0, -0.03861, 0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "8"
+font_size = 40
+
+[node name="Number9" type="Label3D" parent="Dial1/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.80902, -0.58779, 0, 0.58779, 0.80902, 0, -0.02386, 0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "9"
+font_size = 40
+
+[node name="Dial2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0.058)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("dial")
+
+[node name="Reach" type="CollisionShape3D" parent="Dial2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+shape = SubResource("Shape_dial")
+
+[node name="Wheel" type="Node3D" parent="Dial2"]
+
+[node name="Rim" type="MeshInstance3D" parent="Dial2/Wheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_wheel")
+
+[node name="Number0" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, -0, 1, 0, 0, 0.0406)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "0"
+font_size = 40
+
+[node name="Number1" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.80902, 0.58779, 0, -0.58779, 0.80902, 0, 0.02386, 0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "1"
+font_size = 40
+
+[node name="Number2" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.30902, 0.95106, 0, -0.95106, 0.30902, 0, 0.03861, 0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "2"
+font_size = 40
+
+[node name="Number3" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.30902, 0.95106, 0, -0.95106, -0.30902, 0, 0.03861, -0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "3"
+font_size = 40
+
+[node name="Number4" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.80902, 0.58779, 0, -0.58779, -0.80902, 0, 0.02386, -0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "4"
+font_size = 40
+
+[node name="Number5" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, -0, -1, 0, 0, -0.0406)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "5"
+font_size = 40
+
+[node name="Number6" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.80902, -0.58779, 0, 0.58779, -0.80902, 0, -0.02386, -0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "6"
+font_size = 40
+
+[node name="Number7" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.30902, -0.95106, 0, 0.95106, -0.30902, 0, -0.03861, -0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "7"
+font_size = 40
+
+[node name="Number8" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.30902, -0.95106, 0, 0.95106, 0.30902, 0, -0.03861, 0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "8"
+font_size = 40
+
+[node name="Number9" type="Label3D" parent="Dial2/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.80902, -0.58779, 0, 0.58779, 0.80902, 0, -0.02386, 0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "9"
+font_size = 40
+
+[node name="Dial3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -0.12, 0.058)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("dial")
+
+[node name="Reach" type="CollisionShape3D" parent="Dial3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+shape = SubResource("Shape_dial")
+
+[node name="Wheel" type="Node3D" parent="Dial3"]
+
+[node name="Rim" type="MeshInstance3D" parent="Dial3/Wheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_wheel")
+
+[node name="Number0" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, -0, 1, 0, 0, 0.0406)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "0"
+font_size = 40
+
+[node name="Number1" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.80902, 0.58779, 0, -0.58779, 0.80902, 0, 0.02386, 0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "1"
+font_size = 40
+
+[node name="Number2" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.30902, 0.95106, 0, -0.95106, 0.30902, 0, 0.03861, 0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "2"
+font_size = 40
+
+[node name="Number3" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.30902, 0.95106, 0, -0.95106, -0.30902, 0, 0.03861, -0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "3"
+font_size = 40
+
+[node name="Number4" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.80902, 0.58779, 0, -0.58779, -0.80902, 0, 0.02386, -0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "4"
+font_size = 40
+
+[node name="Number5" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, -0, -1, 0, 0, -0.0406)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "5"
+font_size = 40
+
+[node name="Number6" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.80902, -0.58779, 0, 0.58779, -0.80902, 0, -0.02386, -0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "6"
+font_size = 40
+
+[node name="Number7" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, -0.30902, -0.95106, 0, 0.95106, -0.30902, 0, -0.03861, -0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "7"
+font_size = 40
+
+[node name="Number8" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.30902, -0.95106, 0, 0.95106, 0.30902, 0, -0.03861, 0.01255)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "8"
+font_size = 40
+
+[node name="Number9" type="Label3D" parent="Dial3/Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0.80902, -0.58779, 0, 0.58779, 0.80902, 0, -0.02386, 0.03285)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.05, 1)
+outline_size = 0
+text = "9"
+font_size = 40
+
+[node name="Door" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.0515, 0.086)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0, 0)
+shape = SubResource("Shape_door")
+
+[node name="Panel" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0, 0)
+mesh = SubResource("Mesh_door")
+
+[node name="Knob" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.238, 0, 0.011)
+mesh = SubResource("Mesh_knob")

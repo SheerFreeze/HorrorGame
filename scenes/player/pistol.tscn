@@ -2,59 +2,42 @@
 
 [ext_resource type="Script" path="res://scripts/player/pistol.gd" id="1_pistol"]
 [ext_resource type="PackedScene" path="res://scenes/player/bullet_hole.tscn" id="2_hole"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_steel"]
-albedo_color = Color(0.06, 0.06, 0.065, 1)
-metallic = 0.6
-roughness = 0.4
-
-[sub_resource type="StandardMaterial3D" id="Mat_grip"]
-albedo_color = Color(0.035, 0.035, 0.035, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="Mesh_slide"]
-material = SubResource("Mat_steel")
-size = Vector3(0.026, 0.03, 0.18)
-
-[sub_resource type="BoxMesh" id="Mesh_frame"]
-material = SubResource("Mat_grip")
-size = Vector3(0.024, 0.018, 0.15)
-
-[sub_resource type="BoxMesh" id="Mesh_grip"]
-material = SubResource("Mat_grip")
-size = Vector3(0.028, 0.1, 0.042)
-
-[sub_resource type="BoxMesh" id="Mesh_sight"]
-material = SubResource("Mat_steel")
-size = Vector3(0.004, 0.006, 0.006)
+[ext_resource type="PackedScene" path="res://assets/models/weapons/pistol.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://scenes/audio/pistol_sounds.tscn" id="sounds"]
 
 [node name="Pistol" type="Node3D"]
 script = ExtResource("1_pistol")
 hole = ExtResource("2_hole")
 
-[node name="Slide" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.06)
-layers = 524288
-cast_shadow = 0
-mesh = SubResource("Mesh_slide")
+[node name="Model" parent="." instance=ExtResource("3_model")]
 
-[node name="Frame" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -0.055)
+[node name="Slide" parent="Model/PistolModel" index="5"]
 layers = 524288
 cast_shadow = 0
-mesh = SubResource("Mesh_frame")
 
-[node name="Grip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9659, -0.2588, 0, 0.2588, 0.9659, 0, -0.045, 0.012)
+[node name="Barrel" parent="Model/PistolModel" index="0"]
 layers = 524288
 cast_shadow = 0
-mesh = SubResource("Mesh_grip")
 
-[node name="Sight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.048, -0.145)
+[node name="Frame" parent="Model/PistolModel" index="1"]
 layers = 524288
 cast_shadow = 0
-mesh = SubResource("Mesh_sight")
+
+[node name="Grips" parent="Model/PistolModel" index="2"]
+layers = 524288
+cast_shadow = 0
+
+[node name="Magazine" parent="Model/PistolModel" index="4"]
+layers = 524288
+cast_shadow = 0
+
+[node name="Trigger" parent="Model/PistolModel" index="6"]
+layers = 524288
+cast_shadow = 0
+
+[node name="Hammer" parent="Model/PistolModel" index="3"]
+layers = 524288
+cast_shadow = 0
 
 [node name="Flash" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.2)
@@ -65,6 +48,10 @@ omni_range = 9.0
 
 [node name="Glow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.2, 0.05)
-light_energy = 0.12
+light_energy = 0.3
 light_cull_mask = 524288
 omni_range = 0.6
+
+[node name="PistolSounds" parent="." instance=ExtResource("sounds")]
+
+[editable path="Model"]
