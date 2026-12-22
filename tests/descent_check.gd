@@ -46,6 +46,8 @@ func _ready() -> void:
 	var top: Vector3 = _descent.to_global(Vector3(2.6, 0, 0))
 	_check("walks to the top of the stairs", await _walk([top]))
 	_check("loading has started there", _events.has("load_started"))
+	var back: Node3D = _descent.get_node("Checkpoint/ReturnPoint")
+	_check("the checkpoint in the mouth was taken, and looks down the way in", Progress.has(&"descent_mouth") and (-back.global_basis.z).dot(_descent.global_basis.x) > 0.99 and _descent.to_local(back.global_position).x < 2.0)
 	var landing_1: Vector3 = _descent.to_global(Vector3(12.6, -5.04, 0))
 	_check("walks down the first flight", await _walk([landing_1], 20.0), "at %s" % _player.global_position)
 	_check("the house is all still there on the first flight", _count(house) == pieces and not _events.has("way_back_closed"))

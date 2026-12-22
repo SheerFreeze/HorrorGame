@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/levels/descent.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/levels/stair_ambush.gd" id="ambush"]
+[ext_resource type="PackedScene" path="res://scenes/progression/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="floor"]
 [ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="wall"]
@@ -889,6 +890,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+
+[node name="Checkpoint" parent="." instance=ExtResource("checkpoint")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.5, 0.05, 0)
+id = &"descent_mouth"
 
 [connection signal="way_back_closed" from="." to="Ambush" method="fail_flashlight"]
 [connection signal="attack_point_reached" from="." to="Ambush" method="send_creature"]
