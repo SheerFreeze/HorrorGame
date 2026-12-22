@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+
+[node name="RealmFar" type="Node3D"]
+
+[node name="Pillars" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Pillar01" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 6, -12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar02" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 6, -4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar03" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 6, 4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar04" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 6, 12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar05" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 6, -12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar06" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 6, -4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar07" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 6, 4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar08" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 6, 12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar09" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6, -12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar10" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6, -4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar11" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6, 4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar12" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6, 12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar13" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 6, -12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar14" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 6, -4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar15" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 6, 4)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
+
+[node name="Pillar16" type="CSGBox3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 6, 12)
+size = Vector3(1.2, 12, 1.2)
+material = ExtResource("stone")
