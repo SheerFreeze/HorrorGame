@@ -21,4 +21,5 @@ func show_item(new_item: Item, count: int) -> void:
 		# A gun shows the rounds left in it, also when that is none.
 		_count.text = str(Inventory.rounds)
 	else:
-		_count.text = str(count) if count > 1 else ""
+		# Things that pile up show how many, also when one is left.
+		_count.text = str(count) if item != null and item.stack_size > 1 else ""
