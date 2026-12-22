@@ -109,6 +109,11 @@ func _take_pictures(out: String) -> void:
 	if entity != null:
 		level.remove_child(entity)
 		entity.free()
+	# Without the story, which would start with the player asleep in bed.
+	if level.has_node("Route"):
+		var route: Node = level.get_node("Route")
+		level.remove_child(route)
+		route.free()
 	get_tree().root.add_child(level)
 	var player: PlayerController = level.get_node("Player")
 	var place := Vector3(8, 0, 24)
@@ -133,11 +138,11 @@ func _take_pictures(out: String) -> void:
 	body.add_child(shape)
 	var swirl: ShadowSwirl = _make(body, true)
 	var aim: Vector3 = place + Vector3(0, 1.0, 0)
-	# The level opens with the screen black: wait until that has lifted.
+	# A moment for the level to settle.
 	player.global_position = place + Vector3(0, 0.05, 4)
 	player.flashlight._set_on(true)
 	var start: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - start < 8000:
+	while Time.get_ticks_msec() - start < 3000:
 		_aim(player, aim)
 		await get_tree().process_frame
 	var calls_with: float = 0.0

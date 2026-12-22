@@ -162,6 +162,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   it needs nothing from that node's script. It gives off no light: unseen in the dark, a darker torn shape in the flashlight. Strength, Radius, Height, Puff Size, Swirl Speed, Rise and Colour are on its root
   (read when the game runs); the number of puffs is `Amount` on `Smoke`. `gather(seconds)` and `come_apart(seconds)` bring it and send it away, with the signals `gathered` and `came_apart`.
   Its shaders are in `resources/effects/`. Check: `tests/shadow_swirl_check.tscn` (headless); with a window and `-- --out=<folder>` it draws pictures.
+- `scenes/effects/shadow_wisps.tscn` (`scripts/effects/shadow_wisps.gd`): dark wisps left behind a monster as it moves, made of the same smoke as the swirl. Put it under any monster node, origin on the floor at the feet;
+  it watches how fast that node moves by itself. Still leaves nothing, faster leaves more (Still Speed, Full Speed), and a jump to another place leaves none. Strength, Width, Height, Puff Size, Growth, Rise, Drift and Colour are on its root;
+  how long a wisp lasts is `Lifetime` on `Smoke`. `stop_trailing()` and `start_trailing()` turn it off and on. Check: `tests/shadow_wisps_check.tscn` (headless); with a window and `-- --out=<folder>` it draws pictures.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
