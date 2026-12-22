@@ -139,6 +139,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, house, the watcher outside, sanity lost in the dark), and whatever shows goes at once.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.
+  A copy never comes or goes where any strip of it shows, down to half a pixel through the crack round a shut door (how it looks is in `docs/entity_plan.md`).
   It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
   Now and then a figure (`entity_figure.tscn`, `Figure` on its root) stands down a hall, in a doorway, up the stairs or outside a window. It works out
   the places itself, so nothing has to be placed; the flashlight makes it go, and 1 time in 8 it stays and the flashlight fails.

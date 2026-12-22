@@ -271,6 +271,25 @@ Notes:
   `hiding_door_slammed(place)`; the doors' own signals come as ever.
 - Check: `-- --part=memory`.
 
+### The furniture copy is never seen coming or going (how it looks)
+
+- Before a copy comes, and before one that was left behind goes, the entity looks from the player's eyes at the
+  piece: its corners, and a point every 5 cm on each side that faces the player. One clear line and it waits.
+- Where two of those lines side by side end on different things (a wall and a door, a wall and a sofa, two faces of
+  one wall) there may be a gap between those things, so it looks again halfway, and halfway again, until the lines
+  are closer together than about one pixel of a 1080 screen at that distance (1.3 mm for each metre, never under
+  2 mm). So a strip of the piece half a pixel wide through the crack round a shut door, or past the edge of a
+  doorway, is found. Two lines that end on one flat face are left alone: nothing shows between them.
+- Why: once in a few thousand copies the check caught a cardboard box going, seen from 13.8 m through the 1 cm crack
+  beside the shut coat closet door. What showed was a line 1 to 5 mm wide, under a third of a pixel, so nobody could
+  have seen it; but the same hole let a strip 2 to 3 pixels wide through from 1.5 to 2.5 m in front of such a crack
+  (about 1 look in 300 where something showed). Both are closed now.
+- Cost: in the worst place found (a box among boxes behind that door) up to 210 more lines on top of the 440 of
+  before, 1 to 2 ms more for one look in the editor build; one look every 4th frame, and only while a copy that
+  was left behind is in front of the player and hidden. With more than 400 extra lines it counts as seen.
+- The check counts a part as seen when it shows in a strip at least one pixel wide (of a screen 1080 high), and its
+  failure line now names the point, the piece's turn, how far and how many pixels wide.
+
 ## Not built yet
 
 ### The first enemy (upstairs left hall)

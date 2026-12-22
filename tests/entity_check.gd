@@ -1350,14 +1350,30 @@ func _copy_came_or_went(place: Vector3, what: String) -> void:
 	_log.append("copy_" + what)
 	# When it goes, the copy is still there until the end of the frame.
 	for node: Node in _entity._presence.mimic.get_children():
-		if node.scene_file_path.contains("/furniture/") and _is_any_part_on_screen(node as Node3D):
+		if not node.scene_file_path.contains("/furniture/"):
+			continue
+		var shown: Dictionary = _part_on_screen(node as Node3D, [], SEEN_PIXELS)
+		if not shown.is_empty():
 			var camera: Camera3D = get_viewport().get_camera_3d()
-			_copy_faults.append("%s %s in view at %s (seen from %s, looking %s)" % [node.scene_file_path.get_file().get_basename(), what, place, camera.global_position, -camera.global_basis.z])
+			_copy_faults.append("%s %s in view at %s, turned %.2f degrees (seen from %s, looking %s): the point %s of %s, %.1f m away, in a strip %.2f pixels wide, physics frame %d" % [
+					node.scene_file_path.get_file().get_basename(), what, place, (node as Node3D).global_rotation_degrees.y, camera.global_position, -camera.global_basis.z,
+					shown["local"], shown["mesh"], shown["metres"], shown["pixels"], Engine.get_physics_frames()])
+
+
+## A strip of something narrower than this many pixels of a screen 1080 high is not
+## seen: a line a millimetre wide through the crack round a shut door 14 m away is a
+## fifteenth of a pixel. The entity itself looks for strips half this wide.
+const SEEN_PIXELS: float = 1.0
+
+
+func _is_any_part_on_screen(piece: Node3D, see_through: Array[RID] = []) -> bool:
+	return not _part_on_screen(piece, see_through).is_empty()
 
 
 ## Looks at every face of every part of it, a point each 5 cm: is one on the player's
 ## screen with nothing in the way? Slower and stricter than what the entity itself does.
-func _is_any_part_on_screen(piece: Node3D, see_through: Array[RID] = []) -> bool:
+## With `least_pixels`, only in a strip at least that wide. Returns which point, or nothing.
+func _part_on_screen(piece: Node3D, see_through: Array[RID] = [], least_pixels: float = 0.0) -> Dictionary:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var query := PhysicsRayQueryParameters3D.new()
 	query.from = camera.global_position
@@ -1379,13 +1395,34 @@ func _is_any_part_on_screen(piece: Node3D, see_through: Array[RID] = []) -> bool
 				for z: int in steps.z + 1:
 					if x % steps.x > 0 and y % steps.y > 0 and z % steps.z > 0:
 						continue
-					var point: Vector3 = mesh.global_transform * (box.position + box.size * Vector3(x, y, z) / Vector3(steps))
+					var local: Vector3 = box.position + box.size * Vector3(x, y, z) / Vector3(steps)
+					var point: Vector3 = mesh.global_transform * local
 					if not camera.is_position_in_frustum(point):
 						continue
 					query.to = point
-					if space.intersect_ray(query).is_empty():
-						return true
-	return false
+					if not space.intersect_ray(query).is_empty():
+						continue
+					var pixels: float = _strip_pixels(camera, point, space, query) if least_pixels > 0.0 else 0.0
+					if pixels >= least_pixels:
+						return {"mesh": mesh.name, "local": local, "point": point, "pixels": pixels, "metres": camera.global_position.distance_to(point)}
+	return {}
+
+
+## How wide, in pixels of a screen 1080 high, is the gap this point is seen through?
+## Measured across and up and down from it; the narrower of the two.
+func _strip_pixels(camera: Camera3D, point: Vector3, space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D) -> float:
+	var pixel: float = camera.global_position.distance_to(point) * 2.0 * tan(deg_to_rad(camera.fov * 0.5)) / 1080.0
+	var narrowest: float = INF
+	for way: Vector3 in [camera.global_basis.x, camera.global_basis.y]:
+		var width: float = 0.0
+		for side: float in [-1.0, 1.0]:
+			for step: int in range(1, 17):
+				query.to = point + way * (side * pixel * step / 8.0)
+				if not space.intersect_ray(query).is_empty():
+					break
+				width += 1.0 / 8.0
+		narrowest = minf(narrowest, width)
+	return narrowest
 
 
 ## Does in one go what it does bit by bit in the game.
