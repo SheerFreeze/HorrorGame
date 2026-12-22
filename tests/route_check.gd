@@ -62,6 +62,12 @@ func _run() -> void:
 				&"outside_door_tried", &"phone_tried", &"phone_rang", &"body_found_gone", &"call_heard"])
 	if _part == "" or _part == "wayout":
 		await _check_way_out()
+	if _part == "outside":
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing",
+				&"outside_door_tried", &"phone_tried", &"phone_rang", &"body_found_gone", &"call_heard"])
+	if _part == "" or _part == "outside":
+		await _check_outside()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
 
@@ -475,9 +481,10 @@ func _check_way_out() -> void:
 	# Without a window the mouse cannot be caught, so that half is not checked here.
 	_say(not table.visible and not table.is_in_group(&"open_screen"), "E puts it away")
 	var fridge: Node3D = _level.find_child("Fridge", true, false)
-	_player.global_position = fridge.to_global(Vector3(0.1, 0.05, 1.25))
 	fridge.call("open_door")
 	await _frames(90)
+	# Beside the open door, where it cannot push him.
+	await _stand_at(fridge.to_global(Vector3(-0.15, 0.05, 1.6)))
 	await _use("Route/WayOut/PieceInTheFridge", Vector3(0, 0.02, 0))
 	_say(Progress.has(&"note_piece_2"), "a piece lies in the fridge")
 	table.close()
@@ -567,6 +574,111 @@ func _use_door(door_name: String, wanted_open: bool) -> void:
 	if door.is_open != wanted_open or door.is_ajar():
 		door.interact(_player)
 	await _frames(80)
+
+
+## The car keys gone, the mud to the cellar door, its three locks, the note, the car, the
+## bucket, the well and the run back to the house.
+func _check_outside() -> void:
+	var mud: Node3D = _level.get_node("Route/MudTrail")
+	var hanging: Node3D = _level.get_node("Route/CarKeys/KeyRack/Keys")
+	var had_key: bool = Progress.has(&"outside_key")
+	if not had_key:
+		_say(not mud.visible and hanging.visible, "no mud yet, and the car keys hang by the front door")
+		await _stand_at(Vector3(28.5, 0.05, 30.9))
+		await _use("Route/CarKeys/KeyRack", Vector3.ZERO)
+		_say(not Progress.has(&"car_keys_gone"), "they are still there")
+		Progress.add(&"outside_key")
+	await _frames(3)
+	_say(mud.visible and not hanging.visible, "with the door key in hand: mud in the house, and the keys are off the rack")
+	await _stand_at(Vector3(28.5, 0.05, 30.9))
+	await _use("Route/CarKeys/KeyRack", Vector3.ZERO)
+	_say(Progress.has(&"car_keys_gone"), "he sees they are gone")
+	var cellar: Door = Progress.find_door(_level, "Door_RearHall_to_CellarStair")
+	await _stand_at(Vector3(44.25, 0.05, 13.4))
+	_look_at(Vector3(44.25, 1.2, 14.55))
+	await _frames(5)
+	_say(_player._prompt.text.contains("3 locks"), "the cellar door has three locks")
+	await _press("interact")
+	await _frames(20)
+	_say(Progress.has(&"cellar_locks_seen") and cellar.locked, "and stays locked")
+	await _stand_at(Vector3(4.85, 0.05, 1.9))
+	await _use("Route/Cellar/KeysNote", Vector3.ZERO)
+	_say(Progress.has(&"cellar_keys_note"), "the note about the keys lies in the study")
+	(_player.get_node("NotePage") as NotePage).close()
+	await _stand_at(Vector3(36.4, 0.1, 66.0))
+	await _use("Route/CarKeys/Car", Vector3(1.0, 0, 0))
+	_say(Progress.has(&"car_tried"), "the car is locked")
+	var run: StormRun = _level.get_node("Route/Outside/StormRun")
+	await _stand_at(Vector3(150.0, 0.1, 132.7))
+	await _use("Route/Outside/Well", Vector3(0, 0.9, -1.3))
+	_say(Progress.has(&"well_seen") and not Progress.has(&"cellar_key_well") and not run.is_running, "the well gives nothing without a bucket")
+	await _stand_at(Vector3(136.2, 0.1, -55.0))
+	await _use("Route/Outside/Bucket", Vector3.ZERO)
+	_say(Progress.has(&"well_bucket"), "the bucket is in the barn")
+	await _stand_at(Vector3(150.0, 0.1, 132.7))
+	_entity.can_hunt = true
+	await _use("Route/Outside/Well", Vector3(0, 0.9, -1.3))
+	await _frames(260)
+	_say(Progress.has(&"cellar_key_well") and Progress.checkpoint_id() == &"well", "the bucket brings up a key, and the game is saved there")
+	_say(run.is_running and not _entity.can_hunt, "something rises from the well, and the entity keeps out")
+	var caught: Array[bool] = [false]
+	run.caught_player.connect(func() -> void: caught[0] = true)
+	var waited: int = 0
+	while not caught[0] and waited < 900:
+		await _frames(1)
+		waited += 1
+	_say(caught[0], "standing there, it gets him")
+	await _new_level()
+	await _frames(10)
+	run = _level.get_node("Route/Outside/StormRun")
+	_say(_player.global_position.distance_to(Vector3(150, 0, 135)) < 4.0 and Progress.has(&"cellar_key_well"), "he starts again at the well with the key")
+	_say(run.is_running, "and it comes again")
+	var side: Door = Progress.find_door(_level, "Door_Mudroom_to_Outside")
+	_player.global_position = Vector3(58.6, 0.1, 27.8)
+	await _frames(5)
+	if side.locked:
+		side.interact(_player)
+		await _frames(10)
+	_say(not side.locked, "the door key still opens the side door")
+	if not side.is_open:
+		side.interact(_player)
+	await _frames(90)
+	_say(await _walk([Vector3(54.6, 0, 27.8)]), "runs in through the side door")
+	await _frames(30)
+	_say(run.is_running and not Progress.has(&"storm_run_done"), "inside is not enough with the door open")
+	side.interact(_player)
+	await _frames(120)
+	_say(not run.is_running and Progress.has(&"storm_run_done"), "shutting the door himself ends it")
+	var front: Door = Progress.find_door(_level, "Door_EntranceHall_to_Outside")
+	_say(side.locked and front.locked and front.key_id == &"" and side.key_id == &"", "the outside doors stay shut, key or no key")
+	_say(Progress.checkpoint_id() == &"after_storm" and _entity.can_hunt, "the game is saved inside, and the entity is back")
+	cellar = Progress.find_door(_level, "Door_RearHall_to_CellarStair")
+	await _stand_at(Vector3(44.25, 0.05, 13.4))
+	_look_at(Vector3(44.25, 1.2, 14.55))
+	await _frames(5)
+	_say(_player._prompt.text.contains("Unlock"), "the well key fits one lock")
+	await _press("interact")
+	await _frames(20)
+	_look_at(Vector3(44.25, 1.2, 14.55))
+	await _frames(5)
+	_say(_player._prompt.text.contains("2 locks") and cellar.locked, "two locks are left and the door stays locked")
+	get_tree().reload_current_scene()
+	await _new_level()
+	await _frames(10)
+	run = _level.get_node("Route/Outside/StormRun")
+	front = Progress.find_door(_level, "Door_EntranceHall_to_Outside")
+	_say(not run.is_running and front.locked and front.key_id == &"", "after dying later the doors are still shut and nothing comes")
+	_say(_player.global_position.distance_to(Vector3(54.6, 0, 27.8)) < 2.0, "and he comes back inside")
+	await _stand_at(Vector3(44.25, 0.05, 13.4))
+	_look_at(Vector3(44.25, 1.2, 14.55))
+	await _frames(5)
+	_say(_player._prompt.text.contains("2 locks"), "the opened lock stays open")
+
+
+func _stand_at(place: Vector3) -> void:
+	_player.global_position = place
+	_player.velocity = Vector3.ZERO
+	await _frames(8)
 
 
 ## Takes the hanger, goes through the gap and stops under the latch.
