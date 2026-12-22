@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/progression/tape_player.gd" id="1_tape"]
 [ext_resource type="PackedScene" path="res://scenes/props/clutter/tape_player.tscn" id="2_look"]
+[ext_resource type="PackedScene" path="res://scenes/audio/tape_sounds.tscn" id="tape_sounds"]
 
 [sub_resource type="BoxShape3D" id="Shape_reach"]
 size = Vector3(0.3, 0.14, 0.2)
@@ -27,3 +28,5 @@ omni_range = 0.14
 [node name="Tape" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 bus = &"Effects"
+
+[node name="TapeSounds" parent="." instance=ExtResource("tape_sounds")]
