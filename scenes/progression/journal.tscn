@@ -14,56 +14,56 @@ script = ExtResource("1_journal")
 script = ExtResource("2_line")
 begins = &"woke_up"
 ends = &"closet_latch_lifted"
-text = "[test: the door is locked. there has to be another way out of this room]"
-clearer_text = "[test: the closet. something is behind the clothes]"
+text = "The door won't open. Someone shut it. I can't stay in here."
+clearer_text = "Old houses have odd corners. The closet goes back further than it should."
 
 [node name="GetOut" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"hall_thing_dead"
 ends = &"phone_rang"
-text = "[test: it is dead. get out of this house. call someone]"
-clearer_text = "[test: try the doors downstairs. try a phone]"
+text = "It's dead. I think it's dead. I need to get out and get help."
+clearer_text = "Try every door downstairs. There has to be a phone in a house like this."
 
 [node name="PhoneRings" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"phone_rang"
 ends = &"call_heard"
-text = "[test: a phone is ringing upstairs]"
-clearer_text = "[test: the bedroom at the end of the left hall]"
+text = "A phone is ringing. The lines were dead."
+clearer_text = "It's coming from upstairs, past where I left that thing."
 
 [node name="SpareKey" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"call_heard"
 ends = &"outside_key"
-text = "[test: the doors are locked. the owners must keep a spare key somewhere]"
-clearer_text = "[test: the box by the side door wants three numbers. a note, torn in pieces]"
+text = "Nobody is coming. The owners must keep a spare key somewhere."
+clearer_text = "There's a lock box by the side door. They wrote the number down, then tore it up. Pieces of paper, around the house."
 
 [node name="CarKeys" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"car_keys_gone"
 ends = &"cellar_locks_seen"
-text = "[test: my car keys are gone. there is mud on the floor]"
-clearer_text = "[test: follow the mud]"
+text = "My keys were on the hook. I hung them there myself."
+clearer_text = "Mud on the floor, and it goes somewhere."
 
 [node name="CellarLocks" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"cellar_locks_seen"
 ends = &"cellar_keys_note"
-text = "[test: three locks on the cellar door]"
-clearer_text = "[test: the owners write everything down. the study]"
+text = "Three locks, on a cellar door. What do they keep down there?"
+clearer_text = "People who lock things that carefully write down where the keys are. There was a desk full of papers."
 
 [node name="WellKey" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"cellar_keys_note"
 ends = &"cellar_key_well"
-text = "[test: one of the keys is outside, where they draw water]"
-clearer_text = "[test: the well is in the tall grass, and it needs a bucket. the barn]"
+text = "One of the keys is outside, of all places. Where they draw the water."
+clearer_text = "Out in the tall grass. And a well is no use without something to lower into it. The barn."
 
 [node name="RunBack" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"cellar_key_well"
 ends = &"storm_run_done"
-text = "[test: run]"
+text = "Run."
 
 [node name="Screen" type="Control" parent="."]
 visible = false
