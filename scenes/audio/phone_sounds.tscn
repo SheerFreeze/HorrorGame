@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/phone_sounds.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/phone/ring/ring_01.wav" id="ring"]
+[ext_resource type="AudioStream" path="res://assets/audio/phone/line_dead.wav" id="line"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/phone/pick_up_takes.tres" id="up"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/phone/hang_up_takes.tres" id="down"]
+
+[node name="PhoneSounds" type="Node3D"]
+script = ExtResource("script")
+hang_up = ExtResource("down")
+
+[node name="Ring" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("ring")
+unit_size = 8.0
+max_distance = 70.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Handset" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("up")
+unit_size = 3.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Line" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("line")
+bus = &"Effects"
+
+[node name="Growl" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"

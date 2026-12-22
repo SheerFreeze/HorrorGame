@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/progression/phone.gd" id="1_phone"]
 [ext_resource type="PackedScene" path="res://scenes/props/clutter/phone_wall.tscn" id="2_look"]
+[ext_resource type="PackedScene" path="res://scenes/audio/phone_sounds.tscn" id="sounds"]
 
 [sub_resource type="BoxShape3D" id="Shape_reach"]
 size = Vector3(0.3, 0.4, 0.2)
@@ -20,3 +21,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("Shape_reach")
 
 [node name="Look" parent="." instance=ExtResource("2_look")]
+
+[node name="PhoneSounds" parent="." instance=ExtResource("sounds")]
