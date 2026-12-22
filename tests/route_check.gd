@@ -147,6 +147,14 @@ func _check_opening() -> void:
 	await opening.flashlight_taken
 	_say(_player.flashlight.is_on and door.is_open and not opening.is_staring, "he takes the flashlight from the bag first, the door still open")
 	_say(_player.global_position.distance_to(opening.get_node("SitPoint").global_position) < 2.0, "sitting on the edge of the bed")
+	await _frames(20)
+	_say(_player.is_processing_unhandled_input() and not _player.is_physics_processing(), "now the light is his to look round with, though he cannot walk yet")
+	_look_at(clock.global_position)
+	await _frames(180)
+	_say(not opening.is_staring and door.is_open and not heard.has("hand"), "looking elsewhere for three seconds, nothing happens")
+	_look_at(door.to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0)))
+	await _frames(40)
+	_say(opening.is_staring and not _player.is_processing_unhandled_input(), "the moment the light finds the door, the view is taken")
 	await opening.hand_touched_door
 	_say(opening.is_staring, "his light is on the door, and the view is held on the hand")
 	var hand_at: Vector3 = (door.get_node("Hinge") as Node3D).to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0))
