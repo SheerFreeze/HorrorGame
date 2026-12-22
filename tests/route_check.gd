@@ -187,10 +187,40 @@ func _try_hanger() -> void:
 	_look_at(Vector3(6.2, 5.75, 3.56))
 	await _frames(5)
 	_say(_player._prompt.text.contains("Try the latch"), "the hanger can be tried")
+	var game: LatchGameScreen = _level.get_node("Route/ChildsCloset/LatchPick/Game")
+	await _press("interact")
+	_say(game.visible and game.is_in_group(&"open_screen"), "the crack is looked at up close")
+	game.shake = 0.0
+	game.stays_after_pull = 0.3
+	game.steer(LatchGameScreen.HAND + Vector2(200, 0))
+	game.grip()
+	_say(not game.is_held, "the hanger is taken only with the mouse on it")
+	game.steer(LatchGameScreen.HAND)
+	game.grip()
+	game.steer(Vector2(315, 200))
+	await _frames(40)
+	_say(not game.is_held and game.tip() == LatchGameScreen.HAND, "touching the door makes it slip back out")
+	await _hook_the_latch(game)
+	game.steer(Vector2(530, 60))
+	await _frames(30)
+	_say(game.lifted() < 0.05 and game.good_tries == 0, "lifting fast lets the latch slip off")
+	game.let_go()
 	for i: int in 3:
 		_say(not Progress.has(&"hanger_lost"), "try %d fails" % (i + 1))
-		await _press("interact")
-		await _frames(125)
+		await _hook_the_latch(game)
+		var up: float = game.tip().y
+		var tries: int = game.good_tries
+		while game.good_tries == tries and up > 60.0:
+			up -= 1.5
+			game.steer(Vector2(530, up))
+			await _frames(1)
+		_say(game.good_tries == i + 1, "a slow lift gets the latch up")
+		await _frames(20)
+		_say(game.lifted() < 0.05, "and it drops back")
+		if i < 2:
+			game.let_go()
+	await _frames(40)
+	_say(not game.visible and not game.is_in_group(&"open_screen"), "the close look ends by itself")
 	_say(Progress.has(&"hanger_lost"), "the third time something pulls it away")
 
 
@@ -280,7 +310,8 @@ func _check_door_in_between() -> void:
 func _check_hiding() -> void:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	var caught: Array[bool] = [false]
-	thing.caught_player.connect(func() -> void: caught[0] = true)
+	var caught_note: Callable = func() -> void: caught[0] = true
+	thing.caught_player.connect(caught_note)
 	var places: Dictionary[String, Vector3] = {
 		"under the child's bed": (_level.get_node("Rooms/ChildsRoom/ChildsBed") as Node3D).global_position,
 		"in the child's closet": Vector3(5.85, 4.8, 1.0),
@@ -290,8 +321,8 @@ func _check_hiding() -> void:
 	for place: String in places:
 		thing = _level.get_node("Route/LeftHall/HallThing")
 		caught[0] = false
-		if not thing.caught_player.has_connections():
-			thing.caught_player.connect(func() -> void: caught[0] = true)
+		if not thing.caught_player.is_connected(caught_note):
+			thing.caught_player.connect(caught_note)
 		await _crawl_to(places[place])
 		thing.start()
 		await _new_level()
@@ -529,6 +560,15 @@ func _use_door(door_name: String, wanted_open: bool) -> void:
 	if door.is_open != wanted_open or door.is_ajar():
 		door.interact(_player)
 	await _frames(80)
+
+
+## Takes the hanger, goes through the gap and stops under the latch.
+func _hook_the_latch(game: LatchGameScreen) -> void:
+	game.steer(LatchGameScreen.HAND)
+	game.grip()
+	for point: Vector2 in [Vector2(430, 301), Vector2(530, 262)]:
+		game.steer(point)
+		await _frames(45)
 
 
 func _press(action: String) -> void:

@@ -73,7 +73,18 @@ func _run() -> void:
 	await _stand(Vector3(5.9, 4.85, 2.5), Vector3(6.3, 5.55, 3.56))
 	(_level.get_node("Route/ChildsCloset/LatchPick") as LatchPick).interact(_player)
 	await _seconds(0.6)
+	var game: LatchGameScreen = _level.get_node("Route/ChildsCloset/LatchPick/Game")
 	await _picture("12_trying_the_latch")
+	game.steer(LatchGameScreen.HAND)
+	game.grip()
+	for point: Vector2 in [Vector2(430, 301), Vector2(530, 262)]:
+		game.steer(point)
+		await _seconds(0.8)
+	for i: int in 50:
+		game.steer(Vector2(530, 262 - i * 1.5))
+		await get_tree().physics_frame
+	await _picture("12b_lifting_the_latch")
+	game.close()
 	Progress.add(&"hanger_lost")
 	await _stand(Vector3(2.6, 4.85, 1.9), Vector3(1.3, 5.8, 0.95))
 	await _picture("13_hanger_on_pillow")
