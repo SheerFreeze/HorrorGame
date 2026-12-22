@@ -63,6 +63,28 @@ func value_of(id: StringName) -> Variant:
 	return _values.get(id)
 
 
+## Everything as plain values, for the save file.
+func to_data() -> Dictionary:
+	var checkpoint: Dictionary = _checkpoint.duplicate()
+	if has_checkpoint() and Inventory.has_method(&"to_plain"):
+		checkpoint["carried"] = Inventory.call(&"to_plain", _checkpoint["carried"])
+	return {"done": _done.keys(), "places": _places.duplicate(), "values": _values.duplicate(), "checkpoint": checkpoint}
+
+
+## Puts back what to_data() gave. Nothing is told to the level: load it afterwards.
+func from_data(data: Dictionary) -> void:
+	clear()
+	for id: Variant in data.get("done", []):
+		_done[StringName(id)] = true
+	for id: Variant in data.get("places", {}):
+		_places[StringName(id)] = data["places"][id]
+	for id: Variant in data.get("values", {}):
+		_values[StringName(id)] = data["values"][id]
+	_checkpoint = (data.get("checkpoint", {}) as Dictionary).duplicate()
+	if has_checkpoint() and Inventory.has_method(&"from_plain"):
+		_checkpoint["carried"] = Inventory.call(&"from_plain", _checkpoint["carried"])
+
+
 ## Keeps what the player carries and where they come back. What they have done is not
 ## part of it: that stays done, also after dying.
 func save_checkpoint(id: StringName, place: Transform3D, level: Node) -> void:

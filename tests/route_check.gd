@@ -541,6 +541,13 @@ func _check_way_out() -> void:
 	_say(TornNoteScreen.code_for(&"key_box_code") == code, "after dying the number is the same")
 	_say(table.is_joined(0) and table.is_joined(1) and not _level.has_node("Route/WayOut/PieceInTheStudy"), "the note stays found and put together")
 	_say(Progress.has(&"key_box_open") and Progress.has(&"outside_key") and not _level.has_node("Route/WayOut/KeyBox/Key"), "the box stays open and the key stays taken")
+	var kept: Dictionary = Progress.to_data()
+	var number: Variant = Progress.value_of(&"key_box_code")
+	Progress.clear()
+	_say(not Progress.has(&"outside_key") and not Progress.has_checkpoint(), "a new game forgets it all")
+	Progress.from_data(str_to_var(var_to_str(kept)))
+	_say(Progress.has(&"outside_key") and Progress.checkpoint_id() == &"landing" and Progress.value_of(&"key_box_code") == number,
+			"and a saved game brings it back, the number too")
 
 
 ## Looks at a thing and uses it.
