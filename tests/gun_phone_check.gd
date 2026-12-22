@@ -53,8 +53,14 @@ func _ready() -> void:
 	_expect(await _hear("dead phone picked up", _phone.interact.bind(null), 0.4), true)
 	_expect(await _hear("dead line", func() -> void: pass, 1.0), true)
 	_expect(await _hear("put down", func() -> void: pass, 0.7), true)
-	_expect(await _hear("ringing at 1 m", _phone.ring, 3.0), true)
-	_expect(await _hear("the pause between rings", func() -> void: pass, 2.2), false, -40.0)
+	_expect(await _hear("ringing at 1 m", _phone.ring, 2.0), true)
+	# By the ring's own clock, not the test's: a slow run must not slide the pause into the next ring.
+	var ring: AudioStreamPlayer3D = $Phone/PhoneSounds/Ring
+	await _until_ring_at(ring, 3.1)
+	_capture.clear_buffer()
+	await _until_ring_at(ring, 4.9)
+	_expect(_tell("the pause between rings", _capture.get_buffer(_capture.get_frames_available())), false, -40.0)
+	await _until_ring_at(ring, 0.1)
 	_expect(await _hear("second ring", func() -> void: pass, 1.0), true)
 	_expect(await _hear("picked up in the middle of a ring", _phone.interact.bind(null), 0.45), true)
 	_expect(await _hear("nothing on the line, growl slot empty", func() -> void: pass, 1.5), false)
@@ -87,7 +93,16 @@ func _hear(label: String, use: Callable, seconds: float) -> float:
 	_capture.clear_buffer()
 	use.call()
 	await get_tree().create_timer(seconds).timeout
-	var frames: PackedVector2Array = _capture.get_buffer(_capture.get_frames_available())
+	return _tell(label, _capture.get_buffer(_capture.get_frames_available()))
+
+
+## Waits until the ring's loop (2.7 s of bell, then a pause, 5.4 s in all) is at this second.
+func _until_ring_at(ring: AudioStreamPlayer3D, second: float) -> void:
+	while absf(ring.get_playback_position() - second) > 0.15:
+		await get_tree().process_frame
+
+
+func _tell(label: String, frames: PackedVector2Array) -> float:
 	var energy: float = 0.0
 	var peak: float = 0.0
 	for frame: Vector2 in frames:
