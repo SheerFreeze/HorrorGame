@@ -13,10 +13,11 @@ var _events: Array[String] = []
 var _most_gone: int = 0
 var _most_came: int = 0
 var _frames_going: int = 0
+var _steps: int = 0
 
 
 func _ready() -> void:
-	get_tree().create_timer(170.0).timeout.connect(func() -> void:
+	get_tree().create_timer(230.0).timeout.connect(func() -> void:
 		print("FAIL  ran out of time")
 		get_tree().quit(1))
 	Progress.clear()
@@ -26,6 +27,13 @@ func _ready() -> void:
 	_descent = _level.get_node("Descent")
 	for event: String in ["load_started", "way_back_closed", "attack_point_reached", "realm_ready", "arrived", "unload_finished"]:
 		_descent.connect(event, func() -> void: _events.append(event))
+	var ambush: StairAmbush = _descent.get_node("Ambush")
+	var creature: Node3D = ambush.get_node("Creature")
+	var glow: Light3D = ambush.get_node("Glow")
+	var light: Flashlight = _player.flashlight
+	light.turn_on()
+	ambush.reached_player.connect(func() -> void: _events.append("reached_player"))
+	ambush.creature_stepped.connect(func(_place: Vector3) -> void: _steps += 1)
 	_watch()
 	await _wait(0.5)
 	var realm: Node3D = _descent.get_node("Realm")
@@ -47,9 +55,28 @@ func _ready() -> void:
 	_check("never two parts in one frame", _most_came == 1, str(_most_came))
 	_check("the bottom has opened", not _blocks("EndWall"))
 	_check("the way back is still open on the second landing", not _blocks("Seal"))
+	_check("the flashlight flickers by now, but still shines", ambush.is_flickering and light.flicker_always and not light.is_blacked_out() and not creature.visible)
 	_check("walks on to the attack point", await _walk([point.call("AttackPoint")], 20.0), "at %s" % _player.global_position)
 	_check("the way back closed first, then the attack point", _events.find("way_back_closed") >= 0 and _events.find("way_back_closed") < _events.find("attack_point_reached"), str(_events))
 	_check("the seal is shut", _blocks("Seal"))
+	_check("the flashlight has failed and the glow is coming up", light.is_blacked_out() and ambush.has_flashlight_failed and glow.visible)
+	_check("the flicker got worse on the way", light.flicker_rate > 2.0, str(light.flicker_rate))
+	var first_gap: float = ambush.creature_distance()
+	_check("the creature is there, well below", creature.visible and first_gap > 5.0 and creature.global_position.y < _player.global_position.y - 2.0, str(first_gap))
+	await _wait(5.0)
+	var gap: float = ambush.creature_distance()
+	_check("it comes up slowly", gap < first_gap - 1.0 and gap > first_gap - 3.0, "%.2f then %.2f" % [first_gap, gap])
+	_check("the flashlight stays dark", light.is_blacked_out())
+	_check("the glow stays faint", glow.light_energy > 0.0 and glow.light_energy <= ambush.glow_energy + 0.001, str(glow.light_energy))
+	var waited: float = 0.0
+	while not ambush.has_reached_player and waited < 40.0:
+		await _wait(0.5)
+		waited += 0.5
+	_check("it reaches the player and stops", ambush.has_reached_player and _events.has("reached_player") and ambush.creature_distance() <= ambush.catch_distance + 0.1, "%.1f s, %.2f m" % [waited, ambush.creature_distance()])
+	_check("its steps were told", _steps > 5, str(_steps))
+	ambush.end()
+	await _wait(1.2)
+	_check("ending it puts the flashlight back", not light.is_blacked_out() and not light.flicker_always and is_equal_approx(light.flicker_rate, 1.0) and not creature.visible, str(light.flicker_rate))
 	var bottom: Vector3 = point.call("Arrival")
 	_check("walks to the bottom", await _walk([bottom], 20.0), "at %s" % _player.global_position)
 	_check("arrived", _events.has("arrived"))
