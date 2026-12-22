@@ -1,5 +1,6 @@
 """Builds the outside of the house's walls: lap siding on all four sides and the three gable ends, and the trim:
 window and door surrounds, sills, the window sashes, corner boards, the board along the bottom and the one under the eaves.
+Also the ivy that grows up the walls (the list VINES says where).
 Run build_porch.py first (it makes the white paint's pictures), then:
     blender --background --factory-startup --python build_house_walls.py
 Writes house_walls.blend next to this file and ../../house/house_walls.glb.
@@ -238,4 +239,109 @@ for side, (run, at, out, length) in SIDES.items():
     board(side, -(reach + 0.005), length + reach + 0.005, 8.27, 8.52, SKIN - 0.01, PROUD + 0.005)
 trim_obj = trim.done("HouseTrim", TRIM)
 
-save_and_export("house_walls", "house_walls", [siding_obj, trim_obj], [SIDING, TRIM])
+# ---------------------------------------------------------------- the vines
+# Ivy grown up the walls from the ground: each one starts at a place below and climbs, branching, round the windows.
+# (side, metres along the wall, how high it gets, how much it spreads). Add, move or drop lines to change them.
+VINES = [("back", 1.2, 7.8, 1.0), ("back", 9.4, 4.2, 0.8), ("back", 22.6, 6.4, 1.0), ("back", 38.2, 3.4, 0.7),
+         ("back", 55.9, 8.4, 1.0), ("left", 2.6, 6.6, 1.0), ("left", 5.6, 3.6, 0.7), ("right", 3.2, 7.4, 1.0)]
+LEAVES_PER_METRE = 16
+
+
+def vine_texture():
+    """Left half: one ivy leaf's surface with its ribs. Right half: bark."""
+    rng = np.random.default_rng(61); s = 512
+    y = (np.arange(s) / s)[:, None] * np.ones((1, s)); x = (np.arange(s) / s)[None, :] * np.ones((s, 1))
+    lx = x / 0.5 - 0.5                                             # across the leaf, -0.5 to 0.5
+    rib = np.maximum(1 - step(np.abs(lx), 0.0, 0.035), 0)
+    for k in (0.25, 0.5, 0.72):                                    # side ribs running up and out
+        rib = np.maximum(rib, 1 - step(np.abs(y - k - np.abs(lx) * 0.55), 0.0, 0.022))
+    cloud = fbm(s, 8, 4, rng)
+    leaf = np.array([0.10, 0.21, 0.06])[None, None, :] * (0.75 + 0.5 * cloud)[..., None] * (1 + 0.55 * rib[..., None])
+    bark = np.array([0.20, 0.15, 0.10])[None, None, :] * (0.6 + 0.8 * smear(fbm(s, 128, 2, rng), 0, 200, 20))[..., None]
+    colour = np.where((x < 0.5)[..., None], leaf, bark)
+    height = np.where(x < 0.5, 0.5 * rib + 0.2 * cloud, 0.5 * smear(fbm(s, 128, 2, rng), 0, 200, 20))
+    rough = np.where(x < 0.5, 0.42 + 0.2 * cloud, 0.85)
+    return (make_image("house_vine_color", np.clip(colour, 0, 1)), make_image("house_vine_orm", orm_from(rough), "Non-Color"),
+            make_image("house_vine_normal", normal_from(height, 1.5), "Non-Color"))
+
+
+VINE = material("house_vine_vcol", *vine_texture())
+vines = Part()
+LEAF = [(0.0, 0.0), (0.5, 0.25), (0.3, 0.75), (0.0, 1.0), (-0.3, 0.75), (-0.5, 0.25)]      # across, along from the stalk
+grow = np.random.default_rng(77)
+leaf_count = 0
+
+
+def off_wall(side, u, y):
+    """How far out a stem lies: on the siding, or on the trim where there is some."""
+    length = SIDES[side][3]
+    on_trim = y < 0.24 or y > 8.25 or u < 0.06 or u > length - 0.06
+    return (PROUD + 0.04 if on_trim else SKIN + 0.018)
+
+
+def leaf(side, u, y, d, size, tint):
+    global leaf_count
+    turn = math.radians(grow.uniform(-75, 75)); tilt = math.radians(grow.uniform(4, 38)); roll = grow.uniform(-0.3, 0.3)
+    du, dy = math.sin(turn), -math.cos(turn)                        # the leaf hangs tip down, turned a little
+    au, ay = -dy, du
+    pts = []
+    for a, b in LEAF:
+        a, b = a * size, b * size * 1.15
+        pts.append(place(side, u + a * au + b * du * math.cos(tilt), y + a * ay + b * dy * math.cos(tilt), d + b * math.sin(tilt) + a * roll))
+    vines.face(pts, outward(side), [(0.02 + 0.46 * (a + 0.5), 0.02 + 0.96 * b) for a, b in LEAF], tint)
+    leaf_count += 1
+
+
+def stem(side, a, b, ra, rb):
+    """A three-sided stem from one point to the next; a and b are (u, y, d)."""
+    du, dy = b[0] - a[0], b[1] - a[1]; n = math.hypot(du, dy) or 1.0
+    pu, py = -dy / n, du / n
+    rings = []
+    for (u, y, d), r in ((a, ra), (b, rb)):
+        rings.append([(u + pu * r * math.cos(t), y + py * r * math.cos(t), d + r * math.sin(t)) for t in (math.radians(90), math.radians(210), math.radians(330))])
+    for i in range(3):
+        j = (i + 1) % 3
+        quad = [rings[0][i], rings[0][j], rings[1][j], rings[1][i]]
+        mid = [sum(q[k] for q in quad) / 4 - (a[k] + b[k]) / 2 for k in range(3)]
+        want = [p - q for p, q in zip(place(side, mid[0], mid[1], mid[2]), place(side, 0, 0, 0))]
+        vines.face([place(side, *q) for q in quad], tuple(want), [(0.6, a[1]), (0.9, a[1]), (0.9, b[1]), (0.6, b[1])], (0.9, 0.9, 0.9))
+
+
+def climb(side, u, y, angle, left, depth, top, spread, cut):
+    """One shoot: wanders upward, drops leaves, throws side shoots, and goes round windows and doors."""
+    length = SIDES[side][3]; STEP = 0.10
+    radius = max(0.004, 0.013 - 0.003 * depth)
+    while left > 0:
+        angle = angle * 0.90 + grow.normal(0, 0.16 * spread)
+        for attempt in range(6):
+            nu, ny = u + math.sin(angle) * STEP, y + math.cos(angle) * STEP
+            blocked = any(o[0] - CASING - 0.04 < nu < o[1] + CASING + 0.04 and o[2] - 0.20 < ny < o[3] + 0.20 for o in cut)
+            if not blocked:
+                break
+            angle += math.radians(35) * (1 if grow.random() < 0.5 else -1) * (attempt + 1) / 2
+        else:
+            return
+        if not (-0.02 < nu < length + 0.02) or ny > top or ny < BOTTOM:
+            return
+        if depth < 2:                                                # only the thicker stems are worth their triangles
+            stem(side, (u, y, off_wall(side, u, y)), (nu, ny, off_wall(side, nu, ny)), radius, radius)
+        thin = 1.0 + 0.5 * depth
+        for _ in range(grow.poisson(LEAVES_PER_METRE * STEP * thin)):
+            lu, ly = nu + grow.normal(0, 0.05 + 0.02 * depth), ny + grow.normal(0, 0.04)
+            g = grow.uniform(0.55, 1.0); dry = grow.random() < 0.06 + 0.25 * WEAR
+            tint = (g * 1.5, g * 1.05, g * 0.5) if dry else (g * grow.uniform(0.8, 1.1), g, g * grow.uniform(0.7, 1.0))
+            leaf(side, lu, ly, off_wall(side, lu, ly) + grow.uniform(0.004, 0.03), grow.uniform(0.06, 0.115), tint)
+        u, y = nu, ny; left -= STEP
+        if depth < 4 and grow.random() < 0.045 * spread:
+            climb(side, u, y, angle + math.radians(grow.uniform(25, 75)) * (1 if grow.random() < 0.5 else -1),
+                  left * grow.uniform(0.3, 0.65), depth + 1, top, spread, cut)
+
+
+for side, u, high, spread in VINES:
+    for shoot in range(3):                                           # a few shoots from each root
+        climb(side, u + grow.normal(0, 0.12), BOTTOM, grow.normal(0, 0.25), (high - BOTTOM) * grow.uniform(0.75, 1.25), 0,
+              min(high, TOP - 0.05), spread, holes[side])
+print("LEAVES", leaf_count)
+vines_obj = vines.done("HouseVines", VINE)
+
+save_and_export("house_walls", "house_walls", [siding_obj, trim_obj, vines_obj], [SIDING, TRIM, VINE])
