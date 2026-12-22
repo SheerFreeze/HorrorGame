@@ -436,7 +436,7 @@ func _check_way_out() -> void:
 	_player.global_position = Vector3(11.3, 4.85, 17.6)
 	await _use("Route/WayOut/PieceByThePhone", Vector3(0, 0.02, 0))
 	_say(table.visible and pieces[0].visible and not pieces[1].visible and not pieces[2].visible, "the piece by the phone opens the table, with only that piece on it")
-	_say(not table.get_node("Screen/Wheels").visible and pieces[0].digit == code[0], "it shows the first digit, and no lock")
+	_say(pieces[0].digit == code[0], "it shows the first digit")
 	_say(not get_tree().paused and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "the game runs on and the mouse is free")
 	await _press("interact")
 	# Without a window the mouse cannot be caught, so that half is not checked here.
@@ -482,21 +482,15 @@ func _check_way_out() -> void:
 	var side: Door = Progress.find_door(_level, "Door_Mudroom_to_Outside")
 	_player.global_position = Vector3(56.0, 0.05, 28.95)
 	await _frames(10)
-	await _use("Route/WayOut/KeyBox", Vector3(0, 0, 0.05))
-	_say(table.visible and table.get_node("Screen/Wheels").visible, "the key box shows its three wheels and the note")
-	(table.get_node("Screen/Wheels/Wheel1/Up") as Button).pressed.emit()
-	(table.get_node("Screen/Wheels/Wheel1/Down") as Button).pressed.emit()
-	(table.get_node("Screen/Wheels/Wheel2/Down") as Button).pressed.emit()
-	_say(table.wheels == PackedInt32Array([0, 9, 0]) and not Progress.has(&"key_box_open"), "the wheels turn both ways, and a wrong number opens nothing")
-	table.turn_wheel(1, 1)
-	for wheel: int in 3:
-		for turn: int in code[wheel]:
-			table.turn_wheel(wheel, 1)
-	await _frames(60)
-	_say(Progress.has(&"key_box_open") and not table.visible, "the right number opens it")
+	_say(box.code == "%d%d%d" % [code[0], code[1], code[2]], "the key box has this game's number")
+	box.set_shown("000")
+	_say(not box.is_open, "a wrong number opens nothing")
+	box.set_shown(box.code)
+	await _frames(90)
+	_say(Progress.has(&"key_box_open"), "the right number opens it")
 	_say(side.locked, "the side door is still locked")
 	await _use("Route/WayOut/KeyBox/Key", Vector3.ZERO)
-	_say(Progress.has(&"door_key"), "the door key is inside")
+	_say(Progress.has(&"outside_key"), "the door key is inside")
 	_player.global_position = Vector3(56.0, 0.05, 27.8)
 	_look_at(side.to_global(Vector3(0.7, 1.3, 0.0)))
 	await _frames(5)
@@ -510,7 +504,7 @@ func _check_way_out() -> void:
 	table = _level.get_node("Route/TornNote")
 	_say(TornNoteScreen.code_for(&"key_box_code") == code, "after dying the number is the same")
 	_say(table.is_joined(0) and table.is_joined(1) and not _level.has_node("Route/WayOut/PieceInTheStudy"), "the note stays found and put together")
-	_say(Progress.has(&"key_box_open") and Progress.has(&"door_key") and not _level.has_node("Route/WayOut/KeyBox/Key"), "the box stays open and the key stays taken")
+	_say(Progress.has(&"key_box_open") and Progress.has(&"outside_key") and not _level.has_node("Route/WayOut/KeyBox/Key"), "the box stays open and the key stays taken")
 
 
 ## Looks at a thing and uses it.

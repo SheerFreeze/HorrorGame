@@ -1,26 +1,23 @@
 class_name TornNoteScreen
 extends CanvasLayer
-## The table where the pieces of the torn note are laid out, dragged and fitted together,
-## and, when opened from the key box, the three wheels of its lock.
+## The table where the pieces of the torn note are laid out, dragged and fitted together.
+## It also gives the key box (scenes/props/storage/key_box.tscn) its number.
 ## Scene: scenes/progression/torn_note.tscn, once in the route. The game keeps running.
 ## The number is rolled once a game and stays the same after dying.
 
 ## Two pieces were fitted together.
 signal pieces_joined
-signal wheel_turned
-## The wheels show the right number.
-signal code_entered
 
 ## One per piece, from the left of the sheet. A piece shows once its name is in Progress.
 @export var piece_ids: Array[StringName] = [&"note_piece_1", &"note_piece_2", &"note_piece_3"]
 ## The number is kept in Progress under this name.
 @export var code_id: StringName = &"key_box_code"
+## The key box that gets the number. This node must stand above it in the scene.
+@export var key_box: NodePath
 ## Pieces dropped closer than this to where they fit snap together.
 @export_range(4.0, 80.0, 1.0, "suffix:px") var snap_distance: float = 26.0
 ## Walking further than this from where it was opened puts it away.
 @export_range(0.5, 5.0, 0.1, "suffix:m") var walk_off: float = 1.5
-
-var wheels: PackedInt32Array = [0, 0, 0]
 
 ## Whether piece 0 and 1, and piece 1 and 2, are fitted together.
 var _joined: Array[bool] = [false, false]
@@ -28,7 +25,6 @@ var _player: PlayerController
 var _opened_at: Vector3
 
 @onready var _pieces: Array[TornPiece] = [$Screen/Table/Piece1, $Screen/Table/Piece2, $Screen/Table/Piece3]
-@onready var _wheels: Control = $Screen/Wheels
 @onready var _hint: Label = $Screen/Hint
 
 
@@ -40,9 +36,9 @@ func _ready() -> void:
 		_pieces[i].digit = code[i]
 		_pieces[i].dragged.connect(_on_dragged.bind(i))
 		_pieces[i].dropped.connect(_on_dropped.bind(i))
-		var wheel: Node = _wheels.get_child(i)
-		(wheel.get_node("Up") as Button).pressed.connect(turn_wheel.bind(i, 1))
-		(wheel.get_node("Down") as Button).pressed.connect(turn_wheel.bind(i, -1))
+	var box: Node = get_node_or_null(key_box)
+	if box != null:
+		box.set("code", "%d%d%d" % [code[0], code[1], code[2]])
 	for gap: int in _joined.size():
 		if Progress.has(_join_id(gap)):
 			_joined[gap] = true
@@ -71,11 +67,9 @@ static func code_for(id: StringName) -> PackedInt32Array:
 	return kept
 
 
-func open(with_wheels: bool = false) -> void:
+func open() -> void:
 	for i: int in _pieces.size():
 		_pieces[i].visible = Progress.has(piece_ids[i])
-	_wheels.visible = with_wheels
-	_show_wheels()
 	_hint.text = Settings.key_name("interact") + "   Put it away"
 	_player = Progress.find_player(Progress.level_of(self))
 	if _player != null:
@@ -97,23 +91,8 @@ func close() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func turn_wheel(wheel: int, by: int) -> void:
-	wheels[wheel] = posmod(wheels[wheel] + by, 10)
-	_show_wheels()
-	wheel_turned.emit()
-	if wheels == code_for(code_id):
-		code_entered.emit()
-		await get_tree().create_timer(0.5).timeout
-		close()
-
-
 func is_joined(gap: int) -> bool:
 	return _joined[gap]
-
-
-func _show_wheels() -> void:
-	for i: int in wheels.size():
-		(_wheels.get_child(i).get_node("Digit") as Label).text = str(wheels[i])
 
 
 func _on_dragged(by: Vector2, piece: int) -> void:
