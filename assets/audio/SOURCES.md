@@ -49,6 +49,7 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `phone/ring/` | [Rotary Phone Ring loopable](https://freesound.org/people/cookies+policy/sounds/556499/) | cookies+policy | CC0 1.0 | 96 to 48 kHz, high-pass 150 Hz, one ring and its pause, looped |
 | `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |
 | `phone/line_dead.wav` | Made for this game from generated noise and tones (`make_phone_line.js`) | - | Ours | None |
+| `entity/chase_drone.wav` | The user's own drone, made in Serum | the user | own work | A 30.7 s loop cut by `make_loop.js` (high-pass 15 Hz, low shelf -12 dB at 70 Hz, RMS -12 dBFS, soft-limited under -1 dBFS); stand-in, the source bounce is clipped |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.

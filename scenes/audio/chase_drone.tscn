@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/chase_drone.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/entity/chase_drone.wav" id="2"]
+
+[node name="ChaseDrone" type="Node"]
+script = ExtResource("1")
+stream = ExtResource("2")
+
+[node name="Drone" type="AudioStreamPlayer" parent="."]
+bus = &"Chase"
