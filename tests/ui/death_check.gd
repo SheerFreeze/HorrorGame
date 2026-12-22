@@ -6,7 +6,7 @@ extends "res://tests/ui/ui_check.gd"
 func _run() -> void:
 	await _begin()
 	var film: bool = OS.get_cmdline_user_args().has("film")
-	change_scene_to_file("res://scenes/main.tscn")
+	change_scene_to_file(_level_file())
 	await _wait(40)
 	var player: Node3D = current_scene.get_node("Player")
 	var death: Node = player.get_node("Death")

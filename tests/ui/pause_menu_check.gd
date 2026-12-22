@@ -5,7 +5,7 @@ extends "res://tests/ui/ui_check.gd"
 func _run() -> void:
 	await _begin()
 	root.size = Vector2i(1920, 1080)
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = _level()
 	root.add_child(main)
 	var menu: CanvasLayer = main.get_node("PauseMenu")
 	var player: Node3D = main.get_node("Player")
