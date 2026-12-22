@@ -89,6 +89,13 @@ func is_blacked_out() -> bool:
 	return _black_out_left > 0.0
 
 
+## For the story: the player grabs it by themself.
+func turn_on() -> void:
+	if not is_on:
+		_set_on(true)
+		toggled.emit(true)
+
+
 func _set_on(value: bool) -> void:
 	is_on = value
 	_beam.visible = value

@@ -1,0 +1,713 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/hall_enemy_body.gd" id="1_body"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/entity_hand.tscn" id="2_hand"]
+
+[sub_resource type="Gradient" id="Gradient_skin"]
+offsets = PackedFloat32Array(0, 0.38, 0.55, 1)
+colors = PackedColorArray(0.3, 0.22, 0.2, 1, 0.55, 0.47, 0.43, 1, 0.78, 0.72, 0.68, 1, 1, 0.97, 0.93, 1)
+
+[sub_resource type="FastNoiseLite" id="Noise_skin"]
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="Texture_skin"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Gradient_skin")
+noise = SubResource("Noise_skin")
+
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.4, 0.35, 0.325, 1)
+albedo_texture = SubResource("Texture_skin")
+metallic_specular = 0.3
+roughness = 0.7
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.008, 0.005, 0.005, 1)
+metallic_specular = 0.05
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_tooth"]
+albedo_color = Color(0.26, 0.21, 0.14, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_hair"]
+albedo_color = Color(0.016, 0.013, 0.012, 1)
+metallic_specular = 0.2
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_cloth"]
+albedo_color = Color(0.022, 0.018, 0.016, 1)
+metallic_specular = 0.05
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="Ball"]
+material = SubResource("Mat_skin")
+height = 1.0
+radial_segments = 20
+radius = 0.5
+rings = 12
+
+[sub_resource type="SphereMesh" id="DarkBall"]
+material = SubResource("Mat_dark")
+height = 1.0
+radial_segments = 16
+radius = 0.5
+rings = 8
+
+[sub_resource type="CylinderMesh" id="Tooth"]
+material = SubResource("Mat_tooth")
+bottom_radius = 0.002
+height = 0.022
+radial_segments = 6
+rings = 1
+top_radius = 0.0045
+
+[sub_resource type="TorusMesh" id="Rib"]
+material = SubResource("Mat_skin")
+inner_radius = 0.46
+outer_radius = 0.54
+ring_segments = 8
+rings = 24
+
+[sub_resource type="CapsuleMesh" id="Bone"]
+material = SubResource("Mat_skin")
+height = 3.0
+radial_segments = 14
+radius = 0.5
+rings = 5
+
+[sub_resource type="CylinderMesh" id="Taper"]
+material = SubResource("Mat_skin")
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 3
+top_radius = 0.5
+
+[sub_resource type="CylinderMesh" id="Cloth"]
+material = SubResource("Mat_cloth")
+bottom_radius = 0.56
+height = 1.0
+radial_segments = 14
+rings = 3
+top_radius = 0.42
+
+[sub_resource type="SphereMesh" id="ClothBall"]
+material = SubResource("Mat_cloth")
+height = 1.0
+radial_segments = 18
+radius = 0.5
+rings = 10
+
+[sub_resource type="CylinderMesh" id="Strand"]
+material = SubResource("Mat_hair")
+bottom_radius = 0.12
+height = 1.0
+radial_segments = 5
+rings = 1
+top_radius = 0.5
+
+[sub_resource type="SphereMesh" id="HairBall"]
+material = SubResource("Mat_hair")
+height = 1.0
+radial_segments = 18
+radius = 0.5
+rings = 10
+
+[node name="HallEnemyBody" type="Node3D"]
+script = ExtResource("1_body")
+skin = SubResource("Mat_skin")
+
+[node name="Pelvis" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.955, 0.04)
+
+[node name="Hips" type="MeshInstance3D" parent="Pelvis"]
+transform = Transform3D(0.25, 0, 0, 0, 0.2, -0, 0, 0, 0.17, 0, -0.02, 0)
+mesh = SubResource("ClothBall")
+
+[node name="HipBoneLeft" type="MeshInstance3D" parent="Pelvis"]
+transform = Transform3D(0.040958, -0.051622, 0, 0.028679, 0.073724, -0, 0, 0, 0.05, -0.09, 0.055, -0.045)
+mesh = SubResource("Ball")
+
+[node name="HipBoneRight" type="MeshInstance3D" parent="Pelvis"]
+transform = Transform3D(0.040958, 0.051622, 0, -0.028679, 0.073724, -0, 0, 0, 0.05, 0.09, 0.055, -0.045)
+mesh = SubResource("Ball")
+
+[node name="Waist" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.19, 0, 0, 0, 1, 0, 1.17, 0)
+
+[node name="Belly" type="MeshInstance3D" parent="Waist"]
+transform = Transform3D(0.19, 0, 0, 0, 1.9, -0, 0, 0, 0.135, 0, -0.5, 0.01)
+mesh = SubResource("Ball")
+
+[node name="Spine" type="MeshInstance3D" parent="Waist"]
+transform = Transform3D(0.05, 0, 0, 0, 0.42, -0, 0, 0, 0.05, 0, -0.5, 0.05)
+mesh = SubResource("Bone")
+
+[node name="Chest" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+
+[node name="Cage" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.255, 0, 0, 0, 0.4, -0, 0, 0, 0.175, 0, -0.13, 0)
+mesh = SubResource("Ball")
+
+[node name="Rib1" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.19951, -0.0090683, 0, 0.013411, 0.12466, -0.039967, 0.0038455, 0.035746, 0.13938, 0, -0.03, -0.004)
+mesh = SubResource("Rib")
+
+[node name="Rib2" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.23268, 0.0068037, 0, -0.011722, 0.12479, -0.045756, -0.0033612, 0.035784, 0.15957, 0, -0.072, -0.004)
+mesh = SubResource("Rib")
+
+[node name="Rib3" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.2464, -0.0090683, 0, 0.016562, 0.12466, -0.047961, 0.0047492, 0.035746, 0.16726, 0, -0.114, -0.004)
+mesh = SubResource("Rib")
+
+[node name="Rib4" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.24666, 0.0068037, 0, -0.012426, 0.12479, -0.047961, -0.0035632, 0.035784, 0.16726, 0, -0.157, -0.004)
+mesh = SubResource("Rib")
+
+[node name="Rib5" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.23343, -0.0090683, 0, 0.015691, 0.12466, -0.04548, 0.0044992, 0.035746, 0.15861, 0, -0.2, -0.004)
+mesh = SubResource("Rib")
+
+[node name="Rib6" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.20472, 0.0068037, 0, -0.010313, 0.12479, -0.040794, -0.0029573, 0.035784, 0.14227, 0, -0.243, -0.004)
+mesh = SubResource("Rib")
+
+[node name="Knob1" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.03, 0, 0, 0, 0.034, -0, 0, 0, 0.034, 0, 0.045, 0.0694)
+mesh = SubResource("Ball")
+
+[node name="Knob2" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.03, 0, 0, 0, 0.034, -0, 0, 0, 0.034, 0, -0.01, 0.076)
+mesh = SubResource("Ball")
+
+[node name="Knob3" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.03, 0, 0, 0, 0.034, -0, 0, 0, 0.034, 0, -0.065, 0.0826)
+mesh = SubResource("Ball")
+
+[node name="Knob4" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.03, 0, 0, 0, 0.034, -0, 0, 0, 0.034, 0, -0.12, 0.0868)
+mesh = SubResource("Ball")
+
+[node name="Knob5" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.03, 0, 0, 0, 0.034, -0, 0, 0, 0.034, 0, -0.175, 0.0802)
+mesh = SubResource("Ball")
+
+[node name="Knob6" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.03, 0, 0, 0, 0.034, -0, 0, 0, 0.034, 0, -0.23, 0.0736)
+mesh = SubResource("Ball")
+
+[node name="Knob7" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.03, 0, 0, 0, 0.034, -0, 0, 0, 0.034, 0, -0.285, 0.067)
+mesh = SubResource("Ball")
+
+[node name="CollarLeft" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.0023825, -0.060275, -0.0061803, 0.017825, 0.0089071, -0, 0.00077412, -0.019585, 0.019021, -0.088, 0.024, -0.048)
+mesh = SubResource("Bone")
+
+[node name="ShoulderBladeLeft" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.077088, -0.032771, -0.011238, 0.017672, 0.16629, -0, 0.031146, -0.01324, 0.027816, -0.085, -0.08, 0.082)
+mesh = SubResource("Ball")
+
+[node name="TrapLeft" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.16742, -0.010766, 0, 0.02952, 0.061058, -0, 0, 0, 0.085, -0.095, -0.006, 0.008)
+mesh = SubResource("Ball")
+
+[node name="ShoulderLeft" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.074, 0, 0, 0, 0.1, -0, 0, 0, 0.078, -0.166, -0.012, 0)
+mesh = SubResource("Ball")
+
+[node name="CollarRight" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(-0.0023825, -0.060275, 0.0061803, 0.017825, -0.0089071, -0, 0.00077412, 0.019585, 0.019021, 0.088, 0.024, -0.048)
+mesh = SubResource("Bone")
+
+[node name="ShoulderBladeRight" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.077088, 0.032771, 0.011238, -0.017672, 0.16629, -0, -0.031146, -0.01324, 0.027816, 0.085, -0.08, 0.082)
+mesh = SubResource("Ball")
+
+[node name="TrapRight" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.16742, 0.010766, 0, -0.02952, 0.061058, -0, 0, 0, 0.085, 0.095, -0.006, 0.008)
+mesh = SubResource("Ball")
+
+[node name="ShoulderRight" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.074, 0, 0, 0, 0.1, -0, 0, 0, 0.078, 0.166, -0.012, 0)
+mesh = SubResource("Ball")
+
+[node name="Nape" type="MeshInstance3D" parent="Chest"]
+transform = Transform3D(0.17, 0, 0, 0, 0.1, -0, 0, 0, 0.09, 0, 0.03, 0.02)
+mesh = SubResource("Ball")
+
+[node name="Neck" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.26, 0, 0, 0, 1, 0, 1.74, -0.1)
+
+[node name="Throat" type="MeshInstance3D" parent="Neck"]
+transform = Transform3D(0.068, 0, 0, 0, 1.15, -0, 0, 0, 0.078, 0, -0.5, 0)
+mesh = SubResource("Taper")
+
+[node name="CordLeft" type="MeshInstance3D" parent="Neck"]
+transform = Transform3D(0.015961, -0.025112, 0, 0.0011161, 0.35912, -0, 0, 0, 0.016, -0.026, -0.5, -0.018)
+mesh = SubResource("Bone")
+
+[node name="CordRight" type="MeshInstance3D" parent="Neck"]
+transform = Transform3D(0.015961, 0.025112, 0, -0.0011161, 0.35912, -0, 0, 0, 0.016, 0.026, -0.5, -0.018)
+mesh = SubResource("Bone")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.79, -0.17)
+
+[node name="Skull" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.158, 0, 0, 0, 0.20796, 0.027835, 0, -0.029226, 0.19805, 0, 0.045, 0.012)
+mesh = SubResource("Ball")
+
+[node name="Face" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.118, 0, 0, 0, 0.16907, -0.011498, 0, 0.01777, 0.1094, 0, -0.018, -0.045)
+mesh = SubResource("Ball")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.031083, -0.0068158, 0.0043262, 0.0093717, 0.024993, -0, -0.0101, 0.0022146, 0.013315, -0.029, 0.004, -0.09)
+mesh = SubResource("DarkBall")
+
+[node name="CheekLeft" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.0031101, -0.0099791, 0.013789, 0.019406, 0.0038708, -0, -0.0037065, 0.011893, 0.01157, -0.04, -0.034, -0.068)
+mesh = SubResource("Bone")
+
+[node name="EarLeft" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.011591, 0, 0.0077646, 0, 0.05, -0, -0.0031058, 0, 0.028978, -0.078, 0, 0.012)
+mesh = SubResource("Ball")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.031083, 0.0099616, -0.0043262, -0.0093717, 0.036528, -0, 0.0101, 0.0032367, 0.013315, 0.029, 0.004, -0.09)
+mesh = SubResource("DarkBall")
+
+[node name="CheekRight" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(-0.0031101, -0.0099791, -0.013789, 0.019406, -0.0038708, -0, -0.0037065, -0.011893, 0.01157, 0.04, -0.034, -0.068)
+mesh = SubResource("Bone")
+
+[node name="EarRight" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.011591, 0, -0.0077646, 0, 0.05, -0, 0.0031058, 0, 0.028978, 0.078, 0, 0.012)
+mesh = SubResource("Ball")
+
+[node name="Nose" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.012, 0, 0, 0, 0.018, -0, 0, 0, 0.008, 0, -0.036, -0.099)
+mesh = SubResource("DarkBall")
+
+[node name="Mouth" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.074, 0, 0, 0, 0.05, -0, 0, 0, 0.08, 0, -0.08, -0.056)
+mesh = SubResource("DarkBall")
+
+[node name="Tooth1" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.7853, 0.19081, 0, -0.15265, 0.98163, -0, 0, 0, 0.8, -0.025, -0.069, -0.08025)
+mesh = SubResource("Tooth")
+
+[node name="Tooth2" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.79562, 0.07317, 0, -0.083623, 0.69617, -0, 0, 0, 0.8, -0.017, -0.069, -0.087642)
+mesh = SubResource("Tooth")
+
+[node name="Tooth3" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.79988, 0.017452, 0, -0.013962, 0.99985, -0, 0, 0, 0.8, -0.006, -0.069, -0.093208)
+mesh = SubResource("Tooth")
+
+[node name="Tooth4" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.79805, -0.04883, 0, 0.055805, 0.69829, -0, 0, 0, 0.8, 0.003, -0.069, -0.093802)
+mesh = SubResource("Tooth")
+
+[node name="Tooth5" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.79015, -0.15643, 0, 0.12515, 0.98769, -0, 0, 0, 0.8, 0.013, -0.069, -0.090282)
+mesh = SubResource("Tooth")
+
+[node name="Tooth6" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(0.77624, -0.16935, 0, 0.19354, 0.67921, -0, 0, 0, 0.8, 0.024, -0.069, -0.081328)
+mesh = SubResource("Tooth")
+
+[node name="Hair" type="Node3D" parent="Head"]
+
+[node name="Scalp" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.176, 0, 0, 0, 0.21382, 0.023623, 0, -0.022474, 0.22476, 0, 0.064, 0.012)
+mesh = SubResource("HairBall")
+
+[node name="Strand1" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.01119, -0.037154, 0.0057186, 0.0004405, 0.40564, 0.0015025, -0.0062139, -0.038155, 0.010405, 0.0018781, -0.091873, 0.091967)
+mesh = SubResource("Strand")
+
+[node name="Strand2" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.014364, -0.017385, 0.0096231, 0.00021022, 0.3143, 0.0007669, -0.018566, -0.0098921, 0.0074541, 0.010104, -0.055111, 0.091049)
+mesh = SubResource("Strand")
+
+[node name="Strand3" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.013541, 0.0018761, 0.0082502, 0.0011543, 0.30848, 0.00084941, -0.011487, 0.028786, -0.0096399, 0.019993, -0.043957, 0.08821)
+mesh = SubResource("Strand")
+
+[node name="Strand4" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0070522, -0.050979, 0.0080783, 0.001742, 0.39614, 0.00066431, -0.011369, 0.029076, 0.0051127, 0.029951, -0.082856, 0.083229)
+mesh = SubResource("Strand")
+
+[node name="Strand5" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.014603, 0.0026143, 0.0080596, 0.0017094, 0.3476, 0.0013504, -0.011437, 0.048614, -0.010089, 0.037925, -0.063163, 0.077402)
+mesh = SubResource("Strand")
+
+[node name="Strand6" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.013597, -0.0086708, 0.008548, 0.00075125, 0.33755, 0.0012298, -0.011208, 0.033145, -0.010288, 0.049806, -0.064007, 0.064514)
+mesh = SubResource("Strand")
+
+[node name="Strand7" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.0076126, -0.0072226, 0.0095792, 0.0029586, 0.38418, 0.00090076, -0.017389, 0.068526, -0.0040403, 0.052666, -0.080889, 0.060321)
+mesh = SubResource("Strand")
+
+[node name="Strand8" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0097219, -0.053367, 0.0043037, 0.0018802, 0.33635, 0.0001824, -0.0053348, 0.021288, 0.0079072, 0.060635, -0.054929, 0.044493)
+mesh = SubResource("Strand")
+
+[node name="Strand9" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.0060762, 0.015286, 0.0090288, 0.002626, 0.4418, 0.00053017, -0.012382, 0.0862, -0.0043184, 0.063993, -0.10757, 0.03408)
+mesh = SubResource("Strand")
+
+[node name="Strand10" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.016677, -0.040176, 0.0081182, 0.0021121, 0.36321, 0.00061778, -0.011422, 0.0085039, 0.011968, 0.066529, -0.073044, 0.020835)
+mesh = SubResource("Strand")
+
+[node name="Strand11" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.012039, -0.083631, 0.0055414, 0.0026062, 0.44477, 0.00033791, -0.0057347, 0.026568, 0.011787, 0.067169, -0.12416, 0.013626)
+mesh = SubResource("Strand")
+
+[node name="Strand12" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.016493, -0.019084, 0.006298, 0.0026092, 0.30388, -0.00033347, -0.014911, 0.032068, 0.006908, 0.067093, -0.045519, 0.0011087)
+mesh = SubResource("Strand")
+
+[node name="Strand13" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.01153, 0.030035, 0.0028326, 0.00097438, 0.41684, 0.00019473, -0.0034192, 0.017507, -0.0094962, 0.065541, -0.10292, -0.011186)
+mesh = SubResource("Strand")
+
+[node name="Strand14" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.0075171, 0.039725, 0.011928, 0.002016, 0.40514, -0.00090685, -0.021105, 0.024551, -0.004335, 0.060248, -0.087547, -0.029477)
+mesh = SubResource("Strand")
+
+[node name="Strand15" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.020574, 0.022896, 0.0023707, 0.0012261, 0.34621, -0.00058934, -0.0039235, -0.011871, -0.012615, 0.056969, -0.059286, -0.036756)
+mesh = SubResource("Strand")
+
+[node name="Strand16" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.017524, -0.023665, 0.0098974, 0.0023767, 0.24582, 0.00045707, -0.015582, 0.01088, 0.011201, 0.050914, -0.019224, -0.072956)
+mesh = SubResource("Strand")
+
+[node name="Strand17" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0039193, -0.025619, 0.0090634, 0.0021594, 0.23342, 0.00070018, -0.014745, 0.027375, 0.0025118, 0.045466, -0.0078016, -0.079948)
+mesh = SubResource("Strand")
+
+[node name="Strand18" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.015162, -0.018348, 0.0089565, 0.0016646, 0.23292, 0.00029697, -0.012526, 0.0087452, 0.010881, 0.037771, -0.0046966, -0.087533)
+mesh = SubResource("Strand")
+
+[node name="Strand19" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.018747, -0.011806, 0.0069699, -0.00011542, 0.31132, 0.0012616, -0.010399, -0.024738, 0.012551, 0.026064, -0.050285, -0.095449)
+mesh = SubResource("Strand")
+
+[node name="Strand20" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0062686, -0.01029, 0.012826, -0.00026229, 0.23353, 0.00070198, -0.017767, -0.007078, 0.0045147, 0.015269, -0.0070776, -0.099811)
+mesh = SubResource("Strand")
+
+[node name="Strand21" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.013878, -0.01287, 0.0077376, 0.00047812, 0.28336, 0.00054251, -0.0092598, -0.0046575, 0.011624, 0.0065406, -0.036321, -0.1016)
+mesh = SubResource("Strand")
+
+[node name="Strand22" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.016349, 0.0044015, 0.00077199, -0.00032181, 0.28131, 0.00094599, -0.00092111, -0.020155, 0.013372, -0.024859, -0.038548, -0.096063)
+mesh = SubResource("Strand")
+
+[node name="Strand23" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.011459, -0.031088, 0.011413, -0.0012445, 0.27582, 0.0013177, -0.014113, 0.00091988, -0.0093828, -0.035297, -0.032175, -0.089528)
+mesh = SubResource("Strand")
+
+[node name="Strand24" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0069373, -0.003874, 0.009885, -0.0015511, 0.22838, 0.00064137, -0.01543, -0.0247, 0.0043799, -0.041269, -0.0052314, -0.084366)
+mesh = SubResource("Strand")
+
+[node name="Strand25" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.010546, 0.023341, 0.0074457, -0.0020217, 0.24929, 0.00068803, -0.0075893, -0.033978, 0.010163, -0.049653, -0.027338, -0.074723)
+mesh = SubResource("Strand")
+
+[node name="Strand26" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.015153, 0.047461, 0.00053005, -0.0020832, 0.33075, -0.00094459, -0.0010245, 0.029431, 0.0097606, -0.056593, -0.054621, -0.037492)
+mesh = SubResource("Strand")
+
+[node name="Strand27" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.0036355, -0.0072055, 0.01428, -0.0022391, 0.36612, -0.00047695, -0.012058, -0.065812, -0.0042168, -0.060895, -0.083962, -0.027814)
+mesh = SubResource("Strand")
+
+[node name="Strand28" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.01294, -0.030587, 0.0078859, -0.0034871, 0.34592, -0.00011252, -0.01715, -0.047259, -0.0059276, -0.063987, -0.073155, -0.018104)
+mesh = SubResource("Strand")
+
+[node name="Strand29" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.021577, 0.035721, 0.0060318, -0.0022993, 0.30332, -0.00094795, -0.011604, 0.0063196, 0.011404, -0.065937, -0.041977, -0.0089377)
+mesh = SubResource("Strand")
+
+[node name="Strand30" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.021151, 0.027618, 0.0024449, -0.0017153, 0.37204, 5.073e-05, -0.0056805, -0.0095065, 0.0090882, -0.067316, -0.077735, 0.0089086)
+mesh = SubResource("Strand")
+
+[node name="Strand31" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0087424, 0.025166, 0.0079006, -0.0028775, 0.37974, 0.00011043, -0.015786, -0.055281, 0.0043552, -0.066976, -0.079752, 0.016477)
+mesh = SubResource("Strand")
+
+[node name="Strand32" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0079564, 0.0083872, 0.012571, -0.00106, 0.33431, 0.00013945, -0.013745, -0.020927, 0.0072661, -0.064498, -0.065838, 0.032064)
+mesh = SubResource("Strand")
+
+[node name="Strand33" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.022954, 0.055574, 0.001923, -0.0045557, 0.30194, 0.0013079, -0.0027575, -0.036238, 0.013846, -0.060848, -0.041556, 0.043938)
+mesh = SubResource("Strand")
+
+[node name="Strand34" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0070466, -0.024239, 0.01174, -0.001949, 0.35456, 0.0011473, -0.023824, -0.036177, 0.0033787, -0.055659, -0.067721, 0.055251)
+mesh = SubResource("Strand")
+
+[node name="Strand35" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0083637, 0.017361, 0.011153, -0.0024284, 0.42167, 0.00056264, -0.013692, -0.064185, 0.0067131, -0.049605, -0.096675, 0.064788)
+mesh = SubResource("Strand")
+
+[node name="Strand36" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.01389, -0.069834, 0.004302, -0.0020083, 0.45301, 0.00084922, -0.0066262, 0.0090866, -0.0092754, -0.043911, -0.12374, 0.071671)
+mesh = SubResource("Strand")
+
+[node name="Strand37" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.017157, 0.039506, 0.0035592, -0.0024049, 0.36622, 0.00039402, -0.0065438, -0.031013, 0.0091868, -0.03774, -0.076658, 0.077559)
+mesh = SubResource("Strand")
+
+[node name="Strand38" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.0059519, -0.02378, 0.010111, -0.0012314, 0.30906, 0.0013335, -0.013343, -0.03913, 0.0043874, -0.026013, -0.042809, 0.085476)
+mesh = SubResource("Strand")
+
+[node name="Strand39" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(-0.011226, -0.042666, 0.0091588, -0.0010391, 0.40699, 0.001027, -0.014631, 0.0038321, -0.0071007, -0.017951, -0.091853, 0.088959)
+mesh = SubResource("Strand")
+
+[node name="Strand40" type="MeshInstance3D" parent="Head/Hair"]
+transform = Transform3D(0.002156, -0.044739, 0.014067, -0.001171, 0.32094, 0.002047, -0.021847, -0.021618, 0.0012785, -0.0038733, -0.049511, 0.091861)
+mesh = SubResource("Strand")
+
+[node name="Jaw" type="Node3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, -0.005)
+
+[node name="Gullet" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.07, 0, 0, 0, 0.1, -0, 0, 0, 0.085, 0, -0.03, -0.05)
+mesh = SubResource("DarkBall")
+
+[node name="Tongue" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.03, 0, 0, 0, 0.013156, 0.017101, 0, -0.0047883, 0.046985, 0, -0.056, -0.05)
+mesh = SubResource("Ball")
+
+[node name="Chin" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.066, 0, 0, 0, 0.034, -0, 0, 0, 0.046, 0, -0.066, -0.075)
+mesh = SubResource("Ball")
+
+[node name="JawBoneLeft" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.019406, -0.0077961, -0.0030768, 0, 0.020137, -0.020353, 0.0048384, 0.031269, 0.01234, -0.039, -0.045, -0.04)
+mesh = SubResource("Bone")
+
+[node name="JawBoneRight" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.019406, 0.0077961, 0.0030768, 0, 0.020137, -0.020353, -0.0048384, 0.031269, 0.01234, 0.039, -0.045, -0.04)
+mesh = SubResource("Bone")
+
+[node name="Tooth1" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.7853, 0.15265, 0, 0.15265, -0.7853, -9.7972e-17, -1.8694e-17, 9.6172e-17, -0.8, -0.019, -0.05, -0.078058)
+mesh = SubResource("Tooth")
+
+[node name="Tooth2" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.79805, 0.055805, 0, 0.055805, -0.79805, -9.7972e-17, -6.8342e-18, 9.7733e-17, -0.8, -0.007, -0.05, -0.084922)
+mesh = SubResource("Tooth")
+
+[node name="Tooth3" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.7989, -0.041869, 0, -0.041869, -0.7989, -9.7972e-17, 5.1274e-18, 9.7837e-17, -0.8, 0.004, -0.05, -0.085648)
+mesh = SubResource("Tooth")
+
+[node name="Tooth4" type="MeshInstance3D" parent="Head/Jaw"]
+transform = Transform3D(0.78785, -0.13892, 0, -0.13892, -0.78785, -9.7972e-17, 1.7013e-17, 9.6483e-17, -0.8, 0.018, -0.05, -0.078872)
+mesh = SubResource("Tooth")
+
+[node name="ArmLeft" type="Node3D" parent="."]
+
+[node name="Upper" type="Node3D" parent="ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.175, 1.45, 0)
+
+[node name="Bone" type="MeshInstance3D" parent="ArmLeft/Upper"]
+transform = Transform3D(0.052, 0, 0, 0, 0.152, -0, 0, 0, 0.056, 0, -0.22, 0)
+mesh = SubResource("Bone")
+
+[node name="Muscle" type="MeshInstance3D" parent="ArmLeft/Upper"]
+transform = Transform3D(0.058, 0, 0, 0, 0.2, -0, 0, 0, 0.062, 0, -0.15, -0.006)
+mesh = SubResource("Ball")
+
+[node name="Elbow" type="MeshInstance3D" parent="ArmLeft/Upper"]
+transform = Transform3D(0.056, 0, 0, 0, 0.07, -0, 0, 0, 0.06, 0, -0.44, 0.004)
+mesh = SubResource("Ball")
+
+[node name="Lower" type="Node3D" parent="ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.175, 1.01, 0)
+
+[node name="Bone" type="MeshInstance3D" parent="ArmLeft/Lower"]
+transform = Transform3D(0.042, 0, 0, 0, 0.15, -0, 0, 0, 0.038, 0, -0.215, 0)
+mesh = SubResource("Bone")
+
+[node name="Muscle" type="MeshInstance3D" parent="ArmLeft/Lower"]
+transform = Transform3D(0.054, 0, 0, 0, 0.21, -0, 0, 0, 0.046, 0, -0.12, 0)
+mesh = SubResource("Ball")
+
+[node name="Hand" parent="ArmLeft" instance=ExtResource("2_hand")]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, 1, 0, -1, 6.1232e-17, -0.175, 0.58, 0)
+
+[node name="LegLeft" type="Node3D" parent="."]
+
+[node name="Upper" type="Node3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.93, 0.04)
+
+[node name="Bone" type="MeshInstance3D" parent="LegLeft/Upper"]
+transform = Transform3D(0.076, 0, 0, 0, 0.17, -0, 0, 0, 0.082, 0, -0.245, 0)
+mesh = SubResource("Bone")
+
+[node name="Rag" type="MeshInstance3D" parent="LegLeft/Upper"]
+transform = Transform3D(0.115, 0, 0, 0, 0.3, -0, 0, 0, 0.125, 0, -0.13, 0)
+mesh = SubResource("Cloth")
+
+[node name="Knee" type="MeshInstance3D" parent="LegLeft/Upper"]
+transform = Transform3D(0.078, 0, 0, 0, 0.1, -0, 0, 0, 0.086, 0, -0.49, -0.004)
+mesh = SubResource("Ball")
+
+[node name="Lower" type="Node3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.44, 0.04)
+
+[node name="Bone" type="MeshInstance3D" parent="LegLeft/Lower"]
+transform = Transform3D(0.046, 0, 0, 0, 0.162, -0, 0, 0, 0.05, 0, -0.235, 0)
+mesh = SubResource("Bone")
+
+[node name="Calf" type="MeshInstance3D" parent="LegLeft/Lower"]
+transform = Transform3D(0.058, 0, 0, 0, 0.24, -0, 0, 0, 0.066, 0, -0.15, 0.016)
+mesh = SubResource("Ball")
+
+[node name="Foot" type="Node3D" parent="LegLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.075, 0.04)
+
+[node name="Heel" type="MeshInstance3D" parent="LegLeft/Foot"]
+transform = Transform3D(0.058, 0, 0, 0, 0.085, -0, 0, 0, 0.08, 0, -0.025, 0.03)
+mesh = SubResource("Ball")
+
+[node name="Sole" type="MeshInstance3D" parent="LegLeft/Foot"]
+transform = Transform3D(0.078, 0, 0, 0, 0.049726, -0.025087, 0, 0.0052264, 0.23869, 0, -0.042, -0.075)
+mesh = SubResource("Ball")
+
+[node name="Toe1" type="MeshInstance3D" parent="LegLeft/Foot"]
+transform = Transform3D(0.02, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, 0.026, -0.058, -0.178)
+mesh = SubResource("Bone")
+
+[node name="Toe2" type="MeshInstance3D" parent="LegLeft/Foot"]
+transform = Transform3D(0.017, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, 0.012, -0.058, -0.171)
+mesh = SubResource("Bone")
+
+[node name="Toe3" type="MeshInstance3D" parent="LegLeft/Foot"]
+transform = Transform3D(0.015, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, 0, -0.058, -0.164)
+mesh = SubResource("Bone")
+
+[node name="Toe4" type="MeshInstance3D" parent="LegLeft/Foot"]
+transform = Transform3D(0.014, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, -0.012, -0.058, -0.157)
+mesh = SubResource("Bone")
+
+[node name="Toe5" type="MeshInstance3D" parent="LegLeft/Foot"]
+transform = Transform3D(0.013, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, -0.023, -0.058, -0.15)
+mesh = SubResource("Bone")
+
+[node name="ArmRight" type="Node3D" parent="."]
+
+[node name="Upper" type="Node3D" parent="ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 1.45, 0)
+
+[node name="Bone" type="MeshInstance3D" parent="ArmRight/Upper"]
+transform = Transform3D(0.052, 0, 0, 0, 0.152, -0, 0, 0, 0.056, 0, -0.22, 0)
+mesh = SubResource("Bone")
+
+[node name="Muscle" type="MeshInstance3D" parent="ArmRight/Upper"]
+transform = Transform3D(0.058, 0, 0, 0, 0.2, -0, 0, 0, 0.062, 0, -0.15, -0.006)
+mesh = SubResource("Ball")
+
+[node name="Elbow" type="MeshInstance3D" parent="ArmRight/Upper"]
+transform = Transform3D(0.056, 0, 0, 0, 0.07, -0, 0, 0, 0.06, 0, -0.44, 0.004)
+mesh = SubResource("Ball")
+
+[node name="Lower" type="Node3D" parent="ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 1.01, 0)
+
+[node name="Bone" type="MeshInstance3D" parent="ArmRight/Lower"]
+transform = Transform3D(0.042, 0, 0, 0, 0.15, -0, 0, 0, 0.038, 0, -0.215, 0)
+mesh = SubResource("Bone")
+
+[node name="Muscle" type="MeshInstance3D" parent="ArmRight/Lower"]
+transform = Transform3D(0.054, 0, 0, 0, 0.21, -0, 0, 0, 0.046, 0, -0.12, 0)
+mesh = SubResource("Ball")
+
+[node name="Hand" parent="ArmRight" instance=ExtResource("2_hand")]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, 1, 0, -1, 6.1232e-17, 0.175, 0.58, 0)
+
+[node name="LegRight" type="Node3D" parent="."]
+
+[node name="Upper" type="Node3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.93, 0.04)
+
+[node name="Bone" type="MeshInstance3D" parent="LegRight/Upper"]
+transform = Transform3D(0.076, 0, 0, 0, 0.17, -0, 0, 0, 0.082, 0, -0.245, 0)
+mesh = SubResource("Bone")
+
+[node name="Rag" type="MeshInstance3D" parent="LegRight/Upper"]
+transform = Transform3D(0.115, 0, 0, 0, 0.3, -0, 0, 0, 0.125, 0, -0.13, 0)
+mesh = SubResource("Cloth")
+
+[node name="Knee" type="MeshInstance3D" parent="LegRight/Upper"]
+transform = Transform3D(0.078, 0, 0, 0, 0.1, -0, 0, 0, 0.086, 0, -0.49, -0.004)
+mesh = SubResource("Ball")
+
+[node name="Lower" type="Node3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.44, 0.04)
+
+[node name="Bone" type="MeshInstance3D" parent="LegRight/Lower"]
+transform = Transform3D(0.046, 0, 0, 0, 0.162, -0, 0, 0, 0.05, 0, -0.235, 0)
+mesh = SubResource("Bone")
+
+[node name="Calf" type="MeshInstance3D" parent="LegRight/Lower"]
+transform = Transform3D(0.058, 0, 0, 0, 0.24, -0, 0, 0, 0.066, 0, -0.15, 0.016)
+mesh = SubResource("Ball")
+
+[node name="Foot" type="Node3D" parent="LegRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.075, 0.04)
+
+[node name="Heel" type="MeshInstance3D" parent="LegRight/Foot"]
+transform = Transform3D(0.058, 0, 0, 0, 0.085, -0, 0, 0, 0.08, 0, -0.025, 0.03)
+mesh = SubResource("Ball")
+
+[node name="Sole" type="MeshInstance3D" parent="LegRight/Foot"]
+transform = Transform3D(0.078, 0, 0, 0, 0.049726, -0.025087, 0, 0.0052264, 0.23869, 0, -0.042, -0.075)
+mesh = SubResource("Ball")
+
+[node name="Toe1" type="MeshInstance3D" parent="LegRight/Foot"]
+transform = Transform3D(0.02, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, -0.026, -0.058, -0.178)
+mesh = SubResource("Bone")
+
+[node name="Toe2" type="MeshInstance3D" parent="LegRight/Foot"]
+transform = Transform3D(0.017, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, -0.012, -0.058, -0.171)
+mesh = SubResource("Bone")
+
+[node name="Toe3" type="MeshInstance3D" parent="LegRight/Foot"]
+transform = Transform3D(0.015, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, 0, -0.058, -0.164)
+mesh = SubResource("Bone")
+
+[node name="Toe4" type="MeshInstance3D" parent="LegRight/Foot"]
+transform = Transform3D(0.014, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, 0.012, -0.058, -0.157)
+mesh = SubResource("Bone")
+
+[node name="Toe5" type="MeshInstance3D" parent="LegRight/Foot"]
+transform = Transform3D(0.013, 0, 0, 0, 1.1022e-18, -0.018, 0, 0.018, 1.1022e-18, 0.023, -0.058, -0.15)
+mesh = SubResource("Bone")
+
