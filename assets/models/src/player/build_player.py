@@ -23,9 +23,9 @@ WRIST_CUT = 0.06           # height where each arm is cut
 # The hand, as Meshy made it: fingers toward -X, back of the hand +Y, thumb -Z.
 HAND_CUT = 0.30            # its forearm is cut here; the wrist is at about 0.19
 HAND_WRIST = Vector((0.19, 0.04, 0.02))
-HAND_SCALE = 0.180
+HAND_SCALE = 0.165
 NAIL = 0.130               # how far from each fingertip the palm side is repainted
-SEAM_BLEND = 0.030         # metres of the hand that bend to meet the arm's cut
+SEAM_BLEND = 0.045         # metres of the hand that bend to meet the arm's cut
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -208,11 +208,14 @@ print("NAIL FACES REPAINTED", painted)
 
 # ---- cut the forearm stub off and remember the skin colour at the wrist
 wrist_cols = []
+near_cut = []            # texels of the hand's wrist, with how far each is from the cut: the arm's skin is faded in there
 for f in bm.faces:
-    if len(f.verts) == 3 and -0.30 < f.calc_center_median().x < HAND_CUT:      # wrist and the body of the hand
+    if len(f.verts) == 3 and -0.30 < f.calc_center_median().x < HAND_CUT + 0.03:      # wrist and the body of the hand
         t = texels(np.array([l[uv].uv[:] for l in f.loops]), W, H)
         if t is not None and len(t[0]):
             wrist_cols.append(color[t[0], t[1], :3])
+            if f.calc_center_median().x > 0.05:
+                near_cut.append((t[0], t[1], t[2] @ np.array([l.vert.co.x for l in f.loops])))
 hand_skin = (np.concatenate(wrist_cols) ** 2.2).mean(0)
 bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(HAND_CUT, 0, 0), plane_no=(1, 0, 0),
                        clear_outer=True)
@@ -261,6 +264,12 @@ arm_skin = (np.concatenate(arm_cols) ** 2.2).mean(0)
 gain = arm_skin / hand_skin
 print("SKIN GAIN", gain.round(3), "arm srgb mean", np.concatenate(arm_cols).mean(0).round(3), "median", np.median(np.concatenate(arm_cols), 0).round(3), "hand srgb mean", np.concatenate(wrist_cols).mean(0).round(3), "median", np.median(np.concatenate(wrist_cols), 0).round(3), "texels", len(np.concatenate(arm_cols)), len(np.concatenate(wrist_cols)))
 color[:, :, :3] = np.clip((color[:, :, :3] ** 2.2) * gain, 0, 1) ** (1 / 2.2)
+# Toward the cut the hand's smooth skin takes on the forearm's own speckled skin, so no line shows where they meet.
+arm_texels = np.concatenate(arm_cols)
+for rows, cols, x in near_cut:
+    k = (0.85 * smooth(x, 0.10, HAND_CUT - 0.02))[:, None]
+    picked = arm_texels[rng.integers(0, len(arm_texels), len(rows))]
+    color[rows, cols, :3] = color[rows, cols, :3] * (1 - k) + picked * k
 put(hand_imgs["color"], color)
 if normal is not None:
     put(hand_imgs["normal"], normal)

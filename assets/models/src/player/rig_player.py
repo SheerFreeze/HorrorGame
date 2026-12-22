@@ -123,29 +123,27 @@ for name in ("player_body", "player_hand"):
     lone = [v for v in bm.verts if not v.link_faces]
     bmesh.ops.delete(bm, geom=lone, context="VERTS")
     bm.to_mesh(part.data); bm.free()
-    if name == "player_body":
-        # Meshy's body has holes and loose shells, which the weighting cannot solve. A sealed copy can be solved,
-        # and its weights are then copied onto the real skin at the nearest spot.
-        proxy = part.copy(); proxy.data = part.data.copy(); bpy.context.scene.collection.objects.link(proxy)
-        proxy.data.remesh_voxel_size = 0.009
-        only(proxy); bpy.ops.object.voxel_remesh()
-        only(proxy, rig); bpy.ops.object.parent_set(type="ARMATURE_AUTO")
-        print("PROXY", len(proxy.data.vertices), "verts,", sum(1 for v in proxy.data.vertices if v.groups), "weighted")
-        for g in proxy.vertex_groups:
-            part.vertex_groups.new(name=g.name)
-        only(part)
-        mod = part.modifiers.new("weights", "DATA_TRANSFER")
-        mod.object = proxy; mod.use_vert_data = True; mod.data_types_verts = {"VGROUP_WEIGHTS"}
-        mod.vert_mapping = "POLYINTERP_NEAREST"; mod.layers_vgroup_select_src = "ALL"; mod.layers_vgroup_select_dst = "NAME"
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        bpy.data.objects.remove(proxy)
-        part.modifiers.new("Armature", "ARMATURE").object = rig
-        # at most four bones a vertex, as the game wants
-        only(part); bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
-        bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
-    else:
-        only(part, rig)
-        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    # Meshy's meshes have holes and loose shells, which the weighting cannot solve. A sealed copy can be solved,
+    # and its weights are then copied onto the real skin at the nearest spot.
+    proxy = part.copy(); proxy.data = part.data.copy(); bpy.context.scene.collection.objects.link(proxy)
+    proxy.data.remesh_voxel_size = 0.009 if name == "player_body" else 0.0022
+    only(proxy); bpy.ops.object.voxel_remesh()
+    only(proxy, rig); bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    print("PROXY", name, len(proxy.data.vertices), "verts,", sum(1 for v in proxy.data.vertices if v.groups), "weighted")
+    for g in proxy.vertex_groups:
+        part.vertex_groups.new(name=g.name)
+    only(part)
+    mod = part.modifiers.new("weights", "DATA_TRANSFER")
+    mod.object = proxy; mod.use_vert_data = True; mod.data_types_verts = {"VGROUP_WEIGHTS"}
+    mod.vert_mapping = "POLYINTERP_NEAREST"; mod.layers_vgroup_select_src = "ALL"; mod.layers_vgroup_select_dst = "NAME"
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(proxy)
+    part.modifiers.new("Armature", "ARMATURE").object = rig
+    # Softer joints: each point's weights are evened out with its neighbours'.
+    only(part)
+    bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+    bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", factor=0.5, repeat=3 if name == "player_hand" else 2)
+    bpy.ops.object.mode_set(mode="OBJECT")
     got = sum(1 for v in part.data.vertices if any(g.weight > 0 for g in v.groups))
     print("SKIN", name, got, "of", len(part.data.vertices), "follow a bone")
 # Arms hang against the body, so the weights leak across: below the elbow, a forearm follows only arm bones,
@@ -170,12 +168,18 @@ ARM_BONES = ("shoulder", "upper_arm", "forearm", "hand", "index", "middle", "rin
 def is_arm(name, side=None):
     return name.split(".")[0].split("_")[0] in ("shoulder", "upper", "forearm", "hand", "index", "middle", "ring", "pinky", "thumb") \
         and (side is None or name.endswith("." + side))
+def below_elbow(name):
+    return name.split(".")[0].split("_")[0] in ("forearm", "hand", "index", "middle", "ring", "pinky", "thumb")
 fixed = 0
 for v in main.data.vertices:
-    if v.co.z >= ELBOW_Z:
-        continue
     side = next((sd for sd in ("L", "R") if v.index in forearms[sd]), None)
-    keep = [(g.group, g.weight) for g in v.groups if (is_arm(gnames[g.group], side) if side else not is_arm(gnames[g.group]))]
+    if v.co.z >= ELBOW_Z:
+        # higher up, the chest and waistcoat (anything inside the arms) follow nothing below an elbow
+        if abs(v.co.x) > 0.185:
+            continue
+        keep = [(g.group, g.weight) for g in v.groups if not below_elbow(gnames[g.group])]
+    else:
+        keep = [(g.group, g.weight) for g in v.groups if (is_arm(gnames[g.group], side) if side else not is_arm(gnames[g.group]))]
     if len(keep) == len(v.groups):
         continue
     fixed += 1
@@ -188,6 +192,17 @@ for v in main.data.vertices:
     else:
         for gi, w in keep:
             main.vertex_groups[gi].add([v.index], w / total, "REPLACE")
+# A point that follows no bone would stay behind as a spike: it takes the weights of the nearest point that has some.
+bm = bmesh.new(); bm.from_mesh(main.data); bm.verts.ensure_lookup_table()
+lost = [v.index for v in main.data.vertices if sum(g.weight for g in v.groups) < 1e-4]
+have = [v for v in main.data.vertices if sum(g.weight for g in v.groups) >= 1e-4]
+have_co = np.array([v.co[:] for v in have])
+for vi in lost:
+    near = have[int(np.argmin(((have_co - np.array(main.data.vertices[vi].co[:])) ** 2).sum(1)))]
+    for g in near.groups:
+        main.vertex_groups[g.group].add([vi], g.weight, "REPLACE")
+bm.free()
+print("POINTS WITHOUT A BONE, given their neighbour's:", len(lost))
 print("ARM LEAKS FIXED on", fixed, "points; forearm points", {k: len(a) for k, a in forearms.items()})
 for name in ("player_strap", "player_watch_steel", "player_watch_dial"):      # the watch is stiff, on the left forearm
     part = parts[name]
@@ -207,6 +222,21 @@ for v in hands.data.vertices:
     else:
         for gi, w in keep:
             hands.vertex_groups[gi].add([v.index], w / total, "REPLACE")
+# The wrist: skin above the joint follows the forearm, skin below it the hand, changing over a short stretch.
+for side in ("L", "R"):
+    fore = arm_data.bones["forearm." + side]
+    along = (fore.tail_local - fore.head_local).normalized()
+    g_fore, g_hand = hands.vertex_groups["forearm." + side], hands.vertex_groups["hand." + side]
+    for v in hands.data.vertices:
+        if (v.co.x > 0) != (side == "L"):
+            continue
+        w_f = next((e.weight for e in v.groups if e.group == g_fore.index), 0.0)
+        w_h = next((e.weight for e in v.groups if e.group == g_hand.index), 0.0)
+        if w_f + w_h < 1e-6:
+            continue
+        t = max(0.0, min(1.0, (v.co - fore.tail_local).dot(along) / 0.03 + 0.5)); t = t * t * (3 - 2 * t)
+        g_fore.add([v.index], (w_f + w_h) * (1 - t), "REPLACE"); g_hand.add([v.index], (w_f + w_h) * t, "REPLACE")
+
 # The palm belongs to the hand bone: a finger bone moves only the skin past its own knuckle.
 moved = 0
 for v in hands.data.vertices:
@@ -226,6 +256,9 @@ for v in hands.data.vertices:
 print("PALM POINTS GIVEN BACK TO THE HAND", moved)
 only(*[o for o in parts.values() if o is not main], main)
 bpy.ops.object.join()
+only(main)
+bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
 body = main; body.name = "PlayerBody"
 for m in [m for m in body.modifiers if m.type == "ARMATURE"][1:]:
     body.modifiers.remove(m)

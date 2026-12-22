@@ -61,9 +61,29 @@ for side in ("L", "R"):
     curl(side, 80, 35)
 shot("4_left_fist", hand_at("L"), (0.6, -0.5, 0.7), 0.5)
 shot("5_right_fist_under", hand_at("R"), (-0.5, -0.4, -0.8), 0.5)
-# 3: arms out to the sides, a knee up, head turned
+# 3: wrists bent, hands open
+for side, sx in (("L", 1), ("R", -1)):
+    curl(side, 10)
+    rig.pose.bones["hand." + side].rotation_mode = "QUATERNION"
+    rig.pose.bones["hand." + side].rotation_quaternion = Quaternion(X, math.radians(40))
+def wrist_at(side):
+    bpy.context.view_layer.update()
+    return rig.matrix_world @ rig.pose.bones["hand." + side].head
+shot("7_left_wrist_bent", wrist_at("L"), (0.7, -0.3, 0.6), 0.42)
+shot("8_right_wrist_bent", wrist_at("R"), (-0.7, -0.3, 0.6), 0.42)
+for side in ("L", "R"):
+    rig.pose.bones["hand." + side].rotation_quaternion = Quaternion()
+# 4: arms out to the sides, a knee up, head turned
 for side, sx in (("L", 1), ("R", -1)):
     turn("upper_arm." + side, (Y, sx * 80)); turn("forearm." + side); curl(side, 0)
-turn("thigh.L", (X, -70)); turn("shin.L", (X, 80)); turn("head", (Z, 40)); turn("spine", (X, -10))
-shot("6_arms_out_knee_up", (0, 0, 1.0), (0.3, -1, 0.15), 4.2)
+turn("thigh.L", (X, -70)); turn("shin.L", (X, 80)); turn("head", (Z, 40))
+shot("6_arms_out_knee_up", (0, 0, 1.0), (0.8, -1, 0.15), 4.2)
+shot("9_knee_side", (0.1, -0.2, 0.6), (1, -0.2, 0.1), 2.2)
+# 5: both arms straight up, a deep squat
+for side, sx in (("L", 1), ("R", -1)):
+    turn("upper_arm." + side, (Y, sx * 165))
+    turn("thigh." + side, (X, -95)); turn("shin." + side, (X, 110))
+turn("head")
+shot("10_arms_up_squat", (0, -0.2, 1.0), (0.6, -1, 0.2), 4.4)
+shot("11_shoulder_up", (0.2, 0, 1.5), (0.5, -1, 0.3), 1.1)
 print("DREW")
