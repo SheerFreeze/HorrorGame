@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/moved_sound.gd" id="script"]
+
+[node name="MovedSound" type="AudioStreamPlayer3D"]
+unit_size = 3.0
+max_distance = 30.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+script = ExtResource("script")
