@@ -2,6 +2,7 @@ extends Node
 ## Plays the route by itself, from waking up to the end of the phone call: walks it with the
 ## real player, uses what it finds, dies, and comes back at the checkpoint.
 ## Run: godot --headless --fixed-fps 60 --path . res://tests/route_check.tscn
+## -- --part=arrival plays the cutscene of arriving, which no other part does.
 ## In parts, side by side: -- --part=room, -- --part=fight, -- --part=downstairs, -- --part=door (only in parts).
 ## --tape-first plays the tape before trying the hanger. It stops at the first dead end.
 
@@ -29,6 +30,11 @@ func _run() -> void:
 	Progress.clear()
 	Inventory.clear()
 	Progress.message_shown.connect(func(text: String) -> void: _log.append(text))
+	if _part == "arrival":
+		await _check_arrival()
+		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+		get_tree().quit(_failed)
+		return
 	get_tree().current_scene = null
 	get_tree().change_scene_to_file(LEVEL)
 	await _new_level()
@@ -112,9 +118,27 @@ func _check_opening() -> void:
 	await opening.woke_up
 	await _frames(120)
 	_say(door.is_open and heard.is_empty(), "nothing happens until the door is looked at")
+	var clock: Node3D = opening.get_node("Clock")
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	_say((clock.global_position - camera.global_position).angle_to(-camera.global_basis.z) < deg_to_rad(6.0), "he wakes looking at the clock")
+	_say((clock.get_node("Digits") as Label3D).text == "2:30", "which says 2:30 (%s)" % (clock.get_node("Digits") as Label3D).text)
+	var clocks: Array[Node] = _level.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node.has_method(&"set_time") and node.has_method(&"get_hour"))
+	_say(clocks.all(func(node: Node) -> bool: return node.call(&"get_hour") == 2), "and so do the %d other clocks" % clocks.size())
 	_look_at(door.to_global(Vector3(0.7, 1.25, 0.0)))
 	var began: int = Engine.get_physics_frames()
+	await opening.hand_touched_door
+	_say(opening.is_staring, "the view is held on the hand")
+	var hand_at: Vector3 = (door.get_node("Hinge") as Node3D).to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0))
+	opening.look_aside(Vector2(4000.0, -3000.0))
+	await _frames(2)
+	var off: float = rad_to_deg((hand_at - camera.global_position).angle_to(-camera.global_basis.z))
+	_say(off > 1.0 and off < opening.stare_reach + opening.stare_sway + 0.5, "a hard pull on the mouse turns it only %.1f degrees off the hand" % off)
+	await _frames(240)
+	hand_at = (door.get_node("Hinge") as Node3D).to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0))
+	off = rad_to_deg((hand_at - camera.global_position).angle_to(-camera.global_basis.z))
+	_say(off < opening.stare_sway + 0.5, "and it comes back onto the hand as the door closes (%.1f degrees off)" % off)
 	await opening.finished
+	_say(not opening.is_staring and _player.is_processing_unhandled_input(), "then the player looks around freely again")
 	print("      from the look to walking: %.1f s" % ((Engine.get_physics_frames() - began) / 60.0))
 	_say(heard == ["hand", "creaking", "let go", "shut", "locked", "gun"], "in this order: %s" % [heard])
 	_say(Inventory.weapon != null and Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == 13, "thirteen rounds and a box of thirteen more")
@@ -433,7 +457,7 @@ func _check_missing_body() -> void:
 	_say(await _walk([Vector3(23.4, 0, 29.0), Vector3(23.4, 0, 23.0), Vector3(23.4, 0, 11.0), Vector3(19.5, 0, 11.3), Vector3(19.2, 0, 13.0)], 60.0), "goes back up")
 	_look_at(Vector3(8.8, 5.0, 13.2))
 	_say(await _walk([Vector3(15.0, 0, 13.2), Vector3(8.8, 0, 13.8)]), "walks down the left hall")
-	_say(Progress.has(&"body_found_gone") and not ringing.is_ringing, "sees it is gone, and the ringing stops")
+	_say(Progress.has(&"body_found_gone") and ringing.is_ringing, "sees it is gone, and the phone rings on")
 	var missing: MissingBody = _level.get_node("Route/MissingBody")
 	_say(missing.get_node("Pool").visible and missing.get_node("Trail").visible, "the blood and a trail are left")
 	_say(_entity.can_hunt, "from here on the entity is there")
@@ -442,6 +466,7 @@ func _check_missing_body() -> void:
 	await _use_door("Door_LeftHall_to_Bedroom1", true)
 	_say(await _walk([Vector3(8.8, 0, 17.6), Vector3(11.2, 0, 17.6)]), "goes into Bedroom 1")
 	await _use("Route/Phones/Bedroom1", Vector3(0, 0.1, 0))
+	_say(not ringing.is_ringing, "it stops ringing when he picks it up")
 	await ringing.growl_ended
 	await _frames(400)
 	_say(Progress.has(&"call_heard") and not ringing.is_up, "something growls on the line, then it is dead")
@@ -752,3 +777,66 @@ func _say(ok: bool, what: String) -> void:
 	print(("ok    " if ok else "FAIL  ") + what)
 	if not ok:
 		_failed += 1
+
+
+## The cutscene before the night, which is left out of every other part.
+func _check_arrival() -> void:
+	Arrival.always = true
+	get_tree().current_scene = null
+	get_tree().change_scene_to_file(LEVEL)
+	while get_tree().current_scene == null:
+		await get_tree().process_frame
+	_level = get_tree().current_scene
+	_player = Progress.find_player(_level)
+	var arrival: Arrival = _level.get_node("Route/Arrival")
+	var opening: Opening = _level.get_node("Route/Opening")
+	var keys: Node3D = _level.get_node("Route/CarKeys/KeyRack/Keys")
+	var bag: Node3D = opening.get_node("Bag")
+	var car: Node3D = _level.find_child("YourCar", true, false)
+	var digits: Label3D = opening.get_node("Clock/Digits")
+	var seen: Array[String] = []
+	# The first scene has begun by the time the level can be asked.
+	_say(arrival.is_playing and (arrival.get_node("Scenes/Road") as Node3D).visible, "a new game begins on the road")
+	seen.append("Road")
+	_say(not car.visible and not keys.visible and not bag.visible, "driving up: no parked car yet, no keys on the rack, no bag by the bed")
+	_say(_player.collision_layer == 0 and not (_player.get_node("HUD") as CanvasLayer).visible, "nothing in the house notices him, and the screen is bare")
+	arrival.scene_began.connect(func(scene_name: StringName) -> void:
+		seen.append(String(scene_name))
+		if scene_name == &"Keys":
+			_say(car.visible and not keys.visible, "indoors the car stands parked, and the rack is still empty"))
+	arrival.keys_hung.connect(func() -> void:
+		seen.append("keys hung")
+		_say(keys.visible, "he hangs the keys up"))
+	arrival.bag_put_down.connect(func() -> void:
+		seen.append("bag down")
+		_say(bag.visible, "he puts the bag down by the bed"))
+	arrival.eyes_closing.connect(func() -> void:
+		seen.append("eyes close")
+		var camera: Camera3D = _player.get_node("Head/Camera")
+		_say(digits.text == "8:41" and (digits.global_position - camera.global_position).angle_to(-camera.global_basis.z) < deg_to_rad(5.0), "his eyes close on the clock, which says %s" % digits.text))
+	var began: int = Engine.get_physics_frames()
+	await arrival.finished
+	print("      the arriving takes %.1f s" % ((Engine.get_physics_frames() - began) / 60.0))
+	_say(seen == ["Road", "Parking", "Keys", "keys hung", "Bag", "bag down", "Bed", "eyes close"], "in this order: %s" % [seen])
+	await opening.woke_up
+	_say(digits.text == "2:30", "he wakes, and the clock says %s" % digits.text)
+	_say(_player.collision_layer != 0 and (_player.get_node("HUD") as CanvasLayer).visible and absf((_player.get_node("Head/Camera") as Camera3D).fov - 70.0) < 0.5, "he is himself again: solid, with his screen and his wide view")
+	_say(keys.visible and bag.visible and car.visible, "the keys, the bag and the car are where he left them")
+	var door: Door = Progress.find_door(_level, opening.door_name)
+	_look_at(door.to_global(Vector3(0.7, 1.25, 0.0)))
+	await opening.finished
+	# Once more, skipped.
+	Progress.clear()
+	Inventory.clear()
+	get_tree().reload_current_scene()
+	await _new_level()
+	arrival = _level.get_node("Route/Arrival")
+	opening = _level.get_node("Route/Opening")
+	await _frames(90)
+	_say(arrival.is_playing, "a new game plays it again")
+	arrival.skip()
+	began = Engine.get_physics_frames()
+	await opening.woke_up
+	_say((Engine.get_physics_frames() - began) / 60.0 < 8.0 and not arrival.is_playing, "skipped, he wakes a few seconds later")
+	_say((opening.get_node("Clock/Digits") as Label3D).text == "2:30" and (opening.get_node("Bag") as Node3D).visible, "at 2:30, with the bag by the bed")
+	Arrival.always = false

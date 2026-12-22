@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/items/pistol.tres" id="4_gun"]
 [ext_resource type="Resource" path="res://resources/items/ammo.tres" id="5_clip"]
 [ext_resource type="PackedScene" path="res://scenes/props/clutter/travel_bag.tscn" id="6_bag"]
+[ext_resource type="PackedScene" path="res://scenes/props/clutter/bedside_clock.tscn" id="7_clock"]
 
 [node name="Opening" type="Node3D"]
 script = ExtResource("1_opening")
@@ -42,6 +43,9 @@ spot_angle_attenuation = 3.0
 
 [node name="Bag" parent="." instance=ExtResource("6_bag")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 4.8, 2.35)
+
+[node name="Clock" parent="." instance=ExtResource("7_clock")]
+transform = Transform3D(0.2487, 0, -0.9686, 0, 1, 0, 0.9686, 0, 0.2487, 15.42, 5.7, 0.66)
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 5

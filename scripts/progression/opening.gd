@@ -6,6 +6,9 @@ extends Node3D
 ## Move `BedView` to where the eyes are on the pillow and `StandPoint` to where the
 ## player ends up standing, next to `Bag`. The first checkpoint is here: after dying the
 ## player wakes up in bed again, without the hand.
+## Before all that the `Arrival` plays, when there is one and this is not a check. He wakes
+## looking at `Clock`, and every clock in the level says `Wake Hour` and `Wake Minute`.
+## While the hand is at the door the view is held on it: `Staring` has the numbers.
 
 ## The noise that wakes the player. The screen is still black.
 signal noise_made
@@ -24,6 +27,11 @@ signal finished
 @export var door_name: String = "Door_Bedroom2_to_Outside"
 @export_range(1.0, 90.0, 1.0, "suffix:°") var door_crack: float = 28.0
 @export_range(1.0, 60.0, 0.5, "suffix:°/s") var closing_speed: float = 7.0
+## The cutscene of arriving, played before the night. Empty: none.
+@export var arrival: NodePath
+## What every clock says when he wakes.
+@export_range(1, 12) var wake_hour: int = 2
+@export_range(0, 59) var wake_minute: int = 30
 @export_group("Timing")
 ## Black before the noise.
 @export_range(0.0, 20.0, 0.1, "suffix:s") var asleep_seconds: float = 2.0
@@ -55,10 +63,27 @@ signal finished
 @export_range(12.0, 45.0, 0.5, "suffix:°") var hand_lets_go_at: float = 14.0
 @export_range(0.1, 2.0, 0.05, "suffix:s") var hand_leaves_seconds: float = 0.5
 @export_range(20.0, 75.0, 1.0, "suffix:°") var stare_fov: float = 20.0
+@export_group("Staring")
+## How far from the hand the mouse can turn the view while it is at the door.
+@export_range(0.0, 30.0, 0.1, "suffix:°") var stare_reach: float = 3.5
+## How fast the view is pulled back onto the hand, per second.
+@export_range(0.0, 10.0, 0.1) var stare_pull: float = 1.2
+## How much the view moves by itself.
+@export_range(0.0, 3.0, 0.05, "suffix:°") var stare_sway: float = 0.3
+## How long the view takes to lock onto the hand.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var stare_lock_seconds: float = 0.7
 
 const CHECKPOINT: StringName = &"start"
 
 var is_playing: bool = false
+## True while the view is held on the hand.
+var is_staring: bool = false
+
+var _stare_player: PlayerController
+var _stare_door: Door
+var _stare_aside: Vector2 = Vector2.ZERO
+var _stare_from: Vector2 = Vector2.ZERO
+var _stare_time: float = 0.0
 
 @onready var _bed_view: Marker3D = $BedView
 @onready var _stand_point: Marker3D = $StandPoint
@@ -66,12 +91,14 @@ var is_playing: bool = false
 @onready var _hand_light: Light3D = $HandLight
 @onready var _bag: Node3D = $Bag
 @onready var _black: ColorRect = $Screen/Black
+@onready var _clock: Node3D = get_node_or_null("Clock")
 
 
 func _ready() -> void:
 	_black.color.a = 0.0
 	_hall_light.hide()
 	_hand_light.hide()
+	Arrival.set_clocks.call_deferred(Progress.level_of(self), wake_hour, wake_minute)
 	Progress.checkpoint_restored.connect(func(id: StringName) -> void:
 		if id == CHECKPOINT:
 			_wake_again())
@@ -89,9 +116,20 @@ func _play() -> void:
 		return
 	is_playing = true
 	door.place(door_crack * signf(float(door.swing_direction)), false)
+	var before: Arrival = get_node_or_null(arrival) as Arrival
+	if before != null and before.is_wanted():
+		# Its own screen does the fades; this one would hide all of it.
+		_black.color.a = 0.0
+		await before.play(player)
+		_black.color.a = 1.0
+		Arrival.set_clocks(level, wake_hour, wake_minute)
 	_hall_light.show()
 	_hand_light.show()
 	_lie_down(player)
+	# He fell asleep looking at the clock, and that is what he wakes to.
+	if _clock != null:
+		var at_clock: Vector2 = player.view_toward(_clock.to_global(Vector3(0.0, 0.06, 0.0)))
+		player.set_view(at_clock.x, at_clock.y)
 
 	await _wait(asleep_seconds)
 	noise_made.emit()
@@ -108,6 +146,7 @@ func _play() -> void:
 	var hand: DoorHand = hand_scene.instantiate()
 	hand.position = Vector3(door.width - 0.01, hand_height, 0.0)
 	door.get_node("Hinge").add_child(hand)
+	_stare_at(player, door)
 	hand.reach_in(hand_reach_seconds)
 	await hand.reached_in
 	hand.grip()
@@ -129,7 +168,7 @@ func _play() -> void:
 
 	await _wait(get_up_delay)
 	# From here the story has the player's head too.
-	player.set_process_unhandled_input(false)
+	is_staring = false
 	player.flashlight.turn_on()
 	# A little past it, so the flashlight in the right hand falls on the bag.
 	await _get_up(player, _bag.to_global(Vector3(-0.17, 0.15, -0.17)))
@@ -142,6 +181,44 @@ func _play() -> void:
 	_stand_point.global_rotation.y = player.rotation.y
 	Progress.save_checkpoint(CHECKPOINT, _stand_point.global_transform, level)
 	_give_back(player)
+
+
+## The view locks onto the hand: the mouse turns it only a little way off, and it is pulled
+## back. The player's own looking is off until they are given back.
+func _stare_at(player: PlayerController, door: Door) -> void:
+	player.set_process_unhandled_input(false)
+	_stare_player = player
+	_stare_door = door
+	_stare_aside = Vector2.ZERO
+	_stare_from = Vector2(player.rotation.y, (player.get_node("Head") as Node3D).rotation.x)
+	_stare_time = 0.0
+	is_staring = true
+
+
+## Turns the held view by this much of a mouse move, in pixels.
+func look_aside(pixels: Vector2) -> void:
+	if not is_staring:
+		return
+	var turn: float = _stare_player.mouse_sensitivity * Settings.mouse_scale
+	_stare_aside = (_stare_aside - pixels * turn).limit_length(deg_to_rad(stare_reach))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_staring and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		look_aside((event as InputEventMouseMotion).screen_relative)
+
+
+func _process(delta: float) -> void:
+	if not is_staring:
+		return
+	_stare_time += delta
+	_stare_aside = _stare_aside.lerp(Vector2.ZERO, clampf(stare_pull * delta, 0.0, 1.0))
+	var hinge: Node3D = _stare_door.get_node("Hinge")
+	var at_hand: Vector2 = _stare_player.view_toward(hinge.to_global(Vector3(_stare_door.width - 0.05, hand_height, 0.0)))
+	var sway: Vector2 = Vector2(sin(_stare_time * 0.9), sin(_stare_time * 1.37 + 1.0) * 0.6) * deg_to_rad(stare_sway)
+	var wanted: Vector2 = at_hand + _stare_aside + sway
+	var locked: float = smoothstep(0.0, 1.0, _stare_time / stare_lock_seconds)
+	_stare_player.set_view(lerp_angle(_stare_from.x, wanted.x, locked), lerpf(_stare_from.y, wanted.y, locked))
 
 
 ## Before the door is shut on its fingers.

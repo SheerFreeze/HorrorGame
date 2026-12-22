@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/progression/closet_hints.gd" id="hints"]
 [ext_resource type="Script" path="res://scripts/progression/shown_when.gd" id="shown"]
 [ext_resource type="PackedScene" path="res://scenes/progression/opening.tscn" id="opening"]
+[ext_resource type="PackedScene" path="res://scenes/progression/arrival.tscn" id="arrival"]
 [ext_resource type="PackedScene" path="res://scenes/progression/story_trigger.tscn" id="story_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/progression/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/progression/story_screen.tscn" id="story_screen"]
@@ -171,7 +172,12 @@ key_id = &"study_key"
 
 [node name="LockedRoom" type="Node3D" parent="."]
 
+[node name="Arrival" parent="." instance=ExtResource("arrival")]
+keys = NodePath("../CarKeys/KeyRack/Keys")
+bag = NodePath("../Opening/Bag")
+
 [node name="Opening" parent="." instance=ExtResource("opening")]
+arrival = NodePath("../Arrival")
 
 [node name="NoSignal" parent="LockedRoom" instance=ExtResource("story_trigger")]
 id = &"no_signal"
