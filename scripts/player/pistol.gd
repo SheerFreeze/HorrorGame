@@ -8,6 +8,11 @@ signal fired
 ## The trigger was pulled on an empty gun.
 signal emptied
 signal reload_started
+## One round went into the clip.
+signal round_loaded
+## The clip is pushed back in.
+signal clip_going_in
+## The gun is ready again.
 signal reloaded
 ## A bullet went into something. `into` is what it hit.
 signal hit(point: Vector3, into: Node)
@@ -22,8 +27,12 @@ signal hit(point: Vector3, into: Node)
 ## How far the view kicks up with each shot.
 @export_range(0.0, 10.0, 0.1, "suffix:°") var kick: float = 1.6
 @export_group("Reloading")
-@export var clip_id: StringName = &"clip"
-@export_range(0.1, 6.0, 0.1, "suffix:s") var reload_seconds: float = 1.8
+## The item in the bag that holds loose rounds.
+@export var ammo_id: StringName = &"ammo"
+## Seconds to take the clip out, and the same again to put it back.
+@export_range(0.1, 6.0, 0.1, "suffix:s") var clip_seconds: float = 0.9
+## Seconds to push one round into the clip.
+@export_range(0.1, 3.0, 0.05, "suffix:s") var round_seconds: float = 0.6
 @export_group("Aiming")
 @export var aim_position: Vector3 = Vector3(0.0, -0.075, -0.32)
 @export_range(20.0, 90.0, 1.0, "suffix:°") var aim_fov: float = 55.0
@@ -34,6 +43,8 @@ signal hit(point: Vector3, into: Node)
 
 var is_reloading: bool = false
 var is_aiming: bool = false
+## The trigger was pulled while loading: no more rounds go in.
+var _stop_loading: bool = false
 ## Off while the story has the player's hands.
 var can_shoot: bool = true
 
@@ -87,7 +98,10 @@ func is_in_hand() -> bool:
 
 
 func shoot() -> void:
-	if _wait_left > 0.0 or is_reloading:
+	if is_reloading:
+		_stop_loading = true
+		return
+	if _wait_left > 0.0:
 		return
 	_wait_left = shot_seconds
 	if Inventory.rounds <= 0:
@@ -105,17 +119,29 @@ func shoot() -> void:
 	_player.set_view(_player.rotation.y, _camera.global_rotation.x + deg_to_rad(kick))
 
 
-## Puts in a full clip from the bag. Only an empty gun takes one, so no round is ever thrown away.
+## Takes the clip out and pushes in loose rounds from the bag, one by one, until it is full,
+## the box is empty or the trigger is pulled. The clip then goes back in.
 func reload() -> void:
-	if is_reloading or Inventory.rounds > 0 or Inventory.bag.count_of(clip_id) == 0:
+	if is_reloading or Inventory.rounds >= Inventory.weapon.rounds or Inventory.bag.count_of(ammo_id) == 0:
 		return
 	is_reloading = true
+	_stop_loading = false
 	reload_started.emit()
-	await get_tree().create_timer(reload_seconds, false, true).timeout
+	await _pause(clip_seconds)
+	while is_in_hand() and not _stop_loading and Inventory.rounds < Inventory.weapon.rounds \
+			and Inventory.bag.count_of(ammo_id) > 0:
+		await _pause(round_seconds)
+		if is_in_hand() and not _stop_loading and Inventory.bag.take(ammo_id):
+			Inventory.rounds += 1
+			round_loaded.emit()
+	clip_going_in.emit()
+	await _pause(clip_seconds)
 	is_reloading = false
-	if is_in_hand() and Inventory.bag.take(clip_id):
-		Inventory.rounds = Inventory.weapon.rounds
-		reloaded.emit()
+	reloaded.emit()
+
+
+func _pause(seconds: float) -> void:
+	await get_tree().create_timer(seconds, false, true).timeout
 
 
 func _send_bullet(from: Vector3, direction: Vector3) -> void:

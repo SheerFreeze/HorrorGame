@@ -40,8 +40,9 @@ signal finished
 @export_range(0.0, 10.0, 0.1, "suffix:s") var bag_seconds: float = 0.6
 @export_group("In the bag")
 @export var gun: Item
-@export var clip: Item
-@export var spare_clips: int = 1
+@export var ammo: Item
+## Loose rounds given with the gun.
+@export var spare_rounds: int = 13
 @export_group("Looking")
 ## How close to the middle of the view the door has to be.
 @export_range(1.0, 60.0, 1.0, "suffix:°") var look_angle: float = 22.0
@@ -134,7 +135,7 @@ func _play() -> void:
 	await _get_up(player, _bag.to_global(Vector3(-0.17, 0.15, -0.17)))
 	await _wait(bag_seconds)
 	Inventory.pick_up(gun)
-	Inventory.pick_up(clip, spare_clips)
+	Inventory.pick_up(ammo, spare_rounds)
 	gun_taken.emit()
 	await _turn_to(player, player.view_toward(door.to_global(Vector3(door.width * 0.5, 1.3, 0.0))), 0.6)
 	Progress.add(&"woke_up")
