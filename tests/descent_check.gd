@@ -82,6 +82,18 @@ func _ready() -> void:
 	_check("cannot go back up past the seal", not await _walk([landing_2, landing_1, top], 45.0))
 	Input.action_release("move_forward")
 	Input.action_release("sprint")
+	# With the restart on, the kill goes to the player's own death scene.
+	var death: Death = _player.get_node("Death")
+	death.restart = false
+	ambush.restart_when_killed = true
+	var done: Array[bool] = [false]
+	death.finished.connect(func() -> void: done[0] = true)
+	ambush.call("_kill")
+	var waited: float = 0.0
+	while not done[0] and waited < 20.0:
+		await _wait(0.2)
+		waited += 0.2
+	_check("a kill is handed to the player's death scene, which runs to its end", death.is_dying and done[0], "%.1f s" % waited)
 	print("events: %s" % str(_events))
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)

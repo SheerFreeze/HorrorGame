@@ -298,6 +298,11 @@ func _kill() -> void:
 	killed_player.emit()
 	if not restart_when_killed:
 		return
+	# The player's own death scene shows it and starts the level again, when the player has one.
+	var death: Death = _player.get_node_or_null("Death") as Death
+	if death != null:
+		death.kill(_creature, &"StairCreature")
+		return
 	_black.show()
 	_player.set_physics_process(false)
 	await get_tree().create_timer(1.2).timeout
