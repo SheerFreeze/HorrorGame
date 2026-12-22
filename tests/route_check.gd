@@ -795,6 +795,11 @@ func _check_arrival() -> void:
 	var car: Node3D = _level.find_child("YourCar", true, false)
 	var digits: Label3D = opening.get_node("Clock/Digits")
 	var seen: Array[String] = []
+	# A stand-in for the night look, in case this level has none yet: the cutscene drives the first it finds.
+	var sky_script: GDScript = GDScript.new()
+	sky_script.source_code = "extends Node\nvar evening: float = 0.0\n"
+	sky_script.reload()
+	var night: Node = get_tree().get_first_node_in_group(&"night_look")
 	# The first scene has begun by the time the level can be asked.
 	_say(arrival.is_playing and (arrival.get_node("Scenes/Road") as Node3D).visible, "a new game begins on the road")
 	seen.append("Road")
@@ -817,6 +822,8 @@ func _check_arrival() -> void:
 	var began: int = Engine.get_physics_frames()
 	await arrival.finished
 	print("      the arriving takes %.1f s" % ((Engine.get_physics_frames() - began) / 60.0))
+	if night != null:
+		_say(is_zero_approx(night.get(&"evening")), "and it is night")
 	_say(seen == ["Road", "Parking", "Keys", "keys hung", "Bag", "bag down", "Bed", "eyes close"], "in this order: %s" % [seen])
 	await opening.woke_up
 	_say(digits.text == "2:30", "he wakes, and the clock says %s" % digits.text)
@@ -828,15 +835,27 @@ func _check_arrival() -> void:
 	# Once more, skipped.
 	Progress.clear()
 	Inventory.clear()
+	var stand_in: Node = null
+	if night == null:
+		stand_in = Node.new()
+		stand_in.set_script(sky_script)
+		stand_in.add_to_group(&"night_look")
+		get_tree().root.add_child(stand_in)
 	get_tree().reload_current_scene()
 	await _new_level()
 	arrival = _level.get_node("Route/Arrival")
 	opening = _level.get_node("Route/Opening")
+	night = get_tree().get_first_node_in_group(&"night_look")
 	await _frames(90)
 	_say(arrival.is_playing, "a new game plays it again")
+	var evening: float = night.get(&"evening")
+	_say(evening > 0.8 and not (arrival.get_node("Dusk") as Light3D).visible, "the sky is at dusk (%.2f) and its own stand-in light is off" % evening)
 	arrival.skip()
 	began = Engine.get_physics_frames()
 	await opening.woke_up
 	_say((Engine.get_physics_frames() - began) / 60.0 < 8.0 and not arrival.is_playing, "skipped, he wakes a few seconds later")
+	_say(is_zero_approx(night.get(&"evening")), "and it is night")
 	_say((opening.get_node("Clock/Digits") as Label3D).text == "2:30" and (opening.get_node("Bag") as Node3D).visible, "at 2:30, with the bag by the bed")
+	if stand_in != null:
+		stand_in.queue_free()
 	Arrival.always = false

@@ -7,6 +7,8 @@ extends Node3D
 ## The `Opening` plays this first. It does not play in a check (a run of a scene in
 ## `tests/`), nor after dying. The key for Use skips it.
 ## All of it is stand-in: no hands, the keys and the bag just appear.
+## The evening is the night look's own (the node in the group `night_look`, its `evening`
+## from 1 for dusk to 0 for night). Where the level has none, the light `Dusk` stands in.
 
 signal started
 signal scene_began(scene_name: StringName)
@@ -23,6 +25,9 @@ signal finished(was_skipped: bool)
 ## What the clocks say when he lies down.
 @export_range(1, 12) var evening_hour: int = 8
 @export_range(0, 59) var evening_minute: int = 41
+## How much evening is left in the sky when he drives up, and when he lies down. 1 is dusk, 0 is night.
+@export_range(0.0, 1.0, 0.01) var evening_at_start: float = 1.0
+@export_range(0.0, 1.0, 0.01) var evening_at_end: float = 0.45
 @export_group("What appears")
 ## His car keys on the rack: hidden until he hangs them up.
 @export var keys: NodePath
@@ -124,13 +129,21 @@ func play(player: PlayerController) -> void:
 	started.emit()
 
 	var list: Array[Node] = _scenes.get_children()
+	var night: Node = get_tree().get_first_node_in_group(&"night_look")
+	if night != null and not "evening" in night:
+		night = null
+	var whole: float = 0.0
+	var played: float = 0.0
+	for one: Node in list:
+		if one is ArrivalScene:
+			whole += (one as ArrivalScene).seconds()
 	for index: int in list.size():
 		var scene: ArrivalScene = list[index] as ArrivalScene
 		if scene == null or _is_skipping:
 			continue
 		var is_last: bool = index == list.size() - 1
 		scene.show()
-		_dusk.visible = scene.outdoors
+		_dusk.visible = scene.outdoors and night == null
 		_car_inside.visible = scene.in_car
 		if car_node != null:
 			car_node.visible = not scene.in_car
@@ -148,6 +161,8 @@ func play(player: PlayerController) -> void:
 			if scene.fov_at_end > 0.0:
 				camera.fov = lerpf(fov, scene.fov_at_end, scene.moved_at(_time))
 			_black.color.a = scene.black_at(_time)
+			if night != null:
+				night.set(&"evening", lerpf(evening_at_start, evening_at_end, (played + _time) / maxf(whole, 0.01)))
 			if not has_brought and _time >= scene.brings_after:
 				has_brought = true
 				_bring(scene.brings, keys_node, bag_node)
@@ -155,9 +170,12 @@ func play(player: PlayerController) -> void:
 				has_closed = true
 				eyes_closing.emit()
 			await get_tree().process_frame
+		played += scene.seconds()
 		scene.hide()
 		_black.color.a = 1.0
 
+	if night != null:
+		night.set(&"evening", 0.0)
 	set_process(false)
 	_skip.hide()
 	_dusk.hide()
