@@ -28,10 +28,9 @@ func _run() -> void:
 	var opening: Opening = _level.get_node("Route/Opening")
 	var door: Door = Progress.find_door(_level, opening.door_name)
 	await opening.woke_up
-	_look_at(door.to_global(Vector3(0.7, 1.15, 0.0)))
 	opening.hand_touched_door.connect(_picture.bind("02_hand_holds"))
-	await _seconds(1.6)
-	await _picture("01_hand_reaches")
+	await opening.flashlight_taken
+	await _picture("01_flashlight_from_the_bag")
 	await opening.door_started_closing
 	await _seconds(1.6)
 	await _picture("03_hand_pulls")
@@ -84,6 +83,17 @@ func _run() -> void:
 		game.steer(Vector2(530, 262 - i * 1.5))
 		await get_tree().physics_frame
 	await _picture("12b_lifting_the_latch")
+	game.stays_after_pull = 3.0
+	game.good_tries = game.tries_needed - 1
+	for i: int in 60:
+		game.steer(Vector2(530, 187 - i * 1.5))
+		await get_tree().physics_frame
+		if game.is_pulled:
+			break
+	await _seconds(0.12)
+	await _picture("12c_snatched")
+	await _seconds(0.15)
+	await _picture("12d_going")
 	game.close()
 	Progress.add(&"hanger_lost")
 	await _stand(Vector3(2.6, 4.85, 1.9), Vector3(1.3, 5.8, 0.95))

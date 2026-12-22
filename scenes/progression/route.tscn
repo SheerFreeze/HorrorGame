@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/progression/shown_when.gd" id="shown"]
 [ext_resource type="PackedScene" path="res://scenes/progression/opening.tscn" id="opening"]
 [ext_resource type="PackedScene" path="res://scenes/progression/arrival.tscn" id="arrival"]
+[ext_resource type="PackedScene" path="res://scenes/progression/journal.tscn" id="journal"]
 [ext_resource type="PackedScene" path="res://scenes/progression/story_trigger.tscn" id="story_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/progression/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/progression/story_screen.tscn" id="story_screen"]
@@ -171,6 +172,8 @@ locked_message = "Locked"
 key_id = &"study_key"
 
 [node name="LockedRoom" type="Node3D" parent="."]
+
+[node name="Journal" parent="." instance=ExtResource("journal")]
 
 [node name="Arrival" parent="." instance=ExtResource("arrival")]
 keys = NodePath("../CarKeys/KeyRack/Keys")

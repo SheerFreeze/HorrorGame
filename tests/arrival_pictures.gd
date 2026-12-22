@@ -35,8 +35,8 @@ func _run() -> void:
 		await _picture("%s_end" % scene_name))
 	await opening.woke_up
 	await _picture("woke_at_the_clock")
-	var view: Vector2 = player.view_toward(door.to_global(Vector3(0.7, 1.25, 0.0)))
-	player.set_view(view.x, view.y)
+	await opening.flashlight_taken
+	await _picture("flashlight_from_the_bag")
 	await opening.hand_touched_door
 	await _picture("held_on_the_hand")
 	opening.look_aside(Vector2(4000.0, 0.0))

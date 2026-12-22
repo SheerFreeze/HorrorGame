@@ -2,7 +2,7 @@ extends Node
 ## Plays the route by itself, from waking up to the end of the phone call: walks it with the
 ## real player, uses what it finds, dies, and comes back at the checkpoint.
 ## Run: godot --headless --fixed-fps 60 --path . res://tests/route_check.tscn
-## -- --part=arrival plays the cutscene of arriving, which no other part does.
+## -- --part=journal tries the journal. -- --part=arrival plays the cutscene of arriving, which no other part does.
 ## In parts, side by side: -- --part=room, -- --part=fight, -- --part=downstairs, -- --part=door (only in parts).
 ## --tape-first plays the tape before trying the hanger. It stops at the first dead end.
 
@@ -30,6 +30,17 @@ func _run() -> void:
 	Progress.clear()
 	Inventory.clear()
 	Progress.message_shown.connect(func(text: String) -> void: _log.append(text))
+	if _part == "journal":
+		get_tree().current_scene = null
+		get_tree().change_scene_to_file(LEVEL)
+		await _new_level()
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing",
+				&"outside_door_tried", &"phone_tried", &"phone_rang", &"body_found_gone", &"call_heard", &"outside_key", &"car_keys_gone", &"cellar_locks_seen"])
+		await _check_journal()
+		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+		get_tree().quit(_failed)
+		return
 	if _part == "arrival":
 		await _check_arrival()
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
@@ -116,29 +127,28 @@ func _check_opening() -> void:
 	door.locked_shut.connect(func() -> void: heard.append("locked"))
 	opening.flashlight_taken.connect(func() -> void: heard.append("flashlight"))
 	opening.gun_taken.connect(func() -> void:
-		heard.append("gun")
-		_say(_player.flashlight.is_on, "the flashlight is on by the time the gun comes out"))
+		heard.append("gun"))
 	await opening.woke_up
-	await _frames(120)
-	_say(door.is_open and heard.is_empty(), "nothing happens until the door is looked at")
-	_say(not (opening.get_node("HallLight") as Light3D).visible, "the hall behind the door is dark")
-	_say((opening.get_node("HandLight") as Light3D).visible, "only the faint light on the hand's place is there")
-	var press: InputEventAction = InputEventAction.new()
-	press.action = &"flashlight"
-	press.pressed = true
-	Input.parse_input_event(press)
-	await _frames(3)
-	_say(not _player.flashlight.is_on, "in bed he has no flashlight: its key does nothing")
+	_say(door.is_open and heard.is_empty() and not _player.flashlight.is_on, "he wakes in the dark, and nothing has happened yet")
+	_say(not (opening.get_node("HallLight") as Light3D).visible and not opening.has_node("HandLight"), "no light in the hall, and none on the hand")
 	var clock: Node3D = opening.get_node("Clock")
 	var camera: Camera3D = _player.get_node("Head/Camera")
 	_say((clock.global_position - camera.global_position).angle_to(-camera.global_basis.z) < deg_to_rad(6.0), "he wakes looking at the clock")
 	_say((clock.get_node("Digits") as Label3D).text == "2:30", "which says 2:30 (%s)" % (clock.get_node("Digits") as Label3D).text)
 	var clocks: Array[Node] = _level.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node.has_method(&"set_time") and node.has_method(&"get_hour"))
 	_say(clocks.all(func(node: Node) -> bool: return node.call(&"get_hour") == 2), "and so do the %d other clocks" % clocks.size())
-	_look_at(door.to_global(Vector3(0.7, 1.25, 0.0)))
+	var press: InputEventAction = InputEventAction.new()
+	press.action = &"flashlight"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _frames(3)
+	_say(not _player.flashlight.is_on, "in bed he has no flashlight: its key does nothing")
 	var began: int = Engine.get_physics_frames()
+	await opening.flashlight_taken
+	_say(_player.flashlight.is_on and door.is_open and not opening.is_staring, "he takes the flashlight from the bag first, the door still open")
+	_say(_player.global_position.distance_to(opening.get_node("SitPoint").global_position) < 2.0, "sitting on the edge of the bed")
 	await opening.hand_touched_door
-	_say(opening.is_staring, "the view is held on the hand")
+	_say(opening.is_staring, "his light is on the door, and the view is held on the hand")
 	var hand_at: Vector3 = (door.get_node("Hinge") as Node3D).to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0))
 	opening.look_aside(Vector2(4000.0, -3000.0))
 	await _frames(2)
@@ -151,7 +161,7 @@ func _check_opening() -> void:
 	await opening.finished
 	_say(not opening.is_staring and _player.is_processing_unhandled_input(), "then the player looks around freely again")
 	print("      from the look to walking: %.1f s" % ((Engine.get_physics_frames() - began) / 60.0))
-	_say(heard == ["hand", "creaking", "let go", "shut", "locked", "flashlight", "gun"], "in this order: %s" % [heard])
+	_say(heard == ["flashlight", "hand", "creaking", "let go", "shut", "locked", "gun"], "in this order: %s" % [heard])
 	_say(Inventory.weapon != null and Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == 13, "thirteen rounds and a box of thirteen more")
 	_say(absf((_player.get_node("Head/Camera") as Camera3D).fov - 70.0) < 1.5, "the view is wide again")
 	_say(Progress.checkpoint_id() == &"start", "this is the first checkpoint")
@@ -840,8 +850,6 @@ func _check_arrival() -> void:
 	_say(digits.text == "2:30", "he wakes, and the clock says %s" % digits.text)
 	_say(_player.collision_layer != 0 and (_player.get_node("HUD") as CanvasLayer).visible and absf((_player.get_node("Head/Camera") as Camera3D).fov - 70.0) < 0.5, "he is himself again: solid, with his screen and his wide view")
 	_say(keys.visible and bag.visible and car.visible, "the keys, the bag and the car are where he left them")
-	var door: Door = Progress.find_door(_level, opening.door_name)
-	_look_at(door.to_global(Vector3(0.7, 1.25, 0.0)))
 	await opening.finished
 	# Once more, skipped.
 	Progress.clear()
@@ -870,3 +878,61 @@ func _check_arrival() -> void:
 	if stand_in != null:
 		stand_in.queue_free()
 	Arrival.always = false
+
+
+## The journal: thoughts that come, get clearer and are crossed out, and notes kept to read again.
+func _check_journal() -> void:
+	var journal: Journal = _level.get_node("Route/Journal")
+	var told: Array[StringName] = []
+	journal.written.connect(func(kind: StringName) -> void: told.append(kind))
+	var names: Array = journal.thoughts().map(func(thought: Dictionary) -> String: return thought["name"])
+	_say(names == ["LockedIn", "GetOut", "PhoneRings", "SpareKey", "CarKeys", "CellarLocks"], "the thoughts so far are written, in order: %s" % [names])
+	var open_ones: Array = journal.thoughts().filter(func(thought: Dictionary) -> bool: return not thought["done"])
+	_say(open_ones.size() == 1 and open_ones[0]["name"] == &"CellarLocks", "all crossed out but the step he is on")
+	_say(open_ones[0]["clearer"] == "", "with only the vague line at first")
+	journal.add_time(200.0)
+	_say(journal.thoughts()[-1]["clearer"] == "" and told.is_empty(), "still only that after 200 seconds")
+	journal.add_time(50.0)
+	_say(journal.thoughts()[-1]["clearer"] != "" and told == [&"clearer"], "after four minutes a clearer line is written under it")
+	_say((journal.get_node("Sign") as Label).visible, "and a small sign says so")
+	_say(journal.thoughts()[0]["clearer"] == "", "a step that was done quickly never got its clearer line")
+	_say(Journal.notes().is_empty(), "no notes yet")
+	# Without a window the mouse is never caught, so the key itself is only tried in a drawing test.
+	journal.open()
+	await _frames(3)
+	_say(journal.is_open and not (_player.get_node("HUD") as CanvasLayer).visible and journal.is_in_group(&"open_screen"), "it opens over the game, which Esc would shut first")
+	_say(_player.is_physics_processing(), "and the game goes on behind it")
+	var press: InputEventAction = InputEventAction.new()
+	press.action = &"journal"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _frames(3)
+	_say(not journal.is_open and (_player.get_node("HUD") as CanvasLayer).visible, "its key shuts it")
+	var note: Note = _level.get_node("Route/Cellar/KeysNote")
+	note.interact(_player)
+	await _frames(3)
+	var page: NotePage = _player.get_node("NotePage")
+	_say(page.visible and Journal.notes().size() == 1 and told.has(&"note"), "a note that is read is kept")
+	_say(journal.thoughts().size() == 7 and journal.thoughts()[5]["done"] and told.has(&"thought"), "reading it crosses out one thought and writes the next")
+	page.close()
+	note.interact(_player)
+	page.close()
+	_say(Journal.notes().size() == 1, "reading it twice keeps it once")
+	journal.open()
+	await _frames(3)
+	var list: VBoxContainer = journal.get_node("Screen/Margin/Columns/Notes/Scroll/List")
+	_say(list.get_child_count() == 1 and (list.get_child(0) as Button).text == note.title, "it is in the list by its title")
+	(list.get_child(0) as Button).pressed.emit()
+	await _frames(3)
+	_say(not journal.is_open and page.visible and (page.get_node("Screen/Side/Paper/Lines/Text") as Label).text == note.text, "choosing it holds the same note up again")
+	page.close()
+	# What it knows comes back from a saved game.
+	var saved: Dictionary = Progress.to_data()
+	Progress.clear()
+	Progress.from_data(saved)
+	_say(Journal.notes().size() == 1 and journal.thoughts()[5]["clearer"] != "", "a saved game brings the notes and the clearer line back")
+	_entity._catch()
+	await _new_level()
+	await _frames(10)
+	journal = _level.get_node("Route/Journal")
+	_say(Journal.notes().size() == 1 and journal.thoughts().size() == 7 and not journal.is_open, "and so does dying")
