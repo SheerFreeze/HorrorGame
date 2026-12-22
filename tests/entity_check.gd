@@ -183,6 +183,9 @@ func _run() -> void:
 	# Also: -- --part=shot, what bullets do to it.
 	if part in ["", "shot"]:
 		await _check_shot()
+	# Also: -- --part=well, the chase from the well to the house.
+	if part in ["", "well"]:
+		await _check_well()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -4754,3 +4757,226 @@ func _check_shot() -> void:
 	_say(not _entity.is_staggered() and _entity._body.rotation.is_zero_approx() and not _log.has("recovered"), "shot: a hunt that ends while it is staggered leaves nothing behind")
 	await _place(player_at, entity_at, Entity.State.GONE)
 	_entity.fade_away()
+
+
+const WELL_START := Vector3(22.0, 0.05, -18.1)
+var _well_seen: Array[bool] = []
+var _well_strengths: Array[float] = []
+var _well_doors: Array[Door] = []
+
+
+## The chase from the well to the house.
+func _check_well() -> void:
+	var well: EntityWellChase = _entity._well
+	var navigation: EntityNavigation = _entity._navigation
+	var waited: int = Time.get_ticks_msec()
+	while not navigation.is_outdoors_ready and Time.get_ticks_msec() - waited < 30000:
+		await get_tree().physics_frame
+	for name: String in ["well_chase_started", "came_out_of_well"]:
+		_entity.connect(name, func(_p: Vector3) -> void: _log.append(name))
+	_entity.well_chase_over.connect(func() -> void: _log.append("well_chase_over"))
+	_entity.well_chase_reached_door.connect(func(door: Door) -> void:
+		_log.append("well_chase_reached_door")
+		_well_doors.append(door)
+		# What the player has before them as the door begins to shut.
+		_well_seen.append(_entity._senses.is_clear_to_eyes(_entity.global_position + Vector3.UP * 0.4)))
+	_entity.door_hit.connect(func(door: Door) -> void:
+		_log.append("door_hit")
+		_well_doors.append(door))
+	_entity.door_banged.connect(func(_d: Door, strength: float) -> void:
+		_log.append("door_banged")
+		_well_strengths.append(strength))
+	_say(_entity.well_chase_form == &"Crawler" and _entity.well_chase_climb_seconds == 2.5 and _entity.well_chase_gap_at_start == 7.0 and _entity.well_chase_gap_at_door == 5.0
+			and _entity.well_chase_slowest == 2.7 and _entity.well_chase_fastest == 4.6 and _entity.well_chase_door_seconds == 2.2 and _entity.well_chase_bang_seconds == 8.0,
+			"well: the Crawler climbs out in 2.5 s, keeps 7 m behind closing to 5 m, never slower than 2.7 m/s, and bangs for 8 s")
+	var back: Door = _level.find_child("Door_Outside_to_BackHall", true, false) as Door
+	var side: Door = _level.find_child("Door_Mudroom_to_Outside", true, false) as Door
+	var front: Door = _level.find_child("Door_EntranceHall_to_Outside", true, false) as Door
+	# How far it is from the well to each door, for someone who starts at the rim.
+	await _place(WELL_START, Vector3(20, 0, 20), Entity.State.GONE)
+	well._find_doors()
+	var ways: PackedStringArray = []
+	for door: Door in [back, side, front]:
+		var points: PackedVector3Array = navigation.path(navigation.closest(WELL_START), navigation.closest(well._stand_point(door, true)))
+		var metres: float = EntityNavigation.path_length(points)
+		ways.append("%s %.0f m, %.1f s at a sprint, %.1f s at a walk" % [String(door.name).trim_prefix("Door_"), metres, metres / _player.sprint_speed, metres / _player.walk_speed])
+	print("      from the well: " + "; ".join(ways))
+	_say(well._doors.size() == 3 and well._doors.has(back) and well._doors.has(side) and well._doors.has(front) and well._inside_sign[back] == 1.0,
+			"well: it knows the three doors that lead outside, and which side is indoors")
+	# Someone who runs for the back door, gets in and shuts it. Everything else of it is on.
+	_entity.uses_figure = true
+	_entity.uses_follower = true
+	_entity.uses_house = true
+	_entity.uses_stalker = true
+	_entity.well_chase_quiet_seconds = 3.0
+	var run: Dictionary = await _well_run(back, _player.sprint_speed, "shut", 0.3)
+	_entity.uses_figure = false
+	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
+	_say(run["began"] and run["came_out"] > 2.4 and run["came_out"] < 2.7 and run["head_start"] > 6.0, "well: it is out of the well %.2f s after the call, the player %.1f m ahead by then" % [run["came_out"], run["head_start"]])
+	_say(not run["caught"] and run["nearest"] > 2.5 and run["at_crossing"] > 3.0 and run["at_crossing"] < 7.0, "well: a player who sprints makes it: never nearer than %.1f m, %.1f m behind as they step in" % [run["nearest"], run["at_crossing"]])
+	_say(run["when_shut"] >= 2.0 and run["when_shut"] <= 4.0 and _well_seen == [true], "well: as the door begins to shut it is %.1f m from it, in plain view %s" % [run["when_shut"], _well_seen])
+	_say(run["hit_after"] >= 0.0 and run["hit_after"] < 0.5 and _well_doors == [back, back], "well: it hits that door %.2f s after it has shut" % run["hit_after"])
+	var falling: bool = _well_strengths.size() > 1 and _well_strengths[0] > 0.9 and _well_strengths[-1] < 0.55
+	_say(_well_strengths.size() >= 6 and _well_strengths.size() <= 12 and falling and run["banged_for"] > 7.8 and run["banged_for"] < 8.3,
+			"well: then %d bangs in %.1f s, from %.2f down to %.2f" % [_well_strengths.size(), run["banged_for"], _well_strengths[0] if not _well_strengths.is_empty() else -1.0, _well_strengths[-1] if not _well_strengths.is_empty() else -1.0])
+	_say(run["never_opened"] and not _log.has("door_opened") and run["shook"] > 2.0, "well: it never opens the door, which gives %.1f degrees under the blow" % run["shook"])
+	_say(run["alone"] and run["tricks_off"], "well: nothing else of it shows from the call until it has gone")
+	_say(_log.has("well_chase_over") and _log.has("faded") and not _entity.is_physical and _entity.state == Entity.State.GONE and well.phase == EntityWellChase.Phase.QUIET,
+			"well: it goes from behind the shut door")
+	await _frames(200)
+	_say(not well.is_on() and not _entity.is_other_trick_on(), "well: after the quiet time the entity is as it was")
+	# Someone who walks.
+	_entity.well_chase_bang_seconds = 1.5
+	_entity.well_chase_quiet_seconds = 0.0
+	run = await _well_run(back, _player.walk_speed, "shut", 0.3)
+	_say(run["caught"] and run["caught_at"] > 3.0 and _entity.state == Entity.State.CAUGHT and not _log.has("well_chase_over"), "well: a player who walks is caught %.0f m short of the door, the usual way" % run["caught_at"])
+	# Someone who gets in and leaves the door open, and someone who stops in the doorway.
+	run = await _well_run(back, _player.sprint_speed, "open", 0.3)
+	_say(run["caught"] and run["inside"] and not _log.has("door_hit"), "well: a player who leaves the door open is caught inside, %.1f s after stepping in" % run["caught_after_in"])
+	run = await _well_run(back, _player.sprint_speed, "doorway", 0.3)
+	_say(run["caught"] and not _log.has("door_hit"), "well: a player who stops in the doorway is caught")
+	# Someone who opens the door again while it bangs.
+	_entity.well_chase_bang_seconds = 8.0
+	run = await _well_run(back, _player.sprint_speed, "reopen", 0.3)
+	_say(run["caught"] and _log.has("door_hit") and _log.has("door_banged"), "well: a player who opens the door again while it bangs is caught")
+	# The other way round the house, with Can Hunt and Can Haunt off as the story has them.
+	_entity.well_chase_bang_seconds = 1.5
+	_entity.can_haunt = false
+	_entity.can_hunt = false
+	run = await _well_run(side, _player.sprint_speed, "shut", 0.3)
+	_say(run["began"] and not run["caught"] and _well_doors == [side, side] and run["when_shut"] >= 1.5 and run["when_shut"] <= 4.0 and _log.has("well_chase_over"),
+			"well: it works the same at the mudroom door, %.0f m on, and with Can Hunt and Can Haunt off (%.1f m off as that door shuts)" % [run["way"], run["when_shut"]])
+	_entity.can_hunt = true
+	_entity.can_haunt = true
+	# A player who is slow to start still makes it; one who waits for it does not.
+	run = await _well_run(back, _player.sprint_speed, "shut", 1.5)
+	var late: bool = not run["caught"]
+	var late_gap: float = run["nearest"]
+	run = await _well_run(back, _player.sprint_speed, "shut", 3.2)
+	_say(late and run["caught"], "well: a player who starts 1.5 s late still makes it (%.1f m at the nearest); one who waits until it is out does not" % late_gap)
+	# Someone who runs off into the woods instead: it has its patience, and then it has them.
+	_entity.well_chase_longest_seconds = 5.0
+	run = await _well_run(back, _player.sprint_speed, "away", 0.3)
+	_say(run["caught"] and run["caught_time"] > 8.0 and run["caught_time"] < 22.0, "well: a player who sprints away from the house is caught too, here %.0f s after a patience of 5 s" % run["caught_time"])
+	_entity.well_chase_longest_seconds = 45.0
+	# Called off by the story.
+	await _place(WELL_START, Vector3(20, 0, 20), Entity.State.GONE)
+	_entity.chase_from_well()
+	await _wait_for("came_out_of_well", 5.0)
+	var again: bool = not _entity.chase_from_well()
+	_entity.fade_away()
+	await _frames(5)
+	_say(again and _log.has("well_chase_over") and not well.is_on() and not _entity.is_physical and _entity.state == Entity.State.GONE, "well: it cannot be asked for twice at once, and Fade Away calls it off")
+	_entity.well_chase_bang_seconds = 8.0
+	_entity.well_chase_quiet_seconds = 60.0
+	await _place(Vector3(8, 0.05, 20), Vector3(20, 0, 20), Entity.State.GONE)
+
+
+## The player runs from the well to a door at this pace, starting `late` seconds after the
+## call. `how`: shut (in and shut it), open (in, door left open), doorway (stops in it) or
+## reopen (shuts it, and opens it again at the first bang).
+func _well_run(door: Door, pace: float, how: String, late: float) -> Dictionary:
+	var well: EntityWellChase = _entity._well
+	var navigation: EntityNavigation = _entity._navigation
+	await _place(WELL_START, Vector3(20, 0, 20), Entity.State.GONE)
+	_well_seen.clear()
+	_well_strengths.clear()
+	_well_doors.clear()
+	var inside: float = well._inside_sign.get(door, 1.0)
+	var approach: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, -inside * 1.1))
+	var within: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, inside * (0.0 if how == "doorway" else 1.7)))
+	var points: PackedVector3Array = navigation.path(navigation.closest(WELL_START), navigation.closest(Vector3(22, 0, -110) if how == "away" else approach))
+	var result: Dictionary = {"began": _entity.chase_from_well(), "caught": false, "came_out": -1.0, "head_start": 0.0, "nearest": INF, "at_crossing": -1.0,
+			"when_shut": -1.0, "hit_after": -1.0, "banged_for": -1.0, "never_opened": true, "shook": 0.0, "alone": true, "tricks_off": true, "inside": false,
+			"caught_at": 0.0, "caught_time": -1.0, "caught_after_in": -1.0, "way": EntityNavigation.path_length(points)}
+	var next: int = 1
+	var stage: int = 0
+	var wait: float = 0.0
+	var time: float = 0.0
+	var shut_at: float = -1.0
+	var hit_at: float = -1.0
+	var in_at: float = -1.0
+	var step: float = 1.0 / 60.0
+	while time < 90.0:
+		await get_tree().physics_frame
+		time += step
+		var here: Vector3 = _player.global_position
+		if time >= late:
+			match stage:
+				0:
+					var left: float = pace * step
+					while left > 0.0 and next < points.size():
+						# Along the ground: the way itself runs a little above it.
+						var to := Vector3(points[next].x, here.y, points[next].z)
+						var gap: float = here.distance_to(to)
+						if gap > left:
+							here = here.move_toward(to, left)
+							break
+						here = to
+						left -= gap
+						next += 1
+					if next >= points.size() and how != "away":
+						stage = 1
+						if not door.is_open:
+							door.interact(_player)
+				1:
+					if door.degrees_left() < 45.0:
+						stage = 2
+				2:
+					here = here.move_toward(Vector3(within.x, here.y, within.z), pace * step)
+					if Vector2(here.x - within.x, here.z - within.z).length() < 0.05:
+						stage = 3
+						wait = 0.4
+						in_at = time
+						result["inside"] = how != "doorway"
+				3:
+					wait -= step
+					if wait <= 0.0:
+						stage = 4
+						if how == "shut" or how == "reopen":
+							_look_at(door.to_global(Vector3(door.width * 0.5, 1.2, 0.0)))
+							door.interact(_player)
+				4:
+					if how == "reopen" and _log.has("door_banged") and not door.is_open:
+						door.interact(_player)
+			_player.global_position = Vector3(here.x, here.y, here.z)
+			_player.velocity = Vector3.ZERO
+		var apart: float = _entity.global_position.distance_to(_player.global_position)
+		if OS.has_environment("WELL_DEBUG") and int(time * 60.0) % 15 == 0:
+			print("        %.2f s stage %d apart %.1f gap %.1f way %.1f pspeed %.1f phase %d at_door %s it %s pl %s" % [time, stage, apart, well.gap, well._door_way, well._player_speed, well.phase, _entity._mover.is_at_door, _entity.global_position, _player.global_position])
+		if _log.has("came_out_of_well") and result["came_out"] < 0.0:
+			result["came_out"] = time
+			result["head_start"] = apart
+		if result["came_out"] >= 0.0 and stage <= 2:
+			result["nearest"] = minf(result["nearest"], apart)
+		if well._through != null and result["at_crossing"] < 0.0:
+			result["at_crossing"] = apart
+		if well.gap_when_shut >= 0.0 and result["when_shut"] < 0.0:
+			result["when_shut"] = well.gap_when_shut
+		if stage == 4 and how == "shut" and door.is_open:
+			result["never_opened"] = false
+		if stage == 4 and not door.is_open and door.degrees_left() == 0.0 and shut_at < 0.0:
+			shut_at = time
+		if _log.has("door_hit") and hit_at < 0.0:
+			hit_at = time
+			result["hit_after"] = time - shut_at
+		if hit_at >= 0.0:
+			result["shook"] = maxf(result["shook"], absf(rad_to_deg((door.get_node("Hinge") as Node3D).rotation.y)))
+		if well.is_chasing():
+			if _entity._presence.place != EntityPresence.Place.NOWHERE or _entity._figure.is_standing() or _entity._follower.is_following() \
+					or _entity._house.is_busy() or _entity._stalker.is_out() or _entity._tv.phase != EntityTv.Phase.OFF:
+				result["alone"] = false
+			if not _entity.is_other_trick_on():
+				result["tricks_off"] = false
+		if _log.has("caught"):
+			result["caught"] = true
+			result["caught_time"] = time
+			result["caught_at"] = Vector2(_player.global_position.x - approach.x, _player.global_position.z - approach.z).length()
+			result["caught_after_in"] = time - in_at if in_at >= 0.0 else -1.0
+			break
+		if _log.has("well_chase_over"):
+			result["banged_for"] = time - hit_at
+			break
+	return result

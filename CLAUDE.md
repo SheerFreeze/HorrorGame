@@ -135,6 +135,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Bullets (`Shot` on its root): its hunting body can be hit through the node `Hit` (layer 4, sized by the form: Hit Height and Hit Radius). 3 hits within 6 s stagger it for 5 s:
   it stays where it is and cannot catch, lunge or work on doors, then hunts on. For 8 s after that hits do not count. It is never hurt for good, and without a body nothing is hit.
   A hit on one that has not found the player brings it. `take_shot(point)` and `stagger()` do the same from outside; signals `entity_shot(point, hits_so_far)`, `staggered(point)`, `recovered`.
+  The chase from the well (`Well chase` on its root, `scripts/enemies/entity_well_chase.gd`): `chase_from_well()` makes it climb out of the node `Well` and chase the player to the house,
+  whatever Can Hunt and Can Haunt say. It keeps 7 to 5 m behind a sprint and catches a walk. Through an outside door and the door shut within 2.2 s: it hits that door, bangs for 8 s and goes.
+  It never opens a door then. Only the entity's part: the trigger, the storm and the sounds are others'. Signals: `well_chase_started`, `came_out_of_well`, `well_chase_reached_door`, `door_hit`, `door_banged(door, strength)`, `well_chase_over`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
