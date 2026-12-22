@@ -31,6 +31,7 @@ func _run() -> void:
 	opening.hand_touched_door.connect(_picture.bind("02_hand_holds"))
 	await opening.flashlight_taken
 	await _picture("01_flashlight_from_the_bag")
+	_look_at(door.to_global(Vector3(door.width - 0.05, 1.3, 0.0)))
 	await opening.door_started_closing
 	await _seconds(1.6)
 	await _picture("03_hand_pulls")

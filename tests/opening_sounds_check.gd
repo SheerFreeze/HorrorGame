@@ -14,6 +14,7 @@ func _ready() -> void:
 	level.find_children("*", "Entity", true, false)[0].process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(level)
 	var opening: Opening = level.get_node("Route/Opening")
+	opening.longest_wait = 2.0
 	var effects: AudioEffectCapture = _listen(&"Effects")
 	var rain: AudioEffectCapture = _listen(&"Ambience")
 	_started = Time.get_ticks_msec()
