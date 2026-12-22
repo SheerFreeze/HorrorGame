@@ -133,7 +133,7 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 
 1. Place in `main.tscn`, asking before saving: the route with its bed, pillow and nightstand (progression), and `ambience.tscn` (sound).
    The user looks at the figure, the follower's face and the door hand so the entity branch can merge.
-2. After the phone call: finding the way out of the house. Where the door key is and what guards it (suggested: a locked study, or a three-number key box).
+2. After the phone call: the way out. The user chose a key box with a three-number lock by the mudroom side door. The progression session suggested how it plays (numbers from the guest book, the clock's stopped hands and the last guest's luggage tag; taking the key puts out every light and starts a hunt; a checkpoint at the box). That plan waits for the user's yes, and nothing is built yet.
 3. Entity: the remaining scares, what a shot does to it, then the stalker outside.
 4. Sounds: a pickup sound with the pistol and clips (suggested, not agreed), then the gun, the hanger, the tape and the TV scare's hit.
    Cutting new sounds needs Node.js: installed on the laptop, check the PC.
@@ -141,7 +141,7 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 
 ## Rooms and props
 
-- **Furnished:** Bedroom 2, great room, kitchen.
+- **Furnished:** Bedroom 2, great room, kitchen. **The whole house is furnished in a copy,** `scenes/test/main_furnished.tscn` (43 new plain pieces under `Rooms`), for the user to change and try with F6. `main.tscn` is not changed: until the copy replaces it, place furniture only in the copy. Ceiling lights and wall switches are still missing; doors and the entity's paths were checked, the look in the dark and the speed were not.
 - **Started:** Bedroom 3 (a bed), laundry (water heater and washer), entrance hall (coat rack).
 - **Empty, room node ready:** left hall, right hall, dining room, study, cellar.
 - **Empty, no room node yet:** every other room, including the child's room, bathrooms, closets, pantry, mudroom and garage.
@@ -187,7 +187,7 @@ Nobody has listened to the footsteps in the hidden passage, or the rain in the b
 ## Questions still open for the user
 
 Check the build doc first: some may have been answered since.
-- Is the door key in a box with a three-number lock, or in a locked study?
+- The key box plan (step 2 under Next): yes, or what to change?
 - Does the first enemy walk slowly and then rush (suggested), or charge at once? Does it take 5 body hits or 2 head hits?
 - What does a hit do to the entity while it hunts? Suggested: it buys a few seconds.
 - Which events happen outside?
