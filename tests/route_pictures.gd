@@ -101,6 +101,32 @@ func _run() -> void:
 	await _picture("19_body_gone")
 	await _stand(Vector3(11.2, 4.85, 17.9), Vector3(11.2, 5.7, 16.5))
 	await _picture("20_bedroom_phone")
+	await _stand(Vector3(11.3, 4.85, 17.5), Vector3(11.46, 5.7, 16.62))
+	await _picture("21_piece_by_phone")
+	for id: StringName in [&"note_piece_1", &"note_piece_2", &"note_piece_3"]:
+		Progress.add(id)
+	var table: TornNoteScreen = _level.get_node("Route/TornNote")
+	table.open()
+	await _picture("22_pieces_scattered")
+	var second: TornPiece = table.get_node("Screen/Table/Piece2")
+	second.dragged.emit((table.get_node("Screen/Table/Piece1") as TornPiece).position - second.position)
+	second.dropped.emit()
+	await _picture("23_two_joined")
+	table.close()
+	await _stand(Vector3(56.2, 0.05, 28.6), Vector3(56.98, 1.4, 28.95))
+	await _picture("24_key_box")
+	(_level.get_node("Route/WayOut/KeyBox") as KeyBox).interact(_player)
+	var third: TornPiece = table.get_node("Screen/Table/Piece3")
+	third.dragged.emit(second.position - third.position)
+	third.dropped.emit()
+	await _picture("25_wheels")
+	var code: PackedInt32Array = TornNoteScreen.code_for(&"key_box_code")
+	for wheel: int in 3:
+		for turn: int in code[wheel]:
+			table.turn_wheel(wheel, 1)
+	await _seconds(1.5)
+	_look_at(Vector3(56.98, 1.4, 28.95))
+	await _picture("26_box_open")
 	get_tree().quit()
 
 

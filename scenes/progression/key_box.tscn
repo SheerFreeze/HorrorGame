@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/key_box.gd" id="1_box"]
+[ext_resource type="PackedScene" path="res://scenes/progression/key_item.tscn" id="2_key"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(0.2, 0.26, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_box"]
+albedo_color = Color(0.2, 0.21, 0.22, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_wheel"]
+albedo_color = Color(0.72, 0.7, 0.62, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_back"]
+material = SubResource("Mat_box")
+size = Vector3(0.14, 0.2, 0.012)
+
+[sub_resource type="BoxMesh" id="Mesh_side"]
+material = SubResource("Mat_box")
+size = Vector3(0.012, 0.2, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_end"]
+material = SubResource("Mat_box")
+size = Vector3(0.14, 0.012, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_lid"]
+material = SubResource("Mat_box")
+size = Vector3(0.14, 0.2, 0.012)
+
+[sub_resource type="BoxMesh" id="Mesh_wheel"]
+material = SubResource("Mat_wheel")
+size = Vector3(0.022, 0.03, 0.01)
+
+[node name="KeyBox" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_box")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+shape = SubResource("Shape_reach")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+mesh = SubResource("Mesh_back")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.064, 0, 0.036)
+mesh = SubResource("Mesh_side")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.064, 0, 0.036)
+mesh = SubResource("Mesh_side")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.094, 0.036)
+mesh = SubResource("Mesh_end")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.094, 0.036)
+mesh = SubResource("Mesh_end")
+
+[node name="Lid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0, 0.066)
+
+[node name="Door" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0, 0.006)
+mesh = SubResource("Mesh_lid")
+
+[node name="Wheel1" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.098, -0.05, 0.014)
+mesh = SubResource("Mesh_wheel")
+
+[node name="Wheel2" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, -0.05, 0.014)
+mesh = SubResource("Mesh_wheel")
+
+[node name="Wheel3" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.042, -0.05, 0.014)
+mesh = SubResource("Mesh_wheel")
+
+[node name="Key" parent="." instance=ExtResource("2_key")]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0, 0, 0.02)
+id = &"door_key"
+prompt = "Take the key"
+taken_message = "The key to the house."

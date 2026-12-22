@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/note_piece.gd" id="1_piece"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(0.16, 0.06, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.8, 0.77, 0.69, 1)
+roughness = 0.95
+
+[sub_resource type="PrismMesh" id="Mesh_paper"]
+material = SubResource("Mat_paper")
+left_to_right = 0.2
+size = Vector3(0.09, 0.13, 0.002)
+
+[node name="NotePiece" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_piece")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+shape = SubResource("Shape_reach")
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.002, 0)
+mesh = SubResource("Mesh_paper")
