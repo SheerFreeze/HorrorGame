@@ -1770,6 +1770,8 @@ func _check_figure_windows(figure: EntityFigure) -> void:
 			_look_at(_senses_eyes() + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 5.0)
 			if await _wait_for("figure_appeared", 0.5) >= 0.0:
 				break
+		if not (figure.is_standing() and figure.kind == EntityFigure.Kind.WINDOW and figure.window != first):
+			print("      no figure at another window: %s, kind %d, window %s, first %s, wait %.1f, follow %.1f, player %s, log %s" % [figure.describe(), figure.kind, figure.window, first, figure.wait_left, figure._follow_left, _player.global_position, _log])
 		if figure.is_standing() and figure.kind == EntityFigure.Kind.WINDOW and figure.window != first:
 			followed += 1
 			figure.was_seen = true
@@ -2676,6 +2678,10 @@ func _check_copy_roaches(mimic: EntityMimic) -> void:
 				spread = maxf(spread, at.distance_to(place))
 				if at.y < place.y - 0.05:
 					lost += 1
+					var which: int = mimic.roaches._at.find(at)
+					if lost <= 4:
+						print("      roach through the floor at %s (copy at %s), normal %s, heading %s, under it %s" % [at, place, mimic.roaches._normal[which], mimic.roaches._heading[which],
+								_entity._senses.first_hit(at + Vector3.UP * 0.5, at + Vector3.DOWN * 3.0, [])])
 	var cost: float = (before - _entity.get_sanity()) / 8.0
 	_say(most > 30 and most <= _entity.roach_most and spread > 1.0 and spread < mimic.roaches.farthest + 0.6 and lost == 0, "roaches: %d at most, up to %.1f m away, %d through the floor" % [most, spread, lost])
 	_say(absf(cost - _entity.sanity_lost_looking) < 0.01, "roaches: looking costs %.3f a second" % cost)
@@ -4283,7 +4289,9 @@ func _check_outside_saved(stalker: EntityStalker) -> void:
 	var nearest: float = INF
 	for at: float in [10.0, 5.0, 2.6]:
 		await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
-		await _outside_reach("", at, 120.0)
+		var took: float = await _outside_reach("", at, 120.0)
+		if took < 0.0:
+			print("      no nearer than %.1f m in 120 s (wanted %.1f): %s, at %s, player %s, log %s" % [stalker.place.distance_to(_player.global_position), at, stalker.describe(), stalker.place, _player.global_position, _log.slice(maxi(_log.size() - 8, 0))])
 		_log.clear()
 		nearest = minf(nearest, stalker.place.distance_to(_player.global_position))
 		_look_at(stalker.place + Vector3.UP * 1.2)
