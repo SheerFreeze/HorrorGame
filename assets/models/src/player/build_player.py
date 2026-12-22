@@ -265,12 +265,82 @@ def fit(obj, side):
 hand_r = hand.copy(); hand_r.data = hand.data.copy(); hand_r.name = "PlayerHandR"; scene.collection.objects.link(hand_r)
 fit(hand, "L"); fit(hand_r, "R")
 
+# ================================================================ a watch hides the left join
+def plain(name, color, roughness, metallic=0.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (*color, 1); b.inputs["Roughness"].default_value = roughness
+    b.inputs["Metallic"].default_value = metallic
+    return m
+
+
+MAT_STRAP = plain("player_strap", (0.045, 0.026, 0.016), 0.72)
+MAT_STEEL = plain("player_watch_steel", (0.55, 0.55, 0.53), 0.32, 1.0)
+MAT_DIAL = plain("player_watch_dial", (0.012, 0.013, 0.016), 0.25)
+wrist_things = []
+
+
+def around_wrist(side, width, lift, watch):
+    """A band that follows the cut of this arm, a little off the skin; with a watch on the back of the wrist."""
+    sx = 1 if side == "L" else -1
+    at, axis, ring = cuts[side]
+    u = Vector((sx, 0, 0)); u = (u - axis * u.dot(axis)).normalized()      # out, the back of the wrist
+    v = axis.cross(u)
+    pts = list({tuple(round(c, 6) for c in p): p for seg in ring for p in seg}.values())
+    ang = np.array([math.atan2((p - at).dot(v), (p - at).dot(u)) for p in pts])
+    rad = np.array([math.hypot((p - at).dot(v), (p - at).dot(u)) for p in pts])
+    order = np.argsort(ang); ang, rad = ang[order], rad[order]
+    n = 48
+    theta = np.linspace(-math.pi, math.pi, n, endpoint=False)
+    rho = np.interp(theta, ang, rad, period=math.tau)
+    for _ in range(3):                                                     # round the corners of the cut off a little
+        rho = (np.roll(rho, 1) + 2 * rho + np.roll(rho, -1)) / 4
+    bm = bmesh.new()
+    rows = []
+    for along, extra in ((-width / 2, -0.003), (-width / 2, lift), (-width / 2 + 0.0015, lift + 0.0012),
+                         (width / 2 - 0.0015, lift + 0.0012), (width / 2, lift), (width / 2, -0.003)):
+        rows.append([bm.verts.new(at + axis * (along - 0.002) + (u * math.cos(t) + v * math.sin(t)) * (r + extra))
+                     for t, r in zip(theta, rho)])
+    for a, b in zip(rows, rows[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    for f in bm.faces:
+        f.material_index = 0; f.smooth = True
+    if watch:
+        top = at + u * (float(np.interp(0.0, theta, rho)) + lift + 0.0005)
+        turn = Matrix((v, u.cross(v), u)).transposed().to_4x4()             # the case's own Z goes out of the wrist
+        made = bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=0.0195, radius2=0.0185, depth=0.009,
+                                     matrix=Matrix.Translation(top + u * 0.0045) @ turn)
+        case = {f for vv in made["verts"] for f in vv.link_faces}
+        for f in case:
+            f.material_index = 1
+        face = max(case, key=lambda f: (f.calc_center_median() - at).dot(u))
+        inner = bmesh.ops.inset_region(bm, faces=[face], thickness=0.0028, depth=-0.0009)
+        face.material_index = 2
+        for length, wide, turned in ((0.012, 0.0011, 0.9), (0.008, 0.0016, -1.3)):     # the two hands, stopped
+            hand_m = (Matrix.Translation(top + u * 0.0086) @ turn @ Matrix.Rotation(turned, 4, "Z")
+                      @ Matrix.Translation((0, length / 2, 0)) @ Matrix.Diagonal((wide, length, 0.0005, 1)))
+            for vv in bmesh.ops.create_cube(bm, size=1.0, matrix=hand_m)["verts"]:
+                for f in vv.link_faces:
+                    f.material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("wrist_" + side); bm.to_mesh(me); bm.free()
+    me.uv_layers.new(name=man.data.uv_layers[0].name)
+    for m in (MAT_STRAP, MAT_STEEL, MAT_DIAL):
+        me.materials.append(m)
+    obj = bpy.data.objects.new("wrist_" + side, me); scene.collection.objects.link(obj)
+    wrist_things.append(obj)
+
+
+around_wrist("L", 0.021, 0.0045, True)       # a watch on the left wrist
+# The right wrist stays bare for now (Kyle, 2026-12-22): that hand is kept low in view, and its join is dealt with later.
+
 for o in bpy.data.objects:
-    o.select_set(o in (man, hand, hand_r))
+    o.select_set(o in (man, hand, hand_r) or o in wrist_things)
 bpy.context.view_layer.objects.active = man
 bpy.ops.object.join()
 bm = bmesh.new(); bm.from_mesh(man.data)
-seam = [v for v in bm.verts if any(len(e.link_faces) == 1 for e in v.link_edges)]
+seam = [v for v in bm.verts if any(len(e.link_faces) == 1 for e in v.link_edges) and all(f.material_index < 2 for f in v.link_faces)]
 bmesh.ops.remove_doubles(bm, verts=seam, dist=2e-5)
 # to the player's height, feet on the floor
 low = min(v.co.z for v in bm.verts); high = max(v.co.z for v in bm.verts)

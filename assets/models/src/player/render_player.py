@@ -20,6 +20,8 @@ VIEWS = {  # name: (look at, direction to the camera, distance)
     "5_right_hand_back": (R, (-1, -0.25, 0.1), 0.75),
     "6_right_hand_front": (R, (-0.15, -1, 0.1), 0.75),
     "7_left_wrist": (L + Vector((0, 0, 0.10)), (1, -0.8, 0.2), 0.38),
+    "9_watch": (L + Vector((0.02, 0, 0.09)), (1, -0.5, 0.35), 0.30),
+    "10_right_strap": (R + Vector((-0.02, 0, 0.09)), (-1, -0.5, 0.35), 0.30),
     "8_left_fingertips_palm": (Vector((0.30, -0.09, 0.80)), (-1, -0.45, 0.0), 0.36),
 }
 for name, (look, d, dist) in VIEWS.items():
