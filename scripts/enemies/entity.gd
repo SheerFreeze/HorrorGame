@@ -89,6 +89,25 @@ signal house_lamp_went_out(lamp: LightFixture)
 signal house_lamps_came_back
 ## The player saw one of these happen. `kind` is DoorOpens, DoorFoundOpen, DoorShuts, Fan, Bulb, Fridge, Clock or Lamps.
 signal house_seen(kind: StringName, place: Vector3)
+## A bullet hit its hunting body. `hits_so_far` counts toward the stagger; 0 means this
+## one did not count (it is staggered already, or just got up).
+signal entity_shot(point: Vector3, hits_so_far: int)
+## Enough hits: it stops where it is for Shot Stagger Seconds.
+signal staggered(point: Vector3)
+## It comes on again.
+signal recovered
+## The chase from the well has been asked for: it is about to climb out.
+signal well_chase_started(well_place: Vector3)
+## It is over the rim and on the grass, and comes for the player.
+signal came_out_of_well(place: Vector3)
+## A door is being shut in its face, and it goes for that door.
+signal well_chase_reached_door(door: Door)
+## It hits the shut door, once and hard.
+signal door_hit(door: Door)
+## Each bang on the door after that. `strength` is 0 to 1.
+signal door_banged(door: Door, strength: float)
+## It has gone from the door, or the chase was called off. Not sent when it catches the player.
+signal well_chase_over
 signal noticed
 signal chasing
 ## It gave up after a chase.
@@ -493,6 +512,58 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## is a real death screen on the `caught` signal.
 @export var restart_when_caught: bool = true
 
+@export_group("Shot")
+## Off: bullets go through its hunting body as if it were not there.
+@export var can_be_shot: bool = true
+## Hits within Shot Window Seconds that stagger it. A form can ask for more or fewer
+## (Hits Needed Times on the form). It is never hurt for good and a hunt never ends by it.
+@export_range(1, 20) var shot_hits_needed: int = 3
+## A hit older than this is forgotten.
+@export var shot_window_seconds: float = 6.0
+## Seconds it stays where it is once staggered. It cannot catch, lunge or open doors then.
+@export var shot_stagger_seconds: float = 5.0
+## Seconds after it comes on again in which hits do not count, so it cannot be held for ever.
+@export var shot_immune_seconds: float = 8.0
+## A hit that does not stagger it slows it for this long, so the hit shows.
+@export var shot_flinch_seconds: float = 0.25
+## Its speed in that time, times the normal speed.
+@export_range(0.0, 1.0) var shot_flinch_slowdown: float = 0.3
+## On: a hit on a form that has not found the player yet makes it come for them.
+@export var shot_starts_chase: bool = true
+
+@export_group("Well chase")
+## The form that climbs out of the well: the name of a node under Forms.
+@export var well_chase_form: StringName = &"Crawler"
+## Seconds it takes to climb out. That is the player's head start.
+@export var well_chase_climb_seconds: float = 2.5
+## How far behind a running player it keeps at the start of the run, in metres.
+@export var well_chase_gap_at_start: float = 7.0
+## And how far behind as they reach the door: near enough to be seen when they turn round.
+@export var well_chase_gap_at_door: float = 5.0
+## It never comes slower than this (m/s), so someone who walks or stops is caught.
+@export var well_chase_slowest: float = 2.7
+## And never faster than this, however far ahead the player gets.
+@export var well_chase_fastest: float = 4.6
+## Seconds a player can stay outside before it closes in on them whatever they do. Long
+## enough to run round the house to the farthest door.
+@export var well_chase_longest_seconds: float = 45.0
+## Seconds the player has to shut the door once they are through it. Then it is at the door.
+@export var well_chase_door_seconds: float = 2.2
+## How fast it covers the last bit to a door that is shutting (m/s).
+@export var well_chase_rush_speed: float = 6.0
+## Seconds it bangs on the shut door before it goes.
+@export var well_chase_bang_seconds: float = 8.0
+## Seconds between two bangs, give or take a third.
+@export var well_chase_bang_gap: float = 0.9
+## How hard the first and the last bang are, 0 to 1.
+@export_range(0.0, 1.0) var well_chase_bang_first: float = 1.0
+@export_range(0.0, 1.0) var well_chase_bang_last: float = 0.4
+## Seconds after it has gone in which nothing of the entity shows at all.
+@export var well_chase_quiet_seconds: float = 60.0
+## The doors of the house that lead outside, by node name. Empty: the doors on the
+## ground with Outside in their name.
+@export var well_chase_doors: Array[StringName] = []
+
 @export_group("Testing")
 ## Shows on screen what it is doing, where it hides and how much sanity is left.
 @export var show_state: bool = false
@@ -545,6 +616,16 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		if value:
 			stir_house(house_kind_now)
 @export var house_kind_now: StringName = &""
+## Tick it while the game runs to stagger its hunting body now, as enough hits would.
+@export var stagger_now: bool = false:
+	set(value):
+		if value:
+			stagger()
+## Tick it while the game runs to make it climb out of the well and chase you to the house.
+@export var chase_from_well_now: bool = false:
+	set(value):
+		if value:
+			chase_from_well()
 ## Tick it while the game runs to be watched as soon as you are outside.
 @export var stalk_now: bool = false:
 	set(value):
@@ -580,6 +661,11 @@ var _look_left: float = 0.0
 var _fear_left: float = 0.0
 var _retreat_left: float = 0.0
 var _retreat_point: Vector3 = Vector3.ZERO
+var _hit_ages: Array[float] = []
+var _stagger_left: float = 0.0
+var _immune_left: float = 0.0
+var _flinch_left: float = 0.0
+var _bow: float = 0.0
 
 @onready var _navigation: EntityNavigation = $Navigation
 @onready var _mover: EntityMover = $Mover
@@ -593,6 +679,8 @@ var _retreat_point: Vector3 = Vector3.ZERO
 @onready var _house: EntityHouse = $House
 @onready var _stalker: EntityStalker = $Stalker
 @onready var _forms: Node = $Forms
+@onready var _hit: EntityHit = $Hit
+@onready var _well: EntityWellChase = $WellChase
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
 
@@ -652,11 +740,23 @@ func _ready() -> void:
 	_stalker.grass_parted.connect(stalker_grass_parted.emit)
 	_stalker.struck.connect(stalker_struck.emit)
 	_stalker.gone.connect(stalker_gone.emit)
+	_hit.shot.connect(take_shot)
+	_well.started.connect(well_chase_started.emit)
+	_well.came_out.connect(came_out_of_well.emit)
+	_well.reached_door.connect(well_chase_reached_door.emit)
+	_well.door_hit.connect(door_hit.emit)
+	_well.door_banged.connect(door_banged.emit)
+	_well.over.connect(well_chase_over.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
 func _physics_process(delta: float) -> void:
+	_update_hit(delta)
 	if _player == null or state == State.WAITING or state == State.CAUGHT:
+		return
+	if _well.is_on():
+		# The chase from the well is a story of its own: nothing else of it goes on.
+		_well.update(delta)
 		return
 	_state_time += delta
 	if state == State.GONE:
@@ -671,6 +771,9 @@ func _physics_process(delta: float) -> void:
 	var sees: bool = _look(delta)
 	_feel_light(delta)
 	_disturb_lamps(delta)
+	if _stagger_left > 0.0:
+		_stay_staggered(sees, delta)
+		return
 	form.update(delta, self)
 	if form.is_busy():
 		_state_time -= delta
@@ -698,7 +801,9 @@ func _process(_delta: float) -> void:
 	if not show_state:
 		return
 	var parts: PackedStringArray = [State.keys()[state]]
-	if is_physical:
+	if _well.is_on():
+		parts.append(_well.describe())
+	elif is_physical:
 		parts.append(String(form.name))
 		if form.describe() != "":
 			parts.append(form.describe())
@@ -710,6 +815,12 @@ func _process(_delta: float) -> void:
 			parts.append("held by a lamp")
 		if _mover.is_at_door:
 			parts.append("at a door")
+		if _stagger_left > 0.0:
+			parts.append("staggered for %.1f s more" % _stagger_left)
+		elif _immune_left > 0.0:
+			parts.append("hits do not count for %.1f s" % _immune_left)
+		elif not _hit_ages.is_empty():
+			parts.append("hit %d of %d" % [_hit_ages.size(), _hits_needed()])
 	else:
 		parts = [["nowhere", "hiding in a lamp", "eyes in the dark", _presence.mimic.describe()][_presence.place]]
 		if _presence.gaze > 0.0 and _presence.place != EntityPresence.Place.FURNITURE:
@@ -746,6 +857,42 @@ func hear(point: Vector3, carries: float) -> void:
 		_change_state(State.INVESTIGATE)
 		if was_unaware:
 			noticed.emit()
+
+
+## A bullet hit its hunting body. The pistol reaches this through the node Hit; anything
+## else that should count as a hit can call it too. Enough hits in a short time stagger
+## it; nothing ever hurts it for good.
+func take_shot(point: Vector3, _direction: Vector3 = Vector3.ZERO) -> void:
+	if not is_physical or not can_be_shot or state == State.CAUGHT or _player == null:
+		return
+	if _stagger_left > 0.0 or _immune_left > 0.0:
+		entity_shot.emit(point, 0)
+		return
+	_hit_ages.append(0.0)
+	entity_shot.emit(point, _hit_ages.size())
+	if shot_starts_chase and state != State.CHASE:
+		_start_chase()
+	if _hit_ages.size() >= _hits_needed():
+		stagger(point)
+	else:
+		_flinch_left = shot_flinch_seconds
+
+
+## Stops it where it is for Shot Stagger Seconds, as enough hits do. Not while it is
+## staggered already.
+func stagger(point: Vector3 = Vector3.INF) -> void:
+	if not is_physical or state == State.CAUGHT or _stagger_left > 0.0:
+		return
+	_hit_ages.clear()
+	_flinch_left = 0.0
+	_stagger_left = shot_stagger_seconds
+	form.stop(self)
+	_mover.stop()
+	staggered.emit(global_position + Vector3.UP * 0.8 if point == Vector3.INF else point)
+
+
+func is_staggered() -> bool:
+	return _stagger_left > 0.0
 
 
 ## Makes it take form now, out of the player's sight. For story moments and testing.
@@ -827,6 +974,22 @@ func stalk_player(reaches: bool = false) -> void:
 		_stalker.come_soon(reaches)
 
 
+## A story moment: it climbs out of the well and chases the player to the house. Someone
+## who runs for a door, gets in and shuts it is safe: it hits that door, bangs on it and
+## goes. Anyone slower is caught. It works whatever Can Hunt and Can Haunt say, and
+## everything else of the entity goes at once. `well` is the well (none: the node called
+## Well in the level), `door` the only door that counts (none: any outside door).
+## False when it cannot begin.
+func chase_from_well(well: Node3D = null, door: Door = null) -> bool:
+	if _player == null or state == State.WAITING or state == State.CAUGHT or _well.is_chasing():
+		return false
+	_well.cancel()
+	if is_physical:
+		fade_away()
+	_clear_tricks()
+	return _well.begin(well, door)
+
+
 ## The player dies here and now, the same way as when a hunt catches them.
 func kill_player() -> void:
 	if state == State.GONE:
@@ -850,7 +1013,7 @@ func is_player_outdoors() -> bool:
 func is_other_trick_on() -> bool:
 	return _presence.place == EntityPresence.Place.FURNITURE or _presence.mimic.copy != null or _presence.gaze > 0.0 \
 			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following() or _house.is_busy() \
-			or _stalker.is_out()
+			or _stalker.is_out() or _well.is_on()
 
 
 ## The player's flashlight fails for this many seconds.
@@ -972,10 +1135,12 @@ func get_sanity() -> float:
 func fade_away() -> void:
 	if not is_physical or state == State.CAUGHT:
 		return
+	_well.cancel()
 	is_physical = false
 	is_lit = false
 	is_held_by_lamp = false
 	form.stop(self)
+	_forget_shots()
 	_lamps.let_go()
 	_awareness = 0.0
 	_was_chasing = false
@@ -999,6 +1164,7 @@ func _on_ready_to_walk() -> void:
 	_tv.setup(self, _senses)
 	_figure.setup(self, _senses, _navigation)
 	_follower.setup(self, _player, _senses)
+	_well.setup(self, _player, _senses, _navigation, _mover)
 	_house.setup(self, _senses, _navigation)
 	_stalker.setup(self, _player, _senses, _navigation)
 	_mover.doors_moved_by_others()
@@ -1108,6 +1274,8 @@ func _pick_form(except: EntityForm = null) -> EntityForm:
 
 func _use_form(new_form: EntityForm) -> void:
 	# Never two bodies at once.
+	if _body != null:
+		_body.rotation = Vector3.ZERO
 	if _body != null and _body != new_form.body:
 		_body.come_apart()
 	form = new_form
@@ -1182,12 +1350,9 @@ func _try_to_form() -> void:
 		global_position = spot
 		rotation.y = randf_range(-PI, PI)
 		_presence.leave()
-		_tv.turn_off()
-		_figure.leave(&"Hunt")
-		_follower.vanish()
-		_house.vanish()
-		_stalker.vanish()
+		_clear_tricks()
 		is_physical = true
+		_forget_shots()
 		_awareness = 0.0
 		_fear_left = 0.0
 		_mover.stop()
@@ -1196,6 +1361,55 @@ func _try_to_form() -> void:
 		_change_state(State.WANDER)
 		took_form.emit()
 		return
+
+
+## Everything it does without a body stops, as when a hunt begins.
+func _clear_tricks() -> void:
+	_tv.turn_off()
+	_figure.leave(&"Hunt")
+	_follower.vanish()
+	_house.vanish()
+	_stalker.vanish()
+
+
+## A body for a story moment that moves it by itself. False when there is no form for it.
+func _begin_story_body(form_name: StringName) -> bool:
+	_asked_form = form_name
+	var next_form: EntityForm = _pick_form()
+	_asked_form = &""
+	_must_form = false
+	if next_form == null:
+		return false
+	_presence.vanish()
+	_clear_tricks()
+	_use_form(next_form)
+	is_physical = true
+	is_lit = false
+	is_held_by_lamp = false
+	_forget_shots()
+	_awareness = 1.0
+	_fear_left = 0.0
+	_mover.stop()
+	_body.gather()
+	_change_state(State.CHASE)
+	return true
+
+
+## That body goes where it stands, and the entity is as after a hunt.
+func _end_story_body() -> void:
+	if not is_physical or state == State.CAUGHT:
+		return
+	is_physical = false
+	form.stop(self)
+	_forget_shots()
+	_awareness = 0.0
+	_was_chasing = false
+	_mover.stop()
+	_body.come_apart()
+	_change_state(State.GONE)
+	_state_time = -gone_seconds
+	_mind.sanity = maxf(_mind.sanity, sanity_after_hunt)
+	faded.emit()
 
 
 func _can_reach_player_from(spot: Vector3) -> bool:
@@ -1365,6 +1579,8 @@ func _move(delta: float) -> void:
 		speed = form.investigate_speed
 	elif state == State.CHASE:
 		speed = form.chase_speed_now()
+	if _flinch_left > 0.0:
+		speed *= shot_flinch_slowdown
 	if _fear_left > 0.0:
 		speed = form.retreat_speed if is_lit else form.chase_speed
 		_shy_from_light(delta)
@@ -1381,6 +1597,61 @@ func _move(delta: float) -> void:
 	if direction.length() > 0.01:
 		var wanted: float = atan2(-direction.x, -direction.z)
 		rotation.y = lerp_angle(rotation.y, wanted, 1.0 - exp(-9.0 * delta))
+
+
+## The part a bullet can hit is only there with a body, and fits the form it has.
+func _update_hit(delta: float) -> void:
+	var is_there: bool = is_physical and can_be_shot and state != State.CAUGHT
+	if is_there != _hit.is_on():
+		_hit.set_on(is_there)
+	if not is_there:
+		return
+	var height: float = form.hit_height
+	if _body is EntityTallBody:
+		# Folded up under a low ceiling it is no taller than it looks.
+		height = minf(height, (_body as EntityTallBody)._height)
+	_hit.fit(height, form.hit_radius)
+	_hit.position.y = _body.position.y
+	_flinch_left -= delta
+	if _stagger_left <= 0.0:
+		_immune_left -= delta
+	for index: int in range(_hit_ages.size() - 1, -1, -1):
+		_hit_ages[index] += delta
+		if _hit_ages[index] > shot_window_seconds:
+			_hit_ages.remove_at(index)
+	# The stand-in look: it doubles over and shakes, and straightens when it comes on.
+	_bow = move_toward(_bow, 1.0 if _stagger_left > 0.0 else 0.0, delta * (6.0 if _stagger_left > 0.0 else 2.0))
+	var jerk: float = _bow * 0.12 + (0.25 if _flinch_left > 0.0 else 0.0)
+	_body.rotation = Vector3(-0.55 * _bow + randf_range(-jerk, jerk), 0.0, randf_range(-jerk, jerk))
+
+
+## Staggered: it keeps its place and does nothing, but still sees and hears.
+func _stay_staggered(sees: bool, delta: float) -> void:
+	_state_time -= delta
+	_mover.stop()
+	_body.frenzy = 1.0
+	if state == State.CHASE:
+		_unseen_time = 0.0 if sees else _unseen_time + delta
+		if sees:
+			_last_seen = _player.global_position
+	_stagger_left -= delta
+	if _stagger_left <= 0.0:
+		_immune_left = shot_immune_seconds
+		recovered.emit()
+
+
+func _hits_needed() -> int:
+	return maxi(roundi(shot_hits_needed * form.hits_needed_times), 1)
+
+
+func _forget_shots() -> void:
+	_hit_ages.clear()
+	_stagger_left = 0.0
+	_immune_left = 0.0
+	_flinch_left = 0.0
+	_bow = 0.0
+	if _body != null:
+		_body.rotation = Vector3.ZERO
 
 
 ## Keeps its place and turns to the player, while its form does something of its own.

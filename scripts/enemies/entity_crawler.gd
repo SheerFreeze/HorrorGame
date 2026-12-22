@@ -31,6 +31,12 @@ func begin(_entity: Entity) -> void:
 	_end_lunge()
 
 
+func stop(_entity: Entity) -> void:
+	_end_lunge()
+	body.shake = 0.0
+	body.stretch = 0.0
+
+
 func update(delta: float, entity: Entity) -> void:
 	_update_lunge(delta, entity)
 	_scratch(delta, entity)

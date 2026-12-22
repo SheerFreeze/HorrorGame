@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_follower.tscn" id="20_follower"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity_stalker.tscn" id="22_stalker"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_hit.gd" id="23_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_well_chase.gd" id="24_well"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
@@ -100,6 +102,10 @@ material = SubResource("ShaderMaterial_still")
 radius = 0.105
 height = 0.29
 
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hit"]
+height = 1.1
+radius = 0.6
+
 [node name="Entity" type="Node3D"]
 script = ExtResource("1_entity")
 
@@ -152,6 +158,19 @@ script = ExtResource("15_mimic")
 [node name="House" type="Node" parent="."]
 script = ExtResource("21_house")
 
+[node name="Hit" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("23_hit")
+
+[node name="Shape" type="CollisionShape3D" parent="Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("CylinderShape3D_hit")
+disabled = true
+
+[node name="WellChase" type="Node" parent="."]
+script = ExtResource("24_well")
+
 [node name="Forms" type="Node" parent="."]
 
 [node name="Crawler" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
@@ -164,6 +183,8 @@ search_seconds = 15.0
 [node name="TallOne" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
 script = ExtResource("11_tall")
 body = NodePath("../../TallBody")
+hit_height = 3.5
+hit_radius = 0.35
 wander_speed = 1.5
 investigate_speed = 1.5
 chase_speed = 1.5
@@ -184,6 +205,8 @@ catch_distance = 1.8
 [node name="StillOne" type="Node" parent="Forms" node_paths=PackedStringArray("body")]
 script = ExtResource("13_still")
 body = NodePath("../../StillBody")
+hit_height = 1.9
+hit_radius = 0.35
 silent = true
 wander_speed = 1.5
 investigate_speed = 3.0

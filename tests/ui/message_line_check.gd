@@ -5,7 +5,7 @@ extends "res://tests/ui/ui_check.gd"
 func _run() -> void:
 	await _begin()
 	var progress: Node = root.get_node("Progress")
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = _level()
 	root.add_child(main)
 	var screen: CanvasLayer = main.find_child("StoryScreen", true, false)
 	if screen == null:
