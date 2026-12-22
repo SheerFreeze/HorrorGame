@@ -97,6 +97,7 @@ func _start() -> void:
 	Inventory.clear()
 	Progress.clear()
 	SaveGame.delete()
+	SaveGame.is_on = true
 	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(level) as PackedScene)
 
 
@@ -105,6 +106,7 @@ func _continue() -> void:
 	await _leave()
 	Inventory.clear()
 	var game: Dictionary = SaveGame.load_game()
+	SaveGame.is_on = true
 	var saved_level: String = game["level"]
 	if saved_level == "" or saved_level == level:
 		get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(level) as PackedScene)

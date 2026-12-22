@@ -1,6 +1,8 @@
 extends Node
 ## Autoload "SaveGame": the one saved game. It is written by itself each time the player
-## reaches a checkpoint; there is no saving by hand and there are no slots.
+## reaches a checkpoint, and each time something is done after the first one; there is no
+## saving by hand and there are no slots. So quitting is like dying: back at the last
+## checkpoint with what was carried there, and what was done stays done.
 ## Continue on the main menu reads it back into Progress. The level then puts everything
 ## back from the checkpoint, the same way it does after dying.
 
@@ -11,9 +13,30 @@ const VERSION: int = 1
 ## Checks point this somewhere else, so they never touch the player's own save.
 var path: String = "user://save.dat"
 
+## Only a game begun from the main menu is saved. A level started by itself (from the
+## editor, or by a check) never touches the saved game.
+var is_on: bool = false
+
+var _is_waiting: bool = false
+
 
 func _ready() -> void:
-	Progress.checkpoint_reached.connect(func(_id: StringName) -> void: write())
+	Progress.checkpoint_reached.connect(func(_id: StringName) -> void: _write_soon())
+	Progress.added.connect(func(_id: StringName) -> void: _write_soon())
+
+
+## Once a frame at most, however many things happen in it.
+func _write_soon() -> void:
+	if _is_waiting:
+		return
+	_is_waiting = true
+	_write_now.call_deferred()
+
+
+func _write_now() -> void:
+	_is_waiting = false
+	if is_on and Progress.has_checkpoint():
+		write()
 
 
 func exists() -> bool:
