@@ -59,6 +59,7 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |
 | `phone/line_dead.wav` | Made for this game from generated noise and tones (`make_phone_line.js`) | - | Ours | None |
 | `entity/chase_drone.wav` | The user's own drone, made in Serum | the user | own work | A 30.7 s loop cut by `make_loop.js` (high-pass 15 Hz, low shelf -12 dB at 70 Hz, RMS -12 dBFS, soft-limited under -1 dBFS); stand-in, the source bounce is clipped |
+| `tape/stand_in_music_box.wav` | Made by `make_tape_stand_in.js` | this project | own work | A stand-in tune until the real recording exists |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.
