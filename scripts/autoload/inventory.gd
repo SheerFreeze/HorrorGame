@@ -73,3 +73,48 @@ func restore(saved: Dictionary) -> void:
 	chest.restore(saved["chest"])
 	weapon = saved["weapon"]
 	rounds = saved["rounds"]
+
+
+## A snapshot with file paths in place of the things themselves, so it can go in a save file.
+func to_plain(snapshot: Dictionary) -> Dictionary:
+	return {
+		"bag": _store_to_plain(snapshot["bag"]), "chest": _store_to_plain(snapshot["chest"]),
+		"weapon": _path_of(snapshot["weapon"]), "rounds": snapshot["rounds"],
+	}
+
+
+## The other way round. Something that no longer exists in the game leaves an empty slot.
+func from_plain(plain: Dictionary) -> Dictionary:
+	return {
+		"bag": _store_from_plain(plain["bag"], BAG_SLOTS), "chest": _store_from_plain(plain["chest"], CHEST_SLOTS),
+		"weapon": _item_at(plain["weapon"]), "rounds": int(plain["rounds"]),
+	}
+
+
+func _store_to_plain(store: Dictionary) -> Dictionary:
+	var paths: Array[String] = []
+	for item: Item in store["items"]:
+		paths.append(_path_of(item))
+	return {"items": paths, "counts": (store["counts"] as Array).duplicate()}
+
+
+func _store_from_plain(plain: Dictionary, slots: int) -> Dictionary:
+	var items: Array[Item] = []
+	var counts: Array[int] = []
+	items.resize(slots)
+	counts.resize(slots)
+	var paths: Array = plain["items"]
+	for slot: int in mini(slots, paths.size()):
+		items[slot] = _item_at(paths[slot])
+		counts[slot] = 0 if items[slot] == null else int(plain["counts"][slot])
+	return {"items": items, "counts": counts}
+
+
+func _path_of(item: Item) -> String:
+	return "" if item == null else item.resource_path
+
+
+func _item_at(file: String) -> Item:
+	if not file.begins_with("res://resources/items/") or not ResourceLoader.exists(file):
+		return null
+	return load(file) as Item

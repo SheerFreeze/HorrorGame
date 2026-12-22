@@ -20,6 +20,10 @@ var _shade_fade: Tween
 @onready var _camera: Camera3D = $Camera
 @onready var _choices: VBoxContainer = $Screen/Choices
 @onready var _start_button: Button = $Screen/Choices/Start
+@onready var _continue_button: Button = $Screen/Choices/Continue
+@onready var _new_game: VBoxContainer = $Screen/NewGame
+@onready var _new_game_yes: Button = $Screen/NewGame/Yes
+@onready var _new_game_back: Button = $Screen/NewGame/Back
 @onready var _settings_button: Button = $Screen/Choices/Settings
 @onready var _quit_button: Button = $Screen/Choices/Quit
 @onready var _settings_menu: SettingsMenu = $Screen/SettingsMenu
@@ -32,17 +36,23 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_start_place = _camera.position
 	_settings_shade.modulate.a = 0.0
-	_start_button.pressed.connect(_start)
+	_start_button.pressed.connect(_ask_or_start)
+	_continue_button.pressed.connect(_continue)
+	_new_game_yes.pressed.connect(_start)
+	_new_game_back.pressed.connect(_close_question)
+	_continue_button.disabled = not SaveGame.exists()
+	_continue_button.focus_mode = Control.FOCUS_NONE if _continue_button.disabled else Control.FOCUS_ALL
 	_settings_button.pressed.connect(_open_settings)
 	_settings_menu.closed.connect(_close_settings)
 	_quit_button.pressed.connect(get_tree().quit)
 	# Brightness can only be judged on the house itself, so show it clearly meanwhile.
 	_brightness_slider.focus_entered.connect(_fade_shade.bind(0.0))
 	_brightness_slider.focus_exited.connect(_fade_shade.bind(1.0))
-	for button: Button in _choices.get_children():
+	for button: Button in _choices.get_children() + [_new_game_yes, _new_game_back]:
 		if not button.disabled:
 			button.mouse_entered.connect(button.grab_focus)
-	_start_button.grab_focus()
+	# With a saved game, going on is the likely choice.
+	(_start_button if _continue_button.disabled else _continue_button).grab_focus()
 	ResourceLoader.load_threaded_request(level)
 	_black.show()
 	await _fade_black(0.0, fade_in)
@@ -56,21 +66,59 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and _settings_menu.visible:
+	if not event.is_action_pressed("pause"):
+		return
+	if _settings_menu.visible:
 		get_viewport().set_input_as_handled()
 		_settings_menu.close()
+	elif _new_game.visible:
+		get_viewport().set_input_as_handled()
+		_close_question()
+
+
+## A new game wipes the saved one at its first checkpoint, so ask first.
+func _ask_or_start() -> void:
+	if not SaveGame.exists():
+		_start()
+		return
+	_choices.hide()
+	_new_game.show()
+	_new_game_back.grab_focus()
+
+
+func _close_question() -> void:
+	_new_game.hide()
+	_choices.show()
+	_start_button.grab_focus()
 
 
 func _start() -> void:
+	await _leave()
+	Inventory.clear()
+	Progress.clear()
+	SaveGame.delete()
+	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(level) as PackedScene)
+
+
+## The saved game goes into Progress; the level then puts everything back from the checkpoint.
+func _continue() -> void:
+	await _leave()
+	Inventory.clear()
+	var game: Dictionary = SaveGame.load_game()
+	var saved_level: String = game["level"]
+	if saved_level == "" or saved_level == level:
+		get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(level) as PackedScene)
+	else:
+		get_tree().change_scene_to_file(saved_level)
+
+
+func _leave() -> void:
 	# The black now covers the words, so nothing can be clicked twice.
-	_start_button.release_focus()
+	get_viewport().gui_release_focus()
 	_black.show()
 	await _fade_black(1.0, fade_out)
 	while ResourceLoader.load_threaded_get_status(level) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
-	Inventory.clear()
-	Progress.clear()
-	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(level) as PackedScene)
 
 
 func _open_settings() -> void:

@@ -50,6 +50,8 @@ func _run() -> void:
 func _begin() -> bool:
 	await _wait(10)
 	DirAccess.make_dir_recursive_absolute(OUT)
+	# Never the player's own saved game.
+	root.get_node("SaveGame").path = OUT + "save_test.dat"
 	if OS.get_cmdline_user_args().has("again"):
 		return true
 	if not FileAccess.file_exists(KEPT):
