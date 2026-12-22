@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/descent.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/levels/stair_ambush.gd" id="ambush"]
+[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_floor.tres" id="floor"]
 [ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="wall"]
 [ext_resource type="Material" path="res://resources/materials/graybox_stair.tres" id="stair"]
@@ -52,6 +54,54 @@ size = Vector3(0.15, 2.3, 1.4)
 [sub_resource type="BoxMesh" id="BoxMesh_14"]
 material = ExtResource("stone")
 size = Vector3(0.15, 2.3, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15"]
+size = Vector3(1.6, 2.4, 0.8)
+
+[sub_resource type="Curve3D" id="Curve3D_16"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -5, -18.36, 12.6, 0, 0, 0, 0, 0, 0, -0.6, -18.36, 12.6, 0, 0, 0, 0, 0, 0, 11.4, -11.16, 12.6, 0, 0, 0, 0, 0, 0, 12.6, -11.16, 12.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+material = ExtResource("dark")
+size = Vector3(0.42, 1.1, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+material = ExtResource("dark")
+size = Vector3(0.24, 0.3, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_19"]
+material = ExtResource("dark")
+size = Vector3(0.13, 0.7, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_20"]
+material = ExtResource("dark")
+size = Vector3(0.13, 0.7, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21"]
+material = ExtResource("dark")
+size = Vector3(0.1, 1.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_22"]
+material = ExtResource("dark")
+size = Vector3(0.1, 1.5, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_23"]
+albedo_color = Color(0, 0, 0, 1)
+emission_enabled = true
+emission = Color(0.7, 0.75, 0.8, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_24"]
+material = SubResource("StandardMaterial3D_23")
+size = Vector3(0.02, 0.02, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_25"]
+material = SubResource("StandardMaterial3D_23")
+size = Vector3(0.02, 0.02, 0.01)
 
 [node name="Descent" type="Node3D"]
 script = ExtResource("script")
@@ -730,3 +780,63 @@ mesh = SubResource("BoxMesh_14")
 
 [node name="Realm" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, -18.36, 12.6)
+
+[node name="Ambush" type="Node3D" parent="."]
+script = ExtResource("ambush")
+
+[node name="FlickerPoint" type="Area3D" parent="Ambush"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -4.76, 2.4)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Ambush/FlickerPoint"]
+shape = SubResource("BoxShape3D_15")
+
+[node name="Climb" type="Path3D" parent="Ambush"]
+curve = SubResource("Curve3D_16")
+
+[node name="Glow" type="OmniLight3D" parent="Ambush"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, -17.16, 12.6)
+light_color = Color(0.55, 0.62, 0.8, 1)
+light_energy = 0.06
+omni_range = 22.0
+omni_attenuation = 0.6
+shadow_enabled = true
+
+[node name="Creature" type="Node3D" parent="Ambush"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -18.36, 12.6)
+
+[node name="Body" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("BoxMesh_17")
+
+[node name="Head" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, -0.05)
+mesh = SubResource("BoxMesh_18")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.35, 0)
+mesh = SubResource("BoxMesh_19")
+
+[node name="LegRight" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.35, 0)
+mesh = SubResource("BoxMesh_20")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1, -0.05)
+mesh = SubResource("BoxMesh_21")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1, -0.05)
+mesh = SubResource("BoxMesh_22")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 2.06, -0.171)
+mesh = SubResource("BoxMesh_24")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Ambush/Creature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 2.06, -0.171)
+mesh = SubResource("BoxMesh_25")
+
+[connection signal="way_back_closed" from="." to="Ambush" method="fail_flashlight"]
+[connection signal="attack_point_reached" from="." to="Ambush" method="send_creature"]
