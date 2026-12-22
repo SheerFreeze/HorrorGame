@@ -63,7 +63,7 @@ func _ready() -> void:
 	await _until_ring_at(ring, 0.1)
 	_expect(await _hear("second ring", func() -> void: pass, 1.0), true)
 	_expect(await _hear("picked up in the middle of a ring", _phone.interact.bind(null), 0.45), true)
-	_expect(await _hear("nothing on the line, growl slot empty", func() -> void: pass, 1.5), false)
+	_expect(await _hear("what called is on the line", func() -> void: pass, 1.5), true)
 	_expect(await _hear("dead line after the call", func() -> void: pass, 1.3), true)
 	_expect(await _hear("put down", func() -> void: pass, 0.9), true)
 	$Camera.position.z = 15.0
