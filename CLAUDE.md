@@ -51,6 +51,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `Player/RainFollow` in `main.tscn` keeps the rain around the player.
   `IndoorDark` holds one `ReflectionProbe` per building that makes it darker inside; resize them if walls move.
   No building has light of its own at night (`ambient_color_energy` 0, the user's choice): the flashlight must stay necessary.
+  Evening (`scripts/levels/night_look.gd` on the root, group `night_look`): `Evening` 0 is the night exactly as it is set, 1 is dusk under the same clouds and rain, with some light indoors. `set_evening(amount)` sets it and `fade_to(amount, seconds)` lets it change over time;
+  what dusk looks like is in its groups Evening sky and Evening light. It only blends from the night values, so tuning the night stays as before. Check: `tests/night_look_check.tscn` (headless).
   `Night` has Editable Children on in `main.tscn`: values changed there win over the ones in `night.tscn`.
 - `scenes/player/flashlight.tscn` is the player's flashlight (F). Battery time, dimming and hand lag are on its root;
   brightness, reach and beam width are on `Beam`.
