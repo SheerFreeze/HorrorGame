@@ -123,8 +123,8 @@ use_collision = true
 [node name="Points" type="Node3D" parent="."]
 
 [node name="Slab_Mouth" type="CSGBox3D" parent="Floors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -0.15, 0)
-size = Vector3(3, 0.3, 2.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4625, -0.15, 0)
+size = Vector3(3.075, 0.3, 2.2)
 material = ExtResource("floor")
 
 [node name="Ceiling_Mouth" type="CSGBox3D" parent="Walls"]
