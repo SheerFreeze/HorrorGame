@@ -6,13 +6,23 @@ extends Node
 var _steps: int = 0
 var _failed: int = 0
 
-@onready var _player: PlayerController = $SoundTest/Main/Player
-@onready var _feet: Footsteps = $SoundTest/Main/Player/Footsteps
+var _player: PlayerController
+var _feet: Footsteps
+var _rain: RainSound
 
 
 func _ready() -> void:
 	# Never leave a broken run going.
 	get_tree().create_timer(150.0).timeout.connect(func() -> void: get_tree().quit(1))
+	# The story is taken out before the level starts: its opening holds the player in bed.
+	var level: Node = (load("res://scenes/test/sound_test.tscn") as PackedScene).instantiate()
+	var route: Node = level.get_node_or_null("Main/Route")
+	if route != null:
+		route.free()
+	add_child(level)
+	_player = level.get_node("Main/Player")
+	_feet = _player.get_node("Footsteps")
+	_rain = level.get_node("Main/RainSound")
 	_feet.stepped.connect(func(_p: Vector3, _g: PlayerController.Gait, _l: float) -> void: _steps += 1)
 	await _wait(20)
 	var capture := AudioEffectCapture.new()
@@ -86,7 +96,7 @@ func _surface(label: String, at: Vector3) -> void:
 	_put(at)
 	await _wait(40)
 	var surface: FootstepSurface = _feet.current_surface()
-	var rain: RainZone = ($SoundTest/Main/RainSound as RainSound).current_zone()
+	var rain: RainZone = _rain.current_zone()
 	print("CHK %-16s -> %-7s rain zone %-14s%s" % [label, surface.resource_path.get_file().get_basename(), rain.name if rain != null else &"open air", "" if _player.is_on_floor() else "  (NOT ON FLOOR)"])
 
 
