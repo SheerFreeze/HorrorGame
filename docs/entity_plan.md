@@ -5,9 +5,20 @@ unless marked **decided**. Every number should be an `@export`.
 
 ## Built, waiting for the user to approve the look
 
-On `claude/entity-049148`, not in `main`: the figure, the follower, the hand at the bedroom door
-(`scenes/enemies/door_hand.tscn`) and `can_haunt`. How each works is in the comments of its script and on the entity root
-in the Inspector, where the Testing group makes each scare come at once.
+On `claude/entity-049148`, not in `main`: the figure, the follower and `can_haunt`. The hand at the bedroom door
+(`scenes/enemies/door_hand.tscn`) and the first enemy's body (`scenes/enemies/hall_enemy_body.tscn`) are in `main` too,
+through the route; their look is not approved either. How each works is in the comments of its script and on the entity
+root in the Inspector, where the Testing group makes each scare come at once.
+
+How the user sees them (open this branch's folder in Godot, not the main one):
+- Figure and follower: open `scenes/main.tscn`, F5, wait until the "Entity:" text shows "figure:". F1 frees the mouse.
+  Scene dock > Remote > Main > Entity > Inspector, group Testing. Staying Figure Now: stand in a long hall and look
+  around, then put the flashlight on it. Follow And Kill Now: walk about 8 m along a hall without stopping, then turn
+  right round. Tick again to repeat (after a restart, select Entity again).
+- Door hand: `scenes/test/route_test.tscn`, F6. About 6 s after waking, look at the bedroom door.
+- First enemy: the same scene; go out of the child's room into the left hall.
+
+Notes:
 - The follower kills even with `can_hunt` off; `can_haunt` stops it. Nothing in the game may explain or hint at its rule.
 - The door hand: put it under the door’s `Hinge` at (width - 0.01, about 1.05, 0). `reach_in(seconds)`, `grip()`,
   `pull_back(seconds)`, `vanish()`. Pull back before the door is less than about 12 degrees open.
