@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/bag_screen.tscn" id="4_bag"]
 [ext_resource type="PackedScene" path="res://scenes/player/pistol.tscn" id="5_pistol"]
 [ext_resource type="PackedScene" path="res://scenes/ui/note_page.tscn" id="6_note"]
+[ext_resource type="Script" path="res://scripts/player/death.gd" id="7_death"]
+[ext_resource type="PackedScene" path="res://scenes/deaths/death_by_hands.tscn" id="8_hands"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.2
@@ -71,3 +73,19 @@ vertical_alignment = 1
 [node name="BagScreen" parent="." instance=ExtResource("4_bag")]
 
 [node name="NotePage" parent="." instance=ExtResource("6_note")]
+
+[node name="Death" type="Node" parent="."]
+script = ExtResource("7_death")
+scenes = Array[PackedScene]([ExtResource("8_hands")])
+
+[node name="Screen" type="CanvasLayer" parent="Death"]
+layer = 7
+
+[node name="Black" type="ColorRect" parent="Death/Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

@@ -6,7 +6,7 @@ func _click_no_check() -> void:
 	await _click(Vector2(1300, 500))
 func _run() -> void:
 	await _begin()
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = _level()
 	root.add_child(main)
 	menu = main.get_node("PauseMenu")
 	var player: CharacterBody3D = main.get_node("Player")

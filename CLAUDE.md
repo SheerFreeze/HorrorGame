@@ -157,6 +157,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
+- Dying: the node `Death` on the player (`scripts/player/death.gd`) plays one of its `Scenes` through the player's own eyes, keeps the screen black for a moment and starts the level again.
+  Anything that kills calls `kill(killer, kind)`; it also takes over by itself from any enemy that has `restart_when_caught` on and a signal `caught` or `caught_player`. Something without a body gives no scene, only the dark.
+  A death scene (`scenes/deaths/`, `scripts/deaths/death_scene.gd`) has its origin at the player's feet with -Z toward the killer. Its animation `kill` moves `Killer`, `Victim` and `Victim/Eyes`, which the camera follows; `Killers` on its root says who kills this way (empty: anyone).
+  All of it is stand-in: `scenes/deaths/stand_in_killer.tscn` and `scenes/player/player_body.tscn` (origin at the feet, front -Z) are boxes, to be replaced by the models. The signal `beat` (lunge, grab, lift, slam, stab, end) is for sounds. Check: `tests/ui/death_check.gd` (`-- film` saves pictures).
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
   `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. Ammo is the item `ammo`, counted in loose rounds; the gun's own rounds are `Inventory.rounds`. A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
