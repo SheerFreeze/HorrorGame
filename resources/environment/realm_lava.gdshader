@@ -5,9 +5,9 @@ render_mode unshaded, cull_disabled;
 // the grain is what tells the eye how far down it is.
 
 /** Metres across one small plate. Smaller looks further away. */
-uniform float plate_size = 45.0;
+uniform float plate_size = 9.0;
 /** Metres across one raft of plates. */
-uniform float raft_size = 420.0;
+uniform float raft_size = 75.0;
 /** How much is dark crust. 0 is all lava, 1 is mostly rock with lakes of lava, 2 is all rock. */
 uniform float crust : hint_range(0.0, 2.0) = 0.3;
 /** Width of the glowing seams, as a share of a plate. */
@@ -23,7 +23,7 @@ uniform float flow = 0.004;
 /** How strong the wide rivers of brighter lava are. */
 uniform float rivers : hint_range(0.0, 1.0) = 1.0;
 /** Metres between one wide river and the next, roughly. */
-uniform float river_spacing = 9000.0;
+uniform float river_spacing = 5000.0;
 
 // Two random numbers for a whole-number place. Done with whole numbers, so it stays exact miles from the middle.
 vec2 hash2(vec2 p) {
