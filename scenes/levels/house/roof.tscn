@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_roof.tres" id="roof"]
+[ext_resource type="Material" path="res://resources/materials/graybox_wall.tres" id="wall"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
+
+[node name="Roof" type="Node3D"]
+
+[node name="Shell" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Outer" type="CSGCombiner3D" parent="Shell"]
+
+[node name="Main" type="CSGPolygon3D" parent="Shell/Outer"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.75, 0, 0)
+polygon = PackedVector2Array(-0.75, 8.4843, 16.0934, 15.2873, 32.9369, 8.4843)
+depth = 58.5586
+material = ExtResource("roof")
+
+[node name="FrontGable" type="CSGPolygon3D" parent="Shell/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32.9369)
+polygon = PackedVector2Array(21.1956, 8.371, 30.7238, 13.8722, 40.2521, 8.371)
+depth = 16.8434
+material = ExtResource("roof")
+
+[node name="Inner" type="CSGCombiner3D" parent="Shell"]
+operation = 2
+
+[node name="Main" type="CSGPolygon3D" parent="Shell/Inner"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.75, 0, 0)
+polygon = PackedVector2Array(-2.25, 7.6412, 16.0934, 15.05, 34.4369, 7.6412)
+depth = 60.5586
+material = ExtResource("roof")
+
+[node name="FrontGable" type="CSGPolygon3D" parent="Shell/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 33.9369)
+polygon = PackedVector2Array(19.6956, 7.251, 30.7238, 13.6181, 41.7521, 7.251)
+depth = 17.8434
+material = ExtResource("roof")
+
+[node name="Gables" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Gable_Left" type="CSGPolygon3D" parent="Gables"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.075, 0, 0)
+polygon = PackedVector2Array(0, 8.55, 16.0934, 15.05, 32.1869, 8.55)
+depth = 0.15
+material = ExtResource("wall")
+
+[node name="Gable_Right" type="CSGPolygon3D" parent="Gables"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.9836, 0, 0)
+polygon = PackedVector2Array(0, 8.55, 16.0934, 15.05, 32.1869, 8.55)
+depth = 0.15
+material = ExtResource("wall")
+
+[node name="Gable_Front" type="CSGPolygon3D" parent="Gables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32.2619)
+polygon = PackedVector2Array(21.9456, 8.55, 30.7238, 13.6181, 39.5021, 8.55)
+depth = 0.15
+material = ExtResource("wall")
+
+[node name="Chimney" type="CSGBox3D" parent="Gables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.44, 12.75, 30.9)
+size = Vector3(1.8, 8.4, 1.3)
+material = ExtResource("stone")
+
+[node name="RoomLabels" type="Node3D" parent="."]
+
+[node name="Label_Attic" type="Label3D" parent="RoomLabels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5293, 10.45, 12.0934)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 1, 1, 0.6)
+text = "Attic"
+font_size = 48
