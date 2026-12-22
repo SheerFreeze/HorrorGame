@@ -22,6 +22,9 @@ def bring(blend, names):
 
 for o in bring("porch_structure.blend", ["PorchFloor", "PorchBeam", "PorchCeiling"]):
     col.objects.link(o)
+if os.path.exists(os.path.join(HERE, "house_garden.blend")):
+    for o in bring("house_garden.blend", ["GardenCurb", "GardenMulch", "GardenBushes"]):
+        col.objects.link(o)
 post, rail = bring("porch.blend", ["PorchPost", "PorchRail"])
 text = open(os.path.join(HERE, "..", "..", "..", "..", "scenes", "levels", "house", "porch.tscn"), encoding="utf-8").read()
 for name, numbers in re.findall(r'\[node name="((?:Post|Rail)_\w+)"[^\]]*\]\s*transform = Transform3D\(([^)]*)\)', text):

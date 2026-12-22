@@ -1,6 +1,6 @@
 """Shared by the house's build scripts: pictures made from noise, the material they go on, and a way to build
 meshes face by face from points written as in Godot (X, Y up, Z)."""
-import bpy, bmesh, os, math, sys
+import bpy, bmesh, os, math, sys, re
 import numpy as np
 from mathutils import Vector
 
@@ -17,6 +17,56 @@ WEAR = 1.0 if ROTTEN else 0.15
 def P(x, y, z):
     """A Godot point as Blender has it."""
     return (x, -z, y)
+
+
+# ---------------------------------------------------------------- the house's measures
+LX, LZ = 57.0586, 32.1869          # the outside walls' middle lines run from 0 to these
+HALF = 0.075                       # half a wall's thickness
+BOTTOM, TOP = -0.02, 8.55          # the ground outside; where the roof starts
+RIDGE = 15.05                      # top of the side gables, over the middle of the house
+FRONT_GABLE = (21.9456, 39.5021, 13.6181)      # the gable over the front door: from X, to X, top
+SKIN = HALF + 0.02                 # the siding stands this far out from a wall's middle line
+PROUD = SKIN + 0.03                # and the trim this far
+CASING = 0.11                      # width of the boards round a window or door
+DIRT = 0.5                         # how dirty the siding is: 0 clean, 1 filthy (the rot is WEAR, in house_lib.py)
+
+# ---------------------------------------------------------------- the four sides
+# run: the axis a wall runs along; at: where its middle line is on the other axis; out: which way is outside
+SIDES = {"front": ("x", LZ, 1, LX), "back": ("x", 0.0, -1, LX), "left": ("z", 0.0, -1, LZ), "right": ("z", LX, 1, LZ)}
+
+
+def place(side, u, y, d):
+    """A point on a side: u metres along the wall, y up, d metres outward from the wall's middle line."""
+    run, at, out, _ = SIDES[side]
+    return (u, y, at + out * d) if run == "x" else (at + out * d, y, u)
+
+
+def outward(side):
+    run, at, out, _ = SIDES[side]
+    return (0, 0, out) if run == "x" else (out, 0, 0)
+
+
+def openings():
+    """Windows and outside doors from the gray-box: side -> list of (u from, u to, y from, y to, is a door)."""
+    found = {s: [] for s in SIDES}
+    for name in ("ground_floor", "upper_floor"):
+        text = open(os.path.join(REPO, "scenes", "levels", "house", name + ".tscn"), encoding="utf-8").read()
+        for block in re.split(r"\n(?=\[node )", text):
+            m = re.match(r'\[node name="((?:WindowOpening|Opening)_[^"]*)" type="CSGBox3D" parent="Walls"', block)
+            if not m:
+                continue
+            x, y, z = [float(v) for v in re.search(r"transform = Transform3D\(([^)]*)\)", block).group(1).split(",")][9:12]
+            sx, sy, sz = [float(v) for v in re.search(r"size = Vector3\(([^)]*)\)", block).group(1).split(",")]
+            door = m.group(1).startswith("Opening_")
+            if abs(z - LZ) < 0.01:
+                found["front"].append((x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2, door))
+            elif abs(z) < 0.01:
+                found["back"].append((x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2, door))
+            elif abs(x) < 0.01:
+                found["left"].append((z - sz / 2, z + sz / 2, y - sy / 2, y + sy / 2, door))
+            elif abs(x - LX) < 0.01:
+                found["right"].append((z - sz / 2, z + sz / 2, y - sy / 2, y + sy / 2, door))
+    return found
 
 
 def value_noise(size, cells, rng):
