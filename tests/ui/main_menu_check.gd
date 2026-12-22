@@ -20,7 +20,7 @@ func _run() -> void:
 	print("camera moved ", cam.position.distance_to(at), " m in 2 s, fps ", Performance.get_monitor(Performance.TIME_FPS))
 	_check("camera drifts", cam.position.distance_to(at) > 0.02)
 	await _click(_c("Choices/Continue"))
-	_check("Continue does nothing yet", current_scene == m and menu.get_node("Choices").visible)
+	_check("no saved game: Continue does nothing", current_scene == m and menu.get_node("Choices").visible)
 	await _click(_c("Choices/Settings"))
 	await create_timer(0.4).timeout
 	_check("Settings opens, house darkened", menu.get_node("SettingsMenu").visible and menu.get_node("SettingsShade").modulate.a > 0.99)
