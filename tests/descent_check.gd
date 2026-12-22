@@ -46,6 +46,8 @@ func _ready() -> void:
 	var top: Vector3 = _descent.to_global(Vector3(2.6, 0, 0))
 	_check("walks to the top of the stairs", await _walk([top]))
 	_check("loading has started there", _events.has("load_started"))
+	var back: Node3D = _descent.get_node("Checkpoint/ReturnPoint")
+	_check("the checkpoint in the mouth was taken, and looks down the way in", Progress.has(&"descent_mouth") and (-back.global_basis.z).dot(_descent.global_basis.x) > 0.99 and _descent.to_local(back.global_position).x < 2.0)
 	var landing_1: Vector3 = _descent.to_global(Vector3(12.6, -5.04, 0))
 	_check("walks down the first flight", await _walk([landing_1], 20.0), "at %s" % _player.global_position)
 	_check("the house is all still there on the first flight", _count(house) == pieces and not _events.has("way_back_closed"))
@@ -59,6 +61,8 @@ func _ready() -> void:
 	_check("walks on to the attack point", await _walk([point.call("AttackPoint")], 20.0), "at %s" % _player.global_position)
 	_check("the way back closed first, then the attack point", _events.find("way_back_closed") >= 0 and _events.find("way_back_closed") < _events.find("attack_point_reached"), str(_events))
 	_check("the seal is shut", _blocks("Seal"))
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	_check("the player's view has the realm's air and sees far", camera.environment == _descent.realm_environment and camera.environment != null and camera.far >= 200000.0, str(camera.far))
 	_check("the flashlight has failed and the glow is coming up", light.is_blacked_out() and ambush.has_flashlight_failed and glow.visible)
 	_check("the flicker got worse on the way", light.flicker_rate > 2.0, str(light.flicker_rate))
 	var first_gap: float = ambush.creature_distance()
@@ -68,15 +72,7 @@ func _ready() -> void:
 	_check("it comes up slowly", gap < first_gap - 1.0 and gap > first_gap - 3.0, "%.2f then %.2f" % [first_gap, gap])
 	_check("the flashlight stays dark", light.is_blacked_out())
 	_check("the glow stays faint", glow.light_energy > 0.0 and glow.light_energy <= ambush.glow_energy + 0.001, str(glow.light_energy))
-	var waited: float = 0.0
-	while not ambush.has_reached_player and waited < 40.0:
-		await _wait(0.5)
-		waited += 0.5
-	_check("it reaches the player and stops", ambush.has_reached_player and _events.has("reached_player") and ambush.creature_distance() <= ambush.catch_distance + 0.1, "%.1f s, %.2f m" % [waited, ambush.creature_distance()])
-	_check("its steps were told", _steps > 5, str(_steps))
-	ambush.end()
-	await _wait(1.2)
-	_check("ending it puts the flashlight back", not light.is_blacked_out() and not light.flicker_always and is_equal_approx(light.flicker_rate, 1.0) and not creature.visible, str(light.flicker_rate))
+	await _fight(ambush, creature, light)
 	var bottom: Vector3 = point.call("Arrival")
 	_check("walks to the bottom", await _walk([bottom], 20.0), "at %s" % _player.global_position)
 	_check("arrived", _events.has("arrived"))
@@ -85,12 +81,184 @@ func _ready() -> void:
 	_check("it went a few pieces at a time", _most_gone <= 12 and _frames_going >= 10, "%d at most in a frame, over %d frames, %d nodes" % [_most_gone, _frames_going, pieces])
 	_check("walks out onto the realm's floor", await _walk([realm.to_global(Vector3(-4.0, 0, 0))], 12.0), "at %s" % _player.global_position)
 	_check("stands on it", _player.is_on_floor() and absf(_player.global_position.y - realm.global_position.y) < 0.2, str(_player.global_position.y))
+	# The path: one horseshoe, down to the door. Every slab in turn, at a sprint.
+	var entry: Node3D = realm.get_node("RealmEntry")
+	var door: Node3D = entry.get_node("ExitDoor")
+	_check("the door is off to the side of the start and below it", absf(realm.to_local(door.global_position).z) > 30.0 and realm.to_local(door.global_position).y < -20.0 and absf(realm.to_local(door.global_position).x) < 15.0, str(realm.to_local(door.global_position)))
+	(_player.get_node("Death") as Death).restart = false
+	_player.global_position = realm.to_global(Vector3(-2.0, 0.1, 0))
+	await _wait(0.3)
 	_check("cannot go back up past the seal", not await _walk([landing_2, landing_1, top], 45.0))
 	Input.action_release("move_forward")
 	Input.action_release("sprint")
+	# Stepping off the path is a long fall, and it kills.
+	var death: Death = _player.get_node("Death")
+	death.restart = false
+	var fell: Array[bool] = [false]
+	var zone: FallZone = realm.get_node("RealmEntry/Fall")
+	zone.fall_seconds = 3.0
+	zone.player_fell.connect(func() -> void: fell[0] = true)
+	_player.global_position = realm.to_global(Vector3(-30.0, 1.0, 20.0))
+	var falling: float = 0.0
+	while not death.is_dying and falling < 25.0:
+		await _wait(0.2)
+		falling += 0.2
+	_check("falling off kills", fell[0] and death.is_dying, "%.1f s, at %s" % [falling, realm.to_local(_player.global_position)])
+	while falling < 35.0 and (death.get_node("Screen/Black") as CanvasItem).visible == false:
+		await _wait(0.2)
+		falling += 0.2
+	await _wait(2.0)
+	death.is_dying = false
+	_player.set_physics_process(true)
+	_player.set_process(true)
+	_player.set_process_unhandled_input(true)
+	# With the restart on, a kill by the creature goes to the player's own death scene.
+	ambush.restart_when_killed = true
+	var done: Array[bool] = [false]
+	death.finished.connect(func() -> void: done[0] = true)
+	ambush.call("_kill")
+	var waited: float = 0.0
+	while not done[0] and waited < 20.0:
+		await _wait(0.2)
+		waited += 0.2
+	_check("a kill is handed to the player's death scene, which runs to its end", death.is_dying and done[0], "%.1f s" % waited)
 	print("events: %s" % str(_events))
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## The fight on the stairs: shots, the struggle, dying and driving it off.
+func _fight(ambush: StairAmbush, creature: Node3D, light: Flashlight) -> void:
+	var seen: Array[String] = []
+	for event: String in ["driven_off", "key_pressed_right", "broke_free", "killed_player", "ended"]:
+		ambush.connect(event, func() -> void: seen.append(event))
+	ambush.restart_when_killed = false
+	var pistol: Pistol = _player.get_node("Head/Camera/Pistol")
+	var flash: Light3D = pistol.get_node("Flash")
+
+	# A hit knocks it back.
+	var before: float = ambush.creature_distance()
+	ambush.take_shot(creature.global_position, Vector3.DOWN)
+	await _wait(0.5)
+	var after: float = ambush.creature_distance()
+	_check("a hit knocks it back down", ambush.hits == 1 and after > before + 1.0, "%.2f then %.2f" % [before, after])
+	await _wait(0.2)
+	_check("it stands still a moment after a hit", absf(ambush.creature_distance() - after) < 0.05)
+	await _wait(2.0)
+	_check("then it comes on again", ambush.creature_distance() < after - 0.3, str(ambush.creature_distance()))
+
+	# A real shot from the pistol in the player's hand.
+	Inventory.weapon = load("res://resources/items/pistol.tres") as Item
+	Inventory.rounds = 13
+	pistol.spread_hip = 0.0
+	await _wait(0.6)
+	var into: Array[Node] = []
+	pistol.hit.connect(func(_point: Vector3, body: Node) -> void: into.append(body))
+	_check("on the flat at the bottom the stairs' ceiling hides all but its legs", not _sees(creature, 1.3) and _sees(creature, 0.3))
+	_check("it comes into sight on the stairs", await _shoot_when_seen(pistol, creature))
+	_check("a bullet from the pistol reaches it", ambush.hits == 2 and into.size() == 1 and into[0].name == "HitBody", "hits %d, into %s" % [ambush.hits, str(into)])
+	_check("the muzzle flash is the light, and reaches it", flash.visible and flash.global_position.distance_to(creature.global_position + Vector3.UP * 1.2) < (flash as OmniLight3D).omni_range, "%.1f m" % flash.global_position.distance_to(creature.global_position))
+	await _wait(0.3)
+	# The flash waits for a drawn frame before it goes, and a headless run draws none.
+	var is_drawing: bool = DisplayServer.get_name() != "headless"
+	_check("the flash is gone again and the flashlight is still dark", (not flash.visible or not is_drawing) and light.is_blacked_out())
+
+	# It reaches the player: the struggle.
+	ambush.climb_speed = 2.0
+	_check("it reaches the player and takes hold", await _until_struggle(ambush) and _events.has("reached_player") and _player.is_held(), "%.2f m" % ambush.creature_distance())
+	var key: Label = ambush.get_node("Screen/Key")
+	_check("a key is shown with its time", key.visible and key.text != "" and (ambush.get_node("Screen/Time") as Control).visible and ambush.asked_actions.has(ambush.asked_action), key.text)
+	var hits_before: int = ambush.hits
+	ambush.take_shot(creature.global_position, Vector3.DOWN)
+	_check("shots do nothing while it has hold", ambush.hits == hits_before)
+	var held_at: Vector3 = _player.global_position
+	Input.action_press("move_forward")
+	await _wait(0.4)
+	Input.action_release("move_forward")
+	_check("the player cannot walk away", _player.global_position.distance_to(held_at) < 0.05)
+	for press: int in ambush.presses:
+		await _press(ambush.asked_action)
+	_check("the right keys tear free", seen.has("broke_free") and seen.count("key_pressed_right") == ambush.presses and not ambush.is_struggling and not _player.is_held() and not key.visible, str(seen))
+	await _wait(0.6)
+	_check("it is thrown back down", ambush.creature_distance() > 3.5, str(ambush.creature_distance()))
+
+	# The second time it has hold: a wrong key.
+	_check("it comes again", await _until_struggle(ambush))
+	var wrong: StringName = &"move_left" if ambush.asked_action != &"move_left" else &"move_right"
+	await _press(wrong)
+	_check("a wrong key kills", ambush.has_killed and seen.has("killed_player") and not ambush.is_struggling, str(seen))
+	await _wait(1.0)
+	_check("dead, it comes no nearer and nothing more is asked", not ambush.is_struggling and not key.visible)
+
+	# Again from the bottom: too slow.
+	seen.clear()
+	ambush.end()
+	ambush.send_creature()
+	_check("sent again, it starts from the bottom", ambush.creature_distance() > 8.0 and not ambush.has_killed and ambush.hits == 0, str(ambush.creature_distance()))
+	_check("it comes again after that", await _until_struggle(ambush))
+	await _wait(ambush.press_seconds + 0.3)
+	_check("too slow kills", ambush.has_killed and seen.has("killed_player"), str(seen))
+
+	# Again from the bottom: enough shots drive it off.
+	seen.clear()
+	ambush.end()
+	ambush.send_creature()
+	await _wait(0.3)
+	for shot: int in ambush.hits_to_drive_off:
+		await _shoot_when_seen(pistol, creature)
+		await _wait(pistol.shot_seconds + 0.1)
+	_check("enough hits drive it off", ambush.is_driven_off and seen.has("driven_off") and ambush.hits == ambush.hits_to_drive_off, "hits %d" % ambush.hits)
+	_check("the flashlight is still dark right after", light.is_blacked_out())
+	await _wait(ambush.flashlight_back_seconds + 4.0)
+	_check("then it is gone and the flashlight works again", seen.has("ended") and not creature.visible and not light.is_blacked_out() and not light.flicker_always and is_equal_approx(light.flicker_rate, 1.0), str(light.flicker_rate))
+	_check("its steps were told", _steps > 5, str(_steps))
+	Inventory.weapon = null
+	Inventory.rounds = 0
+
+
+func _aim_at(creature: Node3D) -> void:
+	var view: Vector2 = _player.view_toward(creature.global_position + Vector3.UP * 1.3)
+	_player.set_view(view.x, view.y)
+
+
+## Is there a clear line from the eyes to the creature, this high above its feet?
+func _sees(creature: Node3D, height: float) -> bool:
+	var eyes: Vector3 = (_player.get_node("Head/Camera") as Node3D).global_position
+	var ray := PhysicsRayQueryParameters3D.create(eyes, creature.global_position + Vector3.UP * height, 0b1001, [_player.get_rid()])
+	var found: Dictionary = _player.get_world_3d().direct_space_state.intersect_ray(ray)
+	return not found.is_empty() and (found["collider"] as Node).name == "HitBody"
+
+
+## Waits until its chest can be seen, then aims and pulls the trigger. False if it never shows.
+func _shoot_when_seen(pistol: Pistol, creature: Node3D) -> bool:
+	var waited: float = 0.0
+	while not _sees(creature, 1.3):
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+		if waited > 30.0:
+			return false
+	_aim_at(creature)
+	await get_tree().physics_frame
+	pistol.shoot()
+	return true
+
+
+func _until_struggle(ambush: StairAmbush) -> bool:
+	var waited: float = 0.0
+	while not ambush.is_struggling and waited < 40.0:
+		await _wait(0.1)
+		waited += 0.1
+	return ambush.is_struggling
+
+
+## Presses a key for one frame, as a player would.
+func _press(action: StringName) -> void:
+	await get_tree().process_frame
+	Input.action_press(action)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release(action)
+	await get_tree().process_frame
 
 
 ## Counts, every frame, how much came and went.

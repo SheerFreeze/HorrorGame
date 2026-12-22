@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/fireball.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="Fire"]
+shading_mode = 0
+albedo_color = Color(1, 0.62, 0.16, 1)
+
+[sub_resource type="SphereMesh" id="BallMesh"]
+material = SubResource("Fire")
+radius = 0.7
+height = 1.4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereShape3D" id="HurtShape"]
+radius = 0.95
+
+[node name="Fireball" type="Node3D"]
+script = ExtResource("script")
+
+[node name="From" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, -10, 0)
+
+[node name="To" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -10, 0)
+
+[node name="Ball" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ball"]
+cast_shadow = 0
+mesh = SubResource("BallMesh")
+
+[node name="Light" type="OmniLight3D" parent="Ball"]
+light_color = Color(1, 0.5, 0.15, 1)
+light_energy = 3.0
+omni_range = 9.0
+
+[node name="Hurt" type="Area3D" parent="Ball"]
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Ball/Hurt"]
+shape = SubResource("HurtShape")
