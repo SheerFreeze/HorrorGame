@@ -9,28 +9,28 @@
 [ext_resource type="ArrayOccluder3D" path="res://resources/occluders/house_roof_shell.res" id="7_86hwt"]
 [ext_resource type="ArrayOccluder3D" path="res://resources/occluders/house_roof_gables.res" id="8_uhc14"]
 
-[node name="HouseOccluders" type="Node3D" unique_id=228435410]
+[node name="HouseOccluders" type="Node3D" unique_id=689106043]
 
-[node name="Cellar_Floors" type="OccluderInstance3D" parent="." unique_id=1242226783]
+[node name="Cellar_Floors" type="OccluderInstance3D" parent="." unique_id=655864494]
 occluder = ExtResource("1_bc2nr")
 
-[node name="Cellar_Walls" type="OccluderInstance3D" parent="." unique_id=647178125]
+[node name="Cellar_Walls" type="OccluderInstance3D" parent="." unique_id=842476713]
 occluder = ExtResource("2_5npxi")
 
-[node name="GroundFloor_Floors" type="OccluderInstance3D" parent="." unique_id=1021349792]
+[node name="GroundFloor_Floors" type="OccluderInstance3D" parent="." unique_id=1808202365]
 occluder = ExtResource("3_xpdie")
 
-[node name="GroundFloor_Walls" type="OccluderInstance3D" parent="." unique_id=810558814]
+[node name="GroundFloor_Walls" type="OccluderInstance3D" parent="." unique_id=1585199151]
 occluder = ExtResource("4_ok8yn")
 
-[node name="UpperFloor_Floors" type="OccluderInstance3D" parent="." unique_id=1677681849]
+[node name="UpperFloor_Floors" type="OccluderInstance3D" parent="." unique_id=1540968076]
 occluder = ExtResource("5_8rm1b")
 
-[node name="UpperFloor_Walls" type="OccluderInstance3D" parent="." unique_id=1936689364]
+[node name="UpperFloor_Walls" type="OccluderInstance3D" parent="." unique_id=1915702160]
 occluder = ExtResource("6_2woyr")
 
-[node name="Roof_Shell" type="OccluderInstance3D" parent="." unique_id=1988877117]
+[node name="Roof_Shell" type="OccluderInstance3D" parent="." unique_id=1301546034]
 occluder = ExtResource("7_86hwt")
 
-[node name="Roof_Gables" type="OccluderInstance3D" parent="." unique_id=1414765687]
+[node name="Roof_Gables" type="OccluderInstance3D" parent="." unique_id=1319730996]
 occluder = ExtResource("8_uhc14")

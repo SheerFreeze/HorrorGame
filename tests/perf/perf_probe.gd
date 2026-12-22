@@ -23,6 +23,11 @@ const MAIN_SPOTS: Array[Array] = [
 	["yard_at_house", Vector3(28.5, 0.3, 60.0), Vector3(28.5, 4.0, 16.0), true],
 	["yard_at_porch", Vector3(28.5, 0.3, 44.0), Vector3(28.5, 2.0, 32.0), true],
 	["on_porch", Vector3(24.0, 0.6, 34.0), Vector3(2.0, 1.5, 34.0), true],
+	["hall_from_landing", Vector3(30.7, 4.9, 13.2), Vector3(30.7, 0.5, 24.0), true],
+	["hall_looking_up", Vector3(30.7, 0.1, 24.0), Vector3(30.7, 7.0, 15.0), true],
+	["under_attic_hatch", Vector3(51.0, 4.9, 12.0), Vector3(54.3, 8.4, 12.0), true],
+	["attic_at_hatch", Vector3(51.5, 8.7, 12.0), Vector3(54.3, 7.5, 12.3), true],
+	["hidden_passage", Vector3(76.0, -3.1, 22.3), Vector3(82.0, -2.6, 22.3), true],
 	["yard_at_woods", Vector3(28.5, 0.3, 60.0), Vector3(-80.0, 3.0, 120.0), true],
 	["road", Vector3(28.5, 0.3, 226.0), Vector3(28.5, 4.0, 16.0), true],
 	["well", Vector3(150.0, 0.3, 128.0), Vector3(150.0, 1.0, 135.0), true],
@@ -117,9 +122,12 @@ func _run() -> void:
 	await get_tree().create_timer(4.0).timeout
 	_census()
 
+	for hatch: Node in _level.find_children("AtticHatch", "", true, false):
+		if hatch.has_method("open"):
+			hatch.call("open")
 	var spots: Array[Array] = MAIN_SPOTS if level_name == "main" else DESCENT_SPOTS
 	for spot: Array in spots:
-		if only_spot != "" and spot[0] != only_spot:
+		if only_spot != "" and not only_spot.split(",").has(spot[0]):
 			continue
 		await _stand(spot[1], spot[2], spot[3])
 		var base: Dictionary = await _sample(spot[0], "as_it_is")
@@ -421,7 +429,7 @@ func _toggles() -> Array[Array]:
 			for child: Node in backdrop.get_children():
 				(child as GeometryInstance3D).cast_shadow = (
 						GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)])
-	for path: String in ["Night/Rain", "Night/Rain/FarDrops", "Night/Rain/Drops", "Night/RainShelter", "Night/Mist", "Rooms", "House", "House/Porch",
+	for path: String in ["Night/Rain", "Night/Rain/FarDrops", "Night/Rain/Drops", "Night/RainShelter", "Night/Mist", "Rooms", "House", "House/Porch", "House/Outside",
 			"Property/Nature", "Property/Nature/TallGrass", "Property/Nature/Woods", "Property/Nature/WoodsBackdrop",
 			"Property/Nature/Orchard", "Property/Buildings", "Route"]:
 		var node: Node3D = _level.get_node_or_null(path) as Node3D
