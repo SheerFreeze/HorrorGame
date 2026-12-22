@@ -80,7 +80,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
     Move or delete whole tiles; for new grass, use the editor's MultiMesh "Populate Surface" with
     `resources/nature/tall_grass_clump.res`.
   - `Boundary`: invisible walls 45 m into the woods.
-- `scenes/levels/descent/descent.tscn` (`scripts/levels/descent.gd`): the stairs down from the end of the cellar's hidden passage (origin on the floor there, first going +X): three flights, two bends. Not placed yet.
+- `scenes/levels/descent/descent.tscn` (`scripts/levels/descent.gd`): the stairs down from the end of the cellar's hidden passage (origin on the floor there, first going +X): three flights, two bends. Not placed yet; the passage's end wall is open for it (`Opening_HiddenPassage_to_Stairs` in `cellar.tscn`, as wide and high as the passage: 2.04 by 1 m).
   The areas under `Points` say where things happen while the player walks: at `LoadPoint` the scenes in `Realm Parts` start loading in the background and are put under `Realm` one at a time;
   at `NoReturn` the wall `Seal` closes the stairs behind, out of sight, and the nodes in `Unload` go a few pieces per frame; `AttackPoint` only gives the signal `attack_point_reached` (for the creature); `Arrival` is the bottom.
   Its node `Ambush` (`scripts/levels/stair_ambush.gd`) is what happens on the way: from `FlickerPoint` the flashlight flickers worse and worse, at `NoReturn` it fails for good and `Glow` (kept very faint) comes up from below,
