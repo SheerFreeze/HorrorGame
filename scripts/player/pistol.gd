@@ -7,9 +7,8 @@ extends Node3D
 signal fired
 ## The trigger was pulled on an empty gun.
 signal emptied
-## The clip came out.
 signal reload_started
-## One round was pushed into the clip.
+## One round went into the clip.
 signal round_loaded
 ## The clip is pushed back in.
 signal clip_going_in
@@ -28,13 +27,12 @@ signal hit(point: Vector3, into: Node)
 ## How far the view kicks up with each shot.
 @export_range(0.0, 10.0, 0.1, "suffix:°") var kick: float = 1.6
 @export_group("Reloading")
+## The item in the bag that holds loose rounds.
 @export var ammo_id: StringName = &"ammo"
-## Taking the clip out.
-@export_range(0.1, 3.0, 0.05, "suffix:s") var clip_out_seconds: float = 0.8
-## Each round pushed into it.
-@export_range(0.05, 3.0, 0.05, "suffix:s") var round_seconds: float = 0.7
-## Pushing the clip back in.
-@export_range(0.1, 3.0, 0.05, "suffix:s") var clip_in_seconds: float = 0.5
+## Seconds to take the clip out, and the same again to put it back.
+@export_range(0.1, 6.0, 0.1, "suffix:s") var clip_seconds: float = 0.9
+## Seconds to push one round into the clip.
+@export_range(0.1, 3.0, 0.05, "suffix:s") var round_seconds: float = 0.6
 @export_group("Aiming")
 @export var aim_position: Vector3 = Vector3(0.0, -0.075, -0.32)
 @export_range(20.0, 90.0, 1.0, "suffix:°") var aim_fov: float = 55.0
@@ -45,11 +43,12 @@ signal hit(point: Vector3, into: Node)
 
 var is_reloading: bool = false
 var is_aiming: bool = false
+## The trigger was pulled while loading: no more rounds go in.
+var _stop_loading: bool = false
 ## Off while the story has the player's hands.
 var can_shoot: bool = true
 
 var _wait_left: float = 0.0
-var _stop_reload: bool = false
 var _recoil: float = 0.0
 var _rest: Vector3 = Vector3.ZERO
 var _raised: float = 0.0
@@ -72,10 +71,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_in_hand() or not can_shoot or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	if event.is_action_pressed("fire"):
-		if is_reloading:
-			_stop_reload = true
-		else:
-			shoot()
+		shoot()
 	elif event.is_action_pressed("reload"):
 		reload()
 
@@ -102,7 +98,10 @@ func is_in_hand() -> bool:
 
 
 func shoot() -> void:
-	if _wait_left > 0.0 or is_reloading:
+	if is_reloading:
+		_stop_loading = true
+		return
+	if _wait_left > 0.0:
 		return
 	_wait_left = shot_seconds
 	if Inventory.rounds <= 0:
@@ -120,36 +119,29 @@ func shoot() -> void:
 	_player.set_view(_player.rotation.y, _camera.global_rotation.x + deg_to_rad(kick))
 
 
-## Takes the clip out and pushes loose rounds from the bag into it, one by one, until it is
-## full or the bag has no more. Pulling the trigger breaks it off: the clip goes back in
-## with what it holds.
+## Takes the clip out and pushes in loose rounds from the bag, one by one, until it is full,
+## the box is empty or the trigger is pulled. The clip then goes back in.
 func reload() -> void:
-	if is_reloading or not is_in_hand() or Inventory.rounds >= Inventory.weapon.rounds \
-			or Inventory.bag.count_of(ammo_id) == 0:
+	if is_reloading or Inventory.rounds >= Inventory.weapon.rounds or Inventory.bag.count_of(ammo_id) == 0:
 		return
 	is_reloading = true
-	_stop_reload = false
+	_stop_loading = false
 	reload_started.emit()
-	await _reload_wait(clip_out_seconds)
-	while is_in_hand() and not _stop_reload and Inventory.rounds < Inventory.weapon.rounds \
+	await _pause(clip_seconds)
+	while is_in_hand() and not _stop_loading and Inventory.rounds < Inventory.weapon.rounds \
 			and Inventory.bag.count_of(ammo_id) > 0:
-		await _reload_wait(round_seconds)
-		if not is_in_hand() or _stop_reload or not Inventory.bag.take(ammo_id):
-			break
-		Inventory.rounds += 1
-		round_loaded.emit()
+		await _pause(round_seconds)
+		if is_in_hand() and not _stop_loading and Inventory.bag.take(ammo_id):
+			Inventory.rounds += 1
+			round_loaded.emit()
 	clip_going_in.emit()
-	await get_tree().create_timer(clip_in_seconds, false, true).timeout
+	await _pause(clip_seconds)
 	is_reloading = false
 	reloaded.emit()
 
 
-## Ends early when the reload is broken off.
-func _reload_wait(seconds: float) -> void:
-	var left: float = seconds
-	while left > 0.0 and not _stop_reload and is_in_hand():
-		await get_tree().physics_frame
-		left -= get_physics_process_delta_time()
+func _pause(seconds: float) -> void:
+	await get_tree().create_timer(seconds, false, true).timeout
 
 
 func _send_bullet(from: Vector3, direction: Vector3) -> void:

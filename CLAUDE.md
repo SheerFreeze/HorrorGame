@@ -125,7 +125,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
-  `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. Ammo is the item `ammo`, counted in loose rounds; the gun's own rounds are `Inventory.rounds`. A new kind of item is an `Item` file in `resources/items/`; put it in the
+  `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. Ammo is the item `ammo`, counted in loose rounds; the gun's own rounds are `Inventory.rounds`, and `scripts/player/pistol.gd` loads them one by one (Clip Seconds, Round Seconds). A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).
 - Notes to read: `NotePage` on the player (`scenes/ui/note_page.tscn`); `open(title, text)` shows one, about 15 lines at most. The game keeps running behind it too.
   A screen that does not pause the game joins the group `open_screen` and has `close()`, so Esc closes it before pausing.

@@ -35,6 +35,9 @@ func _run() -> void:
 	print("window ", root.size, " setting ", s.get_value("display", "resolution"))
 	_check("lower resolution resizes the window", root.size == s.get_value("display", "resolution") and root.size.x < 1920)
 	await _snap("s2_display")
+	# The window shrank under the pointer, so it may now be on another row.
+	print("pointer slipped to ", root.gui_get_focus_owner().name)
+	await _move(_c("SettingsMenu/Pages/Display/Resolution/Previous"))
 	await _tap(KEY_UP)
 	_check("Up goes to Fullscreen", root.gui_get_focus_owner() == menu.get_node("SettingsMenu/Pages/Display/Fullscreen"))
 	await _tap(KEY_RIGHT)
