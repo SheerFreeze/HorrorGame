@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/tape_check.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/progression/tape_player.tscn" id="2"]
+
+[node name="TapeCheck" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+
+[node name="Listener" type="AudioListener3D" parent="Camera"]
+current = true
+
+[node name="TapePlayer" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)

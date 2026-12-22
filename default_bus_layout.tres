@@ -24,6 +24,15 @@ cutoff_hz = 150.0
 resonance = 0.7
 db = 3
 
+[sub_resource type="AudioEffectHighPassFilter" id="HighPass_tape"]
+resource_name = "Small speaker, bottom"
+cutoff_hz = 150.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="LowPass_tape"]
+resource_name = "Small speaker, top"
+cutoff_hz = 6000.0
+db = 1
+
 [resource]
 bus/0/effect/0/effect = SubResource("Limiter_master")
 bus/0/effect/0/enabled = true
@@ -71,3 +80,13 @@ bus/6/volume_db = 0.0
 bus/6/send = &"Music"
 bus/6/effect/0/effect = SubResource("LowPass_chase")
 bus/6/effect/0/enabled = true
+bus/7/name = &"Tape"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"Effects"
+bus/7/effect/0/effect = SubResource("HighPass_tape")
+bus/7/effect/0/enabled = true
+bus/7/effect/1/effect = SubResource("LowPass_tape")
+bus/7/effect/1/enabled = true

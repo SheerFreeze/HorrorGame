@@ -62,6 +62,10 @@ var _target: Vector2 = HAND
 var _latch_y: float = LATCH_REST
 var _is_dropping: bool = false
 var _jolt: float = 0.0
+## The wire as it lay when it was snatched, and how far it has gone since.
+var _pulled_shape: PackedVector2Array = []
+var _pulled_by: float = 0.0
+var _pull_speed: float = 0.0
 var _player: PlayerController
 var _opened_at: Vector3
 
@@ -159,7 +163,10 @@ func _physics_process(delta: float) -> void:
 	var ticks: float = delta * 60.0
 	_jolt = maxf(0.0, _jolt - ticks)
 	if is_pulled:
-		_tip.x += 26.0 * ticks
+		# Let go of: all of it goes through the gap, faster and faster.
+		_pull_speed = minf(_pull_speed + 2.5 * ticks, 70.0)
+		_pulled_by += _pull_speed * ticks
+		_tip.x += _pull_speed * ticks
 	elif is_held:
 		_move_tip(delta, ticks)
 	if _is_dropping and not is_lifting:
@@ -207,6 +214,12 @@ func _move_tip(delta: float, ticks: float) -> void:
 		is_lifting = false
 		is_held = false
 		is_pulled = true
+		_pulled_shape = _wire_points()
+		# In the gap the whole way, so it can go through.
+		_pulled_shape[0] = Vector2(HAND.x - 24.0, GAP_MIDDLE)
+		_pulled_shape[1] = Vector2(HAND.x, GAP_MIDDLE)
+		_pulled_by = 0.0
+		_pull_speed = 6.0
 		_is_dropping = true
 		_jolt = 16.0
 		pulled_away.emit()
@@ -240,35 +253,88 @@ func _on_board(screen_point: Vector2) -> Vector2:
 	return _board.get_global_transform().affine_inverse() * screen_point
 
 
-func _draw_board() -> void:
-	var shift: Vector2 = Vector2(randf_range(-_jolt, _jolt), randf_range(-_jolt, _jolt)) * 0.5
-	_board.draw_set_transform(shift)
-	var wood: Color = Color(0.17, 0.13, 0.1)
-	var edge: Color = Color(0.32, 0.26, 0.2)
-	var top: Rect2 = Rect2(DOOR_LEFT, -40.0, DOOR_RIGHT - DOOR_LEFT, GAP_MIDDLE - gap_height * 0.5 + 40.0)
-	var bottom: Rect2 = Rect2(DOOR_LEFT, GAP_MIDDLE + gap_height * 0.5, DOOR_RIGHT - DOOR_LEFT, BOARD.y - GAP_MIDDLE)
-	for part: Rect2 in [top, bottom]:
-		_board.draw_rect(part, wood)
-		_board.draw_rect(part, edge, false, 2.0)
-	# The latch, hinged on its right end.
-	var hinge: Vector2 = Vector2(LATCH_RIGHT + 8.0, LATCH_REST + 5.0)
-	var metal: Color = Color(0.55, 0.42, 0.2)
-	var free_end: Vector2 = Vector2(LATCH_LEFT, _latch_y + 5.0)
-	_board.draw_line(hinge, free_end, metal, 10.0)
-	_board.draw_circle(hinge, 9.0, metal)
-	var open_y: float = LATCH_REST - lift_height + 5.0
-	_board.draw_dashed_line(Vector2(LATCH_LEFT - 20.0, open_y), Vector2(LATCH_RIGHT + 20.0, open_y), Color(1, 1, 1, 0.25), 1.0, 6.0)
-	# The wire, from the hand to the hook.
-	var wire: Color = Color(0.78, 0.78, 0.74)
-	var from: Vector2 = Vector2(_tip.x - 520.0 if is_pulled else HAND.x - 60.0, HAND.y + 40.0)
-	var points: PackedVector2Array = [from, Vector2(HAND.x, HAND.y + 4.0)]
+## The wire from the hand to the hook, as it lies now.
+func _wire_points() -> PackedVector2Array:
+	var points: PackedVector2Array = [Vector2(HAND.x - 24.0, HAND.y + 14.0), Vector2(HAND.x, HAND.y + 4.0)]
 	# Past the door the wire lies in the gap.
 	if _tip.x > DOOR_LEFT:
 		points.append(Vector2(DOOR_LEFT - 30.0, GAP_MIDDLE))
 		if _tip.x > DOOR_RIGHT:
 			points.append(Vector2(DOOR_RIGHT + 10.0, GAP_MIDDLE))
 	points.append(_tip)
+	return points
+
+
+func _draw_board() -> void:
+	var shift: Vector2 = Vector2(randf_range(-_jolt, _jolt), randf_range(-_jolt, _jolt)) * 0.5
+	_board.draw_set_transform(shift)
+	# His side of the door, in what light he has, and the dark on the other side.
+	_board.draw_rect(Rect2(0.0, 0.0, DOOR_LEFT, BOARD.y), Color(0.085, 0.078, 0.07))
+	_board.draw_rect(Rect2(DOOR_RIGHT, 0.0, BOARD.x - DOOR_RIGHT, BOARD.y), Color(0.032, 0.03, 0.034))
+	for ring: int in 4:
+		_board.draw_circle(Vector2(HAND.x + 60.0, HAND.y - 30.0), 70.0 + ring * 45.0, Color(1.0, 0.86, 0.62, 0.018))
+	# The door, cut through: two pieces of wood with the gap between them.
+	var wood: Color = Color(0.2, 0.15, 0.11)
+	var grain: Color = Color(0.11, 0.08, 0.06, 0.6)
+	var raw: Color = Color(0.5, 0.4, 0.28)
+	var top: Rect2 = Rect2(DOOR_LEFT, 0.0, DOOR_RIGHT - DOOR_LEFT, GAP_MIDDLE - gap_height * 0.5)
+	var bottom: Rect2 = Rect2(DOOR_LEFT, GAP_MIDDLE + gap_height * 0.5, DOOR_RIGHT - DOOR_LEFT, BOARD.y - GAP_MIDDLE - gap_height * 0.5)
+	for part: Rect2 in [top, bottom]:
+		_board.draw_rect(part, wood)
+		for line: int in 6:
+			var x: float = DOOR_LEFT + 16.0 + line * 28.0 + (5.0 if line % 2 == 0 else -4.0)
+			_board.draw_line(Vector2(x, part.position.y), Vector2(x + (3.0 if line % 3 == 0 else -2.0), part.end.y), grain, 1.5)
+		_board.draw_line(part.position, Vector2(part.position.x, part.end.y), Color(0.42, 0.33, 0.24), 3.0)
+		_board.draw_line(Vector2(part.end.x, part.position.y), part.end, Color(0.07, 0.05, 0.04), 3.0)
+	# The broken edges of the gap, bare wood.
+	_board.draw_line(Vector2(DOOR_LEFT, top.end.y), Vector2(DOOR_RIGHT, top.end.y), raw, 3.0)
+	_board.draw_line(Vector2(DOOR_LEFT, bottom.position.y), Vector2(DOOR_RIGHT, bottom.position.y), raw, 3.0)
+	for splinter: int in 7:
+		var x: float = DOOR_LEFT + 14.0 + splinter * 23.0
+		_board.draw_line(Vector2(x, top.end.y), Vector2(x + 5.0, top.end.y + 5.0 + (splinter % 3) * 2.0), raw, 1.5)
+		_board.draw_line(Vector2(x + 9.0, bottom.position.y), Vector2(x + 5.0, bottom.position.y - 4.0 - (splinter % 2) * 3.0), raw, 1.5)
+	# The frame the latch is screwed to, and the catch its free end lies in.
+	var steel: Color = Color(0.36, 0.36, 0.38)
+	_board.draw_rect(Rect2(LATCH_RIGHT + 26.0, 0.0, BOARD.x - LATCH_RIGHT - 26.0, BOARD.y), Color(0.13, 0.1, 0.08))
+	_board.draw_line(Vector2(LATCH_RIGHT + 26.0, 0.0), Vector2(LATCH_RIGHT + 26.0, BOARD.y), Color(0.3, 0.24, 0.18), 2.0)
+	_board.draw_rect(Rect2(LATCH_RIGHT - 10.0, LATCH_REST - 18.0, 44.0, 46.0), Color(0.24, 0.24, 0.26))
+	_board.draw_rect(Rect2(LATCH_RIGHT - 10.0, LATCH_REST - 18.0, 44.0, 46.0), steel, false, 1.5)
+	for screw: Vector2 in [Vector2(LATCH_RIGHT + 24.0, LATCH_REST - 10.0), Vector2(LATCH_RIGHT + 24.0, LATCH_REST + 20.0)]:
+		_board.draw_circle(screw, 3.5, steel)
+		_board.draw_line(screw - Vector2(2.5, 2.5), screw + Vector2(2.5, 2.5), Color(0.1, 0.1, 0.1), 1.0)
+	_board.draw_rect(Rect2(LATCH_LEFT - 14.0, LATCH_REST + 18.0, 7.0, GAP_MIDDLE - gap_height * 0.5 - LATCH_REST - 30.0), Color(0.2, 0.2, 0.22))
+	_board.draw_polyline([Vector2(LATCH_LEFT - 10.0, LATCH_REST - 14.0), Vector2(LATCH_LEFT - 10.0, LATCH_REST + 18.0),
+			Vector2(LATCH_LEFT + 16.0, LATCH_REST + 18.0), Vector2(LATCH_LEFT + 16.0, LATCH_REST + 6.0)], steel, 4.0, true)
+	# How high it has to go: a notch in the catch's post.
+	var open_y: float = LATCH_REST - lift_height + 5.0
+	_board.draw_line(Vector2(LATCH_LEFT - 30.0, open_y), Vector2(LATCH_LEFT - 12.0, open_y), Color(1, 1, 1, 0.3), 2.0)
+	# The latch, hinged on its right end.
+	var hinge: Vector2 = Vector2(LATCH_RIGHT + 8.0, LATCH_REST + 5.0)
+	var free_end: Vector2 = Vector2(LATCH_LEFT, _latch_y + 5.0)
+	_board.draw_line(hinge + Vector2(2.0, 4.0), free_end + Vector2(2.0, 4.0), Color(0, 0, 0, 0.5), 13.0, true)
+	_board.draw_line(hinge, free_end, Color(0.5, 0.38, 0.18), 12.0, true)
+	var across: Vector2 = (free_end - hinge).normalized().orthogonal() * 3.0
+	_board.draw_line(hinge + across, free_end + across, Color(0.74, 0.6, 0.32), 2.5, true)
+	_board.draw_circle(free_end, 6.0, Color(0.5, 0.38, 0.18))
+	_board.draw_circle(hinge, 10.0, Color(0.5, 0.38, 0.18))
+	_board.draw_circle(hinge, 4.0, Color(0.2, 0.15, 0.08))
+	# The wire, from the hand to the hook. Snatched, all of it goes as it lay.
+	var wire: Color = Color(0.8, 0.8, 0.76)
+	var points: PackedVector2Array = _wire_points()
+	if is_pulled:
+		points = _pulled_shape.duplicate()
+		for index: int in points.size():
+			points[index].x += _pulled_by
+	var shadow: PackedVector2Array = points.duplicate()
+	for index: int in shadow.size():
+		shadow[index] += Vector2(2.0, 3.0)
+	_board.draw_polyline(shadow, Color(0, 0, 0, 0.55), 4.0, true)
 	_board.draw_polyline(points, wire, 3.0, true)
-	_board.draw_arc(_tip + Vector2(6.0, 0.0), 6.0, PI, PI * 2.5, 10, wire, 3.0, true)
+	var hook: Vector2 = points[points.size() - 1]
+	_board.draw_arc(hook + Vector2(7.0, 0.0), 7.0, PI, PI * 2.6, 14, wire, 3.0, true)
+	# The twisted end he holds it by.
+	var held_end: Vector2 = points[0]
+	_board.draw_arc(held_end + Vector2(-9.0, 0.0), 9.0, 0.0, TAU, 20, wire, 3.0, true)
+	_board.draw_line(held_end, held_end + Vector2(8.0, -3.0), wire, 5.0, true)
 	if not is_held and not is_pulled:
 		_board.draw_arc(_tip, 26.0, 0.0, TAU, 32, Color(1, 1, 1, 0.5), 1.5, true)
