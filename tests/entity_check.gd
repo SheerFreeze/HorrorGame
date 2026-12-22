@@ -1386,6 +1386,14 @@ func _check_placed_furniture() -> void:
 		while last > 0 and absf(points[last].y - piece.global_position.y) > 0.6:
 			last -= 1
 		var goal: Vector3 = Vector3.INF if points.is_empty() else points[last]
+		# Not inside the piece itself either: a player put into a floor lamp is pushed up
+		# onto it. Beside it, on the side the way there comes from.
+		var flat: Vector3 = (goal - piece.global_position) * Vector3(1, 0, 1)
+		if not points.is_empty() and flat.length() < 0.8:
+			var back: Vector3 = (points[maxi(last - 1, 0)] - piece.global_position) * Vector3(1, 0, 1)
+			if back.length() < 0.1:
+				back = Vector3.BACK
+			goal = _entity._navigation.closest(Vector3(piece.global_position.x, goal.y, piece.global_position.z) + back.normalized() * 0.9)
 		if goal.distance_to(piece.global_position) > 2.5:
 			missed.append(String(room.name))
 			continue
