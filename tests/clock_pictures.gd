@@ -21,13 +21,16 @@ func _ready() -> void:
 func _run() -> void:
 	Progress.clear()
 	Inventory.clear()
+	_level = (load("res://scenes/test/route_test.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(_level)
+	# A level without a checkpoint is a new game, so what is done is said after it is in.
 	for id: StringName in [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing", &"outside_door_tried", &"phone_tried",
 			&"phone_rang", &"body_found_gone", &"call_heard", &"outside_key", &"car_keys_gone", &"cellar_locks_seen", &"note_piece_1", &"note_piece_3"]:
 		Progress.add(id)
-	_level = (load("res://scenes/test/route_test.tscn") as PackedScene).instantiate()
-	get_tree().root.add_child(_level)
 	Progress.save_checkpoint(&"landing", Transform3D(Basis.IDENTITY, Vector3(19.0, 4.85, 12.57)), _level)
-	_level.free()
+	_level.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	_level = (load("res://scenes/test/route_test.tscn") as PackedScene).instantiate()
 	get_tree().root.add_child(_level)
 	_player = Progress.find_player(_level)
@@ -53,6 +56,9 @@ func _run() -> void:
 	watch.open()
 	await _picture("the_watch")
 	watch.close()
+	var box: Strongbox = puzzle.get_node("Strongbox")
+	await _stand(box.to_global(Vector3(0.5, 0.05, 1.3)), box.to_global(Vector3(0.0, 0.2, 0.18)))
+	await _picture("strongbox_shut")
 	var clock: Node3D = _level.find_children("*", "GrandfatherClock", true, false)[0]
 	await _stand(clock.to_global(Vector3(0.3, 0.05, 2.2)), clock.to_global(Vector3(0.0, 1.6, 0.0)))
 	await _picture("the_clock")
@@ -63,11 +69,8 @@ func _run() -> void:
 	var time: Vector2i = WatchScreen.time_for()
 	(setter.get_node("Layer/Screen/Face") as DialFace).turn_to(time.x, time.y)
 	await _picture("hands_at_the_watchs_time")
-	var box: Strongbox = puzzle.get_node("Strongbox")
-	await _stand(box.to_global(Vector3(0.5, 0.05, 1.3)), box.to_global(Vector3(0.0, 0.2, 0.18)))
-	await _picture("strongbox_shut")
 	setter.close()
-	await get_tree().create_timer(1.0).timeout
+	await _stand(box.to_global(Vector3(0.3, 0.05, 0.9)), box.to_global(Vector3(0.0, 0.1, 0.18)))
 	await _picture("strongbox_open")
 	var journal: Journal = _level.get_node("Route/Journal")
 	(_level.get_node("Route/TornNote") as TornNoteScreen).open()
