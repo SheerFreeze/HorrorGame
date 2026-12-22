@@ -112,6 +112,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   the places itself, so nothing has to be placed; the flashlight makes it go, and 1 time in 8 it stays and the flashlight fails.
   Now and then footsteps follow the player indoors (`entity_follower.tscn`, `Follower` on its root) and stop a step after theirs. Standing still is always safe;
   turning round 120 degrees kills 1 time in 8. Nothing in the game may say or hint so: no text, no sound when it goes. `follow_player()` starts it; its steps are the signal `follower_stepped`.
+  Below 85% sanity the house joins in every 2 to 5 minutes (`The house` on its root, `scripts/enemies/entity_house.gd`): a closed door opens a crack, a door the player shut
+  stands open again, a door shuts out of sight, a turning fan stops over the player and turns back, the cellar bulb swings, the fridge opens; below 50% the clock strikes
+  thirteen and lit lamps go out one by one, then come back. It uses only what is placed. It never touches a locked door, a door a story node names in `door_name`,
+  anything in the group `house_leaves_alone` (or named in House Leaves Alone), or a door near or in sight of the player, and nothing happens in a hunt.
+  `stir_house("Clock")` asks for one; its signals start with `house_`. Turn `uses_house` off for a story moment that must not be disturbed.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.

@@ -38,6 +38,7 @@ func _run() -> void:
 	# They have parts of their own, and would get in the way of the others.
 	_entity.uses_figure = false
 	_entity.uses_follower = false
+	_entity.uses_house = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -83,7 +84,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, placed or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, placed or copy.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -136,6 +137,8 @@ func _run() -> void:
 		await _check_figure()
 	if part in ["", "follow"]:
 		await _check_follower()
+	if part in ["", "house"]:
+		await _check_house()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -1361,6 +1364,7 @@ func _check_placed_furniture() -> void:
 	_say(bad.is_empty() and _figure_faults.size() == faults and figures["hall"] + figures["doorway"] + figures["window"] > 0, "placed furniture: the figure stands free of it %s %s" % [figures, bad.slice(0, 5)])
 	_entity._figure.vanish()
 	await _check_follower_round_furniture()
+	await _check_house_placed()
 	_entity.can_hunt = true
 	await _put_rooms(false)
 
@@ -3229,3 +3233,616 @@ func _check_tv_taken_away(tv: Television) -> void:
 	other.queue_free()
 	_entity.copies_furniture = true
 	await _frames(3)
+
+
+# The house joins in
+
+const HOUSE_GREAT := Vector3(9.5, 0.05, 26.0)
+const HOUSE_KITCHEN := Vector3(47.5, 0.05, 5.8)
+const HOUSE_STORY_DOOR: String = "Door_CoatCloset_to_BackHall"
+
+var _house_watched: bool = false
+## The doors it moved, in order.
+var _house_doors: Array[Door] = []
+var _house_lamps: Array[LightFixture] = []
+## The kinds that happened, in order.
+var _house_kinds: PackedStringArray = []
+var _door_sounds: int = 0
+
+
+func _watch_house() -> void:
+	if _house_watched:
+		return
+	_house_watched = true
+	_entity.house_door_opened.connect(func(door: Door) -> void: _house_happened("DoorOpens", door))
+	_entity.house_door_found_open.connect(func(door: Door) -> void: _house_happened("DoorFoundOpen", door))
+	_entity.house_door_shut.connect(func(door: Door) -> void: _house_happened("DoorShuts", door))
+	_entity.house_fan_stopped.connect(func(_f: CeilingFan) -> void: _house_happened("Fan", null))
+	_entity.house_fan_turned_back.connect(func(_f: CeilingFan) -> void: _log.append("house FanBack"))
+	_entity.house_bulb_swung.connect(func(_b: HangingBulb) -> void: _house_happened("Bulb", null))
+	_entity.house_fridge_opened.connect(func(_f: Fridge) -> void: _house_happened("Fridge", null))
+	_entity.house_clock_struck_thirteen.connect(func(_c: GrandfatherClock) -> void: _house_happened("Clock", null))
+	_entity.house_lamp_went_out.connect(func(lamp: LightFixture) -> void:
+		if _house_lamps.is_empty():
+			_house_happened("Lamps", null)
+		_house_lamps.append(lamp))
+	_entity.house_lamps_came_back.connect(func() -> void:
+		_house_lamps.clear()
+		_log.append("house LampsBack"))
+	_entity.house_seen.connect(func(kind: StringName, _p: Vector3) -> void: _log.append("house seen %s" % kind))
+
+
+func _house_happened(kind: String, door: Door) -> void:
+	_log.append("house " + kind)
+	_house_kinds.append(kind)
+	if door != null:
+		_house_doors.append(door)
+
+
+func _begin_house(at: Vector3, look: Vector3, sanity: float) -> void:
+	var house: EntityHouse = _entity._house
+	house.vanish()
+	_entity._figure.vanish()
+	_entity._follower.vanish()
+	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	house.wait_left = 100000.0
+	house.last_kind = -1
+	house.dry_time = 0.0
+	house._last_thing = null
+	house._shut_by_player.clear()
+	_look_at(look)
+	_entity._mind.sanity = sanity
+	_house_lamps.clear()
+	_log.clear()
+
+
+func _set_door(door: Door, degrees: float) -> void:
+	door.place(degrees, door.locked)
+	(door.get_node("Hinge") as Node3D).rotation_degrees.y = degrees
+
+
+func _house_door(door_name: String) -> Door:
+	for door: Door in _entity._navigation.doors:
+		if String(door.name) == door_name:
+			return door
+	return null
+
+
+func _add_piece(path: String, at: Vector3) -> Node3D:
+	var piece: Node3D = (load(path) as PackedScene).instantiate()
+	piece.position = at
+	_level.add_child(piece)
+	return piece
+
+
+func _check_house() -> void:
+	var house: EntityHouse = _entity._house
+	_watch_house()
+	_entity.uses_house = true
+	_entity.can_hunt = false
+	_entity.copies_furniture = false
+	_entity.uses_tv = false
+	_lamp.set_on(false)
+	var usual: Array = [_entity.house_shut_farthest, _entity.house_fridge_farthest, _entity.house_fan_back_seconds, _entity.house_lamp_seconds, _entity.house_lamps_dark_seconds, _entity.house_clock_distance]
+	_entity.house_shut_farthest = 80.0
+	_entity.house_fridge_farthest = 80.0
+	_entity.house_clock_distance = 80.0
+	# A lock of the story on one door, and another door simply locked.
+	var lock := DoorLock.new()
+	lock.door_name = HOUSE_STORY_DOOR
+	lock.starts_locked = false
+	_level.add_child(lock)
+	house.find_story_doors()
+	var locked_door: Door = _house_door("Door_PowderRoom_to_BackHall")
+	locked_door.place(0.0, true)
+	var locks: Dictionary[Door, bool] = {}
+	for door: Door in _entity._navigation.doors:
+		locks[door] = door.locked
+		door.creaking.connect(func(_s: float) -> void: _door_sounds += 1)
+		door.swing_started.connect(func(_s: bool) -> void: _door_sounds += 1)
+	_house_doors.clear()
+	await _check_house_timing(house)
+	await _check_house_door_opening(house)
+	await _check_house_door_found_open(house)
+	await _check_house_door_shutting(house)
+	await _check_house_fan(house)
+	await _check_house_bulb(house)
+	await _check_house_fridge(house)
+	await _check_house_clock(house)
+	await _check_house_lamps(house)
+	await _check_house_mix(house)
+	await _check_house_and_others(house)
+	var bad: PackedStringArray = []
+	for door: Door in _house_doors:
+		if door.locked or String(door.name) == HOUSE_STORY_DOOR or door == locked_door:
+			bad.append(String(door.name))
+	var changed: int = 0
+	for door: Door in locks:
+		if door.locked != locks[door]:
+			changed += 1
+	_say(_house_doors.size() > 20 and bad.is_empty() and changed == 0, "house: of %d doors moved, none was locked or named by the story %s, and %d locks changed" % [_house_doors.size(), bad, changed])
+	house.vanish()
+	locked_door.place(0.0, false)
+	lock.free()
+	house.find_story_doors()
+	_close_doors()
+	_entity.house_shut_farthest = usual[0]
+	_entity.house_fridge_farthest = usual[1]
+	_entity.house_fan_back_seconds = usual[2]
+	_entity.house_lamp_seconds = usual[3]
+	_entity.house_lamps_dark_seconds = usual[4]
+	_entity.house_clock_distance = usual[5]
+	_entity.uses_house = false
+	_entity.can_hunt = true
+	_entity.copies_furniture = true
+	_entity.uses_tv = true
+
+
+func _house_why_not() -> String:
+	var house: EntityHouse = _entity._house
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	return str([house.describe(), house.phase, house.last_kind, house.dry_time, _entity.is_other_trick_on(), _entity._presence.place, _entity._presence.mimic.copy, _entity._presence.gaze,
+			_entity._tv.phase, _entity._figure.is_standing(), _entity._follower.is_following(), _entity.is_player_grabbed(), _entity.state, _entity.get_sanity(), house._free_doors().size(),
+			study.is_open, study.locked, study.degrees_left(), house._middle(study).distance_to(_entity.player_eyes()), _player.global_position, _entity.uses_house, _entity.can_haunt])
+
+
+func _check_house_timing(house: EntityHouse) -> void:
+	# Steady enough: nothing, however long it has been.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.9)
+	house.wait_left = 0.0
+	await _frames(240)
+	var quiet: bool = _house_kinds.is_empty()
+	# Below 85% the wait runs, and faster the less there is left.
+	_entity._mind.sanity = 0.84
+	house.wait_left = 1000.0
+	await _frames(60)
+	var slow: float = 1000.0 - house.wait_left
+	_entity._mind.sanity = 0.0
+	house.wait_left = 1000.0
+	await _frames(60)
+	var fast: float = 1000.0 - house.wait_left
+	_say(quiet and absf(slow - 1.0) < 0.1 and absf(fast - 1.0 / _entity.house_fastest) < 0.15, "house: nothing at 90%% sanity; a second of waiting takes %.2f s off at 84%% and %.2f s at none" % [slow, fast])
+	# When the wait is over something happens, and the next wait is 2 to 5 minutes.
+	_entity._mind.sanity = 0.8
+	house.wait_left = 0.5
+	var took: float = await _wait_for("house DoorOpens", 6.0)
+	_say(took > 0.4 and house.wait_left >= _entity.house_shortest - 1.0 and house.wait_left <= _entity.house_longest, "house: it comes when the wait is over (%.1f s), and the next is %d s away %s" % [took, roundi(house.wait_left), "" if took > 0.0 else _house_why_not()])
+	# Nothing but doors here: no second door right after, but one after a long quiet time, and another door.
+	await _begin_house(Vector3(42.4, 0.05, 21.9), Vector3(42.4, 0.05, 30.0), 0.8)
+	house.wait_left = 0.0
+	await _wait_for("house DoorOpens", 4.0)
+	var first: Door = _house_doors[_house_doors.size() - 1]
+	_log.clear()
+	house.wait_left = 0.0
+	await _frames(540)
+	var not_twice: bool = not _log.has("house DoorOpens") and house.dry_time > 3.0
+	house.dry_time = _entity.house_shortest
+	var again: bool = await _wait_for("house DoorOpens", 4.0) >= 0.0
+	_say(not_twice and again and _house_doors[_house_doors.size() - 1] != first and is_zero_approx(house.dry_time), "house: with nothing but doors, no second one in a row until it has been quiet for the shortest wait, and then another door %s" % [[not_twice, again]])
+	# Switched off: nothing, but asking for one still works.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.3)
+	_house_kinds.clear()
+	_entity.uses_house = false
+	house.wait_left = 0.0
+	await _frames(180)
+	var off: bool = _house_kinds.is_empty()
+	_entity.stir_house(&"DoorOpens")
+	var asked: bool = await _wait_for("house DoorOpens", 3.0) >= 0.0
+	_entity.uses_house = true
+	_say(off and asked, "house: Uses House off means nothing by itself, and one asked for still comes")
+
+
+func _check_house_door_opening(house: EntityHouse) -> void:
+	# Many times over: always a closed door far enough off, on this floor.
+	var faults: PackedStringArray = []
+	var names: Dictionary[String, bool] = {}
+	var seconds: float = 0.0
+	for round: int in 12:
+		var at: Vector3 = HOUSE_GREAT if round % 2 == 0 else Vector3(42.4, 0.05, 21.9)
+		await _begin_house(at, at + Vector3.BACK, 0.7)
+		_entity.stir_house(&"DoorOpens")
+		if await _wait_for("house DoorOpens", 3.0) < 0.0:
+			faults.append("none came")
+			continue
+		var door: Door = _house_doors[_house_doors.size() - 1]
+		names[String(door.name)] = true
+		var distance: float = house._middle(door).distance_to(_entity.player_eyes())
+		if distance < _entity.house_door_nearest or distance > _entity.house_door_farthest or absf(door.global_position.y) > 1.0:
+			faults.append("%s at %.1f m" % [door.name, distance])
+		var ticks: int = 0
+		while not is_zero_approx(door.degrees_left()) and ticks < 600:
+			await get_tree().physics_frame
+			ticks += 1
+		seconds = ticks / 60.0
+		if not door.is_ajar() or absf(absf(door.target_degrees()) - _entity.house_door_ajar_degrees) > 0.1 or house.is_busy():
+			faults.append("%s ends at %.0f degrees" % [door.name, door.target_degrees()])
+		# It is still a door: the player opens it the rest of the way.
+		door.interact(_player)
+		if door.is_ajar() or not door.is_open:
+			faults.append("%s cannot be opened wide" % door.name)
+	_say(faults.is_empty() and names.size() >= 2 and absf(seconds - _entity.house_door_ajar_degrees / _entity.house_door_slow_speed) < 0.3, "house: a closed door 6 to 22 m off opens to %d degrees in %.1f s; %d different doors %s" % [roundi(_entity.house_door_ajar_degrees), seconds, names.size(), faults.slice(0, 4)])
+	# Only one door is left to it, and the player stands 2.5 m from it: nothing.
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	var others: PackedStringArray = []
+	for door: Door in _entity._navigation.doors:
+		if door != study:
+			others.append(String(door.name))
+	_entity.house_leaves_alone = others
+	await _begin_house(Vector3(4.9, 0.05, 14.2), HOUSE_GREAT, 0.7)
+	_entity.stir_house(&"DoorOpens")
+	await _frames(120)
+	var near: bool = _house_kinds.is_empty() or not _log.has("house DoorOpens")
+	# From 6.5 m with the flashlight on it: it opens, and seeing it costs 2%.
+	await _begin_house(Vector3(4.9, 0.05, 18.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	_player.flashlight._set_on(true)
+	await _frames(10)
+	var before: float = _entity.get_sanity()
+	_entity.stir_house(&"DoorOpens")
+	await _wait_for("house seen DoorOpens", 5.0)
+	var lost: float = before - _entity.get_sanity()
+	await _frames(240)
+	var once: bool = _log.count("house seen DoorOpens") == 1
+	# The same in the dark: they only find it later, and that costs nothing.
+	await _begin_house(Vector3(4.9, 0.05, 18.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	before = _entity.get_sanity()
+	_entity.stir_house(&"DoorOpens")
+	var came: bool = await _wait_for("house DoorOpens", 3.0) >= 0.0
+	await _frames(240)
+	var dark: float = before - _entity.get_sanity()
+	_say(near and once and absf(lost - _entity.sanity_lost_by_house) < 0.005 and came and dark < 0.018 and not _log.has("house seen DoorOpens"), "house: never a door 2.5 m from the player; seeing one open costs %.1f%% once; in the dark it is not seen (%.1f%% is the dark itself)" % [lost * 100.0, dark * 100.0])
+	_entity.house_leaves_alone = PackedStringArray()
+
+
+func _check_house_door_found_open(house: EntityHouse) -> void:
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	# A door nobody shut by hand is never found open.
+	await _begin_house(HOUSE_KITCHEN, HOUSE_KITCHEN + Vector3.FORWARD, 0.7)
+	_entity.stir_house(&"DoorFoundOpen")
+	await _frames(90)
+	var untouched: bool = not _log.has("house DoorFoundOpen")
+	# The player opens and shuts the study door.
+	await _begin_house(Vector3(4.9, 0.05, 14.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	study.interact(_player)
+	await _frames(90)
+	study.interact(_player)
+	await _frames(90)
+	var knows: bool = house._shut_by_player.has(study) and not study.is_open
+	# Not while they stand there, and not while they could see it from across the room.
+	_entity.stir_house(&"DoorFoundOpen")
+	await _frames(90)
+	var not_near: bool = not _log.has("house DoorFoundOpen")
+	_player.global_position = Vector3(9.5, 0.05, 20.0)
+	_look_at(HOUSE_GREAT)
+	await _frames(90)
+	var not_in_sight: bool = not _log.has("house DoorFoundOpen")
+	# They go to the kitchen: now it stands open, and nothing was heard.
+	_player.global_position = HOUSE_KITCHEN
+	_door_sounds = 0
+	var before: float = _entity.get_sanity()
+	var came: bool = await _wait_for("house DoorFoundOpen", 3.0) >= 0.0
+	await _frames(30)
+	var lost: float = before - _entity.get_sanity()
+	_say(untouched and knows and not_near and not_in_sight and came and study.is_open and absf(absf(study.target_degrees()) - _entity.house_found_open_degrees) < 0.1 \
+			and is_zero_approx(study.degrees_left()) and _door_sounds == 0 and lost < 0.005 and not study.locked, \
+			"house: a door the player shut stands open at %d degrees once they are away, never near or in sight, without a sound (%d) or a cost %s" % [roundi(absf(study.target_degrees())), _door_sounds, [untouched, knows, not_near, not_in_sight, came]])
+	# And it is not done twice to the same shutting.
+	_set_door(study, 0.0)
+	_log.clear()
+	_entity.stir_house(&"DoorFoundOpen")
+	await _frames(90)
+	_say(not _log.has("house DoorFoundOpen"), "house: a door it opened that way is not opened again until the player shuts it again")
+
+
+func _check_house_door_shutting(house: EntityHouse) -> void:
+	var study: Door = _house_door("Door_Study_to_GreatRoom")
+	var story: Door = _house_door(HOUSE_STORY_DOOR)
+	# The player left the study door open and is in the kitchen. The story's door is open too.
+	await _begin_house(HOUSE_KITCHEN, HOUSE_KITCHEN + Vector3.FORWARD, 0.7)
+	_set_door(study, study.open_angle)
+	_set_door(story, story.open_angle)
+	_entity.stir_house(&"DoorShuts")
+	var came: bool = await _wait_for("house DoorShuts", 3.0) >= 0.0
+	var heard: Array[bool] = [false]
+	study.swing_ended.connect(func(is_shut: bool) -> void: heard[0] = is_shut, CONNECT_ONE_SHOT)
+	await _frames(90)
+	var shut: bool = came and _house_doors[_house_doors.size() - 1] == study and not study.is_open and heard[0] and not study.locked
+	study.interact(_player)
+	_say(shut and study.is_open and story.is_open, "house: a door left open shuts out of sight, is heard, is not locked and opens again; the story's door stays open")
+	# Not one they can see.
+	await _begin_house(Vector3(4.9, 0.05, 18.2), Vector3(4.9, 1.3, 11.7), 0.7)
+	_set_door(study, study.open_angle)
+	_entity.stir_house(&"DoorShuts")
+	await _frames(120)
+	var in_sight: bool = not _log.has("house DoorShuts") and study.is_open
+	# Not while they hide.
+	await _begin_house(HOUSE_KITCHEN, HOUSE_KITCHEN + Vector3.FORWARD, 0.7)
+	_set_door(study, study.open_angle)
+	await _crawl_under_bed()
+	_entity.stir_house(&"DoorShuts")
+	await _frames(120)
+	var hidden: bool = _entity.is_player_hidden() and not _log.has("house DoorShuts") and study.is_open
+	Input.action_release("crawl")
+	house.vanish()
+	# Never in a chase.
+	await _place(HOUSE_KITCHEN, Vector3(40, 0, 22), Entity.State.CHASE)
+	_set_door(study, study.open_angle)
+	_entity.stir_house(&"DoorShuts")
+	_entity.house_now = true
+	await _frames(120)
+	var chase: bool = not _log.has("house DoorShuts") and study.is_open and not house._must
+	_entity.fade_away()
+	_say(in_sight and hidden and chase, "house: no door shuts in the player's sight, while they hide, or in a chase %s" % [[in_sight, hidden, chase]])
+
+
+func _check_house_fan(house: EntityHouse) -> void:
+	var fan: CeilingFan = _add_piece("res://scenes/props/lights/ceiling_fan.tscn", Vector3(9.5, 4.5, 20.0)) as CeilingFan
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.7)
+	fan.spin_up_time = 1.0
+	_entity.house_fan_back_seconds = 3.0
+	# A fan that is not turning is nothing to stop.
+	_entity.stir_house(&"Fan")
+	await _frames(60)
+	var still: bool = house.phase == EntityHouse.Phase.IDLE
+	fan.is_fan_on = true
+	fan.set_on(true)
+	await _frames(120)
+	# It waits until the player walks under it.
+	await _frames(60)
+	var waits: bool = house.phase == EntityHouse.Phase.FAN_WAITS and not _log.has("house Fan") and not house.is_busy()
+	_player.global_position = Vector3(9.5, 0.05, 20.6)
+	var stopped: bool = await _wait_for("house Fan", 2.0) >= 0.0
+	await _frames(75)
+	var stands: bool = absf(fan._speed) < 1.0
+	var back: float = await _wait_for("house FanBack", 3.0)
+	await _frames(90)
+	var backwards: bool = fan._speed < -fan.turns_per_minute * 0.5
+	await _frames(240)
+	_say(still and waits and stopped and stands and back >= 0.0 and backwards and not house.is_busy() and fan._speed > fan.turns_per_minute * 0.5 and fan.is_on, \
+			"house: the fan stops when the player walks under it, turns back and is itself again after %d s %s" % [roundi(_entity.house_fan_back_seconds), [still, waits, stopped, stands, back, backwards]])
+	fan.free()
+
+
+func _check_house_bulb(_house: EntityHouse) -> void:
+	var bulb: HangingBulb = _add_piece("res://scenes/props/lights/hanging_bulb.tscn", Vector3(27.0, -0.3, 16.1)) as HangingBulb
+	var pushes: Array[float] = []
+	bulb.pushed.connect(func(degrees: float) -> void: pushes.append(degrees))
+	# From the floor above: nothing.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.7)
+	_entity.stir_house(&"Bulb")
+	await _frames(90)
+	var above: bool = pushes.is_empty()
+	var cellar: Vector3 = _entity._navigation.closest(Vector3(28.5, -2.7, 16.1)) + Vector3.UP * 0.05
+	await _begin_house(cellar, Vector3(27.0, -0.8, 16.1), 0.7)
+	_entity.stir_house(&"Bulb")
+	var came: bool = await _wait_for("house Bulb", 3.0) >= 0.0
+	_say(above and came and pushes.size() == 1 and is_equal_approx(pushes[0], _entity.house_bulb_push) and cellar.y < -1.0, "house: the cellar bulb swings %s degrees while the player is down there, not from upstairs" % [pushes])
+	bulb.free()
+
+
+func _check_house_fridge(_house: EntityHouse) -> void:
+	var fridge: Fridge = _add_piece("res://scenes/props/furniture/kitchen/fridge.tscn", Vector3(47.5, 0.0, 1.0)) as Fridge
+	# Not while they are in the kitchen with it.
+	await _begin_house(HOUSE_KITCHEN, Vector3(47.5, 1.0, 1.0), 0.7)
+	_entity.stir_house(&"Fridge")
+	await _frames(120)
+	var in_sight: bool = not fridge.is_open
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.7)
+	_entity.stir_house(&"Fridge")
+	var came: bool = await _wait_for("house Fridge", 3.0) >= 0.0
+	await _frames(120)
+	var lit: bool = fridge.is_open and fridge.is_lit()
+	# One that stands open already is left alone.
+	_log.clear()
+	_entity.stir_house(&"Fridge")
+	await _frames(90)
+	_say(in_sight and came and lit and not _log.has("house Fridge"), "house: the fridge opens while nobody is in the kitchen, and its light shines %s" % [[in_sight, came, lit]])
+	fridge.free()
+
+
+func _check_house_clock(_house: EntityHouse) -> void:
+	var clock: GrandfatherClock = _add_piece("res://scenes/props/furniture/living/grandfather_clock.tscn", Vector3(2.5, 0.0, 20.0)) as GrandfatherClock
+	clock.seconds_between_strokes = 0.5
+	var strokes: Array[int] = [0]
+	clock.struck.connect(func(_left: int) -> void: strokes[0] += 1)
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.4)
+	_entity.stir_house(&"Clock")
+	var came: bool = await _wait_for("house Clock", 3.0) >= 0.0
+	await _frames(480)
+	_say(came and strokes[0] == 13, "house: the clock strikes %d" % strokes[0])
+	clock.free()
+
+
+func _house_lamps_make() -> Array[LightFixture]:
+	var lamps: Array[LightFixture] = []
+	for at: Vector3 in [Vector3(12, 0.8, 29), Vector3(9, 0.8, 25), Vector3(6, 0.8, 21), Vector3(4, 0.8, 18)]:
+		var lamp: LightFixture = _add_piece("res://scenes/props/lights/table_lamp.tscn", at) as LightFixture
+		lamp.set_on(true)
+		lamps.append(lamp)
+	return lamps
+
+
+func _check_house_lamps(house: EntityHouse) -> void:
+	var lamps: Array[LightFixture] = _house_lamps_make()
+	# The fourth is blown, and the test's own lamp is switched off.
+	lamps[3].pop()
+	_entity.house_lamp_seconds = 0.5
+	_entity.house_lamps_dark_seconds = 3.0
+	await _begin_house(Vector3(13, 0.05, 31), Vector3(6, 0.8, 21), 0.4)
+	var before: float = _entity.get_sanity()
+	_entity.stir_house(&"Lamps")
+	await _wait_for("house Lamps", 3.0)
+	var order: Array[LightFixture] = []
+	var times: PackedFloat32Array = []
+	var ticks: int = 0
+	while ticks < 150:
+		if _house_lamps.size() > order.size():
+			order.append(_house_lamps[order.size()])
+			times.append(ticks / 60.0)
+		await get_tree().physics_frame
+		ticks += 1
+	var toward: bool = order == [lamps[2], lamps[1], lamps[0]]
+	var paced: bool = times.size() == 3 and absf(times[1] - times[0] - 0.5) < 0.1 and absf(times[2] - times[1] - 0.5) < 0.1
+	var dark: bool = lamps[0].is_out and lamps[1].is_out and lamps[2].is_out and not _lamp.is_out and house.is_busy()
+	var lost: float = before - _entity.get_sanity()
+	# The player switches the middle one off in the dark: it stays off afterwards.
+	lamps[1].set_on(false)
+	var back: bool = await _wait_for("house LampsBack", 5.0) >= 0.0
+	await _frames(5)
+	_say(toward and paced and dark and back and lamps[0].is_lit() and lamps[2].is_lit() and not lamps[1].is_on and not lamps[1].is_out \
+			and lamps[3].is_broken and not lamps[3].is_out and not _lamp.is_on and not _lamp.is_out and not house.is_busy() and lost < 0.03, \
+			"house: lamps go out toward the player %s apart and come back; one blown, one off and one switched off meanwhile stay so; seen once (%.1f%%) %s" % [times, lost * 100.0, [toward, paced, dark, back]])
+	# Below 50% only, when nobody asks for it.
+	lamps[1].set_on(true)
+	for lamp: LightFixture in lamps:
+		lamp.free()
+
+
+## Many in a row, by themselves: never the same kind twice, and the big ones only below 50%.
+func _check_house_mix(house: EntityHouse) -> void:
+	var fridge: Fridge = _add_piece("res://scenes/props/furniture/kitchen/fridge.tscn", Vector3(47.5, 0.0, 1.0)) as Fridge
+	var clock: GrandfatherClock = _add_piece("res://scenes/props/furniture/living/grandfather_clock.tscn", Vector3(2.5, 0.0, 20.0)) as GrandfatherClock
+	var lamps: Array[LightFixture] = _house_lamps_make()
+	var counts: Array[Dictionary] = []
+	var twice: int = 0
+	for sanity: float in [0.6, 0.3]:
+		await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, sanity)
+		_house_kinds.clear()
+		var open_door: Door = _house_door("Door_Kitchen_to_Pantry")
+		for round: int in 40:
+			_entity._mind.sanity = sanity
+			_set_door(open_door, open_door.open_angle)
+			house.wait_left = 0.0
+			house._retry_left = 0.0
+			await _frames(3)
+			house.stop()
+			fridge.close_door()
+			if round % 8 == 7:
+				_close_doors()
+		var count: Dictionary = {}
+		for i: int in _house_kinds.size():
+			count[_house_kinds[i]] = (count.get(_house_kinds[i], 0) as int) + 1
+			if i > 0 and _house_kinds[i] == _house_kinds[i - 1]:
+				twice += 1
+		counts.append(count)
+	var big_above: int = (counts[0].get("Clock", 0) as int) + (counts[0].get("Lamps", 0) as int)
+	var big_below: int = (counts[1].get("Clock", 0) as int) + (counts[1].get("Lamps", 0) as int)
+	_say(twice == 0 and big_above == 0 and big_below > 0 and counts[0].size() >= 3, "house: by itself never the same twice in a row (%d); at 60%% %s, at 30%% %s" % [twice, counts[0], counts[1]])
+	for lamp: LightFixture in lamps:
+		lamp.free()
+	fridge.free()
+	clock.free()
+
+
+func _check_house_and_others(house: EntityHouse) -> void:
+	var lamps: Array[LightFixture] = _house_lamps_make()
+	var clock: GrandfatherClock = _add_piece("res://scenes/props/furniture/living/grandfather_clock.tscn", Vector3(2.5, 0.0, 20.0)) as GrandfatherClock
+	_entity.house_lamps_dark_seconds = 1000.0
+	# While another scare of the entity shows, nothing; right after, it comes.
+	await _begin_house(HOUSE_GREAT, HOUSE_GREAT + Vector3.FORWARD, 0.4)
+	_entity.set_physics_process(false)
+	_entity._tv.phase = EntityTv.Phase.STATIC
+	house.stir(&"Clock")
+	for _i: int in 120:
+		house.update(1.0 / 60.0)
+	var waited: bool = not _log.has("house Clock")
+	_entity._tv.phase = EntityTv.Phase.OFF
+	for _i: int in 30:
+		house.update(1.0 / 60.0)
+	_entity.set_physics_process(true)
+	_say(waited and _log.has("house Clock"), "house: nothing while another scare shows, and it comes right after")
+	# Can Haunt off: the lamps it put out are back at once, and nothing more comes.
+	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
+	_entity.stir_house(&"Lamps")
+	await _wait_for("house Lamps", 3.0)
+	await _frames(100)
+	var out: bool = lamps[0].is_out and lamps[2].is_out
+	_entity.can_haunt = false
+	var back: bool = lamps[0].is_lit() and lamps[1].is_lit() and lamps[2].is_lit() and not house.is_busy()
+	_house_kinds.clear()
+	_entity.stir_house(&"Clock")
+	_entity.house_now = true
+	house.wait_left = 0.0
+	await _frames(180)
+	var quiet: bool = _house_kinds.is_empty() and not house._must
+	_entity.can_haunt = true
+	_say(out and back and quiet and house.wait_left >= _entity.house_shortest - 1.0, "house: Can Haunt off brings the lamps back at once and keeps it quiet %s" % [[out, back, quiet]])
+	# A hunt begins while the lamps are out: they are back before it has its body.
+	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
+	_entity.stir_house(&"Lamps")
+	await _wait_for("house Lamps", 3.0)
+	await _frames(100)
+	out = lamps[0].is_out and lamps[2].is_out
+	_entity.can_hunt = true
+	_entity.take_form()
+	var took: bool = await _wait_for("took_form", 20.0) >= 0.0
+	var order: bool = _log.has("house LampsBack") and _log.find("house LampsBack") < _log.find("took_form")
+	_house_kinds.clear()
+	_entity.stir_house(&"Clock")
+	await _frames(90)
+	_say(out and took and order and not house.is_busy() and _house_kinds.is_empty() and not house._must, "house: a hunt brings the lamps back first, and nothing of the house happens in one %s" % [[out, took, order]])
+	_entity.fade_away()
+	_entity.can_hunt = false
+	for lamp: LightFixture in lamps:
+		lamp.free()
+	clock.free()
+
+
+## With everything that is placed in the level: nothing breaks, no lock or story door is
+## touched, and every light is left as it was found.
+func _check_house_placed() -> void:
+	var house: EntityHouse = _entity._house
+	_watch_house()
+	house.find_story_doors()
+	var lights: Dictionary[LightFixture, Array] = {}
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		lights[lamp] = [lamp.is_on, lamp.is_out, lamp.is_broken]
+	var locks: Dictionary[Door, bool] = {}
+	for door: Door in _entity._navigation.doors:
+		locks[door] = door.locked
+	var uses: Array = [_entity.copies_furniture, _entity.uses_tv]
+	_entity.uses_house = true
+	_entity.copies_furniture = false
+	_entity.uses_tv = false
+	_house_doors.clear()
+	_house_kinds.clear()
+	var cellar: Vector3 = _entity._navigation.closest(Vector3(28.5, -2.7, 16.1)) + Vector3.UP * 0.05
+	for at: Vector3 in [HOUSE_GREAT, Vector3(30.7, 0.05, 21.9), cellar, _entity._navigation.closest(Vector3(20, 4.8, 12)) + Vector3.UP * 0.05]:
+		await _begin_house(at, at + Vector3.FORWARD, 0.3)
+		for round: int in 30:
+			_entity._mind.sanity = 0.3
+			# As if it had been quiet for a long time: with little placed, the same kind may come again.
+			house.dry_time = 1000.0
+			house.wait_left = 0.0
+			house._retry_left = 0.0
+			await _frames(4)
+			house.stop()
+	house.vanish()
+	await _frames(10)
+	var count: Dictionary = {}
+	for kind: String in _house_kinds:
+		count[kind] = (count.get(kind, 0) as int) + 1
+	var bad: PackedStringArray = []
+	for door: Door in _house_doors:
+		if door.locked or door.key_id != &"" or house._story_doors.has(String(door.name)):
+			bad.append(String(door.name))
+	for door: Door in locks:
+		if door.locked != locks[door]:
+			bad.append("lock of %s" % door.name)
+	for lamp: LightFixture in lights:
+		# A fridge it opened shows its light; that one is closed again here.
+		if lamp is Fridge:
+			(lamp as Fridge).close_door()
+			continue
+		if lights[lamp] != [lamp.is_on, lamp.is_out, lamp.is_broken]:
+			bad.append("light %s" % lamp.name)
+	_say(not _house_kinds.is_empty() and bad.is_empty(), "placed furniture: the house joins in with what is there %s, and leaves locks, story doors (%d) and lights alone %s" % [count, house._story_doors.size(), bad.slice(0, 5)])
+	_close_doors()
+	_entity.uses_house = false
+	_entity.copies_furniture = uses[0]
+	_entity.uses_tv = uses[1]
+

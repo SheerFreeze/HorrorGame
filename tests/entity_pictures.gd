@@ -7,6 +7,7 @@ extends Node
 ## how long the frames take with the TV on and with each of its images.
 ## With --follow, only what the player sees when the follower strikes, and the figure in
 ## the darkest place.
+## With --house, only the house joining in: a door ajar, the fridge open in the dark, the lamps going out.
 ## It always stops by itself after 55 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
@@ -15,6 +16,7 @@ var _only_tv: bool = false
 var _only_figure: bool = false
 var _only_cost: bool = false
 var _only_follow: bool = false
+var _only_house: bool = false
 
 
 func _ready() -> void:
@@ -27,6 +29,7 @@ func _ready() -> void:
 		_only_figure = _only_figure or argument == "--figure"
 		_only_cost = _only_cost or argument == "--tv-cost"
 		_only_follow = _only_follow or argument == "--follow"
+		_only_house = _only_house or argument == "--house"
 	_run.call_deferred()
 
 
@@ -46,8 +49,11 @@ func _run() -> void:
 	await entity.get_node("Navigation").ready_to_walk
 	entity.uses_figure = false
 	entity.uses_follower = false
-	if _only_copy or _only_tv or _only_figure or _only_cost or _only_follow:
-		if _only_copy:
+	entity.uses_house = false
+	if _only_copy or _only_tv or _only_figure or _only_cost or _only_follow or _only_house:
+		if _only_house:
+			await _house_pictures(level, entity, player)
+		elif _only_copy:
 			await _copy_pictures(level, entity, player)
 		elif _only_figure:
 			await _figure_pictures(entity, player)
@@ -398,3 +404,73 @@ func _measure(frames: int, image: TvImage) -> String:
 	gaps.sort()
 	work.sort()
 	return "frame %.1f worst %.1f ms, gpu %.1f worst %.1f ms" % [gaps[frames / 2], gaps[-1], work[frames / 2], work[-1]]
+
+
+func _house_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	entity.can_hunt = false
+	entity.copies_furniture = false
+	entity.uses_tv = false
+	entity._presence.leave()
+	entity._presence._stay_left = 100000.0
+	entity.house_fridge_farthest = 80.0
+	entity.house_lamps_dark_seconds = 6.0
+	entity._mind.sanity = 0.4
+	# The study door, seen from the great room with the flashlight on it.
+	var study: Door
+	var others: PackedStringArray = []
+	for door: Door in entity._navigation.doors:
+		if door.name == &"Door_Study_to_GreatRoom":
+			study = door
+		else:
+			others.append(String(door.name))
+	entity.house_leaves_alone = others
+	player.global_position = Vector3(4.9, 0.05, 19.0)
+	player.flashlight._set_on(true)
+	entity.stir_house(&"DoorOpens")
+	for frame: int in 300:
+		_aim(player, study.global_position + Vector3(0.45, 1.2, 0.0))
+		await get_tree().process_frame
+		if frame == 20:
+			await _save("40_door_shut")
+	await _save("41_door_ajar")
+	entity.house_leaves_alone = PackedStringArray()
+	# The fridge that is placed in the kitchen, found open in the dark.
+	player.flashlight._set_on(false)
+	var fridges: Array[Node] = level.find_children("*", "Fridge", true, false)
+	if fridges.is_empty():
+		print("no fridge is placed")
+	else:
+		var fridge: Fridge = fridges[0] as Fridge
+		entity.stir_house(&"Fridge")
+		for _i: int in 200:
+			await get_tree().process_frame
+		print("fridge open: ", fridge.is_open)
+		player.global_position = fridge.global_position + fridge.global_basis.z * 4.5 + fridge.global_basis.x * 1.5 + Vector3.UP * 0.05
+		for _i: int in 40:
+			_aim(player, fridge.global_position + Vector3.UP * 1.0)
+			await get_tree().process_frame
+		await _save("42_fridge_in_the_dark")
+		fridge.close_door()
+	# Lamps in the great room going out toward the player.
+	var lamps: Array[LightFixture] = []
+	for at: Vector3 in [Vector3(11.5, 0.8, 28), Vector3(9, 0.8, 24), Vector3(6.5, 0.8, 20)]:
+		var lamp: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+		lamp.position = at
+		level.add_child(lamp)
+		lamp.set_on(true)
+		lamps.append(lamp)
+	player.global_position = Vector3(13.5, 0.05, 31.5)
+	entity._mind.sanity = 0.4
+	entity.stir_house(&"Lamps")
+	var out: Array[int] = [0]
+	entity.house_lamp_went_out.connect(func(_lamp: LightFixture) -> void: out[0] += 1)
+	var saved: int = -1
+	for frame: int in 600:
+		_aim(player, Vector3(8.5, 0.6, 23.0))
+		await get_tree().process_frame
+		if frame >= 20 and out[0] > saved and saved < 3:
+			saved = out[0]
+			await _save("43_lamps_%d_out" % out[0])
+	var back: bool = lamps[0].is_lit() and lamps[1].is_lit() and lamps[2].is_lit()
+	print("lamps back: ", back)
+	await _save("44_lamps_back")

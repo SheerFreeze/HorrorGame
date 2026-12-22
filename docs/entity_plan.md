@@ -20,6 +20,10 @@ How the user sees them (open this branch's folder in Godot, not the main one):
   right round. Tick again to repeat (after a restart, select Entity again).
 - Door hand: `scenes/test/route_test.tscn`, F6. About 6 s after waking, look at the bedroom door.
 - First enemy: the same scene; go out of the child's room into the left hall.
+- The house joins in: F5 in `scenes/main.tscn`, Entity > Testing: type a kind in House Kind Now (DoorOpens, DoorFoundOpen,
+  DoorShuts, Fan, Bulb, Fridge, Clock or Lamps; empty takes any), then tick House Now. The "Entity:" text shows "house: ...".
+  Each needs its thing in the level: a fan that is turning, a bulb in the cellar while the player is down there, a fridge,
+  the clock, two lamps or more that are on.
 
 Notes:
 - The follower kills even with `can_hunt` off; `can_haunt` stops it. Nothing in the game may explain or hint at its rule.
@@ -28,19 +32,37 @@ Notes:
 - Shining the flashlight on a window hides the figure outside. Not seen on screen: the figure upstairs, and the last small
   change to the follower’s face (closer, dimmer near walls).
 
-## Not built yet
-
-### The house joins in
+### The house joins in (built)
 - **Decided:** the house never shuts a door during a chase. When the player is not being chased, they may hear a door
   shut somewhere in the background.
-- Sanity below 85%, every 2 to 5 minutes, more often as sanity drops. 2% sanity if the player sees it happen, nothing
-  if they only find it afterwards.
-- A closed door opens slowly, a few rooms away. A door they shut is open when they come back, without a sound.
-  A door heard shutting is a real door: one they left open is now shut.
-- The ceiling fan slows to a stop as they walk under it, then turns the other way. The cellar bulb swings.
-  The fridge stands open in the dark. Below 50% only: the clock strikes thirteen, and lamps along a hall go out one
-  at a time toward the player.
-- Never locks the player in, never blocks the way on, never the same thing twice in a row.
+- `scripts/enemies/entity_house.gd`, the node `House` under the entity; numbers on the entity root in the group The house.
+  Only while the entity has no body, with `can_haunt` on, and never while a copy, the TV, the figure or the follower is at work.
+- Sanity below 85%, every 2 to 5 minutes; the wait runs up to 2.5 times faster as sanity drops (House Fastest). 2% sanity if
+  the player sees it happen in light, nothing if they only find it afterwards. Never the same kind twice in a row, unless
+  the level has had nothing else to offer for the shortest wait; then the same kind with another door.
+- A closed door 6 to 22 m away on the player's floor opens 35 degrees at 12 degrees a second. A door the player shut by
+  hand stands open at 75 degrees once they are 6 m away and cannot see it, without a sound. An open door out of sight
+  shuts fast and is heard (the door's own `creaking` and `swing_ended`).
+- A turning fan stops when the player walks under it (2 m), then turns backwards for 20 s. The cellar bulb is pushed
+  25 degrees while the player is in the cellar. A fridge out of sight opens and stays open. Below 50% only: the clock
+  strikes thirteen; up to 5 lit lamps within 25 m go out 0.9 s apart, the farthest first, and come back after 12 s.
+- It never touches: a locked door, a door with a key or a free side, a door about to lock, any door a part of the story
+  names in a `door_name` (DoorLock, StoryTrigger and the like), anything in the group `house_leaves_alone` or named in
+  House Leaves Alone, a door within 3 m of the player (6 by default), a door in the player's line of sight for the silent
+  and the shutting ones. No door shuts while the player hides under furniture. It never changes a lock. A hunt, or
+  `can_haunt` off, brings the lamps back and lets the fan go at once. A lamp that was off, blown or switched off
+  meanwhile stays so.
+- Signals on the entity for sound: `house_door_opened(door)`, `house_door_found_open(door)`, `house_door_shut(door)`,
+  `house_fan_stopped(fan)`, `house_fan_turned_back(fan)`, `house_bulb_swung(bulb)`, `house_fridge_opened(fridge)`,
+  `house_clock_struck_thirteen(clock)`, `house_lamp_went_out(lamp)`, `house_lamps_came_back()`, `house_seen(kind, place)`.
+  `stir_house(kind)` makes one come for the story.
+- Open: a door that opens by itself is not kept from being one the player must pass; it is never locked, so the way is
+  never shut. A story moment that must not be disturbed turns `uses_house` or `can_haunt` off for its length.
+- Seen on screen (pictures from `tests/entity_pictures.tscn -- --house`): the study door ajar in the flashlight, the placed
+  fridge open and lit in the dark kitchen, lamps in the great room going out toward the player and coming back. Not seen on
+  screen: the door while it moves, the door found open, the fan, the bulb and the clock (those only in the headless check).
+
+## Not built yet
 
 ### The false catch
 - **Decided:** black screen as in a real death, then the player wakes up alone somewhere else in the house, in a place

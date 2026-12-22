@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/entity.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_house.gd" id="21_house"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_navigation.gd" id="2_navigation"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_mover.gd" id="3_mover"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_senses.gd" id="4_senses"]
@@ -144,6 +145,9 @@ script = ExtResource("15_mimic")
 [node name="Figure" parent="." instance=ExtResource("19_figure")]
 
 [node name="Follower" parent="." instance=ExtResource("20_follower")]
+
+[node name="House" type="Node" parent="."]
+script = ExtResource("21_house")
 
 [node name="Forms" type="Node" parent="."]
 

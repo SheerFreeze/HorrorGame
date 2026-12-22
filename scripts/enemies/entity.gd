@@ -57,6 +57,23 @@ signal follower_gone(place: Vector3)
 ## It is in the player's face. `caught` comes when they are dead, about 0.6 s later.
 signal follower_struck(place: Vector3)
 ## It saw or heard something and is on its way.
+## The house joins in. A closed door opens slowly by itself.
+signal house_door_opened(door: Door)
+## A door the player shut stands open again; nobody saw it and it made no sound.
+signal house_door_found_open(door: Door)
+## An open door shuts somewhere out of the player's sight.
+signal house_door_shut(door: Door)
+## A fan stops over the player, then turns the other way.
+signal house_fan_stopped(fan: CeilingFan)
+signal house_fan_turned_back(fan: CeilingFan)
+signal house_bulb_swung(bulb: HangingBulb)
+signal house_fridge_opened(fridge: Fridge)
+signal house_clock_struck_thirteen(clock: GrandfatherClock)
+## One of the lamps that go out one by one, and all of them working again.
+signal house_lamp_went_out(lamp: LightFixture)
+signal house_lamps_came_back
+## The player saw one of these happen. `kind` is DoorOpens, DoorFoundOpen, DoorShuts, Fan, Bulb, Fridge, Clock or Lamps.
+signal house_seen(kind: StringName, place: Vector3)
 signal noticed
 signal chasing
 ## It gave up after a chase.
@@ -235,6 +252,53 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Lost by turning round when nobody is there.
 @export_range(0.0, 1.0) var sanity_lost_by_turning: float = 0.05
 
+@export_group("The house")
+## Things in the house act by themselves: doors, a fan, the cellar bulb, the fridge, the
+## clock and the lamps. Only what is placed in the level, never during a hunt, never a
+## locked door or a door of the story, and never a door near the player.
+@export var uses_house: bool = true
+## Only while the player has less sanity than this.
+@export_range(0.0, 1.0) var house_sanity_below: float = 0.85
+## Shortest and longest time from one thing to the next, in seconds.
+@export var house_shortest: float = 120.0
+@export var house_longest: float = 300.0
+## With no sanity left the waits are this much of their length; in between, in between.
+@export_range(0.05, 1.0) var house_fastest: float = 0.4
+## The clock that strikes thirteen and the lamps that go out come only below this.
+@export_range(0.0, 1.0) var house_big_sanity_below: float = 0.5
+## Lost when the player sees one of these happen. Finding it afterwards costs nothing.
+@export_range(0.0, 1.0) var sanity_lost_by_house: float = 0.02
+## Names of doors, lamps, fans, fridges and clocks it never touches. The group
+## house_leaves_alone does the same.
+@export var house_leaves_alone: PackedStringArray = []
+## A door it moves is at least this far from the player, in metres (never under 3), and
+## one that opens by itself at most this far.
+@export var house_door_nearest: float = 6.0
+@export var house_door_farthest: float = 22.0
+## How far a door opens by itself, in degrees, and how fast, in degrees a second.
+@export var house_door_ajar_degrees: float = 35.0
+@export var house_door_slow_speed: float = 12.0
+## How far a door the player shut stands open when they come back, in degrees.
+@export var house_found_open_degrees: float = 75.0
+## A door that shuts by itself is at most this far away, and this fast, in degrees a second.
+@export var house_shut_farthest: float = 28.0
+@export var house_shut_speed: float = 240.0
+## Seconds a fan turns the other way after it has stopped.
+@export var house_fan_back_seconds: float = 20.0
+## How far the cellar bulb swings out, in degrees, and how near the player must be, in metres.
+@export var house_bulb_push: float = 25.0
+@export var house_bulb_distance: float = 12.0
+## The fridge that opens is at most this far away, in metres, and out of sight.
+@export var house_fridge_farthest: float = 30.0
+## The clock that strikes thirteen is at most this far away, in metres.
+@export var house_clock_distance: float = 30.0
+## Lamps that go out: how many at most, how far away at most, the seconds from one to
+## the next, and the seconds they stay dark.
+@export var house_lamps_most: int = 5
+@export var house_lamps_farthest: float = 25.0
+@export var house_lamp_seconds: float = 0.9
+@export var house_lamps_dark_seconds: float = 12.0
+
 @export_group("Sanity (1 is steady, 0 is gone)")
 ## Lost each second while looking straight at it.
 @export var sanity_lost_looking: float = 0.045
@@ -255,7 +319,7 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 		if not can_hunt and is_node_ready():
 			fade_away()
 ## Off: nothing of it while it has no body. No lamps, eyes, copied furniture, TV,
-## figure or follower, and no sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
+## figure, follower or house joining in, and no sanity lost to them or to the dark. Whatever shows goes at once. A hunt is not touched:
 ## that is Can Hunt. Turning it on again starts all the waits from the beginning.
 @export var can_haunt: bool = true:
 	set(value):
@@ -270,11 +334,13 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 			_tv.start_afresh()
 			_figure.start_afresh()
 			_follower.start_afresh()
+			_house.start_afresh()
 		else:
 			_presence.vanish()
 			_tv.vanish()
 			_figure.vanish()
 			_follower.vanish()
+			_house.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -377,6 +443,14 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			follow_player(true)
+## Tick it while the game runs to make something in the house act as soon as it can.
+## House Kind Now picks which: DoorOpens, DoorFoundOpen, DoorShuts, Fan, Bulb, Fridge,
+## Clock or Lamps. Empty takes any.
+@export var house_now: bool = false:
+	set(value):
+		if value:
+			stir_house(house_kind_now)
+@export var house_kind_now: StringName = &""
 
 var state: State = State.WAITING
 ## The form it hunts in, or hunted in last.
@@ -411,6 +485,7 @@ var _retreat_point: Vector3 = Vector3.ZERO
 @onready var _tv: EntityTv = $Tv
 @onready var _figure: EntityFigure = $Figure
 @onready var _follower: EntityFollower = $Follower
+@onready var _house: EntityHouse = $House
 @onready var _forms: Node = $Forms
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -453,6 +528,17 @@ func _ready() -> void:
 	_follower.creaked.connect(follower_creaked.emit)
 	_follower.gone.connect(follower_gone.emit)
 	_follower.struck.connect(follower_struck.emit)
+	_house.door_opened.connect(house_door_opened.emit)
+	_house.door_found_open.connect(house_door_found_open.emit)
+	_house.door_shut.connect(house_door_shut.emit)
+	_house.fan_stopped.connect(house_fan_stopped.emit)
+	_house.fan_turned_back.connect(house_fan_turned_back.emit)
+	_house.bulb_swung.connect(house_bulb_swung.emit)
+	_house.fridge_opened.connect(house_fridge_opened.emit)
+	_house.clock_struck_thirteen.connect(house_clock_struck_thirteen.emit)
+	_house.lamp_went_out.connect(house_lamp_went_out.emit)
+	_house.lamps_came_back.connect(house_lamps_came_back.emit)
+	_house.seen.connect(house_seen.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -518,8 +604,9 @@ func _process(_delta: float) -> void:
 		parts.append(_tv.describe())
 		parts.append(_figure.describe())
 		parts.append(_follower.describe())
+		parts.append(_house.describe())
 	if not can_haunt:
-		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV, figure and follower do nothing")
+		parts.append("Can Haunt is off, so the Testing ticks for furniture, TV, figure, follower and house do nothing")
 	parts.append("sanity %d%%" % roundi(_mind.sanity * 100.0))
 	_state_label.text = "Entity: " + ", ".join(parts)
 
@@ -561,6 +648,7 @@ func copy_furniture() -> void:
 	if state == State.GONE and can_haunt:
 		_figure.leave(&"Sent")
 		_follower.vanish()
+		_house.stop()
 		_presence.copy_furniture()
 
 
@@ -570,6 +658,7 @@ func scare_with_tv() -> void:
 	if state == State.GONE and can_haunt:
 		_figure.leave(&"Sent")
 		_follower.vanish()
+		_house.stop()
 		_tv.scare_soon()
 
 
@@ -579,6 +668,7 @@ func scare_with_tv() -> void:
 func show_figure(stays: bool = false) -> void:
 	if state == State.GONE and can_haunt:
 		_follower.vanish()
+		_house.stop()
 		_figure.appear_soon(stays)
 
 
@@ -587,7 +677,16 @@ func show_figure(stays: bool = false) -> void:
 func follow_player(kills: bool = false) -> void:
 	if state == State.GONE and can_haunt:
 		_figure.leave(&"Sent")
+		_house.stop()
 		_follower.follow_soon(kills)
+
+
+## Something in the house acts by itself as soon as it can, whatever the player's sanity.
+## `kind` is DoorOpens, DoorFoundOpen, DoorShuts, Fan, Bulb, Fridge, Clock or Lamps;
+## empty takes any. For story moments and testing.
+func stir_house(kind: StringName = &"") -> void:
+	if state == State.GONE and can_haunt:
+		_house.stir(kind)
 
 
 ## The player dies here and now, the same way as when a hunt catches them.
@@ -600,7 +699,7 @@ func kill_player() -> void:
 ## or a follower: nothing new now.
 func is_other_trick_on() -> bool:
 	return _presence.place == EntityPresence.Place.FURNITURE or _presence.mimic.copy != null or _presence.gaze > 0.0 \
-			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following()
+			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following() or _house.is_busy()
 
 
 ## The player's flashlight fails for this many seconds.
@@ -749,6 +848,7 @@ func _on_ready_to_walk() -> void:
 	_tv.setup(self, _senses)
 	_figure.setup(self, _senses, _navigation)
 	_follower.setup(self, _player, _senses)
+	_house.setup(self, _senses, _navigation)
 	_mover.doors_moved_by_others()
 	_change_state(State.GONE)
 	_state_time = -first_form_seconds
@@ -775,8 +875,14 @@ func _haunt(delta: float) -> void:
 		_update_figure(delta)
 	# One trick at a time: while the figure stands or it follows, it is nowhere else.
 	if not _figure.is_standing() and not _follower.is_following():
-		_presence.update(delta)
-		_tv.update(delta)
+		var was_busy: bool = _house.is_busy()
+		_house.update(delta)
+		if _house.is_busy() and not was_busy:
+			_presence.leave()
+		# While the house is at something, it is nowhere else.
+		if not _house.is_busy():
+			_presence.update(delta)
+			_tv.update(delta)
 	var gaze: float = maxf(_presence.gaze, _figure.gaze)
 	var in_tv_light: bool = _tv.shines_on_player()
 	if in_tv_light:
@@ -909,6 +1015,7 @@ func _try_to_form() -> void:
 		_tv.turn_off()
 		_figure.leave(&"Hunt")
 		_follower.vanish()
+		_house.vanish()
 		is_physical = true
 		_awareness = 0.0
 		_fear_left = 0.0
