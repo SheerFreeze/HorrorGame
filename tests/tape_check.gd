@@ -22,6 +22,7 @@ func _ready() -> void:
 	_say(await _hear(0.5) < -70.0, "silent before play")
 	var lines: Array[String] = []
 	Progress.message_shown.connect(func(text: String) -> void: lines.append(text))
+	_sounds.still_a_stand_in = true
 	_recorder.click()
 	_say(await _hear(0.4) > -60.0, "its click to be found by is heard")
 	_capture.clear_buffer()

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/tape_sounds.gd" id="script"]
-[ext_resource type="AudioStream" path="res://assets/audio/tape/stand_in_music_box.wav" id="stand_in"]
+[ext_resource type="AudioStream" path="res://assets/audio/tape/family_draft.wav" id="stand_in"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/tape/button_takes.tres" id="button"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/tape/stop_takes.tres" id="stop"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/tape/click_takes.tres" id="click"]
@@ -10,7 +10,6 @@
 [node name="TapeSounds" type="Node3D"]
 script = ExtResource("script")
 recording = ExtResource("stand_in")
-still_a_stand_in = true
 button = ExtResource("button")
 motor = ExtResource("motor")
 stop = ExtResource("stop")
