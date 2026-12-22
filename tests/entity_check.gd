@@ -142,6 +142,9 @@ func _run() -> void:
 		await _check_house()
 	if part in ["", "outside"]:
 		await _check_outside()
+	# Also: -- --part=shot, what bullets do to it.
+	if part in ["", "shot"]:
+		await _check_shot()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -4498,3 +4501,202 @@ func _check_dying_outside() -> void:
 	player = again._player if again != null else null
 	_say(died[0] and black and player != null and not is_instance_valid(entity) and again.state == Entity.State.GONE and not again._stalker.is_out()
 			and again._stalker.visits == 0 and again._stalker.unnoticed == 0 and not player.is_held() and player.is_physics_processing(), "outside: its kill starts the level again, clean")
+
+
+## Bullets: several hits in a short time buy a few seconds, and nothing more.
+var _shots: Array[int] = []
+
+
+func _shoot_at(point: Vector3) -> void:
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	# The pistol's own bullet, without its spread.
+	_player.pistol._send_bullet(camera.global_position, camera.global_position.direction_to(point))
+
+
+## As _place(), and as when it takes form: no hits are left from the hunt before.
+func _place_to_shoot(player_at: Vector3, entity_at: Vector3, state: Entity.State) -> void:
+	await _place(player_at, entity_at, state)
+	_entity._forget_shots()
+
+
+func _shoot_body(times: int = 1) -> void:
+	for _i: int in times:
+		_shoot_at(_entity.global_position + Vector3.UP * minf(_entity.form.hit_height * 0.5, 0.8))
+
+
+func _check_shot() -> void:
+	var hit: EntityHit = _entity.get_node("Hit")
+	_entity.entity_shot.connect(func(_p: Vector3, hits: int) -> void:
+		_shots.append(hits)
+		_log.append("entity_shot"))
+	_entity.staggered.connect(func(_p: Vector3) -> void: _log.append("staggered"))
+	_entity.recovered.connect(func() -> void: _log.append("recovered"))
+	_say(_entity.shot_hits_needed == 3 and _entity.shot_window_seconds == 6.0 and _entity.shot_stagger_seconds == 5.0 and _entity.shot_immune_seconds == 8.0 and _entity.shot_flinch_seconds == 0.25,
+			"shot: 3 hits within 6 s stagger it for 5 s, then 8 s in which hits do not count")
+	var others: int = 0
+	for body: Node in _entity.find_children("*", "CollisionObject3D", true, false):
+		if body != hit and ((body as CollisionObject3D).collision_layer & 0b1000) != 0:
+			others += 1
+	_say(others == 0 and hit.collision_mask == 0 and (_player.collision_mask & 0b1000) == 0,
+			"shot: only its hunting body can be hit (%d other parts), and the player walks through that part as before" % others)
+	# Each form, by the pistol's own bullet from across the great room.
+	var player_at := Vector3(8, 0.05, 20)
+	var entity_at := Vector3(8, 0, 27)
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		_become(form_name)
+		await _place_to_shoot(player_at, entity_at, Entity.State.WANDER)
+		_entity._mover.stop()
+		_entity.shot_starts_chase = false
+		await _frames(3)
+		_shots.clear()
+		# The Tall One is as tall as it stands just now, which may be folded.
+		var height: float = ((hit.get_node("Shape") as CollisionShape3D).shape as CylinderShape3D).height
+		# Its feet are on the floor, a little under the path it walks.
+		var base: Vector3 = hit.global_position
+		_shoot_at(base + Vector3.UP * (height - 0.1))
+		_shoot_at(base + Vector3.UP * 0.15)
+		var on: int = _shots.size()
+		_shoot_at(base + Vector3.UP * (height + 0.45))
+		_shoot_at(base + Vector3.RIGHT * (_entity.form.hit_radius + 0.4) + Vector3.UP * 0.5)
+		_say(on == 2 and _shots.size() == 2 and hit.is_on(), "shot: the %s can be hit from head to foot (%.1f m high), and a bullet past it misses" % [form_name, height])
+		_entity.shot_starts_chase = true
+	_become("Crawler")
+	# A hit on one that has not found the player brings it.
+	await _place_to_shoot(player_at, entity_at, Entity.State.WANDER)
+	await _frames(3)
+	_shoot_body()
+	_say(_entity.state == Entity.State.CHASE and _log.has("chasing"), "shot: a hit on one that is wandering makes it come")
+	# Fewer hits than it takes do not stop it.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	var before: Vector3 = _entity.global_position
+	_shoot_body(2)
+	await _frames(12)
+	var flinch: float = _entity.global_position.distance_to(before)
+	await _frames(12)
+	var after: float = _entity.global_position.distance_to(before) - flinch
+	var caught: float = await _wait_for("caught", 10.0)
+	_say(_shots == [1, 2] and not _log.has("staggered") and flinch < after * 0.6 and caught >= 0.0,
+			"shot: two hits only slow it for a moment (%.2f m in 0.2 s, then %.2f m), and it catches the player %.1f s later" % [flinch, after, caught])
+	# Three stagger it. The player then stands right against it.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	_shoot_body(3)
+	var stopped: bool = _log.has("staggered") and _entity.is_staggered()
+	before = _entity.global_position
+	_player.global_position = before + Vector3(0, 0.05, -0.6)
+	var ticks: int = 0
+	var moved: float = 0.0
+	while not _log.has("recovered") and ticks < 600:
+		_look_at(_entity.global_position + Vector3.UP * 0.5)
+		if ticks == 60:
+			_shoot_body(3)
+		await get_tree().physics_frame
+		ticks += 1
+		moved = maxf(moved, _entity.global_position.distance_to(before))
+	var safe: bool = not _log.has("caught") and not _log.has("about_to_lunge") and not _log.has("lunged")
+	_say(stopped and _shots == [1, 2, 3, 0, 0, 0] and absf(ticks / 60.0 - 5.0) < 0.1 and moved < 0.05 and safe,
+			"shot: three hits stagger it for %.2f s: it stays where it is (%.2f m), more hits change nothing, and a player against it is not caught" % [ticks / 60.0, moved])
+	caught = await _wait_for("caught", 4.0)
+	_say(caught >= 0.0 and _entity.state == Entity.State.CAUGHT, "shot: then it comes on and catches them (%.1f s)" % caught)
+	await _frames(3)
+	_say(not hit.is_on(), "shot: it cannot be hit once it has caught the player")
+	# Staggered behind the player's back, it still knows where they went.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(3)
+	_player.global_position = Vector3(12, 0.05, 22)
+	caught = await _wait_for("caught", 12.0)
+	_say(_log.has("recovered") and caught > 5.0, "shot: after it, the hunt goes on to where the player went (caught after %.1f s)" % caught)
+	# Just up again, hits do not count for a while.
+	_entity.shot_stagger_seconds = 1.0
+	_entity.shot_immune_seconds = 2.0
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	_entity.stagger()
+	await _wait_for("recovered", 2.0)
+	_log.erase("staggered")
+	_shoot_body(3)
+	var ignored: bool = _shots == [0, 0, 0] and not _log.has("staggered")
+	await _frames(125)
+	_shoot_body(3)
+	_say(ignored and _log.has("staggered") and _shots == [0, 0, 0, 1, 2, 3], "shot: for a while after it gets up hits do not count, then they do again %s" % str(_shots))
+	_entity.shot_stagger_seconds = 5.0
+	_entity.shot_immune_seconds = 8.0
+	# Old hits are forgotten.
+	_entity.shot_window_seconds = 1.0
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	_shoot_body(2)
+	await _frames(70)
+	_shoot_body(2)
+	var forgot: bool = not _log.has("staggered")
+	_shoot_body()
+	_say(forgot and _log.has("staggered") and _shots == [1, 2, 1, 2, 3], "shot: hits older than the window are forgotten %s" % str(_shots))
+	_entity.shot_window_seconds = 6.0
+	# A form can take more.
+	_entity.form.hits_needed_times = 2.0
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(5)
+	var not_yet: bool = not _log.has("staggered")
+	_shoot_body()
+	_say(not_yet and _log.has("staggered"), "shot: a form with Hits Needed Times 2 takes six")
+	_entity.form.hits_needed_times = 1.0
+	# A wall and a closed door stop the bullet first.
+	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.WANDER)
+	_entity._mover.stop()
+	await _frames(3)
+	_shots.clear()
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	var aim: Vector3 = _entity.global_position + Vector3.UP * 0.5
+	var only_it := PhysicsRayQueryParameters3D.create(camera.global_position, aim + camera.global_position.direction_to(aim), 0b1000)
+	var on_line: bool = not _entity.get_world_3d().direct_space_state.intersect_ray(only_it).is_empty()
+	_shoot_at(aim)
+	_say(on_line and _shots.is_empty(), "shot: a bullet does not reach it through a wall")
+	# Without a body there is nothing to hit.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_entity.fade_away()
+	await _frames(3)
+	_shots.clear()
+	_shoot_at(entity_at + Vector3.UP * 0.5)
+	var gone: bool = _shots.is_empty() and not hit.is_on()
+	_lamp.repair()
+	_lamp.set_on(true)
+	_entity._presence.hide_in(_lamp)
+	await _frames(3)
+	_shoot_at(_lamp.light.global_position)
+	_entity.take_shot(_lamp.light.global_position)
+	_say(gone and _shots.is_empty() and not hit.is_on() and _entity._presence.place == EntityPresence.Place.LAMP, "shot: without a body nothing is hit, in a lamp either")
+	_entity._presence.leave()
+	_lamp.set_on(false)
+	# Can Be Shot off, and Can Hunt off.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	_entity.can_be_shot = false
+	await _frames(3)
+	_shots.clear()
+	_shoot_body(3)
+	var through: bool = _shots.is_empty() and not hit.is_on() and not _entity.is_staggered()
+	_entity.can_be_shot = true
+	await _frames(3)
+	_shoot_body()
+	var again: bool = _shots == [1]
+	_entity.can_hunt = false
+	await _frames(3)
+	_shoot_at(entity_at + Vector3.UP * 0.5)
+	_say(through and again and _shots == [1] and not hit.is_on() and not _entity.is_physical, "shot: Can Be Shot off lets bullets through, and with Can Hunt off there is no body to hit")
+	_entity.can_hunt = true
+	# A stagger ends with the hunt.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(3)
+	_entity.fade_away()
+	await _frames(40)
+	_say(not _entity.is_staggered() and _entity._body.rotation.is_zero_approx() and not _log.has("recovered"), "shot: a hunt that ends while it is staggered leaves nothing behind")
+	await _place(player_at, entity_at, Entity.State.GONE)
+	_entity.fade_away()
