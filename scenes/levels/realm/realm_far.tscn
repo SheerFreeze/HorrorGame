@@ -3,6 +3,7 @@
 [ext_resource type="Shader" path="res://resources/environment/realm_lava.gdshader" id="lava"]
 [ext_resource type="Shader" path="res://resources/environment/realm_haze.gdshader" id="haze"]
 [ext_resource type="Material" path="res://resources/materials/realm_rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/levels/lava_spout.gd" id="spout"]
 
 [sub_resource type="ShaderMaterial" id="LavaFloor"]
 shader = ExtResource("lava")
@@ -90,6 +91,26 @@ radial_segments = 7
 rings = 1
 
 [sub_resource type="BoxMesh" id="Slab"]
+
+[sub_resource type="StandardMaterial3D" id="SpoutLava"]
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.14, 1)
+disable_fog = true
+
+[sub_resource type="TorusMesh" id="SpoutArc"]
+material = SubResource("SpoutLava")
+inner_radius = 0.9
+outer_radius = 1.0
+rings = 48
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="SpoutJet"]
+material = SubResource("SpoutLava")
+top_radius = 0.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+rings = 1
 
 [node name="RealmFar" type="Node3D"]
 
@@ -5032,3 +5053,122 @@ layers = 513
 cast_shadow = 0
 mesh = SubResource("Hanging5")
 surface_material_override/0 = ExtResource("rock")
+
+[node name="Spouts" type="Node3D" parent="."]
+
+[node name="Spout_01" type="Node3D" parent="Spouts"]
+transform = Transform3D(-0.6614, 0, -0.75003, 0, 1, 0, 0.75003, 0, -0.6614, 5939, -9144, 10129)
+script = ExtResource("spout")
+rise_seconds = 6.9
+sink_seconds = 8.1
+down_seconds = 7.8
+starts_at = 0.81
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_01"]
+transform = Transform3D(2064, 0, 0, 0, 0, -2064, 0, 1238, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutArc")
+
+[node name="Spout_02" type="Node3D" parent="Spouts"]
+transform = Transform3D(0.9998, 0, 0.019983, 0, 1, 0, -0.019983, 0, 0.9998, -7017, -9144, -198)
+script = ExtResource("spout")
+rise_seconds = 6.5
+sink_seconds = 9.9
+down_seconds = 3.4
+starts_at = 0.79
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_02"]
+transform = Transform3D(1755, 0, 0, 0, 0, -1755, 0, 1053, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutArc")
+
+[node name="Spout_03" type="Node3D" parent="Spouts"]
+transform = Transform3D(0.99988, 0, -0.015508, 0, 1, 0, 0.015508, 0, 0.99988, 495, -9144, 4939)
+script = ExtResource("spout")
+rise_seconds = 8.0
+sink_seconds = 11.4
+down_seconds = 6.7
+starts_at = 0.03
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_03"]
+transform = Transform3D(105, 0, 0, 0, 2995, 0, 0, 0, 105, 0, 1497, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutJet")
+
+[node name="Spout_04" type="Node3D" parent="Spouts"]
+transform = Transform3D(0.95475, 0, -0.29743, 0, 1, 0, 0.29743, 0, 0.95475, -5757, -9144, 112)
+script = ExtResource("spout")
+rise_seconds = 6.5
+sink_seconds = 7.8
+down_seconds = 7.9
+starts_at = 0.12
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_04"]
+transform = Transform3D(2521, 0, 0, 0, 0, -2521, 0, 1512, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutArc")
+
+[node name="Spout_05" type="Node3D" parent="Spouts"]
+transform = Transform3D(-0.55118, 0, 0.83439, 0, 1, 0, -0.83439, 0, -0.55118, -9894, -9144, 3013)
+script = ExtResource("spout")
+rise_seconds = 6.9
+sink_seconds = 7.9
+down_seconds = 3.2
+starts_at = 0.87
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_05"]
+transform = Transform3D(1758, 0, 0, 0, 0, -1758, 0, 1055, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutArc")
+
+[node name="Spout_06" type="Node3D" parent="Spouts"]
+transform = Transform3D(0.98077, 0, -0.19515, 0, 1, 0, 0.19515, 0, 0.98077, 1221, -9144, -6546)
+script = ExtResource("spout")
+rise_seconds = 8.6
+sink_seconds = 10.8
+down_seconds = 7.6
+starts_at = 0.58
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_06"]
+transform = Transform3D(122, 0, 0, 0, 3476, 0, 0, 0, 122, 0, 1738, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutJet")
+
+[node name="Spout_07" type="Node3D" parent="Spouts"]
+transform = Transform3D(0.46512, 0, -0.88525, 0, 1, 0, 0.88525, 0, 0.46512, 6782, -9144, 6635)
+script = ExtResource("spout")
+rise_seconds = 5.8
+sink_seconds = 11.6
+down_seconds = 8.3
+starts_at = 0.41
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_07"]
+transform = Transform3D(1902, 0, 0, 0, 0, -1902, 0, 1141, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutArc")
+
+[node name="Spout_08" type="Node3D" parent="Spouts"]
+transform = Transform3D(0.99947, 0, -0.032583, 0, 1, 0, 0.032583, 0, 0.99947, -8196, -9144, 2599)
+script = ExtResource("spout")
+rise_seconds = 6.5
+sink_seconds = 7.1
+down_seconds = 3.6
+starts_at = 0.72
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_08"]
+transform = Transform3D(2592, 0, 0, 0, 0, -2592, 0, 1555, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutArc")
+
+[node name="Spout_09" type="Node3D" parent="Spouts"]
+transform = Transform3D(-0.95025, 0, -0.31149, 0, 1, 0, 0.31149, 0, -0.95025, -9700, -9144, 267)
+script = ExtResource("spout")
+rise_seconds = 8.0
+sink_seconds = 8.1
+down_seconds = 6.7
+starts_at = 0.56
+
+[node name="Shape" type="MeshInstance3D" parent="Spouts/Spout_09"]
+transform = Transform3D(117, 0, 0, 0, 3347, 0, 0, 0, 117, 0, 1674, 0)
+cast_shadow = 0
+mesh = SubResource("SpoutJet")

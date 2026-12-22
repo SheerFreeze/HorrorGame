@@ -40,6 +40,17 @@ signal unload_finished
 ## How deep a node is taken apart into pieces before it goes. Walls and floors cut from boxes always go whole.
 @export_range(0, 4, 1) var piece_depth: int = 2
 
+@export_group("Coming back after dying")
+## Checkpoints that lie in the realm. When the level starts again at one of them, the realm is
+## put in at once, the house is gone and nothing on the stairs happens.
+@export var realm_checkpoints: Array[StringName] = [&"realm_path_start"]
+
+@export_group("The stairs falling")
+## What falls when the realm says the stairs have broken off (its `Escape` gives `stairs_fell`).
+@export var stairs_nodes: Array[NodePath] = [^"Floors", ^"Walls", ^"Stairs", ^"Seal", ^"EndWall", ^"Ambush", ^"Checkpoint"]
+@export_range(1.0, 30.0, 0.5, "suffix:s") var stairs_fall_seconds: float = 9.0
+@export_range(50.0, 3000.0, 10.0, "suffix:m") var stairs_fall_distance: float = 700.0
+
 var is_loading: bool = false
 var is_realm_ready: bool = false
 var is_way_back_closed: bool = false
@@ -62,6 +73,8 @@ func _ready() -> void:
 	($Points/NoReturn as Area3D).body_entered.connect(_on_point.bind(close_way_back))
 	($Points/AttackPoint as Area3D).body_entered.connect(_on_point.bind(_reach_attack_point))
 	($Points/Arrival as Area3D).body_entered.connect(_on_point.bind(_arrive))
+	if realm_checkpoints.has(Progress.checkpoint_id()):
+		arrive_at_once.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -80,6 +93,41 @@ func start_loading() -> void:
 	load_started.emit()
 	if _waiting_parts.is_empty():
 		_finish_realm()
+
+
+## Everything the walk down does, at once: for a level that starts again with the player already in the realm.
+func arrive_at_once() -> void:
+	for path: String in realm_parts:
+		var scene: PackedScene = load(path) as PackedScene
+		if scene != null:
+			_put_in(scene)
+	_finish_realm()
+	_attack_done = true
+	has_arrived = true
+	close_way_back()
+	while not _pieces.is_empty():
+		var piece: Node = _pieces.pop_front()
+		if is_instance_valid(piece):
+			piece.free()
+	var ambush: Node = get_node_or_null("Ambush")
+	if ambush != null and ambush.has_method(&"end"):
+		ambush.call_deferred(&"end")
+	_take_realm_air.call_deferred()
+	# The story's `Route` puts the player back at the checkpoint. A level without one (a test level) gets it from here.
+	var level: Node = Progress.level_of(self)
+	if level.find_children("*", "Route", true, false).is_empty():
+		Progress.restore(level)
+
+
+## The stairs break off and fall away, with all that is on them.
+func drop_stairs() -> void:
+	for path: NodePath in stairs_nodes:
+		var node: Node3D = get_node_or_null(path) as Node3D
+		if node == null:
+			continue
+		var fall: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fall.tween_property(node, "position:y", node.position.y - stairs_fall_distance, stairs_fall_seconds)
+		fall.tween_callback(node.hide)
 
 
 ## Closes the stairs behind the player and starts taking the house away.
@@ -155,11 +203,19 @@ func _put_in_parts(delta: float) -> void:
 	if status == ResourceLoader.THREAD_LOAD_LOADED:
 		var scene: PackedScene = ResourceLoader.load_threaded_get(path) as PackedScene
 		if scene != null:
-			_realm.add_child(scene.instantiate())
+			_put_in(scene)
 	else:
 		push_warning("Descent: could not load the realm part %s" % path)
 	if _waiting_parts.is_empty():
 		_finish_realm()
+
+
+func _put_in(scene: PackedScene) -> void:
+	var part: Node = scene.instantiate()
+	_realm.add_child(part)
+	var escape: Node = part.get_node_or_null("Escape")
+	if escape != null and escape.has_signal(&"stairs_fell"):
+		escape.connect(&"stairs_fell", drop_stairs)
 
 
 func _finish_realm() -> void:

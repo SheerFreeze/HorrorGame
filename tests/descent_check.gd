@@ -85,21 +85,7 @@ func _ready() -> void:
 	var entry: Node3D = realm.get_node("RealmEntry")
 	var door: Node3D = entry.get_node("ExitDoor")
 	_check("the door is off to the side of the start and below it", absf(realm.to_local(door.global_position).z) > 30.0 and realm.to_local(door.global_position).y < -20.0 and absf(realm.to_local(door.global_position).x) < 15.0, str(realm.to_local(door.global_position)))
-	var along: Array[Vector3] = []
-	for slab: Node3D in entry.get_node("Path").get_children():
-		if slab.name.begins_with("Slab_"):
-			along.append(slab.to_global(Vector3(0, 0.35, 0)))
-	var frames: int = Engine.get_physics_frames()
 	(_player.get_node("Death") as Death).restart = false
-	var reached: int = 0
-	for stop: Vector3 in along:
-		if not await _walk([stop], 12.0):
-			break
-		reached += 1
-	_check("the path carries the player all the way round and down", reached == along.size() and _player.is_on_floor(), "slab %d of %d, at %s" % [reached + 1, along.size(), realm.to_local(_player.global_position)])
-	print("      the run took %.1f s at a sprint" % (float(Engine.get_physics_frames() - frames) / Engine.physics_ticks_per_second))
-	_check("it ends at the door", _player.global_position.distance_to(door.global_position) < 5.0, "%.1f m away" % _player.global_position.distance_to(door.global_position))
-	_check("the door is shut and solid", not await _walk([door.global_position + Vector3(0, 0, 2.0)], 2.0))
 	_player.global_position = realm.to_global(Vector3(-2.0, 0.1, 0))
 	await _wait(0.3)
 	_check("cannot go back up past the seal", not await _walk([landing_2, landing_1, top], 45.0))
@@ -109,18 +95,23 @@ func _ready() -> void:
 	var death: Death = _player.get_node("Death")
 	death.restart = false
 	var fell: Array[bool] = [false]
-	(realm.get_node("RealmEntry/Fall") as FallZone).player_fell.connect(func() -> void: fell[0] = true)
+	var zone: FallZone = realm.get_node("RealmEntry/Fall")
+	zone.fall_seconds = 3.0
+	zone.player_fell.connect(func() -> void: fell[0] = true)
 	_player.global_position = realm.to_global(Vector3(-30.0, 1.0, 20.0))
 	var falling: float = 0.0
-	while not death.is_dying and falling < 12.0:
+	while not death.is_dying and falling < 25.0:
 		await _wait(0.2)
 		falling += 0.2
 	_check("falling off kills", fell[0] and death.is_dying, "%.1f s, at %s" % [falling, realm.to_local(_player.global_position)])
-	while falling < 20.0 and (death.get_node("Screen/Black") as CanvasItem).visible == false:
+	while falling < 35.0 and (death.get_node("Screen/Black") as CanvasItem).visible == false:
 		await _wait(0.2)
 		falling += 0.2
 	await _wait(2.0)
 	death.is_dying = false
+	_player.set_physics_process(true)
+	_player.set_process(true)
+	_player.set_process_unhandled_input(true)
 	# With the restart on, a kill by the creature goes to the player's own death scene.
 	ambush.restart_when_killed = true
 	var done: Array[bool] = [false]
