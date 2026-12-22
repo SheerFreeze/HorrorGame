@@ -2,7 +2,8 @@ class_name WallSwitch
 extends StaticBody3D
 ## A light switch on the wall. Scene: scenes/props/lights/wall_switch.tscn, with
 ## its back on the wall and its front facing +Z.
-## It works the ceiling lights and fans under the same room node by itself, or
+## It works the ceiling lights and fans under the same room node by itself, and the lamps there
+## that have On Wall Switch ticked, or
 ## the ones picked in Lights. With nothing to work it is a dead switch.
 
 ## The switch was flipped, also when nothing came on.
@@ -72,7 +73,7 @@ func _worked_lights() -> Array[LightFixture]:
 		return found
 	for node: Node in get_parent().get_children():
 		var light: LightFixture = node as LightFixture
-		if light != null and (light is CeilingFan or not light.can_switch):
+		if light != null and (light is CeilingFan or not light.can_switch or light.on_wall_switch):
 			found.append(light)
 	return found
 
