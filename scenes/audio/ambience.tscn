@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/wind_sound.gd" id="wind"]
+[ext_resource type="Script" path="res://scripts/audio/occasional_sounds.gd" id="occasional"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind/wind_outside.wav" id="wind_outside"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind/wind_inside.wav" id="wind_inside"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/ambience/house_creak_takes.tres" id="creaks"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/ambience/woods_takes.tres" id="woods"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/ambience/fox_takes.tres" id="fox"]
+
+[node name="Ambience" type="Node3D"]
+
+[node name="Wind" type="Node" parent="."]
+script = ExtResource("wind")
+
+[node name="Outside" type="AudioStreamPlayer" parent="Wind"]
+stream = ExtResource("wind_outside")
+bus = &"Ambience"
+
+[node name="Inside" type="AudioStreamPlayer" parent="Wind"]
+stream = ExtResource("wind_inside")
+bus = &"Ambience"
+
+[node name="HouseCreaks" type="Node" parent="."]
+script = ExtResource("occasional")
+takes = ExtResource("creaks")
+indoors_db = 3.0
+
+[node name="Player" type="AudioStreamPlayer3D" parent="HouseCreaks"]
+unit_size = 6.0
+max_distance = 60.0
+bus = &"Ambience"
+
+[node name="WoodsCreaks" type="Node" parent="."]
+script = ExtResource("occasional")
+takes = ExtResource("woods")
+shortest_wait = 20.0
+longest_wait = 60.0
+outdoors_db = 8.0
+indoors_db = -60.0
+nearest = 20.0
+farthest = 45.0
+lowest = 0.0
+highest = 6.0
+
+[node name="Player" type="AudioStreamPlayer3D" parent="WoodsCreaks"]
+unit_size = 28.0
+max_distance = 150.0
+bus = &"Ambience"
+
+[node name="Animals" type="Node" parent="."]
+script = ExtResource("occasional")
+takes = ExtResource("fox")
+shortest_wait = 120.0
+longest_wait = 360.0
+outdoors_db = 4.0
+indoors_db = -60.0
+nearest = 60.0
+farthest = 100.0
+lowest = -1.0
+highest = 1.0
+
+[node name="Player" type="AudioStreamPlayer3D" parent="Animals"]
+unit_size = 60.0
+max_distance = 250.0
+bus = &"Ambience"
