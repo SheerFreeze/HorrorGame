@@ -3,7 +3,7 @@ extends Node
 ## in the dark with the flashlight, and from the side under a plain lamp.
 ## Run with a window: godot --max-fps 60 --path . res://tests/crawler_pictures.tscn -- --out=<folder>
 ## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
-## crawl_NN.png are 24 pictures a second of the crawl, for a moving preview.
+## crawl_NN.png and chase_NN.png are 24 pictures a second of the crawl and of the chase, for moving previews.
 
 const FRAME: float = 1.0 / 24.0
 
@@ -46,13 +46,11 @@ func _run() -> void:
 	player.set_view(eyes.x, eyes.y)
 	await _frames(30)
 	# Two rounds of the crawl, coming at the player at the speed it was made for.
-	for frame: int in 80:
-		crawler.advance(FRAME)
-		crawler.global_position -= toward * crawler.floor_speed * FRAME
-		eyes = player.view_toward(crawler.global_position + Vector3(-0.45, 0.4, 0.0))
-		player.set_view(eyes.x, eyes.y)
-		await _frames(2)
-		await _save("crawl_%02d" % frame)
+	await _come(player, crawler, 0.53, 80, "crawl")
+	# The chase from the same place: the scuttle at 3 metres a second.
+	crawler.global_position = start
+	await _come(player, crawler, 3.0, 32, "chase")
+	crawler.move_at(0.53)
 	# From the side and from in front, close, under a plain lamp, to check the model itself.
 	player.flashlight.black_out(30.0)
 	var lamp: OmniLight3D = OmniLight3D.new()
@@ -74,6 +72,17 @@ func _run() -> void:
 	await _save("crawler_game_front")
 	print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
 	get_tree().quit()
+
+
+func _come(player: PlayerController, crawler: CrawlerBody, speed: float, pictures: int, file: String) -> void:
+	crawler.move_at(speed)
+	for frame: int in pictures:
+		crawler.advance(FRAME)
+		crawler.global_position += Vector3.LEFT * speed * FRAME
+		var eyes: Vector2 = player.view_toward(crawler.global_position + Vector3(-0.45, 0.4, 0.0))
+		player.set_view(eyes.x, eyes.y)
+		await _frames(2)
+		await _save("%s_%02d" % [file, frame])
 
 
 func _frames(count: int) -> void:

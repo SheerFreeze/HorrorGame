@@ -2,6 +2,10 @@
 import bpy, sys
 from mathutils import Vector
 out = sys.argv[sys.argv.index("--") + 1]; step = int(sys.argv[sys.argv.index("--") + 2]) if len(sys.argv) > sys.argv.index("--") + 2 else 1
+sc = bpy.context.scene
+if len(sys.argv) > sys.argv.index("--") + 3:
+    act = bpy.data.actions[sys.argv[sys.argv.index("--") + 3]]; bpy.data.objects["CrawlerRig"].animation_data.action = act; sc.frame_end = int(act.frame_range[1]) - 1
+name = bpy.data.objects["CrawlerRig"].animation_data.action.name
 sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE"; sc.eevee.taa_render_samples = 16
 sc.render.resolution_x, sc.render.resolution_y = 1280, 480
 sc.world = sc.world or bpy.data.worlds.new("w"); sc.world.use_nodes = True
@@ -19,5 +23,5 @@ sc.render.resolution_x = 640
 for frame in range(sc.frame_start, sc.frame_end + 1, step):
     sc.frame_set(frame)
     for i, cam in enumerate(cams):
-        sc.camera = cam; sc.render.filepath = "%s/crawl_%s_%02d.png" % (out, "ab"[i], frame); bpy.ops.render.render(write_still=True)
+        sc.camera = cam; sc.render.filepath = "%s/%s_%s_%02d.png" % (out, name, "ab"[i], frame); bpy.ops.render.render(write_still=True)
 print("DREW", sc.frame_start, sc.frame_end)
