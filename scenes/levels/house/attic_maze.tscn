@@ -905,6 +905,7 @@ id = &"attic_shortcut_open"
 prompt = "Pull it aside"
 moves_by = Vector3(0.78, 0, 1.5)
 seconds = 1.6
+opens_a_way = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Shortcut/Blocker"]
 transform = Transform3D(1.2, 0, 0, 0, 1.9, 0, 0, 0, 1, 0, 0.95, 0)
