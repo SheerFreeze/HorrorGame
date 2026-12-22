@@ -35,6 +35,11 @@
 [ext_resource type="PackedScene" path="res://scenes/props/closet/toy_rabbit.tscn" id="rabbit"]
 [ext_resource type="ArrayMesh" path="res://resources/props/meshes/child_clothes_rail_dress_cloth.res" id="mesh_dress"]
 [ext_resource type="ArrayMesh" path="res://resources/props/meshes/child_clothes_rail_shirt_cloth.res" id="mesh_shirt"]
+[ext_resource type="PackedScene" path="res://scenes/audio/moved_sound.tscn" id="moved_sound"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/closet/rail_takes.tres" id="snd_rail"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/closet/clothes_takes.tres" id="snd_clothes"]
+[ext_resource type="AudioStream" path="res://assets/audio/closet/lid/lid_01.wav" id="snd_lid"]
+[ext_resource type="AudioStream" path="res://assets/audio/closet/blanket/blanket_01.wav" id="snd_blanket"]
 
 [sub_resource type="BoxShape3D" id="Shape_closet"]
 size = Vector3(2.7, 2, 3.4)
@@ -374,6 +379,22 @@ message = "[test: this is as far as it goes for now]"
 
 [connection signal="triggered" from="LeftHall/PlayerComesOut" to="LeftHall/HallThing" method="start"]
 [connection signal="gave_up" from="LeftHall/HallThing" to="LeftHall/PlayerComesOut" method="set_physics_process" binds= [true]]
+
+[node name="MovedSound" parent="LockedRoom/ClothesOverHole" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_rail")
+volume_db = -6.0
+
+[node name="MovedSound" parent="ChildsCloset/ClothesPile" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_clothes")
+volume_db = -6.0
+
+[node name="MovedSound" parent="ChildsCloset/Shoebox/Lid" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_lid")
+volume_db = -8.0
+
+[node name="MovedSound" parent="ChildsCloset/Blanket" instance=ExtResource("moved_sound")]
+stream = ExtResource("snd_blanket")
+volume_db = -6.0
 
 [editable path="LockedRoom/ClothesOverHole"]
 [editable path="ChildsCloset/ClothesPile"]
