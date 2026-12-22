@@ -25,6 +25,8 @@ for o in bring("porch_structure.blend", ["PorchFloor", "PorchBeam", "PorchCeilin
 if os.path.exists(os.path.join(HERE, "house_garden.blend")):
     for o in bring("house_garden.blend", ["GardenCurb", "GardenMulch", "GardenBushes"]):
         col.objects.link(o)
+if os.path.exists(os.path.join(HERE, "house_walkways.blend")):
+    col.objects.link(bring("house_walkways.blend", ["Walkways"])[0])
 post, rail = bring("porch.blend", ["PorchPost", "PorchRail"])
 text = open(os.path.join(HERE, "..", "..", "..", "..", "scenes", "levels", "house", "porch.tscn"), encoding="utf-8").read()
 for name, numbers in re.findall(r'\[node name="((?:Post|Rail)_\w+)"[^\]]*\]\s*transform = Transform3D\(([^)]*)\)', text):
@@ -75,6 +77,12 @@ K = 1.2 / 7.7152
 shape("porch_roof", [[(0, 4.95, 6.9152), (0, 4.95, LZ), (-7.7152, 3.75, LZ + 7.7152), (-7.7152, 3.75, 6.9152)],
                      [(0, 4.95, LZ), (LX, 4.95, LZ), (LX + 7.7152, 3.75, LZ + 7.7152), (-7.7152, 3.75, LZ + 7.7152)],
                      [(LX, 4.95, LZ), (LX, 4.95, 6.9152), (LX + 7.7152, 3.75, 6.9152), (LX + 7.7152, 3.75, LZ + 7.7152)]], dark)
+# the gray-box property's turnaround, service road and garage, roughly
+bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=13.4)
+me = bpy.data.meshes.new("turnaround"); bm.to_mesh(me); o = bpy.data.objects.new("turnaround", me); col.objects.link(o)
+o.location = P(28.5, 0.0, 60.0); me.materials.append(flat("road", (0.09, 0.085, 0.08)))
+plain("service_road", (70.6, -0.1, -30), (75.9, 0.0, 50), (0.09, 0.085, 0.08))
+plain("garage", (-42, 0, 45.5), (-26, 5, 58.5), (0.5, 0.5, 0.47))
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 40; sc.cycles.use_denoising = True
 sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True
 back = sc.world.node_tree.nodes["Background"]
@@ -96,10 +104,18 @@ def shot(name, pos, look, lens, dark=False, sun_from=(-40, 62), w=1100, h=700):
     print("DREW", name)
 
 
-shot("1_front", (-22, 3.0, 62), (24, 5.0, 30), 24)
-shot("2_back", (70, 2.2, -22), (36, 4.2, 0), 24, sun_from=(140, 62))
-shot("3_back_close", (15.5, 1.65, -5.5), (20.5, 2.3, 0), 24, sun_from=(140, 62))
-shot("4_back_corner", (-7.5, 1.65, -8.5), (2.0, 3.6, 0.5), 24, sun_from=(140, 62))
-shot("5_flashlight_corner", (-3.0, 1.65, -4.5), (1.6, 2.4, 0), 22, dark=True)
-shot("6_flashlight_back", (25.5, 1.65, -6.0), (21.5, 2.6, 0), 22, dark=True)
+if prefix == "walks":
+    shot("1_front_walk", (31.6, 1.65, 50.5), (30.6, 0.6, 41.5), 20)
+    shot("2_garage_walk", (-23.0, 1.65, 52.0), (-6.0, 0.0, 45.0), 20)
+    shot("3_mudroom_walk", (73.0, 1.65, 29.5), (65.0, 0.6, 27.4), 20)
+    shot("4_back_landing", (24.5, 1.65, -8.5), (20.3, 0.5, -1.0), 20, sun_from=(140, 62))
+    shot("5_flashlight_front", (30.9, 1.65, 46.4), (30.7, 0.3, 42.0), 20, dark=True)
+    shot("6_flashlight_stones", (-3.0, 1.65, 44.2), (6.0, 0.0, 43.2), 20, dark=True)
+else:
+    shot("1_front", (-22, 3.0, 62), (24, 5.0, 30), 24)
+    shot("2_back", (70, 2.2, -22), (36, 4.2, 0), 24, sun_from=(140, 62))
+    shot("3_back_close", (15.5, 1.65, -5.5), (20.5, 2.3, 0), 24, sun_from=(140, 62))
+    shot("4_back_corner", (-7.5, 1.65, -8.5), (2.0, 3.6, 0.5), 24, sun_from=(140, 62))
+    shot("5_flashlight_corner", (-3.0, 1.65, -4.5), (1.6, 2.4, 0), 22, dark=True)
+    shot("6_flashlight_back", (25.5, 1.65, -6.0), (21.5, 2.6, 0), 22, dark=True)
 print("DONE")
