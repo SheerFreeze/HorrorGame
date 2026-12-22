@@ -92,7 +92,7 @@ for side, sx in (("L", 1), ("R", -1)):
         for n in range(3):
             along = (line[n + 1] - line[n]).normalized()
             # A finger bends toward the palm, so its hinge lies across the hand; the thumb's hinge is the back of the hand.
-            up = out * sx if f != "thumb" else -along.cross(out)       # set so the same turn curls both hands
+            up = -out * sx if f != "thumb" else along.cross(out)      # a positive turn about X closes toward the palm (which faces the thigh)       # set so the same turn curls both hands
             bone("%s_%d%s" % (f, n + 1, s), line[n], line[n + 1], parent, n > 0, up)
             parent = "%s_%d%s" % (f, n + 1, s)
     bone("thigh" + s, J["thigh" + s], J["knee" + s], "hips", False, back)
