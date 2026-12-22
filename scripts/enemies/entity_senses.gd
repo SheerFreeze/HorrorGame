@@ -147,6 +147,13 @@ func is_clear_through_glass(from: Vector3, to: Vector3) -> bool:
 func player_has_light(weakest_charge: float) -> bool:
 	if _player.flashlight.is_on and _player.flashlight.charge > weakest_charge:
 		return true
+	return player_is_in_house_light()
+
+
+## Does the player stand in the light of a house light that is lit: any light fixture
+## (lamps, ceiling lights and fans, a TV, an open fridge), its light within its Reach of
+## the player's head and nothing in between?
+func player_is_in_house_light() -> bool:
 	for node: Node in _player.get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
 		if lamp != null and lamp.is_lit() and lamp.light != null \

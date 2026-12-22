@@ -21,6 +21,7 @@ var _only_house: bool = false
 var _only_lamp: bool = false
 var _only_outside: bool = false
 var _only_well: bool = false
+var _only_crawler: bool = false
 
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func _ready() -> void:
 		_only_lamp = _only_lamp or argument == "--lamp"
 		_only_outside = _only_outside or argument == "--outside"
 		_only_well = _only_well or argument == "--well"
+		_only_crawler = _only_crawler or argument == "--crawler"
 	_run.call_deferred()
 
 
@@ -48,7 +50,7 @@ func _run() -> void:
 		var well_node: Node3D = level.find_child("Well", true, false) as Node3D
 		if well_node != null:
 			well_node.position = Vector3(22.0, 0.0, -20.0)
-	if _only_well and level.has_node("Route"):
+	if (_only_well or _only_crawler) and level.has_node("Route"):
 		# The story would hold the player in bed and lock the doors.
 		var route: Node = level.get_node("Route")
 		level.remove_child(route)
@@ -68,6 +70,11 @@ func _run() -> void:
 	entity.uses_follower = false
 	entity.uses_house = false
 	entity.uses_stalker = false
+	if _only_crawler:
+		await _crawler_pictures(level, entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
 	if _only_well:
 		await _well_pictures(level, entity, player)
 		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
@@ -721,3 +728,80 @@ func _well_pictures(level: Node3D, entity: Entity, player: PlayerController) -> 
 			print("caught")
 			break
 	print("events %s" % [events])
+
+
+## The Crawler's model on the hunting body: coming down the upstairs hall in the flashlight,
+## staggered by shots, and from the side under a plain lamp.
+func _crawler_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	entity.only_form = &"Crawler"
+	entity.show_state = false
+	var crawler: EntityCrawler = entity.get_node("Forms/Crawler")
+	crawler.lunge_wait_shortest = 1000.0
+	crawler.lunge_wait_longest = 1000.0
+	crawler.light_drives_back = false
+	crawler.light_slowdown = 1.0
+	player.global_position = Vector3(23.5, 4.85, 9)
+	player.flashlight._set_on(true)
+	await _frames(60)
+	await _put_crawler(entity, Vector3(32.0, 4.8, 9))
+	var staggered: int = -1
+	for frame: int in 400:
+		player.flashlight.charge = 1.0
+		_aim(player, entity.global_position + Vector3.UP * 0.4)
+		await get_tree().physics_frame
+		if frame == 30 or frame == 50:
+			await _save("c_chase_%d" % frame)
+		var gap: float = entity.global_position.distance_to(player.global_position)
+		if staggered < 0 and gap < 3.4:
+			entity.stagger(entity.global_position)
+			staggered = frame
+		if staggered >= 0 and (frame == staggered + 12 or frame == staggered + 60):
+			await _save("c_staggered_%d" % (frame - staggered))
+		if staggered >= 0 and frame > staggered + 70:
+			break
+	print("crawler: chase speed %.2f, staggered at frame %d, floor offset %.3f, body y %.3f" % [crawler.chase_speed, staggered, entity._senses.floor_offset(), entity._body.position.y])
+	# From the side, under a lamp that goes along with it.
+	player.flashlight._set_on(false)
+	await _put_crawler(entity, Vector3(33.0, 4.8, 9))
+	var lamp: OmniLight3D = OmniLight3D.new()
+	level.add_child(lamp)
+	lamp.omni_range = 5.0
+	lamp.light_energy = 1.2
+	var side: Camera3D = Camera3D.new()
+	level.add_child(side)
+	side.fov = 50.0
+	side.make_current()
+	for frame: int in 110:
+		var middle: Vector3 = entity.global_position + Vector3.UP * 0.35
+		lamp.global_position = middle + Vector3.UP * 1.3
+		side.look_at_from_position(middle + Vector3(0.0, 0.3, 1.5), middle)
+		await get_tree().physics_frame
+		if frame in [40, 46, 52, 58]:
+			await _save("c_side_%d" % frame)
+		if entity.global_position.distance_to(player.global_position) < 3.0:
+			break
+	entity.fade_away()
+	side.queue_free()
+	lamp.queue_free()
+
+
+func _put_crawler(entity: Entity, at: Vector3) -> void:
+	entity.fade_away()
+	entity._mind.sanity = 1.0
+	entity.state = Entity.State.GONE
+	entity._state_time = -100000.0
+	await _frames(20)
+	entity._mover.stop()
+	entity.global_position = entity._navigation.closest(at)
+	entity.is_physical = true
+	entity._fear_left = 0.0
+	entity._body.gather()
+	entity._mover.doors_moved_by_others()
+	entity.form.begin(entity)
+	entity._forget_shots()
+	entity._start_chase()
+
+
+func _frames(count: int) -> void:
+	for _i: int in count:
+		await get_tree().physics_frame
