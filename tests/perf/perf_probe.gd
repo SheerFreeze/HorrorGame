@@ -21,6 +21,8 @@ const MAIN_SPOTS: Array[Array] = [
 	["kitchen", Vector3(47.5, 0.1, 5.9), Vector3(30.0, 1.5, 5.9), true],
 	["cellar", Vector3(28.5, -2.6, 16.0), Vector3(6.0, -1.5, 16.0), true],
 	["yard_at_house", Vector3(28.5, 0.3, 60.0), Vector3(28.5, 4.0, 16.0), true],
+	["yard_at_porch", Vector3(28.5, 0.3, 44.0), Vector3(28.5, 2.0, 32.0), true],
+	["on_porch", Vector3(24.0, 0.6, 34.0), Vector3(2.0, 1.5, 34.0), true],
 	["yard_at_woods", Vector3(28.5, 0.3, 60.0), Vector3(-80.0, 3.0, 120.0), true],
 	["road", Vector3(28.5, 0.3, 226.0), Vector3(28.5, 4.0, 16.0), true],
 	["well", Vector3(150.0, 0.3, 128.0), Vector3(150.0, 1.0, 135.0), true],
@@ -360,7 +362,7 @@ func _toggles() -> Array[Array]:
 			for child: Node in backdrop.get_children():
 				(child as GeometryInstance3D).cast_shadow = (
 						GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)])
-	for path: String in ["Night/Rain", "Night/Rain/FarDrops", "Night/Rain/Drops", "Night/RainShelter", "Night/Mist", "Rooms", "House",
+	for path: String in ["Night/Rain", "Night/Rain/FarDrops", "Night/Rain/Drops", "Night/RainShelter", "Night/Mist", "Rooms", "House", "House/Porch",
 			"Property/Nature", "Property/Nature/TallGrass", "Property/Nature/Woods", "Property/Nature/WoodsBackdrop",
 			"Property/Nature/Orchard", "Property/Buildings", "Route"]:
 		var node: Node3D = _level.get_node_or_null(path) as Node3D
