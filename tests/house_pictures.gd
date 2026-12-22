@@ -1,0 +1,70 @@
+extends Node
+## Saves pictures of the outside of the house in the real level, under a plain lamp: the back wall with its beds and ivy,
+## the back door, the front walk and door, and the mudroom walk.
+## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder>
+## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
+
+var _out: String = "user://"
+
+
+func _ready() -> void:
+	get_tree().create_timer(90.0).timeout.connect(get_tree().quit.bind(1))
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--out="):
+			_out = argument.trim_prefix("--out=")
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var entity: Entity = level.get_node_or_null("Entity") as Entity
+	if entity != null:
+		entity.can_hunt = false
+		entity.can_haunt = false
+		entity.show_state = false
+	# A key pressed by the person at the PC must not pause it.
+	level.get_node("PauseMenu").free()
+	get_tree().current_scene = null
+	get_tree().root.add_child(level)
+	get_tree().current_scene = level
+	await _frames(120)
+	var player: PlayerController = level.get_node("Player")
+	player.flashlight.black_out(60.0)
+	var lamp: OmniLight3D = OmniLight3D.new()
+	level.add_child(lamp)
+	lamp.omni_range = 22.0
+	lamp.light_energy = 2.2
+	var view: Camera3D = Camera3D.new()
+	level.add_child(view)
+	view.fov = 60.0
+	view.make_current()
+	# name, where the camera stands, what it looks at, where the lamp hangs
+	var shots: Array = [
+		["house_game_back_corner", Vector3(-7.5, 1.65, -8.5), Vector3(2.0, 3.2, 0.5), Vector3(-3.0, 4.0, -6.0)],
+		["house_game_back_door", Vector3(24.5, 1.65, -8.0), Vector3(20.3, 1.6, -0.5), Vector3(22.0, 3.5, -6.0)],
+		["house_game_window", Vector3(26.0, 1.65, -3.2), Vector3(27.8, 2.1, 0.0), Vector3(26.5, 2.5, -3.0)],
+		["house_game_front_walk", Vector3(31.6, 1.65, 50.0), Vector3(30.6, 1.2, 40.0), Vector3(31.0, 4.0, 46.0)],
+		["house_game_front_door", Vector3(27.5, 1.65, 37.6), Vector3(31.2, 2.0, 32.2), Vector3(29.5, 2.8, 36.5)],
+		["house_game_mudroom_walk", Vector3(72.5, 1.65, 30.0), Vector3(64.5, 1.2, 27.4), Vector3(69.5, 4.0, 29.0)]]
+	for shot: Array in shots:
+		lamp.global_position = shot[3] as Vector3
+		view.look_at_from_position(shot[1] as Vector3, shot[2] as Vector3)
+		# The rain follows the player, so they stand where the picture is taken.
+		player.global_position = (shot[1] as Vector3) + Vector3(0.0, -1.0, 0.0)
+		await _frames(30)
+		await _save(shot[0] as String)
+	print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+	print("draws %d" % Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	print("triangles %d" % Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+	get_tree().quit()
+
+
+func _frames(count: int) -> void:
+	for _i: int in count:
+		await get_tree().process_frame
+
+
+func _save(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_out.path_join(file + ".png"))
+	print("saved ", file)
