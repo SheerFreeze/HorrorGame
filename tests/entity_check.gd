@@ -83,6 +83,7 @@ func _run() -> void:
 	_entity.uses_follower = false
 	_entity.uses_house = false
 	_entity.uses_stalker = false
+	_entity.uses_false_catch = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -128,7 +129,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed or copy.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well or false.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -191,6 +192,9 @@ func _run() -> void:
 	# Also: -- --part=well, the chase from the well to the house.
 	if part in ["", "well"]:
 		await _check_well()
+	# Also: -- --part=false, the catch that is not a death.
+	if part in ["", "false"]:
+		await _check_false_catch()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -202,6 +206,8 @@ func _run() -> void:
 		await _check_dying_by_follower()
 	if part in ["", "outside"]:
 		await _check_dying_outside()
+	if part in ["", "false"]:
+		await _check_false_catch_with_death()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -4992,3 +4998,302 @@ func _well_run(door: Door, pace: float, how: String, late: float) -> Dictionary:
 			result["banged_for"] = time - hit_at
 			break
 	return result
+
+
+const FALSE_SPOT := Vector3(8, 0.05, 21.5)
+const FALSE_ROOMS: Array[Vector3] = [Vector3(12.4, 4.85, 6.5), Vector3(28.5, 0.05, 22.0), Vector3(47.0, 0.05, 9.0), Vector3(24.0, 4.85, 9.0)]
+
+
+## Stands the player somewhere long enough for it to count as a place they have been.
+func _been_at(point: Vector3) -> void:
+	_player.velocity = Vector3.ZERO
+	_player.global_position = point
+	await _frames(50)
+
+
+func _forget_catches() -> void:
+	for key: StringName in [EntityFalseCatch.CATCHES_KEY, EntityFalseCatch.LAST_KEY]:
+		Progress.remember_value(key, null)
+
+
+## The catch that is not a death: the rules, and the whole of it with the entity's own
+## black (no death scene on the player).
+func _check_false_catch() -> void:
+	var fake: EntityFalseCatch = _entity._false
+	var navigation: EntityNavigation = _entity._navigation
+	_entity.uses_false_catch = true
+	_lamp.set_on(false)
+	_say(is_equal_approx(_entity.false_catch_chance, 1.0 / 6.0) and _entity.false_catch_least_seconds == 3600.0 and _entity.false_catch_extra_seconds == 2.0
+			and is_equal_approx(_entity.false_catch_sanity, 0.4) and _entity.false_catch_least_metres == 12.0 and _entity.false_catch_door_distance == 6.0
+			and _entity.false_catch_quiet_seconds == 45.0,
+			"false catch: 1 catch in 6, an hour apart, 2 s more black, sanity 40%, 12 m off, doors within 6 m, quiet for 45 s")
+	# Nowhere they have been: a real catch, even when asked for.
+	await _place(FALSE_SPOT, Vector3(40, 0, 9), Entity.State.GONE)
+	_forget_catches()
+	fake.forget()
+	_entity.false_catch_next = true
+	var nowhere: bool = not fake.decide()
+	await _been_at(FALSE_SPOT)
+	var too_near: bool = not fake.decide() and fake._visited.size() == 1
+	_say(nowhere and too_near, "false catch: with nowhere to wake that they have been, or only the place itself, the catch is real")
+	for room: Vector3 in FALSE_ROOMS:
+		await _been_at(room)
+	await _been_at(FALSE_SPOT)
+	var been: int = fake._visited.size()
+	var kept: bool = (Progress.value_of(EntityFalseCatch.VISITED_KEY) as PackedVector3Array).size() == been
+	# Outside does not count.
+	_entity._stalker.is_player_outdoors = true
+	await _been_at(Vector3(28.5, 0.05, 40.0))
+	var outside: int = fake._visited.size()
+	_entity._stalker.is_player_outdoors = false
+	await _been_at(FALSE_SPOT)
+	_say(been == FALSE_ROOMS.size() + 1 and kept and outside == been, "false catch: it keeps the %d places the player has stood in, for the whole game, and none outside" % been)
+	# The rules, asked many times without a catch.
+	_entity.false_catch_next = false
+	_entity.false_catch_chance = 1.0
+	var first: bool = not fake.decide()
+	Progress.remember_value(EntityFalseCatch.CATCHES_KEY, 1)
+	var second: bool = fake.decide()
+	_entity.uses_false_catch = false
+	var off: bool = not fake.decide()
+	_entity.uses_false_catch = true
+	var marker := Node.new()
+	marker.add_to_group(EntityFalseCatch.NO_GROUP)
+	_level.add_child(marker)
+	var told_no: bool = not fake.decide()
+	marker.free()
+	Progress.remember_value(EntityFalseCatch.LAST_KEY, fake._now() - 3500.0)
+	var too_soon: bool = not fake.decide()
+	_entity.false_catch_next = true
+	var asked: bool = fake.decide()
+	Progress.remember_value(EntityFalseCatch.LAST_KEY, fake._now() - 3700.0)
+	var late_enough: bool = fake.decide()
+	_say(first and second and off and told_no and too_soon and asked and late_enough,
+			"false catch: never the first catch, not within the hour, not with Uses False Catch off or a no_false_catch_here node; False Catch Next overrides the chance and the wait %s" % [[first, second, off, told_no, too_soon, asked, late_enough]])
+	_entity.false_catch_chance = 1.0 / 6.0
+	Progress.remember_value(EntityFalseCatch.LAST_KEY, null)
+	var falses: int = 0
+	for _i: int in 600:
+		if fake.decide():
+			falses += 1
+	_say(falses > 65 and falses < 140, "false catch: %d of 600 catches at 1 in 6" % falses)
+	# Where they wake: far enough, somewhere they have been, room around, never past a locked door.
+	_entity.false_catch_chance = 1.0
+	var faults: PackedStringArray = []
+	var floors: int = 0
+	for _i: int in 40:
+		if not fake.decide():
+			faults.append("no place")
+			continue
+		var way: PackedVector3Array = navigation.path(navigation.closest(FALSE_SPOT), fake.place)
+		var known: bool = false
+		for point: Vector3 in fake._visited.values():
+			known = known or point.distance_to(fake.place) < 0.1
+		if not known or EntityNavigation.path_length(way) < 12.0 or navigation.is_on_outdoor_map(fake.place):
+			faults.append("%s" % fake.place)
+		if absf(fake.place.y - FALSE_SPOT.y) > 2.0:
+			floors += 1
+	_say(faults.is_empty() and floors > 20, "false catch: 40 places to wake, all known, indoors and 12 m of walking off, %d on another floor %s" % [floors, faults.slice(0, 4)])
+	# Only the bedroom upstairs is known, and its door is locked.
+	fake.forget()
+	await _been_at(FALSE_ROOMS[0])
+	await _been_at(FALSE_SPOT)
+	_close_doors()
+	var to_room: PackedVector3Array = navigation.path(navigation.closest(FALSE_SPOT), navigation.closest(FALSE_ROOMS[0]))
+	var room_door: Door = null
+	for door: Door in navigation.doors:
+		for i: int in to_room.size() - 1:
+			if EntityMover._crosses(door, to_room[i], to_room[i + 1]):
+				room_door = door
+	var open_way: bool = fake.decide()
+	if room_door != null:
+		room_door.locked = true
+	var locked_way: bool = not fake.decide()
+	if room_door != null:
+		room_door.locked = false
+	_say(room_door != null and open_way and locked_way, "false catch: never past a locked door (%s)" % (room_door.name if room_door != null else &"no door"))
+	# Not inside a wardrobe or against a wall.
+	var inside: bool = is_nan(fake._room_at((_level.get_node("Wardrobe") as Node3D).global_position + Vector3(0, 0.05, 0.2)))
+	var in_room: bool = not is_nan(fake._room_at(navigation.closest(FALSE_ROOMS[1])))
+	_say(inside and in_room, "false catch: never inside a wardrobe, and with room around")
+	# The whole of it, with the entity's own black: no death scene listens.
+	for room: Vector3 in FALSE_ROOMS:
+		await _been_at(room)
+	var death: Node = _player.get_node_or_null("Death")
+	for link: Dictionary in _entity.caught.get_connections():
+		if death != null and (link["callable"] as Callable).get_object() == death:
+			_entity.caught.disconnect(link["callable"])
+	_entity.false_catch_began.connect(func(_p: Vector3) -> void: _log.append("false_catch_began"))
+	_entity.woke_elsewhere.connect(func(_p: Vector3) -> void: _log.append("woke_elsewhere"))
+	_forget_catches()
+	Progress.remember_value(EntityFalseCatch.CATCHES_KEY, 1)
+	_entity.false_catch_chance = 1.0 / 6.0
+	await _place(FALSE_SPOT, Vector3(8, 0, 27.0), Entity.State.CHASE)
+	_player.flashlight._set_on(true)
+	_entity._mind.sanity = 0.9
+	_entity.false_catch_next = true
+	_entity.restart_when_caught = true
+	var took: float = await _wait_for("caught", 12.0)
+	var caught_at: Vector3 = _player.global_position
+	var is_false: bool = _entity.is_catch_false() and _log.has("false_catch_began")
+	var place: Vector3 = fake.place
+	# A locked door near where they will wake, and the others shut.
+	_close_doors()
+	var locked_door: Door = null
+	for door: Door in _entity._house._free_doors():
+		var gap: Vector3 = door.global_position - place
+		if absf(gap.y) < 2.0 and (gap * Vector3(1, 0, 1)).length() <= 6.0 and locked_door == null:
+			locked_door = door
+	if locked_door != null:
+		locked_door.locked = true
+	await _frames(60)
+	var dark: bool = is_equal_approx(_entity._black.color.a, 1.0) and not _player.is_physics_processing() and _entity.state == Entity.State.CAUGHT and _entity.is_catch_false()
+	var woke_after: float = 1.0 + await _wait_for("woke_elsewhere", 6.0)
+	_say(took >= 0.0 and is_false and dark and absf(woke_after - 4.0) < 0.15, "false catch: caught as ever, black, and they wake %.2f s later: 2 s longer than the 2 s of a death" % woke_after)
+	var way_back: PackedVector3Array = navigation.path(navigation.closest(caught_at), navigation.closest(_player.global_position))
+	_say(get_tree().current_scene == _level and is_instance_valid(_entity) and _player.global_position.distance_to(place) < 0.3
+			and EntityNavigation.path_length(way_back) >= 12.0, "false catch: the level is not started again, and the player stands %.0f m of walking from where they were caught" % EntityNavigation.path_length(way_back))
+	_say(_entity.state == Entity.State.GONE and not _entity.is_physical and not _entity.is_catch_false() and fake.is_quiet() and not _player.flashlight.is_on
+			and is_equal_approx(_entity.get_sanity(), 0.4) and not _player.is_held() and _player.is_physics_processing() and _player.is_processing_unhandled_input() and _entity.visible,
+			"false catch: the hunt is over, the flashlight is off, sanity is %d%%, and the player can move" % roundi(_entity.get_sanity() * 100.0))
+	var shut: PackedStringArray = []
+	var opened: int = 0
+	for door: Door in _entity._house._free_doors():
+		var gap: Vector3 = door.global_position - place
+		if absf(gap.y) < 2.0 and (gap * Vector3(1, 0, 1)).length() <= 6.0:
+			opened += 1
+			if not door.is_open:
+				shut.append(String(door.name))
+	_say(shut.is_empty() and (locked_door == null or (locked_door.locked and not locked_door.is_open)), "false catch: the %d doors within 6 m stand open, and the locked one (%s) is left %s" % [opened, locked_door.name if locked_door != null else &"none there", shut])
+	if locked_door != null:
+		locked_door.locked = false
+	await _frames(70)
+	_say(is_zero_approx(_entity._black.color.a), "false catch: the black has lifted a second later")
+	# Nothing of it for the quiet time, though the mind is low enough for a hunt.
+	_entity._state_time = 100000.0
+	_entity.first_form_seconds = 0.0
+	_log.clear()
+	_entity.uses_house = true
+	_entity.uses_figure = true
+	await _frames(60 * 20)
+	var quiet: bool = _entity.state == Entity.State.GONE and not _entity.is_physical and not _entity.is_other_trick_on() and _entity._presence.place == EntityPresence.Place.NOWHERE and not _log.has("took_form")
+	fake._quiet_left = 0.0
+	_entity._must_form = true
+	var back: bool = await _wait_for("took_form", 20.0) >= 0.0
+	_entity.uses_house = false
+	_entity.uses_figure = false
+	_entity.first_form_seconds = 100000.0
+	_say(quiet and back, "false catch: nothing of the entity for the quiet time, then it is as it was")
+	# Only a hunt's catch can be false: the others are real though one is asked for.
+	var real: PackedStringArray = []
+	_entity.restart_when_caught = false
+	for how: String in ["kill_player", "well", "plain"]:
+		await _place(FALSE_SPOT, Vector3(40, 0, 9), Entity.State.GONE)
+		_entity.false_catch_next = true
+		match how:
+			"kill_player":
+				_entity.kill_player()
+			"well":
+				_entity._catch()
+			"plain":
+				_entity._catch(true)
+		if _entity.is_catch_false() or _log.has("false_catch_began") or not _log.has("caught"):
+			real.append(how)
+		await _entity.wake_elsewhere()
+		if _entity.state != Entity.State.CAUGHT:
+			real.append(how + " woke")
+	_say(real.is_empty() and _entity.false_catch_next, "false catch: a kill by the follower or the watcher outside, and a catch at the end of the well chase, are always real %s" % real)
+	_entity.false_catch_next = false
+	_entity.uses_false_catch = false
+	_entity.false_catch_chance = 1.0 / 6.0
+	_forget_catches()
+	await _place(FALSE_SPOT, Vector3(40, 0, 9), Entity.State.GONE)
+	_lamp.set_on(true)
+
+
+## The same with the death scene that is on the player in the game, in a level started
+## the way the game starts it; then a real catch, which starts the level again.
+func _check_false_catch_with_death() -> void:
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var level: Node = get_tree().current_scene
+	var entity: Entity = level.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(5)
+	var player: PlayerController = entity._player
+	var death: Node = player.get_node_or_null("Death")
+	if death == null:
+		print("      false catch: no death scene on the player in this level, so that part is left out")
+		return
+	var marks: Dictionary[String, int] = {}
+	var note: Callable = func(what: String) -> void: marks[what] = Engine.get_physics_frames()
+	entity.caught.connect(note.bind("caught"))
+	entity.false_catch_began.connect(func(_p: Vector3) -> void: note.call("false_catch_began"))
+	entity.woke_elsewhere.connect(func(_p: Vector3) -> void: note.call("woke_elsewhere"))
+	death.connect(&"started", note.bind("started"))
+	death.connect(&"finished", note.bind("finished"))
+	death.connect(&"woke", note.bind("woke"))
+	# What it knows from before the level started again.
+	var known: int = entity._false._visited.size()
+	# In the hall: the great room is full of furniture in the game.
+	player.global_position = FALSE_ROOMS[1]
+	await _frames(40)
+	Progress.remember_value(EntityFalseCatch.CATCHES_KEY, 1)
+	Progress.remember_value(EntityFalseCatch.LAST_KEY, null)
+	entity.uses_stalker = false
+	entity.uses_house = false
+	entity.uses_figure = false
+	entity.uses_follower = false
+	entity.only_form = &"Crawler"
+	entity.false_catch_next = true
+	player.flashlight._set_on(true)
+	entity.take_form(&"Crawler")
+	for _i: int in 900:
+		if entity.is_physical:
+			break
+		await get_tree().physics_frame
+	entity.global_position = entity._navigation.closest(FALSE_ROOMS[1] + Vector3(0, 0, 1.2))
+	entity._start_chase()
+	entity._catch(false, true)
+	var place: Vector3 = entity._false.place
+	await _frames(30)
+	var as_death: bool = marks.has("caught") and marks.has("started") and marks.has("false_catch_began") and death.get(&"is_dying") == true \
+			and not player.is_physics_processing() and not entity.restart_when_caught and entity.is_catch_false()
+	for _i: int in 60 * 40:
+		if marks.has("woke"):
+			break
+		await get_tree().physics_frame
+	var black: CanvasItem = death.get_node("Screen/Black") as CanvasItem
+	var extra: float = (marks.get("woke_elsewhere", 0) - marks.get("finished", 0)) / 60.0
+	var kill: float = (marks.get("finished", 0) - marks.get("caught", 0)) / 60.0
+	_say(as_death and marks.has("finished") and marks.has("woke") and absf(extra - 2.0) < 0.15 and kill > 1.3,
+			"false catch with the death scene: the kill and the dark as for a death (%.1f s), then %.2f s more of black, then the player is given back" % [kill, extra])
+	_say(get_tree().current_scene == level and is_instance_valid(entity) and player.global_position.distance_to(place) < 0.3 and not black.visible and death.get(&"is_dying") == false
+			and player.is_physics_processing() and player.is_processing_unhandled_input() and entity.restart_when_caught and entity.visible
+			and entity.state == Entity.State.GONE and not entity.is_physical and not player.flashlight.is_on and is_equal_approx(entity.get_sanity(), 0.4)
+			and level.find_children("*", "DeathScene", true, false).is_empty(),
+			"false catch with the death scene: same level, the player where they wake, nothing black, the entity gone, and a catch restarts again")
+	_say(known >= FALSE_ROOMS.size() and entity._false.catches() == 2, "false catch: the %d places the player has been are still known after the level started again, and the catches are counted" % known)
+	# And now a real one: the level starts again as ever.
+	entity._false._quiet_left = 0.0
+	entity.take_form(&"Crawler")
+	for _i: int in 900:
+		if entity.is_physical:
+			break
+		await get_tree().physics_frame
+	entity._start_chase()
+	entity._catch(false, true)
+	var real: bool = not entity.is_catch_false()
+	for _i: int in 60 * 40:
+		if not is_instance_valid(level) or get_tree().current_scene != level:
+			break
+		await get_tree().physics_frame
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again != null and not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+		await _frames(2)
+	_say(real and again != null and again != entity and again.state == Entity.State.GONE and again._player.is_physics_processing() and not again.is_catch_false()
+			and again._false._visited.size() >= known,
+			"false catch: the next catch, a real one, starts the level again, clean, and the places are still known")
+	_forget_catches()

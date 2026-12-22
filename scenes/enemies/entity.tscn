@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_mind.gd" id="8_mind"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_hit.gd" id="23_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_well_chase.gd" id="24_well"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_false_catch.gd" id="25_false"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
@@ -170,6 +171,9 @@ disabled = true
 
 [node name="WellChase" type="Node" parent="."]
 script = ExtResource("24_well")
+
+[node name="FalseCatch" type="Node" parent="."]
+script = ExtResource("25_false")
 
 [node name="Forms" type="Node" parent="."]
 

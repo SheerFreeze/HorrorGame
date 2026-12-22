@@ -138,6 +138,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   The chase from the well (`Well chase` on its root, `scripts/enemies/entity_well_chase.gd`): `chase_from_well()` makes it climb out of the node `Well` and chase the player to the house,
   whatever Can Hunt and Can Haunt say. It keeps 7 to 5 m behind a sprint and catches a walk. Through an outside door and the door shut within 2.2 s: it hits that door, bangs for 8 s and goes.
   It never opens a door then. Only the entity's part: the trigger, the storm and the sounds are others'. Signals: `well_chase_started`, `came_out_of_well`, `well_chase_reached_door`, `door_hit`, `door_banged(door, strength)`, `well_chase_over`.
+  The false catch (`False catch` on its root, `scripts/enemies/entity_false_catch.gd`): about 1 catch in 6 by a hunt (never the first, at most once an hour) is not a death. It looks like one
+  up to the black; then the player wakes alone somewhere else in the house where they have been, 12 m or more away and never past a locked door, flashlight off, doors near them open, sanity 40%.
+  `Death` on the player asks `is_catch_false()` and waits for `wake_elsewhere()`; without it the entity does the same with its own black. Kills by the follower, the watcher outside and the well chase are always real.
+  `uses_false_catch` off, or a node in the group `no_false_catch_here`, means never. Signals: `false_catch_began(place)`, `woke_elsewhere(place)`. Check: `-- --part=false`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
