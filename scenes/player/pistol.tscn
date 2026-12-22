@@ -47,7 +47,7 @@ omni_range = 9.0
 
 [node name="Glow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.2, 0.05)
-light_energy = 0.12
+light_energy = 0.3
 light_cull_mask = 524288
 omni_range = 0.6
 
