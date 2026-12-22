@@ -5,6 +5,8 @@ extends Node3D
 ## behaviour is in entity.gd. The real forms replace this.
 ## Each limb is a node with an Upper and a Lower mesh; add or remove limbs freely.
 
+const SCRABBLE_SECONDS: float = 0.18
+
 @export_group("Shape")
 ## Height of its back above the floor, lowest and highest, in metres.
 @export var lowest_back: float = 0.55
@@ -30,12 +32,28 @@ extends Node3D
 ## Seconds one hand takes to snap to its next place.
 @export var step_seconds: float = 0.09
 
+@export_group("Model")
+## The real model, when this form has one. It is shown in place of the placeholder shapes
+## and gets its pace from how fast the body moves over the floor.
+@export var model: CrawlerBody
+## Below this speed the model stops mid-step, in metres a second.
+@export var model_still_below: float = 0.08
+
+## Off: the placeholder shapes show, as before there was a model.
+var shows_model: bool = true:
+	set(value):
+		shows_model = value
+		_show_parts()
 ## 0 calm, 1 hunting. Set by the entity.
 var frenzy: float = 0.0
 ## 1 while it freezes and shakes before a lunge. Set by the form.
 var shake: float = 0.0
 ## 1 while it rushes: low and drawn out forward. Set by the form.
 var stretch: float = 0.0
+## 1 while shots have staggered it. Set by the entity.
+var reel: float = 0.0
+## How hard a bullet or the stagger jerks it about just now. Set by the entity.
+var jerk: float = 0.0
 
 var _limbs: Array[Node3D] = []
 var _meshes: Array[GeometryInstance3D] = []
@@ -57,6 +75,11 @@ var _head_turn: Vector3 = Vector3.ZERO
 var _torso_scale: Vector3 = Vector3.ONE
 var _stretched: float = 0.0
 var _last_position: Vector3 = Vector3.ZERO
+var _model_meshes: Array[GeometryInstance3D] = []
+var _model_speed: float = 0.0
+var _model_scuttles: bool = false
+var _model_moves: bool = false
+var _scrabble_left: float = 0.0
 
 @onready var _torso: Node3D = $Torso
 @onready var _head: Node3D = $Torso/Head
@@ -66,7 +89,14 @@ func _ready() -> void:
 	for child: Node in $Limbs.get_children():
 		_limbs.append(child as Node3D)
 	for mesh: Node in find_children("*", "GeometryInstance3D"):
-		_meshes.append(mesh as GeometryInstance3D)
+		if model != null and model.is_ancestor_of(mesh):
+			_model_meshes.append(mesh as GeometryInstance3D)
+		else:
+			_meshes.append(mesh as GeometryInstance3D)
+	_show_parts()
+	if model != null:
+		# It only moves while the body is there and going somewhere.
+		model.hold_still()
 	_build()
 	_apply_solid()
 
@@ -76,6 +106,12 @@ func _process(delta: float) -> void:
 	_apply_solid()
 	if not visible:
 		return
+	if is_model_shown():
+		rotation = Vector3.ZERO
+		_update_model(delta)
+		return
+	# The stand-in look: it doubles over and shakes, and straightens when it comes on.
+	rotation = Vector3(-0.55 * reel + randf_range(-jerk, jerk), 0.0, randf_range(-jerk, jerk))
 	_update_twitch(delta)
 	_stretched = move_toward(_stretched, stretch, delta * 8.0)
 	_torso.position = Vector3(0.0, _back * (1.0 - _stretched * 0.4), 0.0) + _twitch
@@ -98,6 +134,7 @@ func gather() -> void:
 
 ## A hand claws at whatever is in front of it.
 func scrabble() -> void:
+	_scrabble_left = SCRABBLE_SECONDS
 	if _limbs.is_empty():
 		return
 	var limb: int = randi() % _limbs.size()
@@ -198,7 +235,63 @@ func _stretch(part: Node3D, from: Vector3, to: Vector3, thickness: float) -> voi
 	part.global_transform = Transform3D(Basis(across * width, up * length * 1.08, across.cross(up) * width), (from + to) * 0.5)
 
 
+## True while the model is what the player sees of it.
+func is_model_shown() -> bool:
+	return model != null and shows_model
+
+
+func _show_parts() -> void:
+	if not is_node_ready() or model == null:
+		return
+	var with_model: bool = is_model_shown()
+	_torso.visible = not with_model
+	$Limbs.visible = not with_model
+	if model != null:
+		model.visible = with_model
+		if not with_model:
+			model.hold_still()
+			_model_moves = false
+
+
+## The model crawls or scuttles at the pace the body really moves, stops when it stops,
+## and takes the shaking, the rush and the scratching as plain jolts of the whole of it.
+func _update_model(delta: float) -> void:
+	var moved: Vector3 = global_position - _last_position
+	_last_position = global_position
+	moved.y = 0.0
+	_model_speed = lerpf(_model_speed, moved.length() / maxf(delta, 0.0001), 1.0 - exp(-10.0 * delta))
+	if _model_speed < model_still_below:
+		if _model_moves:
+			_model_moves = false
+			model.hold_still()
+	else:
+		# A little slack between the two gaits, so it does not flick from one to the other.
+		var scuttles: bool = _model_speed >= model.scuttle_from or (_model_scuttles and _model_speed >= model.scuttle_from * 0.8)
+		if scuttles != _model_scuttles or not _model_moves:
+			_model_scuttles = scuttles
+			_model_moves = true
+			if scuttles:
+				model.scuttle()
+			else:
+				model.crawl()
+		model.floor_speed = _model_speed
+	_stretched = move_toward(_stretched, stretch, delta * 8.0)
+	_scrabble_left = maxf(_scrabble_left - delta, 0.0)
+	# The model has no poses of its own for these yet, so the whole of it is jolted:
+	# shaking before a lunge or in the light, worked up while something holds it where it
+	# is, and jerked by bullets. It never tips forward: its head would go into the floor.
+	var jolt: float = maxf(shake, 0.25 * frenzy if not _model_moves else 0.0) + jerk * 2.0
+	model.position = Vector3(randf_range(-1.0, 1.0), randf_range(0.0, 1.0), randf_range(-1.0, 1.0)) * 0.05 * jolt
+	# A scratch at a door: the front of it rears up for a moment.
+	model.rotation = Vector3(randf_range(-0.4, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.14 * jolt \
+			+ Vector3(0.3 * _scrabble_left / SCRABBLE_SECONDS, 0.0, 0.0)
+	# Rushing it is low and drawn out; staggered it sinks down and pulls in.
+	model.scale = Vector3(1.0 - _stretched * 0.12 + reel * 0.06, 1.0 - _stretched * 0.22 - reel * 0.3, 1.0 + _stretched * 0.3 - reel * 0.12)
+
+
 func _apply_solid() -> void:
 	visible = _solid > 0.0
+	for mesh: GeometryInstance3D in _model_meshes:
+		mesh.transparency = 1.0 - _solid
 	for mesh: GeometryInstance3D in _meshes:
 		mesh.set_instance_shader_parameter("solid", _solid)

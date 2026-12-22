@@ -11,14 +11,16 @@ signal slipped
 var sanity: float = 1.0
 
 
-## `gaze` is how squarely the player is looking at the entity, 0 to 1.
-func update(delta: float, gaze: float, in_light: bool, entity: Entity) -> void:
+## `gaze` is how squarely the player is looking at the entity, 0 to 1. `in_light`: they
+## have any light at all, their flashlight too. `by_lamp`: they stand in the light of a
+## lit house light. The flashlight only stops the loss; a house light gives sanity back.
+func update(delta: float, gaze: float, in_light: bool, by_lamp: bool, entity: Entity) -> void:
 	var change: float = 0.0
 	if gaze > 0.0:
 		change = -entity.sanity_lost_looking * gaze
-	elif in_light:
+	elif by_lamp:
 		change = entity.sanity_regained_in_light
-	else:
+	elif not in_light:
 		change = -entity.sanity_lost_in_dark
 	shift(change * delta)
 

@@ -26,6 +26,8 @@ signal hit(point: Vector3, into: Node)
 @export_range(0.0, 10.0, 0.1, "suffix:°") var spread_aimed: float = 0.3
 ## How far the view kicks up with each shot.
 @export_range(0.0, 10.0, 0.1, "suffix:°") var kick: float = 1.6
+## How long the muzzle flash stays after it was first drawn.
+@export_range(0.01, 0.5, 0.01, "suffix:s") var flash_seconds: float = 0.05
 @export_group("Reloading")
 ## The item in the bag that holds loose rounds.
 @export var ammo_id: StringName = &"ammo"
@@ -179,9 +181,12 @@ func _add_hole(into: Node3D, point: Vector3, normal: Vector3) -> void:
 		(_holes.pop_front() as Node3D).queue_free()
 
 
+## The flash stays until it has been drawn once, then for `flash_seconds`: the first shot's
+## frame runs long, and a flash that is timed only would be over before anyone saw it.
 func _show_flash() -> void:
 	_flash.show()
-	await get_tree().create_timer(0.05, false).timeout
+	await RenderingServer.frame_post_draw
+	await get_tree().create_timer(flash_seconds, false).timeout
 	_flash.hide()
 
 

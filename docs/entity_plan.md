@@ -104,11 +104,40 @@ Notes:
 - Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
   the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
 
+### Sanity and light (built)
+- **Decided:** "the flashlight should not give you sanity back"; a lit house lamp does ("Yes, lamps do").
+- Without any light the player loses 0.3% a second. With only the flashlight on (charge above Light Weakest Charge) nothing
+  changes at all. In the light of a lit house light they regain 0.4% a second (`sanity_regained_in_light`), flashlight or not.
+- A house light is any light fixture that is lit: table and floor lamps, ceiling lights and fans, a TV, the open fridge,
+  the cellar bulb. It counts when its light is within its own Reach of the player's head with no wall in between: the same
+  test as before, only the flashlight no longer passes it. A lamp that is out, blown or switched off gives nothing.
+- Looking at the entity costs as before, whatever the light. The entity's own TV still takes sanity in its light.
+- With `can_haunt` off nothing takes sanity; a lit lamp still gives it back, the flashlight does nothing.
+- What follows: sanity now only comes back at lamps and after a hunt (60% once it is escaped); the 40% after a false catch
+  stays 40% until the player finds a lit lamp. Blown bulbs and the house putting lamps out matter more than before.
+
+### The Crawler's real model (built)
+- `Forms/Crawler` shows the Blender session's model (`scenes/enemies/crawler_body.tscn`, placed as `Body/Model`) in place of
+  the placeholder shapes. `Use Model` on the Crawler form (group Look) switches back to the placeholder; on by default.
+- The model has only a crawl, a scuttle and standing still. Our side (`scripts/enemies/entity_body.gd`) feeds it the speed
+  the body really moves at every frame (so its hands and knees keep pace with the floor), changes to the scuttle from
+  1.6 m/s, and stops it mid-step below 0.08 m/s.
+- What it has no pose for is done by moving the whole model, as stand-ins: forming and fading (the meshes fade over 1.2 s),
+  shaking before a lunge and in the light, low and drawn out in the rush, the front rearing up for each scratch at a door,
+  worked up while a lamp or a door holds it, jerking at each bullet, and sunk down and shaking while staggered. The climb
+  out of the well is the crawl moved up the shaft. It never tips forward as the placeholder did when staggered: its head
+  would go into the floor.
+- **Decided:** the Crawler chases at 3.0 m/s ("Raise it to 3.0"), just under the player's sprint of 3.2: the speed the
+  model's scuttle was made for. A sprinting player gains 0.2 m/s on it in a straight line (0.25 with its lunges counted:
+  it averages 2.95 m/s); a walking one (1.8) loses 1.2 m/s. The lunge (4.2 m/s for 0.8 s) and the well chase's own
+  speeds are unchanged.
+- Wanted from the model later: a fade value of its own, a flinch, a stagger, a lunge, a clawing pose and a climb.
+
 ### What a shot does to the entity (built)
 - **Decided:** the gun is very limited and hardly helps. "Several hits should just buy about 5 seconds": a shot never
   ends a hunt and never hurts it for good.
 - Its hunting body can be hit: the node `Hit` under the entity, one upright shape on layer 4, as high and wide as the
-  form says (Crawler 1.1 m high and 0.6 m round, Tall One up to 3.5 m and no taller than it stands under a low ceiling,
+  form says (Crawler 0.9 m high, 0.75 m round and 0.3 m ahead of its middle, to fit the model, Tall One up to 3.5 m and no taller than it stands under a low ceiling,
   Still One 1.9 m). Walls and doors stop a bullet first. The player still walks through it as before.
 - 3 hits within 6 seconds stagger it for 5 seconds: it stays where it is, bowed over and shaking, and cannot catch,
   lunge, look under a bed or work on a door. It still sees and hears, and hunts on from there.
