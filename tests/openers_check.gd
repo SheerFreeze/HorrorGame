@@ -10,7 +10,7 @@ var _failed: int = 0
 
 
 func _ready() -> void:
-	get_tree().create_timer(40.0).timeout.connect(func() -> void: get_tree().quit(1))
+	get_tree().create_timer(90.0).timeout.connect(func() -> void: get_tree().quit(1))
 	Progress.clear()
 	var dresser: Node3D = DRESSER.instantiate()
 	add_child(dresser)
@@ -72,9 +72,54 @@ func _ready() -> void:
 	(counter.get_node("Drawer1") as Drawer).open(0.05)
 	await _wait(0.2)
 	_check("open(0.05) throws a drawer open at once", (counter.get_node("Drawer1") as Drawer).position.z > 0.7)
+	await _check_every_piece()
 	Progress.clear()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## Every piece that has drawers or doors: each one opens toward the room and shuts again, and the piece is solid when shut.
+func _check_every_piece() -> void:
+	var pieces: Dictionary[String, int] = {
+		"bedroom/dresser": 6, "kitchen/counter": 4, "dining/sideboard": 7, "dining/china_cabinet": 2, "bedroom/vanity": 6, "bedroom/desk": 1,
+		"office/executive_desk": 4, "office/filing_cabinet": 4, "kitchen/wall_cabinet": 2, "bathroom/bath_cabinet": 4, "kitchen/kitchen_island": 8,
+		"kitchen/counter_sink": 2, "living/console_table": 2, "bathroom/bathroom_sink": 2,
+	}
+	var place: float = 20.0
+	for path: String in pieces:
+		var piece: Node3D = (load("res://scenes/props/furniture/%s.tscn" % path) as PackedScene).instantiate()
+		piece.position = Vector3(place, 0, 0)
+		place += 6.0
+		add_child(piece)
+		await _wait(0.1)
+		var parts: Array[Node] = piece.find_children("*", "Drawer", true, false) + piece.find_children("*", "CabinetDoor", true, false)
+		var good: bool = parts.size() == pieces[path]
+		var notes: Array[String] = ["%d parts" % parts.size()]
+		# Where each front is, and which way it faces, before anything moves.
+		var fronts: Dictionary[Node, Vector3] = {}
+		for part: Node3D in parts:
+			var handle: Node3D = part.get_node("Handle")
+			fronts[part] = handle.global_position
+			var out: Vector3 = part.global_basis.z
+			if _aim(handle.global_position + out * 0.8, handle.global_position) != part:
+				good = false
+				notes.append("%s is not found from the front" % part.name)
+		for part: Node3D in parts:
+			part.call("open", 0.05)
+		await _wait(0.3)
+		for part: Node3D in parts:
+			var moved: Vector3 = (part.get_node("Handle") as Node3D).global_position - fronts[part]
+			if moved.dot(part.global_basis.z if part is Drawer else (part as Node3D).get_parent_node_3d().global_basis * Vector3(0, 0, signf((part.get_parent_node_3d().global_transform.affine_inverse() * fronts[part]).z))) < 0.15:
+				good = false
+				notes.append("%s did not come out toward the room (%s)" % [part.name, moved])
+			part.call("close", 0.05)
+		await _wait(0.3)
+		for part: Node3D in parts:
+			if (part.get_node("Handle") as Node3D).global_position.distance_to(fronts[part]) > 0.005:
+				good = false
+				notes.append("%s did not shut" % part.name)
+		_check("%s: %d drawers and doors open toward the room and shut" % [path, pieces[path]], good, ", ".join(notes))
+		piece.free()
 
 
 ## What the player would use, looking from one point at another: as the player's own ray does it.

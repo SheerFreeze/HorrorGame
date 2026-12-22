@@ -22,17 +22,17 @@ const MESSAGE_TIME: float = 1.5
 
 var is_open: bool = false
 
-var _shut_z: float = 0.0
+var _shut_position: Vector3 = Vector3.ZERO
 var _message_left: float = 0.0
 var _tween: Tween
 
 
 func _ready() -> void:
 	add_to_group(&"openables")
-	_shut_z = position.z
+	_shut_position = position
 	if starts_open:
 		is_open = true
-		position.z = _shut_z + pull_out
+		position = _out_position()
 
 
 func _process(delta: float) -> void:
@@ -68,6 +68,11 @@ func close(seconds: float = -1.0) -> void:
 	_slide(false, seconds)
 
 
+## Where it stands when fully out: along its own +Z, whichever way the piece has it facing.
+func _out_position() -> Vector3:
+	return _shut_position + transform.basis.z.normalized() * pull_out
+
+
 func _slide(open_it: bool, seconds: float) -> void:
 	if is_open == open_it:
 		return
@@ -76,5 +81,5 @@ func _slide(open_it: bool, seconds: float) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(self, "position:z", _shut_z + (pull_out if open_it else 0.0), slide_seconds if seconds < 0.0 else seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "position", _out_position() if open_it else _shut_position, slide_seconds if seconds < 0.0 else seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_callback(func() -> void: slide_ended.emit(not is_open))
