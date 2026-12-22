@@ -170,6 +170,7 @@ func _run() -> void:
 	if part in ["", "haunt"]:
 		await _check_lamps()
 		await _check_presence()
+		await _check_sanity_and_light()
 		await _check_other_lights()
 		await _check_television()
 		await _check_one_body()
@@ -520,6 +521,63 @@ func _check_lamps() -> void:
 	_entity.lamp_pop_chance = 0.3
 
 
+## The flashlight only stops the dark taking sanity; a lit house light gives it back.
+func _check_sanity_and_light() -> void:
+	var uses: Array[bool] = [_entity.uses_figure, _entity.uses_follower, _entity.uses_house, _entity.uses_stalker]
+	_entity.uses_figure = false
+	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
+	_lamp.repair()
+	_lamp.set_on(false)
+	await _place(Vector3(8, 0.05, 20.5), Vector3(30, 4.8, 9), Entity.State.GONE)
+	_entity.is_physical = false
+	_entity._body.come_apart()
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._tv.wait_left = 100000.0
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	var changes: Array[float] = []
+	# Flashlight only for a minute, dark for 20 s, the lamp for 20 s, the lamp and the
+	# flashlight together for 20 s.
+	for step: int in 4:
+		_entity._mind.sanity = 0.5
+		_lamp.set_on(step >= 2)
+		_player.flashlight._set_on(step == 0 or step == 3)
+		var seconds: int = 60 if step == 0 else 20
+		for _i: int in seconds * 60:
+			_player.flashlight.charge = 1.0
+			_entity._presence._stay_left = 100000.0
+			await get_tree().physics_frame
+		changes.append(_entity.get_sanity() - 0.5)
+	_player.flashlight._set_on(false)
+	_say(is_zero_approx(changes[0]), "sanity: a minute with only the flashlight changes nothing (%.4f)" % changes[0])
+	_say(absf(changes[1] + 20.0 * _entity.sanity_lost_in_dark) < 0.002, "sanity: the dark takes %.1f%% in 20 s" % (-changes[1] * 100.0))
+	_say(absf(changes[2] - 20.0 * _entity.sanity_regained_in_light) < 0.002 and absf(changes[3] - changes[2]) < 0.0005,
+			"sanity: a lit lamp gives %.1f%% back in 20 s, the same with the flashlight on too (%.1f%%)" % [changes[2] * 100.0, changes[3] * 100.0])
+	# Out of the lamp's reach it is the dark again, lit or not.
+	_entity._mind.sanity = 0.5
+	_player.global_position = Vector3(11, 0.05, _lamp.global_position.z - _lamp.reach - 1.5)
+	await _frames(300)
+	var far: float = _entity.get_sanity() - 0.5
+	_player.global_position = Vector3(8, 0.05, 20.5)
+	# Looking at the entity in that lamp costs as ever, lamp or no lamp.
+	_entity._mind.sanity = 0.5
+	_entity._presence.hide_in(_lamp)
+	_look_at(_lamp.light.global_position)
+	await _frames(180)
+	var looking: float = _entity.get_sanity() - 0.5
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_say(far < -0.01 and looking < -0.05, "sanity: beyond the lamp's reach the dark takes it again (%.1f%% in 5 s); looking at it in the lit lamp still costs (%.1f%% in 3 s)" % [-far * 100.0, -looking * 100.0])
+	_lamp.repair()
+	_entity.uses_figure = uses[0]
+	_entity.uses_follower = uses[1]
+	_entity.uses_house = uses[2]
+	_entity.uses_stalker = uses[3]
+	_entity._mind.sanity = 1.0
+
+
 func _check_presence() -> void:
 	# It hides in the lamp and the player looks straight at it.
 	_lamp.repair()
@@ -677,7 +735,7 @@ func _check_lunges() -> void:
 	_say(absf(rushes.min() - 0.8) < 0.05 and absf(rushes.max() - 0.8) < 0.05, "rushes for %.2f s" % rushes.max())
 	chase.sort()
 	fast.sort()
-	_say(absf(chase[chase.size() / 2] - 2.6) < 0.05 and absf(fast[fast.size() / 2] - 4.2) < 0.05, "chases at %.2f m/s and rushes at %.2f m/s" % [chase[chase.size() / 2], fast[fast.size() / 2]])
+	_say(absf(chase[chase.size() / 2] - 3.0) < 0.05 and absf(fast[fast.size() / 2] - 4.2) < 0.05, "chases at %.2f m/s and rushes at %.2f m/s" % [chase[chase.size() / 2], fast[fast.size() / 2]])
 	_say(travelled / 60.0 < 3.0, "a sprinting player outruns it: it averages %.2f m/s against 3.2" % (travelled / 60.0))
 	# Light in the middle of a rush. The player already looks its way with the light off.
 	crawler.lunge_wait_shortest = 1.0
@@ -1770,6 +1828,8 @@ func _check_figure_windows(figure: EntityFigure) -> void:
 			_look_at(_senses_eyes() + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 5.0)
 			if await _wait_for("figure_appeared", 0.5) >= 0.0:
 				break
+		if not (figure.is_standing() and figure.kind == EntityFigure.Kind.WINDOW and figure.window != first):
+			print("      no figure at another window: %s, kind %d, window %s, first %s, wait %.1f, follow %.1f, player %s, log %s" % [figure.describe(), figure.kind, figure.window, first, figure.wait_left, figure._follow_left, _player.global_position, _log])
 		if figure.is_standing() and figure.kind == EntityFigure.Kind.WINDOW and figure.window != first:
 			followed += 1
 			figure.was_seen = true
@@ -2064,7 +2124,8 @@ func _check_follow_stopping(follower: EntityFollower) -> void:
 		var own: int = _log.count("own_step")
 		# A step of the player's own as they come to a stop has its answer too.
 		var extra: int = _log.count("follower_step") - own
-		var lost: float = before - _entity.get_sanity() + 3.0 * _entity.sanity_regained_in_light
+		# The flashlight is on: it gives nothing back, so all of this is the follower's.
+		var lost: float = before - _entity.get_sanity()
 		_say(extra >= wanted and extra <= wanted + 1 and follower.is_following() and absf(lost - wanted * 0.02) < 0.004, "follower: %d more after the player stops, %.1f%% sanity" % [extra, lost * 100.0])
 		_log.clear()
 		await _stand(1.6)
@@ -2676,6 +2737,10 @@ func _check_copy_roaches(mimic: EntityMimic) -> void:
 				spread = maxf(spread, at.distance_to(place))
 				if at.y < place.y - 0.05:
 					lost += 1
+					var which: int = mimic.roaches._at.find(at)
+					if lost <= 4:
+						print("      roach through the floor at %s (copy at %s), normal %s, heading %s, under it %s" % [at, place, mimic.roaches._normal[which], mimic.roaches._heading[which],
+								_entity._senses.first_hit(at + Vector3.UP * 0.5, at + Vector3.DOWN * 3.0, [])])
 	var cost: float = (before - _entity.get_sanity()) / 8.0
 	_say(most > 30 and most <= _entity.roach_most and spread > 1.0 and spread < mimic.roaches.farthest + 0.6 and lost == 0, "roaches: %d at most, up to %.1f m away, %d through the floor" % [most, spread, lost])
 	_say(absf(cost - _entity.sanity_lost_looking) < 0.01, "roaches: looking costs %.3f a second" % cost)
@@ -2696,7 +2761,7 @@ func _check_copy_and_hunt(mimic: EntityMimic) -> void:
 			return
 		_entity._mind.sanity = 0.12
 		_entity.can_hunt = true
-		# In light, which gives sanity back: that must not call the hunt off.
+		# With the flashlight on, which stops the dark taking more: that must not call the hunt off.
 		_player.flashlight._set_on(true)
 		_entity._state_time = 0.0
 		ok = await _walk_into_hand(mimic)
@@ -3950,7 +4015,11 @@ var _stalk_kinds: Dictionary[String, int] = {}
 func _begin_outside(at: Vector3, look: Vector3) -> void:
 	var stalker: EntityStalker = _entity._stalker
 	stalker.vanish()
+	# Not by itself while the player is put in place: one that came then would be out
+	# already, never asked to come all the way, and stop at its usual distance.
+	stalker.wait_left = 100000.0
 	await _place(at, Vector3(30, 4.8, 9), Entity.State.GONE)
+	stalker.vanish()
 	_entity.is_physical = false
 	_entity._body.come_apart()
 	_entity._presence.leave()
@@ -4283,7 +4352,9 @@ func _check_outside_saved(stalker: EntityStalker) -> void:
 	var nearest: float = INF
 	for at: float in [10.0, 5.0, 2.6]:
 		await _begin_outside(OUT_OPEN, OUT_OPEN + Vector3(0, 1.6, -5))
-		await _outside_reach("", at, 120.0)
+		var took: float = await _outside_reach("", at, 120.0)
+		if took < 0.0:
+			print("      no nearer than %.1f m in 120 s (wanted %.1f): %s, at %s, player %s, log %s" % [stalker.place.distance_to(_player.global_position), at, stalker.describe(), stalker.place, _player.global_position, _log.slice(maxi(_log.size() - 8, 0))])
 		_log.clear()
 		nearest = minf(nearest, stalker.place.distance_to(_player.global_position))
 		_look_at(stalker.place + Vector3.UP * 1.2)
@@ -4681,7 +4752,8 @@ func _check_shot() -> void:
 	# Just up again, hits do not count for a while.
 	_entity.shot_stagger_seconds = 1.0
 	_entity.shot_immune_seconds = 2.0
-	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	# Further off: at 3 m/s it would have the player before the two seconds are over.
+	await _place_to_shoot(player_at, entity_at + Vector3(0, 0, 2.5), Entity.State.CHASE)
 	await _frames(3)
 	_shots.clear()
 	_entity.stagger()
