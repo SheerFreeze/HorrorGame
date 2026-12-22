@@ -18,6 +18,9 @@
 [ext_resource type="PackedScene" path="res://scenes/progression/missing_body.tscn" id="missing_body"]
 [ext_resource type="PackedScene" path="res://scenes/progression/phone_table.tscn" id="phone_table"]
 [ext_resource type="PackedScene" path="res://scenes/progression/phone_wall.tscn" id="phone_wall"]
+[ext_resource type="PackedScene" path="res://scenes/progression/note_piece.tscn" id="note_piece"]
+[ext_resource type="PackedScene" path="res://scenes/props/storage/key_box.tscn" id="key_box"]
+[ext_resource type="PackedScene" path="res://scenes/progression/torn_note.tscn" id="torn_note"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/wire_hanger_bent.tscn" id="wire_hanger_bent"]
 [ext_resource type="PackedScene" path="res://scenes/props/closet/closet_rail.tscn" id="rail"]
 [ext_resource type="PackedScene" path="res://scenes/props/closet/adult_clothes_a.tscn" id="clothes_a"]
@@ -88,18 +91,21 @@ script = ExtResource("lock")
 door_name = "Door_EntranceHall_to_Outside"
 locked_message = "Locked"
 tried_id = &"outside_door_tried"
+key_id = &"outside_key"
 
 [node name="BackDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
 door_name = "Door_Outside_to_BackHall"
 locked_message = "Locked"
 tried_id = &"outside_door_tried"
+key_id = &"outside_key"
 
 [node name="SideDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
 door_name = "Door_Mudroom_to_Outside"
 locked_message = "Locked"
 tried_id = &"outside_door_tried"
+key_id = &"outside_key"
 
 [node name="CellarDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
@@ -332,9 +338,34 @@ thing = NodePath("../LeftHall/HallThing")
 phone = NodePath("../Phones/Bedroom1")
 trail_toward = NodePath("../LeftHall/TrailToward")
 
+[node name="TornNote" parent="." instance=ExtResource("torn_note")]
+key_box = NodePath("../WayOut/KeyBox")
+
+[node name="WayOut" type="Node3D" parent="."]
+
+[node name="PieceByThePhone" parent="WayOut" instance=ExtResource("note_piece")]
+transform = Transform3D(0.94, 0, 0.34, 0, 1, 0, -0.34, 0, 0.94, 11.46, 5.7, 16.62)
+
+[node name="PieceInTheFridge" parent="WayOut" instance=ExtResource("note_piece")]
+transform = Transform3D(0.87, 0, -0.5, 0, 1, 0, 0.5, 0, 0.87, 50.17, 0.91, 11.2)
+id = &"note_piece_2"
+
+[node name="PieceInTheStudy" parent="WayOut" instance=ExtResource("note_piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 1.127, 0.9)
+id = &"note_piece_3"
+
+[node name="StudyKey" parent="WayOut" instance=ExtResource("key_item")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 33.62, 1.45, 32.09)
+id = &"study_key"
+prompt = "Take the key"
+taken_message = "A small key. STUDY is scratched into it."
+
+[node name="KeyBox" parent="WayOut" instance=ExtResource("key_box")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.98, 1.4, 28.95)
+
 [node name="EndForNow" parent="." instance=ExtResource("story_trigger")]
 id = &"end_for_now"
-needs = &"call_heard"
+needs = &"outside_key"
 anywhere = true
 stay_seconds = 5.0
 message = "[test: this is as far as it goes for now]"
