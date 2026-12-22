@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/test/drone_sound_test.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="main"]
+
+[node name="DroneSoundTest" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Main" parent="." instance=ExtResource("main")]
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="Screen"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 700.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 22
