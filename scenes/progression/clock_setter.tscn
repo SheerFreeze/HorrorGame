@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/clock_setter.gd" id="1_setter"]
+[ext_resource type="Script" path="res://scripts/progression/dial_face.gd" id="2_face"]
+[ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="3_theme"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(0.8, 0.8, 0.56)
+
+[node name="ClockSetter" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_setter")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("Shape_reach")
+
+[node name="Layer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Screen" type="Control" parent="Layer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("3_theme")
+
+[node name="Shade" type="ColorRect" parent="Layer/Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.62)
+
+[node name="Face" type="Control" parent="Layer/Screen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = -330.0
+offset_right = 330.0
+offset_bottom = 330.0
+script = ExtResource("2_face")
+can_set = true
+
+[node name="Hint" type="Label" parent="Layer/Screen"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -64.0
+offset_right = 400.0
+offset_bottom = -28.0
+theme_override_colors/font_color = Color(0.6, 0.58, 0.54, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1

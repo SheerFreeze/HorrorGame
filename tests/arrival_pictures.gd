@@ -37,6 +37,12 @@ func _run() -> void:
 	await _picture("woke_at_the_clock")
 	await opening.flashlight_taken
 	await _picture("flashlight_from_the_bag")
+	var aside: Vector2 = player.view_toward(opening.get_node("Clock").global_position + Vector3(0.0, 0.3, 1.5))
+	player.set_view(aside.x, aside.y)
+	await get_tree().create_timer(0.8).timeout
+	await _picture("looking_round_with_the_light")
+	var view: Vector2 = player.view_toward(door.to_global(Vector3(door.width - 0.05, 1.3, 0.0)))
+	player.set_view(view.x, view.y)
 	await opening.hand_touched_door
 	await _picture("held_on_the_hand")
 	opening.look_aside(Vector2(4000.0, 0.0))
