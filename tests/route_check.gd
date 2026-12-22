@@ -343,12 +343,18 @@ func _check_first_kill() -> void:
 	print("      killed %.1f m away" % thing.global_position.distance_to(_player.global_position))
 	_say(thing.state == HallThing.State.DEAD, "it can be killed (%d rounds left)" % Inventory.rounds)
 	_say((_level.get_node("Route/MissingBody/Pool") as Node3D).is_visible_in_tree(), "blood under it")
-	Inventory.rounds = 0
-	_player.pistol.reload()
-	await _frames(200)
-	_say(_player.pistol.is_reloading and Inventory.rounds > 0 and Inventory.rounds < 13, "rounds go in one by one (%d so far)" % Inventory.rounds)
-	await _frames(440)
-	_say(not _player.pistol.is_reloading and Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == 0, "the whole box goes in")
+	var pistol: Pistol = _player.pistol
+	var left: int = Inventory.rounds
+	pistol.reload()
+	await _frames(int((pistol.clip_out_seconds + pistol.round_seconds * 2.5) * 60.0))
+	_say(Inventory.rounds == left + 2 and pistol.is_reloading, "rounds go in one by one (%d, then %d)" % [left, Inventory.rounds])
+	pistol._stop_reload = true
+	await _frames(int(pistol.clip_in_seconds * 60.0) + 20)
+	_say(not pistol.is_reloading and Inventory.rounds + Inventory.bag.count_of(&"ammo") == left + 13, "the trigger breaks it off, and no round is lost")
+	pistol.round_seconds = 0.05
+	pistol.reload()
+	await _frames(150)
+	_say(Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == left, "a part-empty gun is topped up to thirteen")
 	_say(await _walk([Vector3(12.0, 0, 11.4), Vector3(18.7, 0, 12.6)], 40.0), "walks past it to the landing")
 	_say(Progress.checkpoint_id() == &"landing", "the landing is a checkpoint")
 	var door: Door = Progress.find_door(_level, "Door_Bedroom2_to_Outside")

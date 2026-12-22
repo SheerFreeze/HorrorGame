@@ -40,8 +40,8 @@ signal finished
 @export_range(0.0, 10.0, 0.1, "suffix:s") var bag_seconds: float = 0.6
 @export_group("In the bag")
 @export var gun: Item
+## Loose rounds, in a box.
 @export var ammo: Item
-## Loose rounds given with the gun.
 @export var spare_rounds: int = 13
 @export_group("Looking")
 ## How close to the middle of the view the door has to be.
