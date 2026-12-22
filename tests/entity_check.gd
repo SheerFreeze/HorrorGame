@@ -511,6 +511,8 @@ func _check_presence() -> void:
 	_lamp.repair()
 	_lamp.set_on(true)
 	await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 30.5), Entity.State.GONE)
+	# It may have gone into the lamp by itself in the meantime: out first, so this is the lamp's own pace.
+	_entity._presence.leave()
 	var steady: Vector2 = _lamp.flicker_step
 	_entity._presence.hide_in(_lamp)
 	_look_at(_lamp.light.global_position)
