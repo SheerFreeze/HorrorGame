@@ -84,6 +84,8 @@ func _run() -> void:
 	_entity.uses_house = false
 	_entity.uses_stalker = false
 	_entity.uses_false_catch = false
+	# The checks of lamps are written for a lamp that only holds it; the stand-off has its own part.
+	_entity.uses_lamp_standoff = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -125,11 +127,14 @@ func _run() -> void:
 	_entity.held_by_lamp.connect(func(_l: LightFixture) -> void: _log.append("held_by_lamp"))
 	_entity.lamp_blown.connect(func(_l: LightFixture) -> void: _log.append("lamp_blown"))
 	_entity.door_opened.connect(func(_d: Door) -> void: _log.append("door_opened"))
+	_entity.lamp_standoff_began.connect(func(_l: LightFixture) -> void: _log.append("standoff_began"))
+	_entity.lamp_standoff_broke.connect(func(_l: LightFixture) -> void: _log.append("standoff_broke"))
+	_entity.backed_away.connect(func(_p: Vector3) -> void: _log.append("backed_away"))
 	var began: int = Time.get_ticks_msec()
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic or memory.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff or memory.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -199,6 +204,9 @@ func _run() -> void:
 	# Also: -- --part=attic, hunts up the hatch's ladder and in the attic.
 	if part in ["", "attic"]:
 		await _check_attic()
+	# Also: -- --part=standoff, waiting in the dark at a lamp the player stands at.
+	if part in ["", "standoff"]:
+		await _check_standoff()
 	# Also: -- --part=memory, the hiding places it remembers.
 	if part in ["", "memory"]:
 		await _check_memory()
@@ -5726,6 +5734,248 @@ func _check_attic_shortcut(hatch: AtticHatch) -> void:
 		_put_blocker_back(blocker, home)
 		navigation.rebuild()
 		await _wait_for_rebuild()
+
+
+const STANDOFF_PLAYER := Vector3(8, 0.05, 21.5)
+const STANDOFF_FROM := Vector3(8, 0, 31.5)
+const STANDOFF_UPSTAIRS := Vector3(12.4, 4.85, 6.5)
+
+
+## A hunt comes at a player who stands by the lit test lamp, their mind gone, their back
+## to it unless `stares`. Returns what happened until the bulb went, it backed away or
+## `seconds` were over.
+func _standoff_run(form_name: String, sanity: float, seconds: float, stares: bool = false, placed: bool = true) -> Dictionary:
+	if placed:
+		_become(form_name)
+		_entity.only_form = StringName(form_name)
+		await _place(STANDOFF_PLAYER, STANDOFF_FROM, Entity.State.CHASE)
+		_entity._mind.sanity = sanity
+	var result: Dictionary = {"began": -1.0, "ended": -1.0, "how": "", "nearest": INF, "nearest_lamp": INF, "lit": 0, "waits_at": INF,
+			"sees": 0, "frames": 0, "states": true, "caught": false, "moved_watched": 0.0, "from": _entity.get_sanity(), "to": 0.0}
+	var light: Vector3 = _entity._standoff.lamp.light.global_position if _entity._standoff.lamp != null else _lamp.light.global_position
+	var last: Vector3 = _entity.global_position
+	for i: int in int(seconds * 60.0):
+		if stares:
+			_look_at(_entity.global_position + Vector3.UP * 0.8)
+		elif i == 0:
+			_look_at(_player.global_position + (_player.global_position - _entity.global_position) + Vector3.UP * 1.6)
+		await get_tree().physics_frame
+		if _entity._standoff.lamp != null:
+			light = _entity._standoff.lamp.light.global_position
+		if result["began"] < 0.0 and _log.has("standoff_began"):
+			result["began"] = i / 60.0
+			result["from"] = _entity.get_sanity()
+		if _log.has("caught"):
+			result["caught"] = true
+			break
+		if result["began"] >= 0.0:
+			var since: float = i / 60.0 - float(result["began"])
+			if _log.has("standoff_broke") or _log.has("backed_away") or not _entity.is_standing_off:
+				result["ended"] = since
+				result["how"] = "broke" if _log.has("standoff_broke") else ("backed away" if _log.has("backed_away") else "let go")
+				break
+			result["nearest"] = minf(result["nearest"], _entity.distance_to_player())
+			if _entity.state != Entity.State.CHASE:
+				result["states"] = false
+			if stares and _entity.form is EntityStillOne and (_entity.form as EntityStillOne).is_frozen():
+				result["moved_watched"] = maxf(result["moved_watched"], _entity.global_position.distance_to(last))
+			if since > 3.0:
+				var gap: Vector3 = _entity.global_position - light
+				result["frames"] += 1
+				result["nearest_lamp"] = minf(result["nearest_lamp"], Vector2(gap.x, gap.z).length())
+				result["waits_at"] = Vector2(gap.x, gap.z).length()
+				if _entity._standoff._is_in_light(_entity.global_position):
+					result["lit"] += 1
+				if _entity._senses.is_clear_to_eyes(_entity.global_position + Vector3.UP * _entity.form.eye_height):
+					result["sees"] += 1
+		last = _entity.global_position
+	result["to"] = _entity.get_sanity()
+	return result
+
+
+func _check_standoff() -> void:
+	_entity.uses_lamp_standoff = true
+	_entity.lamp_pop_chance = 0.0
+	var flicker: Vector2 = _lamp.flicker_step
+	var other: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+	other.name = "TestLampUpstairs"
+	other.position = STANDOFF_UPSTAIRS + Vector3(-1.2, 0.6, -1.2)
+	_level.add_child(other)
+	other.set_on(false)
+	_lamp.repair()
+	_lamp.set_on(true)
+	await _frames(3)
+	var lasts: float = _entity.standoff_lamp_seconds
+	var gives: float = lasts * _entity.standoff_regain
+	# One fresh lamp: it draws back and waits, the bulb goes, and that was not enough.
+	var one: Dictionary = await _standoff_run("Crawler", 0.0, 30.0)
+	_say(one["began"] >= 0.0 and one["how"] == "broke" and absf(one["ended"] - lasts) < 0.2 and _lamp.is_broken and not one["caught"],
+			"standoff: the player stands in a lit lamp's light and it does not come in: %.1f s later the bulb goes (%s, set to %.0f s)" % [one["ended"], one["how"], lasts])
+	_say(one["lit"] == 0 and one["nearest_lamp"] > _lamp.reach and one["frames"] > 300,
+			"standoff: it waits in the dark %.1f m from the lamp, outside its reach of %.1f m (in a lamp's light %d of %d steps)" % [one["waits_at"], _lamp.reach, one["lit"], one["frames"]])
+	_say(one["sees"] > one["frames"] * 0.9, "standoff: from where it can see the player (%d of %d steps)" % [one["sees"], one["frames"]])
+	_say(one["states"], "standoff: all the while it is in the state CHASE, as in any hunt")
+	_say(absf(one["to"] - gives) < 0.012 and one["to"] < _entity.standoff_threshold and not _log.has("backed_away"),
+			"standoff: sanity came back from %d to %d%% meanwhile, short of the %d%% it takes: one fresh lamp is not enough" % [roundi(one["from"] * 100.0), roundi(one["to"] * 100.0), roundi(_entity.standoff_threshold * 100.0)])
+	_say(_lamp.flicker_step == flicker, "standoff: the lamp's own flicker is as it was afterwards")
+	var kept: float = _entity.get_sanity()
+	# In the dark with it: nothing comes back, nothing goes.
+	_say(not _entity.is_standing_off and _entity.state == Entity.State.CHASE, "standoff: with the bulb gone it comes on at once")
+	# The player gets to another lit lamp, upstairs. What came back is kept on the way.
+	other.set_on(true)
+	_player.global_position = STANDOFF_UPSTAIRS
+	_player.velocity = Vector3.ZERO
+	_look_at(STANDOFF_UPSTAIRS + Vector3(0, 1.6, -5))
+	_log.clear()
+	var on_the_way: float = kept
+	var steady: bool = true
+	var began: float = -1.0
+	for i: int in 60 * 90:
+		if i % 30 == 0 and _entity.state != Entity.State.CHASE:
+			_entity.hear(_player.global_position, 100.0)
+		await get_tree().physics_frame
+		if _log.has("standoff_began") or _log.has("caught"):
+			began = i / 60.0
+			break
+		if absf(_entity.get_sanity() - kept) > 0.0001:
+			steady = false
+		on_the_way = _entity.get_sanity()
+	_say(began >= 0.0 and not _log.has("caught") and steady, "standoff: on the way to the next lamp (%.1f s in the dark) sanity neither comes back nor goes (%d%%)" % [began, roundi(on_the_way * 100.0)])
+	var two: Dictionary = await _standoff_run("Crawler", 0.0, 30.0, false, false)
+	var needs: float = (_entity.standoff_threshold - kept) / _entity.standoff_regain
+	_say(two["how"] == "backed away" and absf(two["ended"] - needs) < 0.3 and not other.is_broken and not two["caught"],
+			"standoff: at the second lamp sanity reaches %d%% after %.1f s and it backs away (%s; the bulb still had %.1f s)" % [roundi(two["to"] * 100.0), two["ended"], two["how"], (1.0 - _entity._lamps.wear_of(other)) * lasts])
+	var at_start: float = _entity.distance_to_player()
+	var nearest: float = at_start
+	var gone: float = -1.0
+	for i: int in 60 * 12:
+		await get_tree().physics_frame
+		nearest = minf(nearest, _entity.distance_to_player()) if _entity.is_physical else nearest
+		if _log.has("faded"):
+			gone = i / 60.0
+			break
+	_say(absf(gone - _entity.standoff_leave_seconds) < 0.2 and _log.has("lost") and not _log.has("caught") and nearest > at_start - 0.3 and _entity.state == Entity.State.GONE,
+			"standoff: it backs away for %.1f s, never toward the player (nearest %.1f m, began %.1f m), and is gone" % [gone, nearest, at_start])
+	_say(absf(_entity.get_sanity() - maxf(_entity.standoff_threshold, _entity.sanity_after_hunt)) < 0.02 and other.is_lit() and other.flicker_step == flicker,
+			"standoff: then sanity is %d%%, as after any hunt the player got away from, and the lamp burns steady" % roundi(_entity.get_sanity() * 100.0))
+	other.set_on(false)
+	# Looking at it while it waits takes sanity instead.
+	_lamp.repair()
+	var stared: Dictionary = await _standoff_run("Crawler", 0.3, 30.0, true)
+	_say(stared["how"] == "broke" and stared["to"] < stared["from"] - 0.1 and not _log.has("backed_away"),
+			"standoff: staring at it while it waits loses sanity instead (%d to %d%% in %.1f s)" % [roundi(stared["from"] * 100.0), roundi(stared["to"] * 100.0), stared["ended"]])
+	# A hunt that began with the mind whole (a story moment) takes as much waiting.
+	_lamp.repair()
+	var whole: Dictionary = await _standoff_run("Crawler", 1.0, 30.0)
+	_say(whole["how"] == "broke" and not _log.has("backed_away"), "standoff: a hunt begun with sanity whole is not sent off by one lamp either (%s after %.1f s)" % [whole["how"], whole["ended"]])
+	# A worn bulb has less.
+	_lamp.repair()
+	await _standoff_run("Crawler", 0.0, 5.0)
+	var worn_left: float = _entity._standoff.seconds_left()
+	var worn: Dictionary = await _standoff_run("Crawler", 0.0, 30.0)
+	_say(worn["how"] == "broke" and absf(worn["ended"] - worn_left) < 0.3 and worn_left < lasts - 2.0,
+			"standoff: a bulb worn in an earlier hunt goes sooner (%.1f s; it had %.1f s left)" % [worn["ended"], worn_left])
+	# Switched off while it waits: it comes at once, and the bulb is whole.
+	_lamp.repair()
+	await _standoff_run("Crawler", 0.0, 4.0)
+	var was_on: bool = _entity.is_standing_off
+	_lamp.set_on(false)
+	await _frames(3)
+	var let_go: bool = not _entity.is_standing_off
+	var caught: float = await _wait_for("caught", 10.0)
+	_say(was_on and let_go and caught >= 0.0 and not _lamp.is_broken and not _log.has("standoff_broke"),
+			"standoff: the lamp is switched off while it waits, and it comes at once and catches them (%.1f s)" % caught)
+	_lamp.set_on(true)
+	# The player steps out of the light.
+	_lamp.repair()
+	await _standoff_run("Crawler", 0.0, 4.0)
+	_player.global_position = _lamp.global_position + Vector3(-_lamp.reach - 2.0, 0.0, 0.0)
+	_player.global_position.y = STANDOFF_PLAYER.y
+	await _frames(3)
+	_say(not _entity.is_standing_off and not _lamp.is_broken, "standoff: a player who steps out of the light is hunted on")
+	# The other forms.
+	for form_name: String in ["TallOne", "StillOne"]:
+		_lamp.repair()
+		var run: Dictionary = await _standoff_run(form_name, 0.0, 40.0)
+		_say(run["how"] == "broke" and absf(run["ended"] - lasts) < 0.2 and not run["caught"] and run["lit"] == 0 and absf(run["to"] - gives) < 0.012,
+				"standoff: the %s waits in the dark too, %.1f m from the lamp, until the bulb goes (%.1f s; in the light %d of %d steps; sanity %d%%)" % [form_name, run["waits_at"], run["ended"], run["lit"], run["frames"], roundi(run["to"] * 100.0)])
+	_lamp.repair()
+	var watched: Dictionary = await _standoff_run("StillOne", 0.5, 40.0, true)
+	_say(watched["how"] == "broke" and not watched["caught"] and watched["moved_watched"] < 0.01 and watched["to"] < watched["from"],
+			"standoff: the Still One keeps its own rule: watched it does not move, not even back into the dark (moved %.2f m), and watching it costs sanity (%d to %d%%)" % [watched["moved_watched"], roundi(watched["from"] * 100.0), roundi(watched["to"] * 100.0)])
+	# Bullets while it waits.
+	_lamp.repair()
+	await _standoff_run("Crawler", 0.0, 4.0)
+	_log.clear()
+	var staggered: Array[bool] = [false]
+	var note: Callable = func(_p: Vector3) -> void: staggered[0] = true
+	_entity.staggered.connect(note)
+	for _i: int in _entity._hits_needed():
+		_entity.take_shot(_entity.global_position + Vector3.UP * 0.4)
+		await _frames(6)
+	var left: float = _entity._standoff.seconds_left()
+	await _frames(60)
+	_say(staggered[0] and _entity.is_staggered() and _entity.is_standing_off and _entity._standoff.seconds_left() < left - 0.9,
+			"standoff: hits count while it waits; staggered it stays there and the bulb burns on")
+	_entity.staggered.disconnect(note)
+	# It does nothing without a hunt of its own: not in the chase from the well.
+	_lamp.repair()
+	await _place(STANDOFF_PLAYER, STANDOFF_FROM, Entity.State.GONE)
+	_entity._mind.sanity = 0.0
+	var well_began: bool = _entity.chase_from_well()
+	# Put right beside the lamp, in its light and in the player's.
+	await _frames(60 * 3)
+	var at_well: float = _entity.get_sanity()
+	_entity.global_position = _entity._navigation.closest(STANDOFF_PLAYER + Vector3(0, 0, 5))
+	await _frames(40)
+	_say(well_began and _entity._well.is_on() and not _log.has("standoff_began") and not _entity.is_standing_off and _entity.get_sanity() == at_well,
+			"standoff: the chase from the well is not touched by it (began %s, on %s, %s)" % [well_began, _entity._well.is_on(), _log])
+	_entity._well.cancel()
+	_entity.fade_away()
+	# Can Haunt off changes nothing: this is its hunting body.
+	_lamp.repair()
+	_entity.can_haunt = false
+	var bodily: Dictionary = await _standoff_run("Crawler", 0.0, 30.0)
+	_say(bodily["how"] == "broke" and absf(bodily["to"] - gives) < 0.012, "standoff: with Can Haunt off a hunt is held the same way (%.1f s, sanity %d%%)" % [bodily["ended"], roundi(bodily["to"] * 100.0)])
+	_entity.can_haunt = true
+	# Asked to back away by a story moment, with no lamp at all.
+	_lamp.set_on(false)
+	await _place(STANDOFF_PLAYER, STANDOFF_FROM, Entity.State.CHASE)
+	await _frames(30)
+	_entity.back_away()
+	at_start = _entity.distance_to_player()
+	nearest = at_start
+	var farthest: float = at_start
+	gone = -1.0
+	for i: int in 60 * 12:
+		await get_tree().physics_frame
+		if _entity.is_physical:
+			nearest = minf(nearest, _entity.distance_to_player())
+			farthest = maxf(farthest, _entity.distance_to_player())
+		if _log.has("faded"):
+			gone = i / 60.0
+			break
+	_say(_log.has("backed_away") and absf(gone - _entity.standoff_leave_seconds) < 0.2 and not _log.has("caught") and nearest > at_start - 0.3 and farthest > at_start + 2.0,
+			"standoff: back_away() sends a hunting body off the same way (%.1f s, from %.1f m to %.1f m off, never nearer than %.1f m)" % [gone, at_start, farthest, nearest])
+	_entity.back_away()
+	_say(_entity.state == Entity.State.GONE and not _entity.is_standing_off, "standoff: and does nothing when there is no body")
+	# Off: a lamp only holds it for a moment, as before, and gives nothing back.
+	_entity.uses_lamp_standoff = false
+	_lamp.repair()
+	_lamp.set_on(true)
+	await _place(STANDOFF_PLAYER, Vector3(8, 0, 30.5), Entity.State.CHASE)
+	_entity._mind.sanity = 0.0
+	var held: float = await _wait_for("held_by_lamp", 10.0)
+	var blown: float = await _wait_for("lamp_blown", 10.0)
+	_say(held >= 0.0 and blown > 3.8 and blown < 4.3 and not _log.has("standoff_began") and _entity.get_sanity() == 0.0 and await _wait_for("caught", 10.0) >= 0.0,
+			"standoff: with Uses Lamp Standoff off a lamp holds it %.1f s as before, gives nothing back, and it catches them" % blown)
+	_lamp.repair()
+	_lamp.set_on(false)
+	_entity.lamp_pop_chance = 0.3
+	_become("Crawler")
+	_entity.only_form = &"Crawler"
+	other.queue_free()
+	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.GONE)
 
 
 const MEMORY_INSIDE := Vector3(8, 0.08, 14)
