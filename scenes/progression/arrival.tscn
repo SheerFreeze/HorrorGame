@@ -1,0 +1,239 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/arrival.gd" id="1_arrival"]
+[ext_resource type="Script" path="res://scripts/progression/arrival_scene.gd" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/props/clutter/travel_bag.tscn" id="3_bag"]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.05, 0.05, 0.055, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.2, 0.22, 0.25, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="dash"]
+material = SubResource("dark")
+size = Vector3(1.8, 0.28, 0.55)
+
+[sub_resource type="BoxMesh" id="hood"]
+material = SubResource("paint")
+size = Vector3(1.85, 0.08, 1.5)
+
+[sub_resource type="BoxMesh" id="pillar"]
+material = SubResource("dark")
+size = Vector3(0.09, 0.95, 0.09)
+
+[sub_resource type="BoxMesh" id="roof"]
+material = SubResource("dark")
+size = Vector3(1.9, 0.06, 1.6)
+
+[sub_resource type="BoxMesh" id="door"]
+material = SubResource("dark")
+size = Vector3(0.08, 0.5, 1.9)
+
+[sub_resource type="BoxMesh" id="seat"]
+material = SubResource("dark")
+size = Vector3(0.55, 0.16, 0.55)
+
+[sub_resource type="BoxMesh" id="seat_back"]
+material = SubResource("dark")
+size = Vector3(0.55, 0.75, 0.14)
+
+[sub_resource type="TorusMesh" id="wheel"]
+material = SubResource("dark")
+inner_radius = 0.16
+outer_radius = 0.2
+rings = 24
+ring_segments = 8
+
+[node name="Arrival" type="Node3D"]
+script = ExtResource("1_arrival")
+
+[node name="Scenes" type="Node3D" parent="."]
+
+[node name="Road" type="Node3D" parent="Scenes"]
+script = ExtResource("2_scene")
+wait_before = 0.0
+move_seconds = 7.5
+wait_after = 0.0
+fade_in = 1.5
+fade_out = 1.0
+in_car = true
+outdoors = true
+
+[node name="From" type="Marker3D" parent="Scenes/Road"]
+transform = Transform3D(1, 0, -0, -0, 1, -0, 0, 0, 1, 28.5, 1.2, 150)
+
+[node name="To" type="Marker3D" parent="Scenes/Road"]
+transform = Transform3D(1, 0, -0, -0, 1, -0, 0, 0, 1, 28.5, 1.2, 82)
+
+[node name="Parking" type="Node3D" parent="Scenes"]
+script = ExtResource("2_scene")
+wait_before = 1.4
+move_seconds = 1.6
+wait_after = 1.1
+in_car = true
+outdoors = true
+
+[node name="From" type="Marker3D" parent="Scenes/Parking"]
+transform = Transform3D(1, 0, -0, -0, 1, -0, 0, 0, 1, 33.55, 1.2, 66.3)
+
+[node name="To" type="Marker3D" parent="Scenes/Parking"]
+transform = Transform3D(-0.024992, 0.46457, -0.88518, 0, 0.88546, 0.46472, 0.99969, 0.011614, -0.02213, 33.55, 1.2, 66.3)
+
+[node name="Keys" type="Node3D" parent="Scenes"]
+script = ExtResource("2_scene")
+wait_before = 0.3
+move_seconds = 2.2
+wait_after = 1.8
+brings = 1
+brings_after = 2.9
+
+[node name="From" type="Marker3D" parent="Scenes/Keys"]
+transform = Transform3D(-0.98764, 0.0092001, -0.1565, 0, 0.99828, 0.058687, 0.15677, 0.057961, -0.98593, 32.15, 1.65, 29.6)
+
+[node name="To" type="Marker3D" parent="Scenes/Keys"]
+transform = Transform3D(-0.99115, 0.017468, -0.13159, 0, 0.9913, 0.13159, 0.13274, 0.13042, -0.98253, 32.4, 1.65, 31)
+
+[node name="Lamp" type="OmniLight3D" parent="Scenes/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.6, 2.7, 29.8)
+light_color = Color(1, 0.8, 0.58, 1)
+light_energy = 1.6
+omni_range = 8
+
+[node name="Bag" type="Node3D" parent="Scenes"]
+script = ExtResource("2_scene")
+wait_before = 0.3
+move_seconds = 2.0
+wait_after = 1.6
+brings = 2
+brings_after = 2.4
+
+[node name="From" type="Marker3D" parent="Scenes/Bag"]
+transform = Transform3D(0.97439, -0.136, 0.17907, 0, 0.79634, 0.60484, -0.22486, -0.58935, 0.77595, 15.95, 6.47, 4.3)
+
+[node name="To" type="Marker3D" parent="Scenes/Bag"]
+transform = Transform3D(0.97855, -0.17362, 0.11089, 0, 0.53828, 0.84277, -0.20601, -0.82469, 0.52673, 15.7, 6.47, 3.3)
+
+[node name="Lamp" type="OmniLight3D" parent="Scenes/Bag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 7.5, 3.6)
+light_color = Color(1, 0.8, 0.58, 1)
+light_energy = 1.4
+omni_range = 8
+
+[node name="Bed" type="Node3D" parent="Scenes"]
+script = ExtResource("2_scene")
+wait_before = 1.6
+move_seconds = 1.8
+wait_after = 3.2
+fade_in = 1.0
+fade_out = 2.6
+fov_at_end = 38.0
+
+[node name="From" type="Marker3D" parent="Scenes/Bed"]
+transform = Transform3D(-1, 0, -0, 0, 0.61856, -0.78574, 0, -0.78574, -0.61856, 13.9, 6.05, 1.05)
+
+[node name="To" type="Marker3D" parent="Scenes/Bed"]
+transform = Transform3D(0.24853, 0.17602, -0.9525, -0, 0.98335, 0.18173, 0.96862, -0.045164, 0.24439, 13.9, 6.05, 1.05)
+
+[node name="Lamp" type="OmniLight3D" parent="Scenes/Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 7.3, 3.2)
+light_color = Color(0.62, 0.68, 0.85, 1)
+light_energy = 0.45
+omni_range = 7
+
+[node name="CarInside" type="Node3D" parent="."]
+visible = false
+
+[node name="Dash" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -0.42, -0.78)
+mesh = SubResource("dash")
+
+[node name="Hood" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -0.5, -1.85)
+mesh = SubResource("hood")
+
+[node name="PillarLeft" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 0.8829, 0.4695, 0, -0.4695, 0.8829, -0.52, 0.05, -0.85)
+mesh = SubResource("pillar")
+
+[node name="PillarRight" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 0.8829, 0.4695, 0, -0.4695, 0.8829, 1.32, 0.05, -0.85)
+mesh = SubResource("pillar")
+
+[node name="Roof" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.5, 0.1)
+mesh = SubResource("roof")
+
+[node name="DoorLeft" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, -0.45, 0.1)
+mesh = SubResource("door")
+
+[node name="DoorRight" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, -0.45, 0.1)
+mesh = SubResource("door")
+
+[node name="Seat" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -0.62, 0.12)
+mesh = SubResource("seat")
+
+[node name="SeatBack" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -0.3, 0.45)
+mesh = SubResource("seat_back")
+
+[node name="Wheel" type="MeshInstance3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 0.42, -0.91, 0, 0.91, 0.42, 0, -0.3, -0.48)
+mesh = SubResource("wheel")
+
+[node name="Bag" parent="CarInside" instance=ExtResource("3_bag")]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, 0.8, -0.54, 0.1)
+
+[node name="HeadlightLeft" type="SpotLight3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 0.9986, 0.0523, 0, -0.0523, 0.9986, -0.25, -0.45, -2.6)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 9.0
+spot_range = 55.0
+spot_attenuation = 0.7
+spot_angle = 32.0
+
+[node name="HeadlightRight" type="SpotLight3D" parent="CarInside"]
+transform = Transform3D(1, 0, 0, 0, 0.9986, 0.0523, 0, -0.0523, 0.9986, 1.05, -0.45, -2.6)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 9.0
+spot_range = 55.0
+spot_attenuation = 0.7
+spot_angle = 32.0
+
+[node name="Dusk" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.2241, 0.8365, 0, 0.9659, 0.2588, -0.866, -0.1294, 0.483, 0, 20, 0)
+visible = false
+light_color = Color(0.62, 0.6, 0.78, 1)
+light_energy = 0.35
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Black" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Skip" type="Label" parent="Screen"]
+visible = false
+modulate = Color(1, 1, 1, 0.35)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -60.0
+offset_right = -32.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "E   Skip"
+horizontal_alignment = 2

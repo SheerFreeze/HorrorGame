@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/journal.gd" id="1_journal"]
+[ext_resource type="Script" path="res://scripts/progression/journal_line.gd" id="2_line"]
+[ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="3_theme"]
+
+[node name="Journal" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_journal")
+
+[node name="Lines" type="Node" parent="."]
+
+[node name="LockedIn" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"woke_up"
+ends = &"closet_latch_lifted"
+text = "The door won't open. Someone shut it. I can't stay in here."
+clearer_text = "Old houses have odd corners. The closet goes back further than it should."
+
+[node name="GetOut" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"hall_thing_dead"
+ends = &"phone_rang"
+text = "It's dead. I think it's dead. I need to get out and get help."
+clearer_text = "Try every door downstairs. There has to be a phone in a house like this."
+
+[node name="PhoneRings" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"phone_rang"
+ends = &"call_heard"
+text = "A phone is ringing. The lines were dead."
+clearer_text = "It's coming from upstairs, past where I left that thing."
+
+[node name="SpareKey" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"call_heard"
+ends = &"outside_key"
+text = "Nobody is coming. The owners must keep a spare key somewhere."
+clearer_text = "There's a lock box by the side door. They wrote the number down, then tore it up. Pieces of paper, around the house."
+
+[node name="CarKeys" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"car_keys_gone"
+ends = &"cellar_locks_seen"
+text = "My keys were on the hook. I hung them there myself."
+clearer_text = "Mud on the floor, and it goes somewhere."
+
+[node name="CellarLocks" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"cellar_locks_seen"
+ends = &"cellar_keys_note"
+text = "Three locks, on a cellar door. What do they keep down there?"
+clearer_text = "People who lock things that carefully write down where the keys are. There was a desk full of papers."
+
+[node name="WellKey" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"cellar_keys_note"
+ends = &"cellar_key_well"
+text = "One of the keys is outside, of all places. Where they draw the water."
+clearer_text = "Out in the tall grass. And a well is no use without something to lower into it. The barn."
+
+[node name="RunBack" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"cellar_key_well"
+ends = &"storm_run_done"
+text = "Run."
+
+[node name="Screen" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+
+[node name="Shade" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.86)
+
+[node name="Margin" type="MarginContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 110
+theme_override_constants/margin_top = 80
+theme_override_constants/margin_right = 110
+theme_override_constants/margin_bottom = 110
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 90
+
+[node name="Notes" type="VBoxContainer" parent="Screen/Margin/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="Screen/Margin/Columns/Notes"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Notes"
+
+[node name="Scroll" type="ScrollContainer" parent="Screen/Margin/Columns/Notes"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Screen/Margin/Columns/Notes/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Thoughts" type="VBoxContainer" parent="Screen/Margin/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="Screen/Margin/Columns/Thoughts"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Thoughts"
+
+[node name="Text" type="RichTextLabel" parent="Screen/Margin/Columns/Thoughts"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 24
+bbcode_enabled = true
+
+[node name="Hint" type="Label" parent="Screen"]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -76.0
+offset_right = 200.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+text = "J   Close"
+horizontal_alignment = 1
+
+[node name="Sign" type="Label" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.5)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 32.0
+offset_right = -36.0
+offset_bottom = 64.0
+grow_horizontal = 0
+theme = ExtResource("3_theme")
+theme_override_font_sizes/font_size = 22
+text = "J   Journal"
+horizontal_alignment = 2

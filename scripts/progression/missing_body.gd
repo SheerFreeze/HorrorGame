@@ -39,7 +39,8 @@ func _ready() -> void:
 		_place()
 	if Progress.has(rang_id):
 		_take_body()
-		if not Progress.has(found_id):
+		# It rings until it is answered.
+		if not Progress.has(phone.heard_id):
 			phone.ring.call_deferred()
 	thing.died.connect(func() -> void:
 		_place()
@@ -57,7 +58,6 @@ func _physics_process(delta: float) -> void:
 	if Progress.has(rang_id):
 		if _is_seen():
 			Progress.add(found_id)
-			phone.stop_ringing()
 			found_gone.emit()
 		return
 	var is_time: bool = needs.all(func(step: StringName) -> bool: return Progress.has(step)) \

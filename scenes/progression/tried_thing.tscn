@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/tried_thing.gd" id="1_tried"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(0.6, 0.6, 0.2)
+
+[node name="TriedThing" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_tried")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_reach")
