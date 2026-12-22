@@ -474,7 +474,7 @@ func _would_be_seen(there: Transform3D) -> bool:
 	return false
 
 
-## Points on the sides that face the eye: close together on the edges, wider inside.
+## Points on the sides that face the eye, close together.
 func _facing_points(there: Transform3D, eye: Vector3) -> PackedVector3Array:
 	var points: PackedVector3Array = []
 	var from: Vector3 = there.affine_inverse() * eye
@@ -490,11 +490,10 @@ func _facing_points(there: Transform3D, eye: Vector3) -> PackedVector3Array:
 		var along: int = (axis + 2) % 3
 		var columns: int = maxi(ceili(_box.size[across] / SEEN_STEP), 1)
 		var rows: int = maxi(ceili(_box.size[along] / SEEN_STEP), 1)
+		# Every point: a sliver of it down a hall and through a doorway is still seen. It
+		# costs little, since the first point in view ends the look.
 		for column: int in columns + 1:
-			var is_edge: bool = column == 0 or column == columns
 			for row: int in rows + 1:
-				if not is_edge and row > 0 and row < rows and (column % 2 == 1 or row % 2 == 1):
-					continue
 				var point := Vector3.ZERO
 				point[axis] = side
 				point[across] = _box.position[across] + _box.size[across] * column / columns

@@ -1263,7 +1263,8 @@ func _copy_came_or_went(place: Vector3, what: String) -> void:
 	# When it goes, the copy is still there until the end of the frame.
 	for node: Node in _entity._presence.mimic.get_children():
 		if node.scene_file_path.contains("/furniture/") and _is_any_part_on_screen(node as Node3D):
-			_copy_faults.append("%s %s in view at %s" % [node.scene_file_path.get_file().get_basename(), what, place])
+			var camera: Camera3D = get_viewport().get_camera_3d()
+			_copy_faults.append("%s %s in view at %s (seen from %s, looking %s)" % [node.scene_file_path.get_file().get_basename(), what, place, camera.global_position, -camera.global_basis.z])
 
 
 ## Looks at every face of every part of it, a point each 5 cm: is one on the player's
@@ -1379,11 +1380,16 @@ func _check_placed_furniture() -> void:
 		rooms += 1
 		# As near to it as one can walk: the top of a bed looks walkable too.
 		var points: PackedVector3Array = _entity._navigation.path(Vector3(28.5, 0.0, 22.0), piece.global_position)
-		var goal: Vector3 = Vector3.INF if points.is_empty() else points[points.size() - 1]
+		# The last point of the way there that is on the floor: the top of a bed, a wardrobe
+		# or a floor lamp can look walkable too, and nobody stands up there.
+		var last: int = points.size() - 1
+		while last > 0 and absf(points[last].y - piece.global_position.y) > 0.6:
+			last -= 1
+		var goal: Vector3 = Vector3.INF if points.is_empty() else points[last]
 		if goal.distance_to(piece.global_position) > 2.5:
 			missed.append(String(room.name))
 			continue
-		await _place(goal + Vector3.UP * 0.05, points[maxi(points.size() - 4, 0)], Entity.State.CHASE)
+		await _place(goal + Vector3.UP * 0.05, points[maxi(last - 3, 0)], Entity.State.CHASE)
 		if await _wait_for("caught", 40.0) < 0.0:
 			missed.append("%s (%s, it %s, player %s, %.1f m apart, %s)" % [room.name, Entity.State.keys()[_entity.state], _entity.global_position, _player.global_position, _entity.global_position.distance_to(_player.global_position), _log.slice(maxi(_log.size() - 6, 0))])
 	_say(rooms > 0 and missed.is_empty(), "placed furniture: reaches and takes the player in all %d rooms that have some %s" % [rooms, missed])
