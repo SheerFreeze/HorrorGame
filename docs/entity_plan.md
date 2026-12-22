@@ -212,6 +212,29 @@ Notes:
   `no_false_catch_here`, means never. Testing: False Catch Next makes the next catch by a hunt a false one.
 - For sound: `false_catch_began(place)` with the catch, `woke_elsewhere(place)` when they stand there, still in the dark.
 
+### The attic (built)
+- **Decided:** it follows the player up into the attic. The attic is not a safe place.
+- The walkable area is worked out twice: the house as before, and right after, in the background, the same house with
+  the hatch's ladder down and the attic on top (`Attic Height` on `Navigation`, 7.5 m above the hatch; 0 switches it
+  off). The level starts no later. Whatever stands in the attic is walked round, like furniture. The outside of the
+  roof is taken out.
+- It uses the second one only while the hatch is down, or while the player (or its own body) is up there. So with the
+  hatch shut and nobody up there it never goes up, never picks a place up there, and never pulls the hatch down by
+  itself before the player has.
+- A hunt follows up and down the ladder in every form. The Tall One bends in the hole and under the low parts of the
+  roof, the way it does under doorways.
+- The hatch cannot be shut by the player (only `close()` from a story moment can). If it is shut while the player is
+  up there, it is treated like a door: it holds a form for that form's door time, then the form pulls it down
+  (`hatch_reached(hatch)`, and the hatch's own signals for the sound) and comes up once the ladder is out, about 2 s
+  more. A locked hatch does not stop it either. So the attic is never a place of perfect safety.
+- What else happens up there: eyes in the dark, the footsteps that follow, lamps, copied furniture and the house's
+  tricks go by walls, roofs and what is placed, so they work in the attic as anywhere, as far as lamps and furniture
+  stand there (not tried one by one up there). The figure does not stand up
+  there (it looks for halls, doorways, stairs and windows, and the attic has none; the ladder is not one of its
+  stairs). A false catch can wake the player in the attic only if they have been there and the way is open.
+  Under the roof counts as indoors, so nothing watches from cover there.
+- Check: `-- --part=attic`.
+
 ## Not built yet
 
 ### It remembers where the player hides

@@ -124,6 +124,9 @@ signal driven_back
 ## It reached a closed door and is working on it.
 signal door_reached(door: Door)
 signal door_opened(door: Door)
+## A shut attic hatch is in its way. It pulls it down after as long as a door holds it
+## (the hatch's own signals are the sound of that).
+signal hatch_reached(hatch: AtticHatch)
 ## One scratch at a closed door that holds it.
 signal door_scratched(door: Door)
 ## It freezes and shakes: the warning before a lunge.
@@ -729,6 +732,7 @@ func _ready() -> void:
 	_mover.door_opened.connect(func(door: Door) -> void:
 		if not form.silent:
 			door_opened.emit(door))
+	_mover.hatch_reached.connect(hatch_reached.emit)
 	_lamps.lamp_blown.connect(lamp_blown.emit)
 	_presence.lamp_blown.connect(lamp_blown.emit)
 	_presence.jumped.connect(jumped.emit)
@@ -787,6 +791,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_hit(delta)
+	_navigation.is_walker_up = is_physical and _navigation.is_up(global_position)
 	if _player == null or state == State.WAITING or state == State.CAUGHT:
 		return
 	_false.update(delta)
@@ -1204,6 +1209,7 @@ func _on_ready_to_walk() -> void:
 		return
 	_player = players[0] as PlayerController
 	_senses.setup(self, _player)
+	_navigation.attic_visitors = [_player]
 	_lamps.setup(self, _senses)
 	_presence.setup(self, _senses, _navigation)
 	_tv.setup(self, _senses)

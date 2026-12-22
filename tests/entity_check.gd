@@ -129,7 +129,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well or false.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false or attic.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -196,6 +196,9 @@ func _run() -> void:
 	# Also: -- --part=false, the catch that is not a death.
 	if part in ["", "false"]:
 		await _check_false_catch()
+	# Also: -- --part=attic, hunts up the hatch's ladder and in the attic.
+	if part in ["", "attic"]:
+		await _check_attic()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -5369,3 +5372,177 @@ func _check_false_catch_with_death() -> void:
 			and again._false._visited.size() >= known,
 			"false catch: the next catch, a real one, starts the level again, clean, and the places are still known")
 	_forget_catches()
+
+
+const ATTIC_PLAYER := Vector3(48.0, 8.62, 16.0)
+const ATTIC_HALL := Vector3(40.0, 4.8, 11.9)
+
+
+## Waits for the map to take the attic in or out; that happens in the background, in real time.
+func _wait_for_attic(known: bool) -> bool:
+	var navigation: EntityNavigation = _entity._navigation
+	for _i: int in 3000:
+		if navigation.is_attic_known == known and navigation._mesh_with_attic != null:
+			return true
+		OS.delay_msec(2)
+		await get_tree().physics_frame
+	return false
+
+
+func _set_hatch(hatch: AtticHatch, open: bool) -> void:
+	if hatch.is_moving:
+		await _frames(int((hatch.swing_seconds + hatch.ladder_seconds) * 60.0) + 20)
+	if open:
+		hatch.open()
+	else:
+		hatch.close()
+	await _frames(int((hatch.swing_seconds + hatch.ladder_seconds) * 60.0) + 20)
+	Progress._done.erase(hatch.open_id)
+
+
+## A hunt from the hall to a player in the attic. Returns what happened, for the line.
+func _hunt_into_attic(form_name: String, hatch: AtticHatch, shut: bool) -> Dictionary:
+	_become(form_name)
+	_entity.only_form = StringName(form_name)
+	await _set_hatch(hatch, not shut)
+	await _place(ATTIC_PLAYER, ATTIC_HALL, Entity.State.GONE)
+	# Back to the hall, so the Still One is not looked at.
+	_look_at(ATTIC_PLAYER + Vector3(-5, 1.6, 4))
+	var known: bool = await _wait_for_attic(true)
+	_entity._start_chase()
+	var result: Dictionary = {"known": known, "held": 0.0, "air": 0, "highest": 0.0, "seconds": -1.0, "lowest_room": 99.0, "pulled": false}
+	var events: Array[String] = []
+	var note: Callable = func(_hatch: AtticHatch) -> void: events.append("reached")
+	_entity.hatch_reached.connect(note)
+	var navigation: EntityNavigation = _entity._navigation
+	for i: int in 60 * 60:
+		if _log.has("caught"):
+			result["seconds"] = i / 60.0
+			break
+		if _entity._mover.hatch_ahead != null:
+			result["held"] += 1.0 / 60.0
+		if hatch.is_open and navigation.hatch_at(_entity.global_position) != null and not _entity._mover.is_at_door:
+			# On the ladder there is always something under it.
+			var under: Dictionary = _entity._senses.first_hit(_entity.global_position + Vector3.UP * 0.6, _entity.global_position + Vector3.DOWN * 1.2, [])
+			if under.is_empty():
+				result["air"] += 1
+		result["highest"] = maxf(result["highest"], _entity.global_position.y)
+		if _entity._body is EntityTallBody and navigation.is_up(_entity.global_position):
+			result["lowest_room"] = minf(result["lowest_room"], (_entity._body as EntityTallBody).room_above)
+		await get_tree().physics_frame
+	result["pulled"] = events.has("reached") and hatch.is_open
+	_entity.hatch_reached.disconnect(note)
+	return result
+
+
+func _check_attic() -> void:
+	var navigation: EntityNavigation = _entity._navigation
+	var hatch: AtticHatch = _level.find_child("AtticHatch", true, false) as AtticHatch
+	if hatch == null or navigation.hatches.is_empty():
+		_say(false, "attic: this level has a hatch for it")
+		return
+	for _i: int in 3000:
+		if navigation._mesh_with_attic != null:
+			break
+		OS.delay_msec(2)
+		await get_tree().physics_frame
+	_say(navigation._has_attic and navigation.attic_bake_seconds < 4.0, "attic: worked out in the background %.2f s after the house (which took %.2f s)" % [navigation.attic_bake_seconds, navigation.bake_seconds])
+	await _set_hatch(hatch, false)
+	await _place(Vector3(20, 4.85, 11.9), Vector3(30, 4.8, 11.9), Entity.State.GONE)
+	await _wait_for_attic(false)
+	var up: Vector3 = Vector3(ATTIC_PLAYER.x, 8.6, ATTIC_PLAYER.z)
+	var way: PackedVector3Array = navigation.path(navigation.closest(ATTIC_HALL), up)
+	_say(not navigation.is_attic_known and navigation.closest(up).y < 6.0 and way[way.size() - 1].distance_to(up) > 1.0,
+			"attic: with the hatch shut and nobody up there it knows neither ladder nor attic (%s)" % navigation.closest(up))
+	var randoms_up: int = 0
+	for _i: int in 300:
+		if navigation.is_up(navigation.random_point()):
+			randoms_up += 1
+	_say(randoms_up == 0, "attic: and never picks a place up there to go to (%d of 300)" % randoms_up)
+	# The hatch comes down: now it does.
+	await _set_hatch(hatch, true)
+	_say(await _wait_for_attic(true), "attic: the hatch is down and it knows the way up (the map took %.0f ms)" % navigation.attic_swap_msec)
+	way = navigation.path(navigation.closest(Vector3(28.5, 0, 22)), navigation.closest(up))
+	_say(way[way.size() - 1].distance_to(up) < 0.6, "attic: can walk from the entrance hall into the attic (%.0f m)" % EntityNavigation.path_length(way))
+	var roof: Vector3 = navigation.closest(Vector3(30, 14.0, 4.0))
+	var on_roof: int = 0
+	randoms_up = 0
+	for _i: int in 600:
+		var spot: Vector3 = navigation.random_point()
+		if navigation.is_up(spot):
+			randoms_up += 1
+			if _entity._senses.first_hit(spot + Vector3.UP * 0.3, spot + Vector3.UP * 40.0, []).is_empty():
+				on_roof += 1
+	_say(roof.y < 9.0 and on_roof == 0 and randoms_up > 0, "attic: the outside of the roof is no place to walk (%d of %d places up there are on it, nearest to the ridge %s)" % [on_roof, randoms_up, roof])
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		var open: Dictionary = await _hunt_into_attic(form_name, hatch, false)
+		_say(open["seconds"] >= 0.0 and open["highest"] > 8.4 and open["air"] <= 3 and open["held"] == 0.0,
+				"attic: the %s follows the player up the ladder and catches them in the attic (%.1f s, %d steps with nothing under it)" % [form_name, open["seconds"], open["air"]])
+		if form_name == "TallOne":
+			_say(open["lowest_room"] < 3.3 and open["lowest_room"] > 0.9, "attic: the Tall One bends in the hole and under the roof (least room over it %.2f m)" % open["lowest_room"])
+		var shut: Dictionary = await _hunt_into_attic(form_name, hatch, true)
+		var holds: float = (_entity.get_node("Forms/" + form_name) as EntityForm).door_seconds
+		_say(shut["known"] and shut["pulled"] and shut["seconds"] >= 0.0 and shut["held"] > holds + 1.5 and shut["held"] < holds + 2.6 and shut["air"] <= 3,
+				"attic: a shut hatch holds the %s as long as a door (%.1f s with the ladder coming down), then it is up and catches them (%.1f s)" % [form_name, shut["held"], shut["seconds"]])
+	_become("Crawler")
+	_entity.only_form = &"Crawler"
+	# Down again: it hears something in the hall below.
+	await _set_hatch(hatch, true)
+	await _wait_for_attic(true)
+	await _place(Vector3(8, 0.05, 20), ATTIC_PLAYER, Entity.State.WANDER)
+	_entity._mover.stop()
+	var started_up: bool = navigation.is_in_attic(_entity.global_position)
+	_entity._last_seen = navigation.closest(Vector3(30, 4.8, 11.9))
+	_entity._change_state(Entity.State.INVESTIGATE)
+	var ticks: int = 0
+	while ticks < 60 * 40 and _entity.state == Entity.State.INVESTIGATE:
+		await get_tree().physics_frame
+		ticks += 1
+	_say(started_up and _entity.global_position.distance_to(Vector3(30, 4.8, 11.9)) < 1.5, "attic: it comes down the ladder again to look at something below (%.1f s, began up there %s, ends at %s)" % [ticks / 60.0, started_up, _entity.global_position])
+	# Losing the player up there ends the hunt like anywhere.
+	await _place(Vector3(8, 0.05, 20), ATTIC_PLAYER + Vector3(-6, 0, 0), Entity.State.GONE)
+	_entity._last_seen = navigation.closest(ATTIC_PLAYER)
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+	var gone: float = await _wait_for("lost", 60.0)
+	_say(gone >= 0.0 and not _log.has("caught"), "attic: a player who gets away from the attic is searched for and lost (%.1f s) %s" % [gone, _log])
+	# The rest of it.
+	await _place(ATTIC_PLAYER, Vector3(8, 0, 20), Entity.State.GONE)
+	await _frames(30)
+	await _wait_for_attic(true)
+	_say(not _entity._stalker._is_open_sky(_entity._senses.player_eyes()), "attic: under the roof counts as indoors")
+	var noted: bool = false
+	_entity._false._note()
+	for place: Vector3 in _entity._false._visited.values():
+		if navigation.is_in_attic(place):
+			noted = true
+	_say(noted, "attic: a player who has been up there may wake there after a false catch (on the floor %s, %s)" % [_player.is_on_floor(), _player.global_position])
+	_entity._false._visited.clear()
+	Progress.remember_value(EntityFalseCatch.VISITED_KEY, PackedVector3Array())
+	# A level without a hatch: nothing of this, and nothing wrong.
+	await _set_hatch(hatch, false)
+	await _place(Vector3(20, 4.85, 11.9), Vector3(30, 4.8, 11.9), Entity.State.GONE)
+	await _wait_for_attic(false)
+	var kept: Array[AtticHatch] = navigation.hatches.duplicate()
+	navigation.hatches.clear()
+	navigation.rebuild()
+	for _i: int in 3000:
+		if not navigation._baking:
+			break
+		OS.delay_msec(2)
+		await get_tree().physics_frame
+	for _i: int in 200:
+		OS.delay_msec(2)
+		await get_tree().physics_frame
+	_say(not navigation._has_attic and not navigation.is_attic_known and navigation._mesh_with_attic == null and navigation.closest(up).y < 6.0,
+			"attic: in a level without a hatch there is no attic for it")
+	await _place(Vector3(20, 4.85, 11.9), Vector3(30, 4.8, 11.9), Entity.State.CHASE)
+	_say(await _wait_for("caught", 20.0) >= 0.0, "attic: and it hunts as ever")
+	navigation.hatches = kept
+	navigation.rebuild()
+	for _i: int in 3000:
+		if not navigation._baking and navigation._mesh_with_attic != null:
+			break
+		OS.delay_msec(2)
+		await get_tree().physics_frame
+	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.GONE)
