@@ -3,6 +3,7 @@
 [ext_resource type="Shader" uid="uid://dxr1xy2sholfj" path="res://resources/environment/night_sky.gdshader" id="1_sky"]
 [ext_resource type="Shader" uid="uid://bv11yb7pgkgob" path="res://resources/environment/drifting_mist.gdshader" id="2_mist"]
 [ext_resource type="PackedScene" uid="uid://djxkpyp7eklc2" path="res://scenes/effects/rain.tscn" id="3_rain"]
+[ext_resource type="Script" path="res://scripts/levels/night_look.gd" id="4_look"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_clouds"]
 noise_type = 3
@@ -105,6 +106,7 @@ shader_parameter/pattern_size = 130.0
 shader_parameter/drift = Vector3(0.35, 0, 0.6)
 
 [node name="Night" type="Node3D" unique_id=1187612709]
+script = ExtResource("4_look")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=849203485]
 environment = SubResource("Environment_night")

@@ -51,15 +51,22 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `Player/RainFollow` in `main.tscn` keeps the rain around the player.
   `IndoorDark` holds one `ReflectionProbe` per building that makes it darker inside; resize them if walls move.
   No building has light of its own at night (`ambient_color_energy` 0, the user's choice): the flashlight must stay necessary.
+  Evening (`scripts/levels/night_look.gd` on the root, group `night_look`): `Evening` 0 is the night exactly as it is set, 1 is dusk under the same clouds and rain, with some light indoors. `set_evening(amount)` sets it and `fade_to(amount, seconds)` lets it change over time;
+  what dusk looks like is in its groups Evening sky and Evening light. It only blends from the night values, so tuning the night stays as before. Check: `tests/night_look_check.tscn` (headless).
   `Night` has Editable Children on in `main.tscn`: values changed there win over the ones in `night.tscn`.
 - `scenes/player/flashlight.tscn` is the player's flashlight (F). Battery time, dimming and hand lag are on its root;
   brightness, reach and beam width are on `Beam`.
 - `scenes/levels/house/porch.tscn` is the placeholder wrap-around porch (front, left, right), one `scenes/props/porch/` post or rail
   per piece: move, copy or delete them. Its floor is in `ground_floor.tscn`. The railing opens at the front door and the mudroom door.
-- `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn`, `upper_floor.tscn` and `porch.tscn`.
+- `scenes/levels/house/roof.tscn` is the roof: a gable along the house with a smaller gable over the front door, hollow underneath (`Shell` is `Outer` minus `Inner`: change both together), the three gable walls and a chimney.
+  The attic is the empty layer between it and the upstairs ceiling (floor at Y 8.55, 6.5 m to the ridge); the way up is the hatch in the right upstairs hall.
+- `scenes/props/attic_hatch.tscn` (`scripts/props/attic_hatch.gd`): a ceiling hatch with a ladder that folds down (origin on the underside of the ceiling in the middle of the hole, ladder toward +Z). E on the cord pulls it down, then it is walked like stairs (the invisible `Ramp`).
+  It is in `upper_floor.tscn` as `AtticHatch`, with its hole `Hole_AtticHatch` in `Floors`: move both together. `Key Id` locks it; `Open Id` keeps it open after dying. `open()` and `close()` work it from outside;
+  signals `swing_started`, `ladder_dropped`, `opened`, `closed` and `rattled` are for sounds. Check: `tests/attic_hatch_check.tscn` (headless, `--fixed-fps 60`).
+- `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn`, `upper_floor.tscn`, `roof.tscn` and `porch.tscn`.
   In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
-  `Collision` and `Glass`), `Stairs` (step meshes plus an invisible `Ramp` you walk on) and `RoomLabels`.
+  `Collision` and `Glass`), and `Stairs` (step meshes plus an invisible `Ramp` you walk on). Room names are not shown in the house; the blueprints have them.
 - `scenes/levels/property/property.tscn` holds `Ground` (the house's footprint cut out), `Roads`
   (`Path3D` curves: drag the points to reshape), `Buildings`, `Nature` and `Boundary`.
   - `Nature/Woods`: one `scenes/props/nature/pine_tree.tscn` per tree you can reach. Move, copy or delete them.
@@ -171,7 +178,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   The autoload `SaveGame` (`scripts/autoload/save_game.gd`) is the one saved game: written by itself at every checkpoint and whenever something is done (`user://save.dat`), no slots, no saving by hand. Quitting is like dying: what was done stays done.
   Continue on the main menu reads it into `Progress` and loads the level, which then puts everything back as it does after dying. Start asks first when a save exists. Only a game begun from the main menu is saved (`is_on`), so a level run by itself or a check never touches it. Check: `tests/ui/save_check.gd`.
 - Dying: the node `Death` on the player (`scripts/player/death.gd`) plays one of its `Scenes` through the player's own eyes, keeps the screen black for a moment and starts the level again.
-  Anything that kills calls `kill(killer, kind)`; it also takes over by itself from any enemy that has `restart_when_caught` on and a signal `caught` or `caught_player`. Something without a body gives no scene, only the dark. An enemy whose `is_catch_false()` returns true gets the same up to the black, then no new level: its `wake_elsewhere()` is called in the dark and the player is given back (signal `woke`).
+  Anything that kills calls `kill(killer, kind)`; it also takes over by itself from any enemy that has `restart_when_caught` on and a signal `caught` or `caught_player`. Something without a body gives no scene, only the dark. An enemy whose `is_catch_false()` returns true gets the same up to the black, then no new level: its `wake_elsewhere()` is called in the dark and the player is given back; the black then fades like eyes opening and the view starts out of focus (`Waking` on `Death`, shader `resources/ui/wake_blur.gdshader`; signal `woke` when it is sharp).
   A death scene (`scenes/deaths/`, `scripts/deaths/death_scene.gd`) has its origin at the player's feet with -Z toward the killer. Its animation `kill` moves `Killer`, `Victim` and `Victim/Eyes`, which the camera follows; `Killers` on its root says who kills this way (empty: anyone).
   All of it is stand-in: `scenes/deaths/stand_in_killer.tscn` and `scenes/player/player_body.tscn` (origin at the feet, front -Z) are boxes, to be replaced by the models. The signal `beat` (lunge, grab, lift, slam, stab, end) is for sounds. Check: `tests/ui/death_check.gd` (`-- film` saves pictures).
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
