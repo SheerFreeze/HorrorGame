@@ -20,6 +20,7 @@ var _only_follow: bool = false
 var _only_house: bool = false
 var _only_lamp: bool = false
 var _only_outside: bool = false
+var _only_well: bool = false
 
 
 func _ready() -> void:
@@ -35,12 +36,18 @@ func _ready() -> void:
 		_only_house = _only_house or argument == "--house"
 		_only_lamp = _only_lamp or argument == "--lamp"
 		_only_outside = _only_outside or argument == "--outside"
+		_only_well = _only_well or argument == "--well"
 	_run.call_deferred()
 
 
 func _run() -> void:
 	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	var entity: Entity = level.get_node("Entity")
+	if _only_well and level.has_node("Route"):
+		# The story would hold the player in bed and lock the doors.
+		var route: Node = level.get_node("Route")
+		level.remove_child(route)
+		route.free()
 	entity.restart_when_caught = false
 	entity.show_state = true
 	entity.first_form_seconds = 100000.0
@@ -56,6 +63,11 @@ func _run() -> void:
 	entity.uses_follower = false
 	entity.uses_house = false
 	entity.uses_stalker = false
+	if _only_well:
+		await _well_pictures(level, entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
 	if _only_outside:
 		await _outside_pictures(entity, player)
 		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
@@ -612,3 +624,95 @@ func _outside_pictures(entity: Entity, player: PlayerController) -> void:
 	while entity._follower.is_striking():
 		await get_tree().process_frame
 	print("the end: state %s" % Entity.State.keys()[entity.state])
+
+
+## The chase from the well: over the rim, and the view from inside as the door shuts.
+func _well_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	var navigation: EntityNavigation = entity.get_node("Navigation")
+	while not navigation.is_outdoors_ready:
+		await get_tree().physics_frame
+	var door: Door = level.find_child("Door_Outside_to_BackHall", true, false) as Door
+	var well: Node3D = level.find_child("Well", true, false) as Node3D
+	player.global_position = Vector3(21.6, 0.05, -16.2)
+	player.flashlight._set_on(true)
+	for _i: int in 30:
+		_aim(player, well.global_position + Vector3.UP * 0.8)
+		await get_tree().physics_frame
+	entity.chase_from_well()
+	var events: Array[String] = []
+	entity.came_out_of_well.connect(func(_p: Vector3) -> void: events.append("out"))
+	entity.well_chase_reached_door.connect(func(_d: Door) -> void: events.append("shutting"))
+	entity.door_hit.connect(func(_d: Door) -> void: events.append("hit"))
+	entity.caught.connect(func() -> void: events.append("caught"))
+	for frame: int in 170:
+		_aim(player, entity.global_position + Vector3.UP * 0.3)
+		await get_tree().physics_frame
+		if frame in [70, 105, 135]:
+			await _save("w_well_%d" % frame)
+		if events.has("out"):
+			break
+	await _save("w_out")
+	# The run to the back door, in at a sprint, round, and the door shut.
+	var approach: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, -1.1))
+	var within: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, 1.7))
+	var points: PackedVector3Array = navigation.path(navigation.closest(player.global_position), navigation.closest(approach))
+	var next: int = 1
+	var stage: int = 0
+	var wait: float = 0.0
+	var shots: int = 0
+	var since: int = 0
+	for frame: int in 1500:
+		await get_tree().physics_frame
+		var here: Vector3 = player.global_position
+		match stage:
+			0:
+				var left: float = player.sprint_speed / 60.0
+				while left > 0.0 and next < points.size():
+					var to := Vector3(points[next].x, here.y, points[next].z)
+					var gap: float = here.distance_to(to)
+					if gap > left:
+						here = here.move_toward(to, left)
+						break
+					here = to
+					left -= gap
+					next += 1
+				_aim(player, Vector3(approach.x, 1.5, approach.z + 3.0))
+				if frame == 60:
+					# A look over the shoulder on the way.
+					_aim(player, entity.global_position + Vector3.UP * 0.3)
+					await _save("w_behind")
+				if next >= points.size():
+					stage = 1
+					door.interact(player)
+			1:
+				if door.degrees_left() < 45.0:
+					stage = 2
+			2:
+				here = here.move_toward(Vector3(within.x, here.y, within.z), player.sprint_speed / 60.0)
+				if Vector2(here.x - within.x, here.z - within.z).length() < 0.05:
+					stage = 3
+					wait = 0.4
+			3:
+				wait -= 1.0 / 60.0
+				_aim(player, door.to_global(Vector3(door.width * 0.5, 0.9, -2.0)))
+				if wait <= 0.0:
+					stage = 4
+					await _save("w_turned")
+					door.interact(player)
+			4:
+				_aim(player, door.to_global(Vector3(door.width * 0.5, 0.9, -2.0)))
+				since += 1
+				if since in [8, 18, 28] :
+					await _save("w_shutting_%d" % since)
+				if events.has("hit"):
+					shots += 1
+					if shots in [1, 4, 40]:
+						await _save("w_hit_%d" % shots)
+					if shots > 60:
+						break
+		player.global_position = here
+		player.velocity = Vector3.ZERO
+		if events.has("caught"):
+			print("caught")
+			break
+	print("events %s" % [events])
