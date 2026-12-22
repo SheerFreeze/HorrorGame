@@ -41,6 +41,7 @@ git worktree add .claude/worktrees/entity claude/entity-049148
 git worktree add .claude/worktrees/progression claude/progression-690869
 git worktree add .claude/worktrees/ui claude/ui-settings-776d3c
 git worktree add .claude/worktrees/sound claude/sound-clock
+git worktree add .claude/worktrees/blender claude/blender-models-c89bc0
 ```
 
 | Session | Works on | Owns |
@@ -51,6 +52,7 @@ git worktree add .claude/worktrees/sound claude/sound-clock
 | Progression | `claude/progression-690869` | Story path, locks, keys, notes, checkpoints, shooting |
 | UI and settings | `claude/ui-settings-776d3c` | Menus, bag, chest, note page, key bindings |
 | Sound | `claude/sound-clock` | All sounds and their mix |
+| Blender models | `claude/blender-models-c89bc0` | Models made in Blender, one piece at a time, each with a build script |
 
 They do not all have to run. Start the ones that are needed.
 
@@ -73,7 +75,8 @@ All run with `godot --headless --path <folder> <test>`. Import first in a new fo
 | the same with `-- --scene=res://scenes/<copy>.tscn` | The same, in a copy of the main scene with unsaved furniture |
 | `res://tests/doors_check.tscn`, `footsteps_check`, `rain_check`, `tv_sounds_check`, `clicks_check`, `clock_sounds_check`, `ambience_check`, `opening_sounds_check` | They end without errors; the footsteps, clock and ambience ones print `RESULT: PASS (0 failed)`. Footsteps and ambience listen to real sound: run them alone, never with `--fixed-fps` |
 | `--quit-after 300` (main scene), `res://scenes/ui/main_menu.tscn` and `res://scenes/test/route_test.tscn` | They start without errors |
-| `--fixed-fps 60 res://tests/route_check.tscn` | `RESULT: PASS (0 failed)`, about 4 minutes. Also `-- --tape-first`, and `-- --part=door`, which only runs in parts |
+| `--fixed-fps 60 res://tests/route_check.tscn` | `RESULT: PASS (0 failed)`, about 4 minutes. Also `-- --tape-first`, and `-- --part=door`, which only runs in parts. Parts: `room`, `fight`, `door`, `downstairs`, `wayout` |
+| `res://tests/key_box_check.tscn` and `res://tests/gun_phone_check.tscn` | `RESULT: PASS` |
 | `--fixed-fps 60 res://tests/door_hand_check.tscn` and `hall_enemy_body_check` | `RESULT: PASS (0 failed)`. Without `--fixed-fps 60` their timing fails |
 | `--path . -s res://tests/ui/bag_check.gd` and the others in `tests/ui/` | On the UI branch until it is merged. They draw and press real keys: one at a time, without `--headless`, hands off the mouse |
 
@@ -83,10 +86,22 @@ Read a test's first lines before running it: they say how. Run the whole entity 
 
 - The house and property, the night look and rain, and the first furnished rooms (see Rooms and props).
 - The entity with three hunting forms (Crawler, Tall One, Still One), copies of furniture, the hand from below, and the TV scare.
+- A figure that stands down a hall, in a doorway, up the stairs or outside a window, and footsteps that follow the player indoors (turning round kills
+  1 time in 8; nothing may hint at that). Both start by themselves below about 70% sanity. `can_haunt` off switches off everything without a body;
+  the route uses it for the opening. Nobody has played either scare. Their looks are stand-ins.
 - Doors, footsteps, rain, TV static, the grandfather clock, and flashlight, switch and lamp clicks. The clock itself is not placed yet.
 - Wind, house creaks, creaking trees, snapping branches and a far-off fox (`scenes/audio/ambience.tscn`, the user approved them). Not placed in
   `main.tscn` yet: one instance at the root, next to `RainSound`, at 0,0,0. It follows the rain's zones. Listen in `scenes/test/ambience_sound_test.tscn`.
-- Main menu, pause menu, settings with brightness and key bindings, bag, storage chest, pistol and clips as items.
+- Main menu, pause menu, settings with brightness and key bindings, bag, storage chest, and the pistol with a box of ammo as items.
+- The pistol loads loose rounds one by one (clip out 0.9 s, 0.6 s a round, clip in; the trigger breaks it off), has a Blender model
+  (`assets/models/weapons/pistol.glb`, built by `assets/models/src/pistol/build_pistol.py`) and sounds: shot, dry click, clip, rounds, a hit on a body.
+  Bullets in walls and doors are still silent.
+- The phones ring, pick up, hang up and give a dead line. The growl is an empty slot for the user's own file.
+- Short message lines on the screen in the menu's look; a new line replaces the old one.
+- The way out after the phone call, mechanics only: a note with the key box number torn in three pieces (Bedroom 1 nightstand, the fridge, a desk in
+  the study; a stand-in study key hangs by the entrance hall phone), a table screen where the pieces are dragged together, and the key box
+  (`scenes/props/storage/key_box.tscn`) with a number rolled new each game. Its key opens all three outside doors. Checked headless only:
+  nobody has dragged the pieces or turned the wheels by hand. Places and hint wording are stand-ins the user may change.
 - The story path from waking up to the end of the phone call (`scenes/progression/route.tscn`): the hand at the bedroom door, the hanger and the closet latch,
   the tape, the first enemy (heavy footsteps around the corner, then a screaming charge; 5 body hits or 2 head hits), the pistol that shoots,
   checkpoints, the phones and the opening's sounds. The user played it and said it was ready. It is not placed in `main.tscn` yet:
@@ -97,14 +112,15 @@ Read a test's first lines before running it: they say how. Run the whole entity 
 
 ## On branches, not merged
 
-Each waits for the user to try it and say it is ready.
+Each waits for the user's word on how it plays. Stand-in looks need no approval for now (the user, 21 Dec): this pass is a rough draft of the mechanics.
 
 | Branch | Holds | Before merging |
 |---|---|---|
-| `claude/progression-690869` | Already in `main` (merged at 5cda504). The next stretch of the story goes on here | - |
-| `claude/entity-049148` | The figure in the hall, the footsteps that follow you, the hand that closes the bedroom door, `can_haunt` (switches off everything without a body), a cheaper furniture copy, and `docs/entity_plan.md`: what is decided, suggested and open for the entity | Fits `main`. The user looks at the figure, the follower's face and the door hand first |
-| `claude/ui-settings-776d3c` | Nine checks for the menus, settings, bag and notes, in `tests/ui/`; a speed check of loading times and frames per second on each graphics quality; 1920 x 1080 offered on every screen that fits it, and no moonlight through walls on Low and Medium | 41 commits behind `main`: merge `main` into it and run its checks first. The user has not said it is ready |
-| `claude/sound-clock` | Already in `main`: the clock, wind, creaks, woods and fox, and the sound cutting scripts. The next sounds go on here | - |
+| `claude/progression-690869` | Already in `main` (the way out, merged at f828de2). The next stretch of the story goes on here | - |
+| `claude/entity-049148` | Already in `main` (the figure, the follower, `can_haunt`, merged at 303cdf5). Being built: the house joining in (doors, the fan, the cellar bulb, the fridge, the clock striking thirteen, lamps going out along a hall) | The user's word on how it plays |
+| `claude/ui-settings-776d3c` | Already in `main`: the box of ammo, the message lines and the checks in `tests/ui/` (merged at 86c979c). Being built: the death scene, seen through the player's eyes | The user's word on its pictures. The first enemy's `restart_when_caught` switch for it is in `main` already |
+| `claude/sound-clock` | Already in `main`: the clock, wind, creaks, woods and fox, the pistol and phone sounds (merged at 3743ac6), and the sound cutting scripts. The next sounds go on here | - |
+| `claude/blender-models-c89bc0` | Already in `main`: the pistol's model (merged at 15e7915). The next models go on here | `.blend` files are not committed, because Blender writes the computer's user folder into them; each model is rebuilt from its build script |
 | `claude/sound-4b679d` | The opening's sounds. The progression branch already contains them | Do not merge it by itself |
 | `claude/sound-tv`, `claude/sound-clicks` | Already in `main` | - |
 
@@ -120,10 +136,8 @@ If the entity session takes it over, it must keep:
 
 **The route, now that it is merged:**
 - Still to place in `main.tscn` by the progression session, asking before saving: `route.tscn` at the root, the child's bed and pillow, and a nightstand
-  in Bedroom 1. `route_test.tscn` shows where, under `FurnitureToPlace`.
-- The first enemy's footsteps and scream are stand-ins. Still without sound: the gun, hanger, tape and phones. Texts in brackets show where the tape,
-  dead tone and growl belong. The ringing phone shows a test text.
-- `can_haunt` does nothing until the entity branch is merged too, so the entity may show small things too early.
+  in Bedroom 1, and a desk in the study at about (5.12, 0, 0.75). `route_test.tscn` shows where, under `FurnitureToPlace`.
+- The first enemy's footsteps and scream are stand-ins. Still without sound: the hanger and the tape. A text in brackets shows where the growl belongs.
 - Checkpoints are kept in memory only.
 - `docs/progression/path_plan.html` is out of date. The build doc's decision log is right.
 
@@ -131,11 +145,11 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 
 ## Next
 
-1. Place in `main.tscn`, asking before saving: the route with its bed, pillow and nightstand (progression), and `ambience.tscn` (sound).
-   The user looks at the figure, the follower's face and the door hand so the entity branch can merge.
-2. After the phone call: the way out. The user chose a key box with a three-number lock by the mudroom side door. The progression session suggested how it plays (numbers from the guest book, the clock's stopped hands and the last guest's luggage tag; taking the key puts out every light and starts a hunt; a checkpoint at the box). That plan waits for the user's yes, and nothing is built yet.
-3. Entity: the remaining scares, what a shot does to it, then the stalker outside.
-4. Sounds: a pickup sound with the pistol and clips (suggested, not agreed), then the gun, the hanger, the tape and the TV scare's hit.
+1. Place in `main.tscn`, asking before saving: the route with its bed, pillow, nightstand and study desk (progression), and `ambience.tscn` (sound).
+   On the PC this waits for Project > Reload Current Project in the open editor.
+2. The user plays the way out by hand, then decides what taking the key does (suggested: every light goes out and a hunt starts; a checkpoint at the box).
+3. Entity: the house joining in (being built), what a shot does to it, then the stalker outside. UI: the death scene.
+4. Sounds: bullets hitting walls and doors (sources picked, the user downloads them), a pickup sound (suggested, not agreed), then the hanger, the tape and the TV scare's hit.
    Cutting new sounds needs Node.js: installed on the laptop, check the PC.
 5. Saving to disk, so Continue in the main menu can work.
 
@@ -159,7 +173,7 @@ A new entity session reads `docs/entity_plan.md` on its branch first.
 - **Great room TV stand:** it stands 8 cm into the floor (Y -0.08).
 - **Main menu:** Continue is greyed out until the game can save to disk. Leaving to the main menu loses the run without asking.
 - **Starting scene:** F5 starts in the house. A finished build should start in `scenes/ui/main_menu.tscn`; the user has not decided when.
-- **Pistol and clip** are items without a model, and are not placed.
+- **The pistol and its box of ammo** are not placed in the house; the route hands them out.
 - **Silent so far:** the bag, chest, notes, menus and fridge.
 - **Graphics levels and loading times** were measured on the laptop with the UI branch's speed check; brightness was not judged by eye.
 
@@ -174,10 +188,10 @@ For the path up to the phone call, suggested and not agreed. Nothing is made unt
 
 | Sound | Who makes it |
 |---|---|
-| Pistol: shot, dry click, reload, hit | Sound session, from CC0 recordings |
+| Pistol: shot, dry click, reload, hit | Done and in `main`. Bullets in walls and doors still to make |
 | Picking the closet latch: three scrapes, then pulling away | Sound session |
 | Moving clothes, the blanket and the lid; picking up the gun | Sound session |
-| Phones: dead tone, a ring that cuts off, handset put down | Sound session |
+| Phones: dead tone, a ring that cuts off, handset put down | Done and in `main` |
 | Growling on the phone, about 9 s | The user |
 | The tape: the family, the screams, the slowdown | Both. Agree first whether the slowdown is in the file or done by the game, so it does not happen twice |
 | The hand on the door and the first enemy | Waits for their final versions |
@@ -187,11 +201,11 @@ Nobody has listened to the footsteps in the hidden passage, or the rain in the b
 ## Questions still open for the user
 
 Check the build doc first: some may have been answered since.
-- The key box plan (step 2 under Next): yes, or what to change?
+- What does taking the key from the key box do? Suggested: every light goes out and a hunt starts.
+- Is the first death scene (through the player's eyes) the right direction? The UI session has pictures.
 - Does the first enemy walk slowly and then rush (suggested), or charge at once? Does it take 5 body hits or 2 head hits?
 - What does a hit do to the entity while it hunts? Suggested: it buys a few seconds.
 - Which events happen outside?
-- Do the figure, the follower's face and the door hand look right?
 - Does the stretch from waking up to the phone call play right?
 - What happened to the family on the tape, and how is that recording made?
 - The gun now loads loose rounds one by one from a box of ammo (the owner's direction). Still to ask: seconds per round (now 0.6), and whether pulling the trigger should break it off (it does now).

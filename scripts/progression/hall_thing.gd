@@ -44,6 +44,9 @@ enum State { WAITING, WALKING, COMING, LEAVING, DEAD }
 @export_range(0.0, 5.0, 0.05, "suffix:s") var door_seconds: float = 0.4
 ## It waits this long outside a place it cannot get into.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var wait_outside_seconds: float = 3.0
+## Off when something else (the death scene) shows the kill and starts the level again.
+@export var restart_when_caught: bool = true
+
 @export_group("Footsteps")
 @export_range(0.2, 3.0, 0.05, "suffix:m") var walk_step: float = 0.95
 @export_range(0.2, 4.0, 0.05, "suffix:m") var run_step: float = 1.7
@@ -274,6 +277,8 @@ func _lie_down() -> void:
 func _catch() -> void:
 	state = State.WAITING
 	caught_player.emit()
+	if not restart_when_caught:
+		return
 	_black.show()
 	_player.set_physics_process(false)
 	await get_tree().create_timer(1.2).timeout

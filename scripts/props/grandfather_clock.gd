@@ -75,6 +75,8 @@ func _ready() -> void:
 	_stopped_by_story = not starts_running
 	# Not every node of the level is there yet.
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	for node: Node in get_tree().root.find_children("*", "Entity", true, false):
 		var entity: Entity = node as Entity
 		_entities.append(entity)
@@ -167,6 +169,9 @@ func _watch_for_entity(delta: float) -> void:
 
 ## The entity is at this place.
 func _feel(place: Vector3) -> void:
+	# A level that starts again can still send this to the old clock.
+	if not is_inside_tree():
+		return
 	var gap: Vector3 = place - global_position
 	if not stops_for_entity or gap.y < FLOOR_BELOW or gap.y > CEILING_ABOVE:
 		return

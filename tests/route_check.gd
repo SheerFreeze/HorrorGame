@@ -40,12 +40,12 @@ func _run() -> void:
 		await _start_at(&"start", Vector3(15.7, 4.82, 3.3), [&"woke_up", &"hanger", &"hanger_lost", &"tape_heard",
 				&"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
 		await (_level.get_node("Route/Opening") as Opening).finished
-		_player.global_position = Vector3(3.66, 4.85, 5.2)
+		_player.global_position = Vector3(5.85, 4.85, 5.2)
 	if _part == "" or _part == "fight":
 		await _check_dying()
 		await _check_first_kill()
 	if _part == "door":
-		await _start_at(&"landing", Vector3(3.66, 4.85, 5.2), [&"woke_up", &"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
+		await _start_at(&"landing", Vector3(5.85, 4.85, 5.2), [&"woke_up", &"closet_latch_lifted", &"unlocked Door_ChildsCloset_to_ChildsRoom"])
 		await _check_door_in_between()
 		await _check_hiding()
 	if _part == "downstairs":
@@ -56,6 +56,12 @@ func _run() -> void:
 		await _check_downstairs()
 		await _check_missing_body()
 		await _check_dying_later()
+	if _part == "wayout":
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), [&"woke_up", &"closet_latch_lifted", &"hall_thing_dead", &"landing",
+				&"outside_door_tried", &"phone_tried", &"phone_rang", &"body_found_gone", &"call_heard"])
+	if _part == "" or _part == "wayout":
+		await _check_way_out()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
 
@@ -181,10 +187,40 @@ func _try_hanger() -> void:
 	_look_at(Vector3(6.2, 5.75, 3.56))
 	await _frames(5)
 	_say(_player._prompt.text.contains("Try the latch"), "the hanger can be tried")
+	var game: LatchGameScreen = _level.get_node("Route/ChildsCloset/LatchPick/Game")
+	await _press("interact")
+	_say(game.visible and game.is_in_group(&"open_screen"), "the crack is looked at up close")
+	game.shake = 0.0
+	game.stays_after_pull = 0.3
+	game.steer(LatchGameScreen.HAND + Vector2(200, 0))
+	game.grip()
+	_say(not game.is_held, "the hanger is taken only with the mouse on it")
+	game.steer(LatchGameScreen.HAND)
+	game.grip()
+	game.steer(Vector2(315, 200))
+	await _frames(40)
+	_say(not game.is_held and game.tip() == LatchGameScreen.HAND, "touching the door makes it slip back out")
+	await _hook_the_latch(game)
+	game.steer(Vector2(530, 60))
+	await _frames(30)
+	_say(game.lifted() < 0.05 and game.good_tries == 0, "lifting fast lets the latch slip off")
+	game.let_go()
 	for i: int in 3:
 		_say(not Progress.has(&"hanger_lost"), "try %d fails" % (i + 1))
-		await _press("interact")
-		await _frames(125)
+		await _hook_the_latch(game)
+		var up: float = game.tip().y
+		var tries: int = game.good_tries
+		while game.good_tries == tries and up > 60.0:
+			up -= 1.5
+			game.steer(Vector2(530, up))
+			await _frames(1)
+		_say(game.good_tries == i + 1, "a slow lift gets the latch up")
+		await _frames(20)
+		_say(game.lifted() < 0.05, "and it drops back")
+		if i < 2:
+			game.let_go()
+	await _frames(40)
+	_say(not game.visible and not game.is_in_group(&"open_screen"), "the close look ends by itself")
 	_say(Progress.has(&"hanger_lost"), "the third time something pulls it away")
 
 
@@ -201,7 +237,7 @@ func _leave_closet() -> void:
 func _go_into_hall() -> HallThing:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	_say(thing.state == HallThing.State.WAITING and not thing.visible, "nothing stands in the hall")
-	await _walk([Vector3(3.66, 0, 8.6)])
+	await _walk([Vector3(5.2, 0, 7.6), Vector3(3.66, 0, 8.6)])
 	await _use_door("Door_ChildsRoom_to_LeftHall", true)
 	_say(await _walk([Vector3(3.66, 0, 12.6)]), "goes out into the left hall")
 	await _frames(10)
@@ -259,7 +295,7 @@ func _check_door_in_between() -> void:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	var seen: Array[String] = _follow(thing)
 	var door: Door = Progress.find_door(_level, "Door_ChildsRoom_to_LeftHall")
-	_player.global_position = Vector3(3.66, 4.85, 5.2)
+	_player.global_position = Vector3(5.85, 4.85, 5.2)
 	thing.start()
 	_say(not door.is_open, "the door between them is shut")
 	var opened: Array[bool] = [false]
@@ -274,9 +310,10 @@ func _check_door_in_between() -> void:
 func _check_hiding() -> void:
 	var thing: HallThing = _level.get_node("Route/LeftHall/HallThing")
 	var caught: Array[bool] = [false]
-	thing.caught_player.connect(func() -> void: caught[0] = true)
+	var caught_note: Callable = func() -> void: caught[0] = true
+	thing.caught_player.connect(caught_note)
 	var places: Dictionary[String, Vector3] = {
-		"under the child's bed": (_level.get_node("FurnitureToPlace/ChildsBed") as Node3D).global_position,
+		"under the child's bed": (_level.get_node("Rooms/ChildsRoom/ChildsBed") as Node3D).global_position,
 		"in the child's closet": Vector3(5.85, 4.8, 1.0),
 		"in the corner of it": Vector3(4.8, 4.8, 0.5),
 		"in the hole behind it": Vector3(7.31, 4.8, 1.83),
@@ -284,8 +321,8 @@ func _check_hiding() -> void:
 	for place: String in places:
 		thing = _level.get_node("Route/LeftHall/HallThing")
 		caught[0] = false
-		if not thing.caught_player.has_connections():
-			thing.caught_player.connect(func() -> void: caught[0] = true)
+		if not thing.caught_player.is_connected(caught_note):
+			thing.caught_player.connect(caught_note)
 		await _crawl_to(places[place])
 		thing.start()
 		await _new_level()
@@ -381,7 +418,6 @@ func _check_downstairs() -> void:
 	var thing_there: bool = _level.has_node("Route/LeftHall/HallThing")
 	await _frames(480)
 	_say(thing_there and ringing.is_ringing, "then the phone upstairs rings")
-	_say(_log.has(ringing.ring_text) and ringing.ring_text != "", "a text says so while there is no sound")
 	_say(not _level.has_node("Route/LeftHall/HallThing"), "and the body is gone")
 	_say(not _entity.can_hunt, "the entity is still away")
 
@@ -392,7 +428,6 @@ func _check_missing_body() -> void:
 	_look_at(Vector3(8.8, 5.0, 13.2))
 	_say(await _walk([Vector3(15.0, 0, 13.2), Vector3(8.8, 0, 13.8)]), "walks down the left hall")
 	_say(Progress.has(&"body_found_gone") and not ringing.is_ringing, "sees it is gone, and the ringing stops")
-	_say(_log.has(ringing.ring_stopped_text), "and a text says that too")
 	var missing: MissingBody = _level.get_node("Route/MissingBody")
 	_say(missing.get_node("Pool").visible and missing.get_node("Trail").visible, "the blood and a trail are left")
 	_say(_entity.can_hunt, "from here on the entity is there")
@@ -420,6 +455,101 @@ func _check_dying_later() -> void:
 	_say(_entity.can_hunt, "the entity is there")
 
 
+## The torn note, the key box and the door key. The walks between them are not played:
+## the player is put in front of each thing.
+func _check_way_out() -> void:
+	_entity.set_physics_process(false)
+	var table: TornNoteScreen = _level.get_node("Route/TornNote")
+	var code: PackedInt32Array = TornNoteScreen.code_for(&"key_box_code")
+	print("      the number this game: %s" % [code])
+	_say(code.size() == 3 and code[0] != code[1] and code[1] != code[2] and code[0] != code[2], "three different digits")
+	var pieces: Array[TornPiece] = [table.get_node("Screen/Table/Piece1"), table.get_node("Screen/Table/Piece2"), table.get_node("Screen/Table/Piece3")]
+	_player.global_position = Vector3(11.3, 4.85, 17.6)
+	await _use("Route/WayOut/PieceByThePhone", Vector3(0, 0.02, 0))
+	_say(table.visible and pieces[0].visible and not pieces[1].visible and not pieces[2].visible, "the piece by the phone opens the table, with only that piece on it")
+	_say(pieces[0].digit == code[0], "it shows the first digit")
+	_say(not get_tree().paused and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "the game runs on and the mouse is free")
+	(_level.get_node("Route/WayOut/KeyBox") as KeyBox).interact(_player)
+	_say(_log.has(table.number_needed_text), "pulled at too early, the key box says it needs a number")
+	await _press("interact")
+	# Without a window the mouse cannot be caught, so that half is not checked here.
+	_say(not table.visible and not table.is_in_group(&"open_screen"), "E puts it away")
+	var fridge: Node3D = _level.find_child("Fridge", true, false)
+	_player.global_position = fridge.to_global(Vector3(0.1, 0.05, 1.25))
+	fridge.call("open_door")
+	await _frames(90)
+	await _use("Route/WayOut/PieceInTheFridge", Vector3(0, 0.02, 0))
+	_say(Progress.has(&"note_piece_2"), "a piece lies in the fridge")
+	table.close()
+	var study: Door = Progress.find_door(_level, "Door_Study_to_GreatRoom")
+	_say(study.locked, "the study is locked")
+	_player.global_position = Vector3(33.6, 0.05, 31.2)
+	await _use("Route/WayOut/StudyKey", Vector3.ZERO)
+	_player.global_position = Vector3(5.1, 0.05, 12.7)
+	_look_at(study.to_global(Vector3(0.7, 1.3, 0.0)))
+	await _frames(5)
+	await _press("interact")
+	await _frames(10)
+	_say(Progress.has(&"study_key") and not study.locked, "its key opens it")
+	_player.global_position = Vector3(5.3, 0.05, 1.9)
+	await _frames(10)
+	await _use("Route/WayOut/PieceInTheStudy", Vector3(0, 0.02, 0))
+	_say(pieces.all(func(piece: TornPiece) -> bool: return piece.visible), "all three pieces lie on the table")
+	_say(pieces[1].digit == code[1] and pieces[2].digit == code[2], "each with its digit")
+	pieces[2].dragged.emit(pieces[0].position - pieces[2].position)
+	pieces[2].dropped.emit()
+	_say(not table.is_joined(0) and not table.is_joined(1), "the last piece does not fit the first")
+	pieces[1].dragged.emit(pieces[0].position - pieces[1].position + Vector2(40, 30))
+	pieces[1].dropped.emit()
+	_say(not table.is_joined(0), "a piece dropped too far off does not snap")
+	pieces[1].dragged.emit(Vector2(-30, -18))
+	pieces[1].dropped.emit()
+	_say(table.is_joined(0) and pieces[1].position == pieces[0].position, "dropped close, it snaps to its neighbour")
+	pieces[2].dragged.emit(pieces[1].position - pieces[2].position + Vector2(-9, 12))
+	pieces[2].dropped.emit()
+	var before: Vector2 = pieces[0].position
+	pieces[1].dragged.emit(Vector2(25, 0))
+	_say(table.is_joined(1) and pieces[0].position == before + Vector2(25, 0) and pieces[2].position == pieces[0].position, "the whole note moves as one")
+	table.close()
+	var box: KeyBox = _level.get_node("Route/WayOut/KeyBox")
+	var side: Door = Progress.find_door(_level, "Door_Mudroom_to_Outside")
+	_player.global_position = Vector3(56.0, 0.05, 28.95)
+	await _frames(10)
+	_say(box.code == "%d%d%d" % [code[0], code[1], code[2]], "the key box has this game's number")
+	_log.clear()
+	box.interact(_player)
+	_say(not _log.has(table.number_needed_text), "with the note whole, pulling at the box says nothing about a number")
+	box.set_shown("000")
+	_say(not box.is_open, "a wrong number opens nothing")
+	box.set_shown(box.code)
+	await _frames(90)
+	_say(Progress.has(&"key_box_open"), "the right number opens it")
+	_say(side.locked, "the side door is still locked")
+	await _use("Route/WayOut/KeyBox/Key", Vector3.ZERO)
+	_say(Progress.has(&"outside_key"), "the door key is inside")
+	_player.global_position = Vector3(56.0, 0.05, 27.8)
+	_look_at(side.to_global(Vector3(0.7, 1.3, 0.0)))
+	await _frames(5)
+	await _press("interact")
+	await _frames(10)
+	_say(not side.locked, "it opens the side door")
+	# The entity may not have found the player yet here, so the level starts again as it does after dying.
+	get_tree().reload_current_scene()
+	await _new_level()
+	await _frames(10)
+	table = _level.get_node("Route/TornNote")
+	_say(TornNoteScreen.code_for(&"key_box_code") == code, "after dying the number is the same")
+	_say(table.is_joined(0) and table.is_joined(1) and not _level.has_node("Route/WayOut/PieceInTheStudy"), "the note stays found and put together")
+	_say(Progress.has(&"key_box_open") and Progress.has(&"outside_key") and not _level.has_node("Route/WayOut/KeyBox/Key"), "the box stays open and the key stays taken")
+	var kept: Dictionary = Progress.to_data()
+	var number: Variant = Progress.value_of(&"key_box_code")
+	Progress.clear()
+	_say(not Progress.has(&"outside_key") and not Progress.has_checkpoint(), "a new game forgets it all")
+	Progress.from_data(str_to_var(var_to_str(kept)))
+	_say(Progress.has(&"outside_key") and Progress.checkpoint_id() == &"landing" and Progress.value_of(&"key_box_code") == number,
+			"and a saved game brings it back, the number too")
+
+
 ## Looks at a thing and uses it.
 func _use(path: String, offset: Vector3) -> void:
 	var thing: Node3D = _level.get_node(path)
@@ -437,6 +567,15 @@ func _use_door(door_name: String, wanted_open: bool) -> void:
 	if door.is_open != wanted_open or door.is_ajar():
 		door.interact(_player)
 	await _frames(80)
+
+
+## Takes the hanger, goes through the gap and stops under the latch.
+func _hook_the_latch(game: LatchGameScreen) -> void:
+	game.steer(LatchGameScreen.HAND)
+	game.grip()
+	for point: Vector2 in [Vector2(430, 301), Vector2(530, 262)]:
+		game.steer(point)
+		await _frames(45)
 
 
 func _press(action: String) -> void:

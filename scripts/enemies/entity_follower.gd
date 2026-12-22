@@ -74,6 +74,7 @@ var _extra_steps: int = 0
 var _step_left: float = -1.0
 var _step_loudness: float = 0.0
 var _strike_left: float = 0.0
+var _is_for_another: bool = false
 
 @onready var _body: Node3D = $Body
 @onready var _light: OmniLight3D = $Body/Light
@@ -321,18 +322,31 @@ func _answer_turn() -> void:
 		_leave()
 		_entity.lose_sanity(_entity.sanity_lost_by_turning)
 		return
+	strike()
+	_is_for_another = false
+	struck.emit(_body.global_position)
+
+
+## In the player's face this instant, and they die a moment later. Also for what reaches
+## the player outside: then it is not the follower's doing, and it says nothing of its own.
+func strike() -> void:
+	if phase == Phase.STRIKING:
+		return
+	_is_for_another = true
 	phase = Phase.STRIKING
 	is_there = false
 	_must_kill = false
+	_must_come = false
+	_step_left = -1.0
 	_strike_left = _entity.follow_strike_seconds
 	_player.hold_still(_entity.follow_strike_seconds + 0.2)
 	_put_in_face()
 	_body.visible = true
-	struck.emit(_body.global_position)
 
 
 func _leave() -> void:
-	var was_there: bool = is_there or phase == Phase.STRIKING
+	var was_there: bool = is_there or (phase == Phase.STRIKING and not _is_for_another)
+	_is_for_another = false
 	phase = Phase.GONE
 	is_there = false
 	_must_kill = false

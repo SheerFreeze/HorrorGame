@@ -43,9 +43,13 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `pistol/clip_out/`, `pistol/clip_in/` (3 takes each) | [Browning Hi-Power handgun having its magazine removed and replaced](https://freesound.org/s/674743/) | serøutōnin--deprivəd | CC0 1.0 | Cut to single moves, high-pass 120 Hz |
 | `pistol/round/` (6 takes) | [Loading bullets into Sauer 404 mag](https://freesound.org/people/moosegravy/sounds/431830/) | moosegravy | CC0 1.0 | Cut to single rounds, mono, high-pass 150 Hz |
 | `pistol/hit_flesh/` (5 takes) | [VisceralBulletImpacts](https://freesound.org/people/u1769092/sounds/423301/) | u1769092 | CC0 1.0 | The impacts without most of the whizz before them, mono, high-pass 80 Hz |
+| `pistol/hit_wall/`, `pistol/hit_door/` (4 takes each) | Single rock hitting wood [1](https://freesound.org/people/worthahep88/sounds/319226/), [2](https://freesound.org/people/worthahep88/sounds/319228/), [3](https://freesound.org/people/worthahep88/sounds/319223/), [4](https://freesound.org/people/worthahep88/sounds/319227/) | worthahep88 | CC0 1.0 | The crack of every take, mono, high-pass 150 Hz (`make_wall_hits.js`) |
+| `pistol/hit_wall/` | [Fist On Wall](https://freesound.org/people/MWsfx/sounds/573697/) | MWsfx | CC0 1.0 | Its first 80 ms under each crack, peak 18 dB lower, low-pass 900 Hz |
+| `pistol/hit_door/` | [Wood Glances n Hits](https://freesound.org/people/magnuswaker/sounds/698544/) | magnuswaker | CC0 1.0 | 0.22 s of four hits under the cracks, 4 dB lower, 96 to 48 kHz, high-pass 150 Hz |
 | `phone/ring/` | [Rotary Phone Ring loopable](https://freesound.org/people/cookies+policy/sounds/556499/) | cookies+policy | CC0 1.0 | 96 to 48 kHz, high-pass 150 Hz, one ring and its pause, looped |
 | `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |
 | `phone/line_dead.wav` | Made for this game from generated noise and tones (`make_phone_line.js`) | - | Ours | None |
+| `entity/chase_drone.wav` | The user's own drone, made in Serum | the user | own work | A 30.7 s loop cut by `make_loop.js` (high-pass 15 Hz, low shelf -12 dB at 70 Hz, RMS -12 dBFS, soft-limited under -1 dBFS); stand-in, the source bounce is clipped |
 
 All footsteps: 16-bit mono, the loudest 80 ms of each take set to the same K-weighted level (-18 dB), soft-clipped above -6 dBFS,
 4 ms fade in, up to 90 ms fade out.

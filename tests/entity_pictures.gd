@@ -7,6 +7,8 @@ extends Node
 ## how long the frames take with the TV on and with each of its images.
 ## With --follow, only what the player sees when the follower strikes, and the figure in
 ## the darkest place.
+## With --house, only the house joining in: a door ajar, the fridge open in the dark, the lamps going out.
+## With --outside, only what watches outside: by a trunk, in the grass, at the barn, and the end.
 ## It always stops by itself after 55 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
@@ -15,6 +17,10 @@ var _only_tv: bool = false
 var _only_figure: bool = false
 var _only_cost: bool = false
 var _only_follow: bool = false
+var _only_house: bool = false
+var _only_lamp: bool = false
+var _only_outside: bool = false
+var _only_well: bool = false
 
 
 func _ready() -> void:
@@ -27,12 +33,21 @@ func _ready() -> void:
 		_only_figure = _only_figure or argument == "--figure"
 		_only_cost = _only_cost or argument == "--tv-cost"
 		_only_follow = _only_follow or argument == "--follow"
+		_only_house = _only_house or argument == "--house"
+		_only_lamp = _only_lamp or argument == "--lamp"
+		_only_outside = _only_outside or argument == "--outside"
+		_only_well = _only_well or argument == "--well"
 	_run.call_deferred()
 
 
 func _run() -> void:
 	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	var entity: Entity = level.get_node("Entity")
+	if _only_well and level.has_node("Route"):
+		# The story would hold the player in bed and lock the doors.
+		var route: Node = level.get_node("Route")
+		level.remove_child(route)
+		route.free()
 	entity.restart_when_caught = false
 	entity.show_state = true
 	entity.first_form_seconds = 100000.0
@@ -46,8 +61,22 @@ func _run() -> void:
 	await entity.get_node("Navigation").ready_to_walk
 	entity.uses_figure = false
 	entity.uses_follower = false
-	if _only_copy or _only_tv or _only_figure or _only_cost or _only_follow:
-		if _only_copy:
+	entity.uses_house = false
+	entity.uses_stalker = false
+	if _only_well:
+		await _well_pictures(level, entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
+	if _only_outside:
+		await _outside_pictures(entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
+	if _only_copy or _only_tv or _only_figure or _only_cost or _only_follow or _only_house:
+		if _only_house:
+			await _house_pictures(level, entity, player)
+		elif _only_copy:
 			await _copy_pictures(level, entity, player)
 		elif _only_figure:
 			await _figure_pictures(entity, player)
@@ -57,6 +86,24 @@ func _run() -> void:
 			await _tv_cost(level, entity, player)
 		else:
 			await _tv_pictures(level, entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
+	if _only_lamp:
+		# The lamp before and while it hides in it.
+		entity.uses_house = false
+		lamp.set_on(true)
+		player.global_position = Vector3(8, 0.05, 20.5)
+		for frame: int in 40:
+			_aim(player, lamp.light.global_position)
+			await get_tree().process_frame
+		await _save("50_lamp_before")
+		entity._presence.hide_in(lamp)
+		for frame: int in 150:
+			_aim(player, lamp.light.global_position)
+			await get_tree().process_frame
+			if frame == 140:
+				await _save("51_lamp_red")
 		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
 		get_tree().quit()
 		return
@@ -398,3 +445,274 @@ func _measure(frames: int, image: TvImage) -> String:
 	gaps.sort()
 	work.sort()
 	return "frame %.1f worst %.1f ms, gpu %.1f worst %.1f ms" % [gaps[frames / 2], gaps[-1], work[frames / 2], work[-1]]
+
+
+func _house_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	entity.can_hunt = false
+	entity.copies_furniture = false
+	entity.uses_tv = false
+	entity._presence.leave()
+	entity._presence._stay_left = 100000.0
+	entity.house_fridge_farthest = 80.0
+	entity.house_lamps_dark_seconds = 6.0
+	entity._mind.sanity = 0.4
+	# The study door, seen from the great room with the flashlight on it.
+	var study: Door
+	var others: PackedStringArray = []
+	for door: Door in entity._navigation.doors:
+		if door.name == &"Door_Study_to_GreatRoom":
+			study = door
+		else:
+			others.append(String(door.name))
+	entity.house_leaves_alone = others
+	player.global_position = Vector3(4.9, 0.05, 19.0)
+	player.flashlight._set_on(true)
+	entity.stir_house(&"DoorOpens")
+	for frame: int in 300:
+		_aim(player, study.global_position + Vector3(0.45, 1.2, 0.0))
+		await get_tree().process_frame
+		if frame == 20:
+			await _save("40_door_shut")
+	await _save("41_door_ajar")
+	entity.house_leaves_alone = PackedStringArray()
+	# The fridge that is placed in the kitchen, found open in the dark.
+	player.flashlight._set_on(false)
+	var fridges: Array[Node] = level.find_children("*", "Fridge", true, false)
+	if fridges.is_empty():
+		print("no fridge is placed")
+	else:
+		var fridge: Fridge = fridges[0] as Fridge
+		entity.stir_house(&"Fridge")
+		for _i: int in 200:
+			await get_tree().process_frame
+		print("fridge open: ", fridge.is_open)
+		player.global_position = fridge.global_position + fridge.global_basis.z * 4.5 + fridge.global_basis.x * 1.5 + Vector3.UP * 0.05
+		for _i: int in 40:
+			_aim(player, fridge.global_position + Vector3.UP * 1.0)
+			await get_tree().process_frame
+		await _save("42_fridge_in_the_dark")
+		fridge.close_door()
+	# Lamps in the great room going out toward the player.
+	var lamps: Array[LightFixture] = []
+	for at: Vector3 in [Vector3(11.5, 0.8, 28), Vector3(9, 0.8, 24), Vector3(6.5, 0.8, 20)]:
+		var lamp: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+		lamp.position = at
+		level.add_child(lamp)
+		lamp.set_on(true)
+		lamps.append(lamp)
+	player.global_position = Vector3(13.5, 0.05, 31.5)
+	entity._mind.sanity = 0.4
+	entity.stir_house(&"Lamps")
+	var out: Array[int] = [0]
+	entity.house_lamp_went_out.connect(func(_lamp: LightFixture) -> void: out[0] += 1)
+	var saved: int = -1
+	for frame: int in 600:
+		_aim(player, Vector3(8.5, 0.6, 23.0))
+		await get_tree().process_frame
+		if frame >= 20 and out[0] > saved and saved < 3:
+			saved = out[0]
+			await _save("43_lamps_%d_out" % out[0])
+	var back: bool = lamps[0].is_lit() and lamps[1].is_lit() and lamps[2].is_lit()
+	print("lamps back: ", back)
+	await _save("44_lamps_back")
+
+
+## Puts it at a cover, hidden or shown, without waiting for it to get there.
+func _put_stalker(entity: Entity, cover: EntityStalker.Cover, shown: bool) -> void:
+	var stalker: EntityStalker = entity._stalker
+	var eye: Vector3 = entity._senses.player_eyes()
+	stalker.vanish()
+	stalker._cover = cover
+	stalker._begin(cover.kind, stalker._peek_place(cover, eye) if shown else stalker._hide_place(cover, eye),
+			stalker._peek_stance(cover) if shown else stalker._hide_stance(cover))
+	stalker.phase = EntityStalker.Phase.SHOWING if shown else EntityStalker.Phase.HIDING
+	stalker._show_left = 100000.0
+	stalker._pause_left = 100000.0
+	stalker.wait_left = 100000.0
+
+
+## What watches outside: by a trunk, in the grass, at the corner of the barn, a decoy, and
+## the end. Then how long the frames take with it out there and without.
+func _outside_pictures(entity: Entity, player: PlayerController) -> void:
+	var stalker: EntityStalker = entity._stalker
+	entity.show_state = false
+	(entity.get_node("Screen/State") as Label).visible = false
+	entity.can_hunt = false
+	entity.stalk_spot_seconds = 100000.0
+	entity.stalk_give_up_seconds = 100000.0
+	entity._presence._stay_left = 100000.0
+	entity._presence._copy_left = 100000.0
+	var screen: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(screen, true)
+	# Name, where the player stands, the cover (a trunk near this point, a place in the
+	# grass, or the corner of a building with its wall), and how far away it may be.
+	var shots: Array = [
+		["trees", Vector3(20, 0.05, -122), Vector3(22, 0, -150), EntityStalker.Kind.TREES],
+		["trees_far", Vector3(20, 0.05, -105), Vector3(22, 0, -150), EntityStalker.Kind.TREES],
+		["orchard", Vector3(-95, 0.05, 100), Vector3(-108, 0, 108), EntityStalker.Kind.TREES],
+		["grass", Vector3(81, 0.05, 100), Vector3(93, -0.02, 101), EntityStalker.Kind.GRASS],
+		["barn", Vector3(95, 0.05, -58), Vector3(106, 0, -45), EntityStalker.Kind.CORNER],
+	]
+	for shot: Array in shots:
+		player.global_position = shot[1]
+		player.velocity = Vector3.ZERO
+		var cover: EntityStalker.Cover
+		if shot[3] == EntityStalker.Kind.GRASS:
+			cover = EntityStalker.Cover.new()
+			cover.kind = EntityStalker.Kind.GRASS
+			cover.at = shot[2]
+		else:
+			for other: EntityStalker.Cover in stalker._covers:
+				if other.kind != shot[3] or (shot[3] == EntityStalker.Kind.CORNER and (other.is_round or other.wall != Vector3(0, 0, 1))):
+					continue
+				if cover == null or other.at.distance_to(shot[2]) < cover.at.distance_to(shot[2]):
+					cover = other
+		print("%s: cover at %s, %.0f m from the player" % [shot[0], cover.at, cover.at.distance_to(shot[1])])
+		for light: bool in [false, true]:
+			player.flashlight._set_on(light)
+			for shown: bool in [false, true]:
+				for frame: int in 50:
+					_aim(player, cover.at + Vector3.UP * 1.3)
+					if frame == 2:
+						_put_stalker(entity, cover, shown)
+					await get_tree().process_frame
+				if shot[0] == "grass" and not shown:
+					# Moving through it, low.
+					stalker.phase = EntityStalker.Phase.MOVING
+					stalker._goal = cover
+					for _i: int in 20:
+						await get_tree().process_frame
+				await _save("o_%s_%s_%s" % [shot[0], "light" if light else "dark", "shown" if shown else "hidden"])
+				print("%s %s %s: %s" % [shot[0], "light" if light else "dark", "shown" if shown else "hidden", stalker.describe()])
+		if shot[0] == "trees":
+			player.flashlight._set_on(false)
+			print("with it out there: " + await _measure(120, null))
+			stalker.vanish()
+			print("without it: " + await _measure(120, null))
+	# A decoy in the open.
+	player.global_position = Vector3(-95, 0.05, 50)
+	player.flashlight._set_on(false)
+	stalker.vanish()
+	for frame: int in 40:
+		_aim(player, Vector3(-95, 1.3, 28))
+		if frame == 2:
+			stalker._begin(EntityStalker.Kind.DECOY, Vector3(-95, -0.02, 28), EntityStalker.HEIGHT)
+			stalker.phase = EntityStalker.Phase.DECOY
+		await get_tree().process_frame
+	await _save("o_decoy_dark")
+	player.flashlight._set_on(true)
+	for frame: int in 30:
+		await get_tree().process_frame
+	await _save("o_decoy_light")
+	player.flashlight._set_on(false)
+	stalker.vanish()
+	# Standing in the open, as it is caught in view on its way, and then the end.
+	for frame: int in 40:
+		_aim(player, Vector3(-95, 1.3, 38))
+		if frame == 2:
+			stalker._begin(EntityStalker.Kind.OPEN, Vector3(-95, -0.02, 38), EntityStalker.HEIGHT)
+			stalker.phase = EntityStalker.Phase.HIDING
+			stalker._pause_left = 100000.0
+		await get_tree().process_frame
+	await _save("o_open_12m")
+	stalker.vanish()
+	entity.strike_player()
+	for time: float in [0.1, 0.4]:
+		while entity._follower.is_striking() and entity.follow_strike_seconds - entity._follower._strike_left < time:
+			await get_tree().process_frame
+		await _save("o_kill_%02d" % int(time * 100.0))
+	while entity._follower.is_striking():
+		await get_tree().process_frame
+	print("the end: state %s" % Entity.State.keys()[entity.state])
+
+
+## The chase from the well: over the rim, and the view from inside as the door shuts.
+func _well_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	var navigation: EntityNavigation = entity.get_node("Navigation")
+	while not navigation.is_outdoors_ready:
+		await get_tree().physics_frame
+	var door: Door = level.find_child("Door_Outside_to_BackHall", true, false) as Door
+	var well: Node3D = level.find_child("Well", true, false) as Node3D
+	player.global_position = Vector3(21.6, 0.05, -16.2)
+	player.flashlight._set_on(true)
+	for _i: int in 30:
+		_aim(player, well.global_position + Vector3.UP * 0.8)
+		await get_tree().physics_frame
+	entity.chase_from_well()
+	var events: Array[String] = []
+	entity.came_out_of_well.connect(func(_p: Vector3) -> void: events.append("out"))
+	entity.well_chase_reached_door.connect(func(_d: Door) -> void: events.append("shutting"))
+	entity.door_hit.connect(func(_d: Door) -> void: events.append("hit"))
+	entity.caught.connect(func() -> void: events.append("caught"))
+	for frame: int in 170:
+		_aim(player, entity.global_position + Vector3.UP * 0.3)
+		await get_tree().physics_frame
+		if frame in [70, 105, 135]:
+			await _save("w_well_%d" % frame)
+		if events.has("out"):
+			break
+	await _save("w_out")
+	# The run to the back door, in at a sprint, round, and the door shut.
+	var approach: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, -1.1))
+	var within: Vector3 = door.to_global(Vector3(door.width * 0.5, 0.0, 1.7))
+	var points: PackedVector3Array = navigation.path(navigation.closest(player.global_position), navigation.closest(approach))
+	var next: int = 1
+	var stage: int = 0
+	var wait: float = 0.0
+	var shots: int = 0
+	var since: int = 0
+	for frame: int in 1500:
+		await get_tree().physics_frame
+		var here: Vector3 = player.global_position
+		match stage:
+			0:
+				var left: float = player.sprint_speed / 60.0
+				while left > 0.0 and next < points.size():
+					var to := Vector3(points[next].x, here.y, points[next].z)
+					var gap: float = here.distance_to(to)
+					if gap > left:
+						here = here.move_toward(to, left)
+						break
+					here = to
+					left -= gap
+					next += 1
+				_aim(player, Vector3(approach.x, 1.5, approach.z + 3.0))
+				if frame == 60:
+					# A look over the shoulder on the way.
+					_aim(player, entity.global_position + Vector3.UP * 0.3)
+					await _save("w_behind")
+				if next >= points.size():
+					stage = 1
+					door.interact(player)
+			1:
+				if door.degrees_left() < 45.0:
+					stage = 2
+			2:
+				here = here.move_toward(Vector3(within.x, here.y, within.z), player.sprint_speed / 60.0)
+				if Vector2(here.x - within.x, here.z - within.z).length() < 0.05:
+					stage = 3
+					wait = 0.4
+			3:
+				wait -= 1.0 / 60.0
+				_aim(player, door.to_global(Vector3(door.width * 0.5, 0.9, -2.0)))
+				if wait <= 0.0:
+					stage = 4
+					await _save("w_turned")
+					door.interact(player)
+			4:
+				_aim(player, door.to_global(Vector3(door.width * 0.5, 0.9, -2.0)))
+				since += 1
+				if since in [8, 18, 28] :
+					await _save("w_shutting_%d" % since)
+				if events.has("hit"):
+					shots += 1
+					if shots in [1, 4, 40]:
+						await _save("w_hit_%d" % shots)
+					if shots > 60:
+						break
+		player.global_position = here
+		player.velocity = Vector3.ZERO
+		if events.has("caught"):
+			print("caught")
+			break
+	print("events %s" % [events])

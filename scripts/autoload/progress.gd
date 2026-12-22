@@ -16,6 +16,8 @@ signal message_shown(text: String)
 var _done: Dictionary[StringName, bool] = {}
 ## Where things ended up, such as a body on the floor.
 var _places: Dictionary[StringName, Transform3D] = {}
+## Things rolled once a game, such as the number of a lock.
+var _values: Dictionary[StringName, Variant] = {}
 ## Empty until the first checkpoint.
 var _checkpoint: Dictionary = {}
 
@@ -39,6 +41,7 @@ func has_checkpoint() -> bool:
 func clear() -> void:
 	_done.clear()
 	_places.clear()
+	_values.clear()
 	_checkpoint.clear()
 
 
@@ -48,6 +51,38 @@ func remember_place(id: StringName, place: Transform3D) -> void:
 
 func place_of(id: StringName) -> Transform3D:
 	return _places.get(id, Transform3D.IDENTITY)
+
+
+## Kept for the whole game, also after dying.
+func remember_value(id: StringName, value: Variant) -> void:
+	_values[id] = value
+
+
+## Null when nothing was kept under that name.
+func value_of(id: StringName) -> Variant:
+	return _values.get(id)
+
+
+## Everything as plain values, for the save file.
+func to_data() -> Dictionary:
+	var checkpoint: Dictionary = _checkpoint.duplicate()
+	if has_checkpoint() and Inventory.has_method(&"to_plain"):
+		checkpoint["carried"] = Inventory.call(&"to_plain", _checkpoint["carried"])
+	return {"done": _done.keys(), "places": _places.duplicate(), "values": _values.duplicate(), "checkpoint": checkpoint}
+
+
+## Puts back what to_data() gave. Nothing is told to the level: load it afterwards.
+func from_data(data: Dictionary) -> void:
+	clear()
+	for id: Variant in data.get("done", []):
+		_done[StringName(id)] = true
+	for id: Variant in data.get("places", {}):
+		_places[StringName(id)] = data["places"][id]
+	for id: Variant in data.get("values", {}):
+		_values[StringName(id)] = data["values"][id]
+	_checkpoint = (data.get("checkpoint", {}) as Dictionary).duplicate()
+	if has_checkpoint() and Inventory.has_method(&"from_plain"):
+		_checkpoint["carried"] = Inventory.call(&"from_plain", _checkpoint["carried"])
 
 
 ## Keeps what the player carries and where they come back. What they have done is not

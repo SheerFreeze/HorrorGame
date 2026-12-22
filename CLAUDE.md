@@ -69,12 +69,21 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
     Move or delete whole tiles; for new grass, use the editor's MultiMesh "Populate Surface" with
     `resources/nature/tall_grass_clump.res`.
   - `Boundary`: invisible walls 45 m into the woods.
+- `scenes/levels/descent/descent.tscn` (`scripts/levels/descent.gd`): the stairs down from the end of the cellar's hidden passage (origin on the floor there, first going +X): three flights, two bends. Not placed yet.
+  The areas under `Points` say where things happen while the player walks: at `LoadPoint` the scenes in `Realm Parts` start loading in the background and are put under `Realm` one at a time;
+  at `NoReturn` the wall `Seal` closes the stairs behind, out of sight, and the nodes in `Unload` go a few pieces per frame; `AttackPoint` only gives the signal `attack_point_reached` (for the creature); `Arrival` is the bottom.
+  Its node `Ambush` (`scripts/levels/stair_ambush.gd`) is what happens on the way: from `FlickerPoint` the flashlight flickers worse and worse, at `NoReturn` it fails for good and `Glow` (kept very faint) comes up from below,
+  and at `AttackPoint` `Creature` (a stand-in shape, front -Z) walks slowly up the path `Climb`: drag its points. It stops at `Catch Distance` and gives `reached_player`; what happens then is not built. `end()` puts the flashlight back.
+  `EndWall` closes the bottom until the realm is in. The realm so far is two stand-ins in `scenes/levels/realm/`. Play it in `scenes/test/descent_test.tscn`; check: `tests/descent_check.tscn` (headless).
 - `scenes/props/furniture/<room>/`: placeholder furniture as plain boxes (origin on the floor, front facing +Z).
   Sizes are built in and a bit over real size to suit the big rooms: place them at scale 1, and change the piece itself if a size is wrong.
   The user places furniture, batteries and other props in `main.tscn`, not in the floor scenes.
   They go under `Rooms`, in the node of the room they stand in (add a room when needed). `Rooms` and the room nodes stay at 0,0,0, outside `House`,
   because the Blender model will replace the house later.
   Beds can be crawled under; `wardrobe.tscn` opens with E and the player fits inside.
+  Drawers and small doors open with E: `scripts/props/drawer.gd` (a node that slides along its own +Z) and `scripts/props/cabinet_door.gd` (origin on the hinge). They are in the dresser, the bedroom desk, the vanity, the executive desk (on the chair side), the filing cabinet, the console table, the sideboard, the china cabinet, the kitchen counter, sink counter, island and wall cabinet, the bathroom sink and the bath cabinet, which are hollow for it (the nightstand is not, because the entity copies it). Their fronts are solid as well as usable (layers 1 and 2), so nothing walks into a shut piece.
+  Put a thing under a drawer node in the scene tree and it rides with it and can only be taken once it is open; things behind a door go on the shelf. `Key Id` locks one until that name is in `Progress`.
+  `open(seconds)` and `close(seconds)` work them from outside (a small number throws them open); all are in the group `openables`; `slide_started`, `slide_ended`, `swing_started`, `swing_ended` and `rattled` are for sounds. Check: `tests/openers_check.tscn` (headless).
 - `scenes/props/lights/`: house lights with their light built in (so far `table_lamp.tscn`; `floor_lamp.tscn` is in `furniture/living/`). All use `scripts/props/light_fixture.gd`:
   E switches them, and brightness, reach, color and Starts On are on the root. They are in the group `light_fixtures`; anything that
   disturbs them calls `flicker()`, `go_out()`, `come_back()`, `pop()` or `repair()`. Make new lights with the same script.
@@ -107,7 +116,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   what differs per form (speed, sight, hearing, doors, light, lunges) is set on that node, with Enabled and Chance. `Only Form` on the root always takes
   one form, and `take_form("Crawler")` or ticking Take Form Now in the running game makes it come at once. `Body` holds the look of the placeholder. `Show State` prints what it is doing.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
-  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, sanity lost in the dark), and whatever shows goes at once.
+  The land round the house (`Outdoor Walk Area`, up to the woods) is worked out more roughly right after, so hunts work outside too; no size there keeps it in the house.
+  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, house, the watcher outside, sanity lost in the dark), and whatever shows goes at once.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.
   It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
@@ -115,6 +125,22 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   the places itself, so nothing has to be placed; the flashlight makes it go, and 1 time in 8 it stays and the flashlight fails.
   Now and then footsteps follow the player indoors (`entity_follower.tscn`, `Follower` on its root) and stop a step after theirs. Standing still is always safe;
   turning round 120 degrees kills 1 time in 8. Nothing in the game may say or hint so: no text, no sound when it goes. `follow_player()` starts it; its steps are the signal `follower_stepped`.
+  Below 85% sanity the house joins in every 2 to 5 minutes (`The house` on its root, `scripts/enemies/entity_house.gd`): a closed door opens a crack, a door the player shut
+  stands open again, a door shuts out of sight, a turning fan stops over the player and turns back, the cellar bulb swings, the fridge opens; below 50% the clock strikes
+  thirteen and lit lamps go out one by one, then come back. It uses only what is placed. It never touches a locked door, a door a story node names in `door_name`,
+  anything in the group `house_leaves_alone` (or named in House Leaves Alone), or a door near or in sight of the player, and nothing happens in a hunt.
+  `stir_house("Clock")` asks for one; its signals start with `house_`. Turn `uses_house` off for a story moment that must not be disturbed.
+  Outside it watches the player from cover (`entity_stalker.tscn`, `Outside` on its root, `uses_stalker`): behind trunks, low in the tall grass, round the corners of buildings.
+  It finds that cover in the level by itself (every `*_tree.tscn`, the tiles under `TallGrass`, every solid CSG shape that stands on the ground), so nothing is placed for it.
+  It only moves where the player cannot see it, now and then lets itself be seen, and looked at it slips back and starts again further off on another side. Each time it is
+  not spotted it comes nearer (22, 15, 8 m), and the fourth time it reaches a player in the open and kills them: `caught`, as in a hunt. In the grass or within 10 m of a
+  building it begins a hunt from cover instead. 1 time in 5 it is only a post. `stalk_player()` starts it, `stalk_player(true)` makes it come all the way; its signals start with `stalker_`.
+  Bullets (`Shot` on its root): its hunting body can be hit through the node `Hit` (layer 4, sized by the form: Hit Height and Hit Radius). 3 hits within 6 s stagger it for 5 s:
+  it stays where it is and cannot catch, lunge or work on doors, then hunts on. For 8 s after that hits do not count. It is never hurt for good, and without a body nothing is hit.
+  A hit on one that has not found the player brings it. `take_shot(point)` and `stagger()` do the same from outside; signals `entity_shot(point, hits_so_far)`, `staggered(point)`, `recovered`.
+  The chase from the well (`Well chase` on its root, `scripts/enemies/entity_well_chase.gd`): `chase_from_well()` makes it climb out of the node `Well` and chase the player to the house,
+  whatever Can Hunt and Can Haunt say. It keeps 7 to 5 m behind a sprint and catches a walk. Through an outside door and the door shut within 2.2 s: it hits that door, bangs for 8 s and goes.
+  It never opens a door then. Only the entity's part: the trigger, the storm and the sounds are others'. Signals: `well_chase_started`, `came_out_of_well`, `well_chase_reached_door`, `door_hit`, `door_banged(door, strength)`, `well_chase_over`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
@@ -123,18 +149,26 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `walk()`, `run()` (it screams as it runs), `fall()`, `lie_down()`, `flinch()` and `foot_down()` at each footstep sound. Its behaviour is `scenes/progression/hall_thing.tscn`. Check: `tests/hall_enemy_body_check.tscn`; with a window and `-- --out=<folder>` it draws pictures.
 - `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. So far it plays from waking up to the end of the phone call.
   Placeable pieces: `key_item.tscn`, `note.tscn` (opens the note page), `movable.tscn` (pushed aside once), `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door),
-  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is the first enemy (its look is `scenes/enemies/hall_enemy_body.tscn`, made on the entity branch: change it on both): out of sight until `start()`, then footsteps to the corner (`LeftHall/Corner`) and a screaming charge without a pause; its numbers are on its root. Where it does not fit (the hole between the closets) it waits outside, leaves, and comes again when the player is back in the hall.
+  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn` (the hanger is worked by hand in its `Game`, `latch_game.tscn`: through the gap, under the latch, lift slowly; how hard it is, is set there under Feel), `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is the first enemy (its look is `scenes/enemies/hall_enemy_body.tscn`, made on the entity branch: change it on both): out of sight until `start()`, then footsteps to the corner (`LeftHall/Corner`) and a screaming charge without a pause; its numbers are on its root. Where it does not fit (the hole between the closets) it waits outside, leaves, and comes again when the player is back in the hall.
+  The way out (mechanics only, places are stand-ins): three `note_piece.tscn` lie around the house; `torn_note.tscn` is the table where they are dragged and snap together, and it gives `scenes/props/storage/key_box.tscn` (the PC session's) its number; the box holds the key `outside_key`.
+  The box's number is rolled once a game (`TornNoteScreen.code_for`, kept with `Progress.remember_value`) and stays the same after dying. Check: `-- --part=wayout`.
   The nodes under `Locks` lock doors of the house by name, so locks never go in the floor scenes.
   The autoload `Progress` (`scripts/autoload/progress.gd`) is one list of names of what has been taken, read or happened, plus the last
   checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between.
   Dying gives back what was carried at the checkpoint, ammo too, but what was done stays done (the user's rule). The level starts again and `Route` puts things back.
-  Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight`, `door` and `downstairs`
+  It is in `main.tscn`, so F5 plays it; `scenes/test/route_test.tscn` is only a copy of the main scene for the checks. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight`, `door` and `downstairs`
   can run side by side, `--tape-first` tries the other order. `tests/route_pictures.tscn` draws it.
 - `scenes/player/pistol.tscn` (`scripts/player/pistol.gd`): the pistol in the player's hand. It shoots on layers 1 and 4; anything with `take_shot(point, direction)` can be hit.
   Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; R takes the clip out and loads loose rounds from the box of ammo (`ammo.tres`) one by one; the trigger breaks it off. Times are on its root. Bullets leave holes, also on the far side of a door.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
+  The autoload `SaveGame` (`scripts/autoload/save_game.gd`) is the one saved game: written by itself at every checkpoint and whenever something is done (`user://save.dat`), no slots, no saving by hand. Quitting is like dying: what was done stays done.
+  Continue on the main menu reads it into `Progress` and loads the level, which then puts everything back as it does after dying. Start asks first when a save exists. Only a game begun from the main menu is saved (`is_on`), so a level run by itself or a check never touches it. Check: `tests/ui/save_check.gd`.
+- Dying: the node `Death` on the player (`scripts/player/death.gd`) plays one of its `Scenes` through the player's own eyes, keeps the screen black for a moment and starts the level again.
+  Anything that kills calls `kill(killer, kind)`; it also takes over by itself from any enemy that has `restart_when_caught` on and a signal `caught` or `caught_player`. Something without a body gives no scene, only the dark.
+  A death scene (`scenes/deaths/`, `scripts/deaths/death_scene.gd`) has its origin at the player's feet with -Z toward the killer. Its animation `kill` moves `Killer`, `Victim` and `Victim/Eyes`, which the camera follows; `Killers` on its root says who kills this way (empty: anyone).
+  All of it is stand-in: `scenes/deaths/stand_in_killer.tscn` and `scenes/player/player_body.tscn` (origin at the feet, front -Z) are boxes, to be replaced by the models. The signal `beat` (lunge, grab, lift, slam, stab, end) is for sounds. Check: `tests/ui/death_check.gd` (`-- film` saves pictures).
 - Carried things: the autoload `Inventory` (`scripts/autoload/inventory.gd`) holds the bag (8 slots), the chest (16, shared by every
   `scenes/props/storage/storage_chest.tscn`) and the weapon in the hand. Ammo is the item `ammo`, counted in loose rounds; the gun's own rounds are `Inventory.rounds`. A new kind of item is an `Item` file in `resources/items/`; put it in the
   level with an `ItemPickup`. The bag screen is part of the player, and the game keeps running behind it (the user's choice).

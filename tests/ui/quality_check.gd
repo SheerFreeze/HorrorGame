@@ -5,7 +5,7 @@ extends "res://tests/ui/ui_check.gd"
 func _run() -> void:
 	await _begin()
 	var s: Node = root.get_node("Settings")
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = _level()
 	root.add_child(main)
 	menu = main.get_node("PauseMenu")
 	var drops: GPUParticles3D = main.get_node("Night/Rain/Drops")
