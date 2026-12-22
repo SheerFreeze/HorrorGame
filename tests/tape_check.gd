@@ -20,8 +20,13 @@ func _ready() -> void:
 	var length: float = _tape.stream.get_length()
 	_say(_tape.bus == &"Tape" and length > 5.0, "the recording is on the recorder, on the bus Tape (%.1f s)" % length)
 	_say(await _hear(0.5) < -70.0, "silent before play")
+	_recorder.click()
+	_say(await _hear(0.4) > -60.0, "its click to be found by is heard")
+	_capture.clear_buffer()
 	_recorder.interact(null)
-	await get_tree().create_timer(length * 0.25).timeout
+	_say(await _hear(0.4) > -45.0, "the play button is heard")
+	_say(($TapePlayer/TapeSounds/Motor as AudioStreamPlayer3D).playing, "the motor runs")
+	await get_tree().create_timer(length * 0.25 - 0.4).timeout
 	_say(is_equal_approx(_tape.pitch_scale, 1.0), "full speed in the first half (%.2f)" % _tape.pitch_scale)
 	_say(await _hear(1.0) > -50.0, "the tape is heard")
 	await get_tree().create_timer(length * 0.5 - 1.0).timeout
@@ -30,8 +35,10 @@ func _ready() -> void:
 	_sounds.wow = 2.0
 	await get_tree().create_timer(length * 0.2).timeout
 	_say(_tape.pitch_scale > 0.1 and _tape.pitch_scale < 0.45, "near the end, with wobble, it runs at %.2f" % _tape.pitch_scale)
+	_capture.clear_buffer()
 	await get_tree().create_timer(length * 0.05 + 0.5).timeout
-	_say(not _recorder.is_playing and not _tape.playing, "it has cut off")
+	_say(not _recorder.is_playing and not _tape.playing and not ($TapePlayer/TapeSounds/Motor as AudioStreamPlayer3D).playing, "it has cut off, the motor too")
+	await get_tree().create_timer(1.0).timeout
 	_say(await _hear(0.5) < -70.0, "silent after the cut-off")
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
