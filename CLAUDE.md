@@ -96,6 +96,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   `open_door()` and `close_door()` work it from outside; `swing_started` and `swing_ended` are for sounds.
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
+  Those sounds are `scenes/audio/clock_sounds.tscn`, inside the clock; an empty slot is silent. Check: `tests/clock_sounds_check.tscn` (headless).
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.
@@ -116,7 +117,18 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.
   Placed furniture is left out of it except in its part `placed`; `-- --scene=res://...` runs it in another copy of the main scene.
 - `scenes/enemies/hall_enemy_body.tscn` (`scripts/enemies/hall_enemy_body.gd`): the look of the first enemy (upstairs left hall), origin on the floor, front -Z. Only the look: move its parent and call
-  `walk()`, `run()` (it screams as it runs), `fall()`, `lie_down()`, `flinch()` and `foot_down()` at each footstep sound. Its behaviour is on the progression branch. Check: `tests/hall_enemy_body_check.tscn`; with a window and `-- --out=<folder>` it draws pictures.
+  `walk()`, `run()` (it screams as it runs), `fall()`, `lie_down()`, `flinch()` and `foot_down()` at each footstep sound. Its behaviour is `scenes/progression/hall_thing.tscn`. Check: `tests/hall_enemy_body_check.tscn`; with a window and `-- --out=<folder>` it draws pictures.
+- `scenes/progression/`: the story pieces, all inside `route.tscn`, which goes in the level once. So far it plays from waking up to the end of the phone call.
+  Placeable pieces: `key_item.tscn`, `note.tscn` (opens the note page), `movable.tscn` (pushed aside once), `checkpoint.tscn` (move `ReturnPoint`), `story_trigger.tscn` (something happens once, can move a door),
+  `phone_table.tscn`, `phone_wall.tscn`, `tape_player.tscn`, `latch_pick.tscn`, `opening.tscn` and `missing_body.tscn` (what follows the first kill). `hall_thing.tscn` is the first enemy (its look is `scenes/enemies/hall_enemy_body.tscn`, made on the entity branch: change it on both): out of sight until `start()`, then footsteps to the corner (`LeftHall/Corner`) and a screaming charge without a pause; its numbers are on its root. Where it does not fit (the hole between the closets) it waits outside, leaves, and comes again when the player is back in the hall.
+  The nodes under `Locks` lock doors of the house by name, so locks never go in the floor scenes.
+  The autoload `Progress` (`scripts/autoload/progress.gd`) is one list of names of what has been taken, read or happened, plus the last
+  checkpoint (in memory only so far). Steps are never numbered, so new ones can go in between.
+  Dying gives back what was carried at the checkpoint, ammo too, but what was done stays done (the user's rule). The level starts again and `Route` puts things back.
+  Play it in `scenes/test/route_test.tscn`. Check it with `tests/route_check.tscn` (headless) after any change to it, the player or the doors: `-- --part=room`, `fight`, `door` and `downstairs`
+  can run side by side, `--tape-first` tries the other order. `tests/route_pictures.tscn` draws it.
+- `scenes/player/pistol.tscn` (`scripts/player/pistol.gd`): the pistol in the player's hand. It shoots on layers 1 and 4; anything with `take_shot(point, direction)` can be hit.
+  Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; it reloads only when empty, so no round is lost. Bullets leave holes, also on the far side of a door.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/latch_pick.gd" id="1_latch"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/items/wire_hanger_bent.tscn" id="2_hook"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(1.1, 2.2, 0.04)
+
+[node name="LatchPick" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_latch")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("Shape_reach")
+
+[node name="Hanger" parent="." instance=ExtResource("2_hook")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.95, 0.04)

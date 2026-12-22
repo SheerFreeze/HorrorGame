@@ -20,6 +20,7 @@ metadata/_snap_enabled = true
 script = ExtResource("1_flashlight")
 
 [node name="Beam" type="SpotLight3D" parent="." unique_id=1833161367]
+light_cull_mask = 4294443007
 light_color = Color(1, 0.92, 0.8, 1)
 light_energy = 13.0
 light_volumetric_fog_energy = 0.35

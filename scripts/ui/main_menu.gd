@@ -69,6 +69,7 @@ func _start() -> void:
 	while ResourceLoader.load_threaded_get_status(level) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
 	Inventory.clear()
+	Progress.clear()
 	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(level) as PackedScene)
 
 

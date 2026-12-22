@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="Mesh_Deck1"]
+material = ExtResource("wood")
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Deck1"]
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Deck2"]
+material = ExtResource("wood")
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Deck2"]
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Deck3"]
+material = ExtResource("wood")
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Deck3"]
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Deck4"]
+material = ExtResource("wood")
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Deck4"]
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Deck5"]
+material = ExtResource("wood")
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Deck5"]
+size = Vector3(0.18, 0.03, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_RunnerBack"]
+material = ExtResource("wood")
+size = Vector3(1.18, 0.115, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape_RunnerBack"]
+size = Vector3(1.18, 0.115, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_RunnerMiddle"]
+material = ExtResource("wood")
+size = Vector3(1.18, 0.115, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape_RunnerMiddle"]
+size = Vector3(1.18, 0.115, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_RunnerFront"]
+material = ExtResource("wood")
+size = Vector3(1.18, 0.115, 0.09)
+
+[sub_resource type="BoxShape3D" id="Shape_RunnerFront"]
+size = Vector3(1.18, 0.115, 0.09)
+
+[node name="Pallet" type="StaticBody3D"]
+
+[node name="Deck1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.13, 0)
+mesh = SubResource("Mesh_Deck1")
+
+[node name="Deck1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.13, 0)
+shape = SubResource("Shape_Deck1")
+
+[node name="Deck2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.13, 0)
+mesh = SubResource("Mesh_Deck2")
+
+[node name="Deck2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.13, 0)
+shape = SubResource("Shape_Deck2")
+
+[node name="Deck3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("Mesh_Deck3")
+
+[node name="Deck3Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+shape = SubResource("Shape_Deck3")
+
+[node name="Deck4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.13, 0)
+mesh = SubResource("Mesh_Deck4")
+
+[node name="Deck4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.13, 0)
+shape = SubResource("Shape_Deck4")
+
+[node name="Deck5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.13, 0)
+mesh = SubResource("Mesh_Deck5")
+
+[node name="Deck5Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.13, 0)
+shape = SubResource("Shape_Deck5")
+
+[node name="RunnerBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, -0.48)
+mesh = SubResource("Mesh_RunnerBack")
+
+[node name="RunnerBackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, -0.48)
+shape = SubResource("Shape_RunnerBack")
+
+[node name="RunnerMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, 0)
+mesh = SubResource("Mesh_RunnerMiddle")
+
+[node name="RunnerMiddleCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, 0)
+shape = SubResource("Shape_RunnerMiddle")
+
+[node name="RunnerFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, 0.48)
+mesh = SubResource("Mesh_RunnerFront")
+
+[node name="RunnerFrontCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, 0.48)
+shape = SubResource("Shape_RunnerFront")
