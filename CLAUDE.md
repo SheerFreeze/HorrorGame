@@ -57,7 +57,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/levels/house/porch.tscn` is the placeholder wrap-around porch (front, left, right), one `scenes/props/porch/` post or rail
   per piece: move, copy or delete them. Its floor is in `ground_floor.tscn`. The railing opens at the front door and the mudroom door.
 - `scenes/levels/house/roof.tscn` is the roof: a gable along the house with a smaller gable over the front door, hollow underneath (`Shell` is `Outer` minus `Inner`: change both together), the three gable walls and a chimney.
-  The attic is the empty layer between it and the upstairs ceiling (floor at Y 8.55, 6.5 m to the ridge); nothing leads up there yet.
+  The attic is the empty layer between it and the upstairs ceiling (floor at Y 8.55, 6.5 m to the ridge); the way up is the hatch in the right upstairs hall.
+- `scenes/props/attic_hatch.tscn` (`scripts/props/attic_hatch.gd`): a ceiling hatch with a ladder that folds down (origin on the underside of the ceiling in the middle of the hole, ladder toward +Z). E on the cord pulls it down, then it is walked like stairs (the invisible `Ramp`).
+  It is in `upper_floor.tscn` as `AtticHatch`, with its hole `Hole_AtticHatch` in `Floors`: move both together. `Key Id` locks it; `Open Id` keeps it open after dying. `open()` and `close()` work it from outside;
+  signals `swing_started`, `ladder_dropped`, `opened`, `closed` and `rattled` are for sounds. Check: `tests/attic_hatch_check.tscn` (headless, `--fixed-fps 60`).
 - `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn`, `upper_floor.tscn`, `roof.tscn` and `porch.tscn`.
   In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
