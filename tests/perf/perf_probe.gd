@@ -124,6 +124,8 @@ func _run() -> void:
 		await _stand(spot[1], spot[2], spot[3])
 		var base: Dictionary = await _sample(spot[0], "as_it_is")
 		_say("stood at %s (asked %s)" % [_player.global_position.snapped(Vector3.ONE * 0.01), spot[1]])
+		if _argument("same-picture", "") != "":
+			await _same_picture(spot[0])
 		if _argument("spikes", "") != "":
 			await _spikes(spot[0])
 		if not with_toggles:
@@ -243,6 +245,46 @@ func _spikes(spot: String) -> void:
 				(child as Node3D).show()
 
 
+## Hiding things behind walls must not change the picture: takes it with and without, and counts
+## the points that differ. The rain is hidden meanwhile, because it never falls the same twice.
+func _same_picture(spot: String) -> void:
+	var window: Window = get_window()
+	var rain: Node3D = _level.get_node_or_null("Night/Rain")
+	if rain != null:
+		rain.hide()
+	var shots: Array[Image] = []
+	for hiding: bool in [true, false, true]:
+		window.use_occlusion_culling = hiding
+		await get_tree().create_timer(0.8).timeout
+		await RenderingServer.frame_post_draw
+		var shot: Image = window.get_texture().get_image()
+		shot.resize(480, 270, Image.INTERPOLATE_BILINEAR)
+		shots.append(shot)
+	if rain != null:
+		rain.show()
+	# Two pictures taken the same way show how much the mist alone moves.
+	_say("same picture %-18s differs with/without hiding: %s | between two with hiding: %s" % [
+		spot, _difference(shots[0], shots[1]), _difference(shots[0], shots[2])])
+	var folder: String = _argument("pictures", "")
+	if folder != "":
+		shots[0].save_png(folder.path_join(spot + "_hiding.png"))
+		shots[1].save_png(folder.path_join(spot + "_all_drawn.png"))
+
+
+func _difference(a: Image, b: Image) -> String:
+	var differing: int = 0
+	var most: float = 0.0
+	for y: int in a.get_height():
+		for x: int in a.get_width():
+			var one: Color = a.get_pixel(x, y)
+			var two: Color = b.get_pixel(x, y)
+			var gap: float = maxf(absf(one.r - two.r), maxf(absf(one.g - two.g), absf(one.b - two.b)))
+			most = maxf(most, gap)
+			if gap > 0.06:
+				differing += 1
+	return "%.2f%% of points, largest %.2f" % [100.0 * differing / (a.get_width() * a.get_height()), most]
+
+
 func _middle(rows: Array[Dictionary], key: String) -> float:
 	var values: Array[float] = []
 	for row: Dictionary in rows:
@@ -322,6 +364,8 @@ func _toggles() -> Array[Array]:
 	var list: Array[Array] = []
 	var window: Window = get_window()
 	list.append(["moving", func(_on: bool) -> void: pass])
+	if window.use_occlusion_culling:
+		list.append(["occlusion_off", func(on: bool) -> void: window.use_occlusion_culling = not on])
 	list.append(["half_resolution", func(on: bool) -> void: window.scaling_3d_scale = 0.5 if on else 1.0])
 	var msaa: Viewport.MSAA = window.msaa_3d
 	list.append(["msaa_off", func(on: bool) -> void: window.msaa_3d = Viewport.MSAA_DISABLED if on else msaa])

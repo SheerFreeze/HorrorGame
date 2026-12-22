@@ -71,6 +71,14 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
   `Collision` and `Glass`), and `Stairs` (step meshes plus an invisible `Ramp` you walk on). Room names are not shown in the house; the blueprints have them.
+- `scenes/levels/house/house_occluders.tscn` (`Occluders` in `house.tscn`) is what lets the game skip drawing furniture and rooms behind walls and floors
+  (occlusion culling, on in the project settings). It is made from the walls, floors and roof by `scripts/tools/bake_house_occluders.gd`:
+  run that again whenever a wall, floor or the roof moves, or things vanish behind walls that are gone. Doors and windows hide nothing.
+- `scenes/levels/moon_shadow_skip.tscn` (`scripts/levels/moon_shadow_skip.gd`), placed once in a level after `Rooms`: at the start it moves the furniture meshes to render layer 11
+  and the moon leaves that layer out of its shadow (flashlight and lamp shadows stay; curtains keep their moon shadow). Any camera or light with a cull mask keeps layer 11 on.
+  Check: `tests/moon_shadow_skip_check.tscn` (headless).
+- `tests/perf/perf_probe.tscn` measures frame time, draw calls and triangles at fixed spots (a drawing test; its options are at the top of its script).
+  `--toggles` switches single things off and on in the same run, the only fair comparison while other programs run; `--same-picture` checks that occlusion culling changes no picture.
 - `scenes/levels/property/property.tscn` holds `Ground` (the house's footprint cut out), `Roads`
   (`Path3D` curves: drag the points to reshape), `Buildings`, `Nature` and `Boundary`.
   - `Nature/Woods`: one `scenes/props/nature/pine_tree.tscn` per tree you can reach. Move, copy or delete them.
