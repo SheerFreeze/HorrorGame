@@ -55,6 +55,14 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `closet/clothes/` (2 takes) | [Clothing Ruffle 02](https://freesound.org/people/WhiteFire43/sounds/641382/) | WhiteFire43 | CC0 1.0 | Two rustles, high-pass 120 Hz |
 | `closet/lid/` | [Opening a Shoe Box](https://freesound.org/people/DexD73/sounds/583718/) | DexD73 | CC0 1.0 | Whole file, mono |
 | `closet/blanket/` | [Fluffing Blanket](https://freesound.org/people/mlestn1/sounds/83235/) | mlestn1 | CC0 1.0 | One move of 0.58 s, mono |
+| `arrival/drive/` | [Honda CRV 2014 Interior Slow Gravel Road](https://freesound.org/people/loganzsound/sounds/784175/) | loganzsound | CC0 1.0 | Whole, mono, raised 25 dB |
+| `arrival/car_rain_loop.wav` | [Ambiance_Rain_Inside_Car_Close_Roof_Loop_Stereo](https://freesound.org/people/Nox_Sound/sounds/535870/) | Nox_Sound | CC0 1.0 | 18 s loop by `make_loop.js`, stereo |
+| `arrival/engine_off/` | [Int Car - Start, Idle, Stop, Door Open](https://freesound.org/people/samararaine/sounds/187075/) | samararaine | CC0 1.0 | 22.3 to 27.5 s: idle, the engine dies |
+| `arrival/car_door/` | [Car - Open:Close from Inside](https://freesound.org/people/MWsfx/sounds/574245/) | MWsfx | CC0 1.0 | Open and close as two takes; the open is used |
+| `arrival/keys_hook/` | [Hanging_keys](https://freesound.org/people/jcmunera1/sounds/559246/) | jcmunera1 | CC0 1.0 | First 1.4 s |
+| `arrival/bag_down/` | [Large duffel bag drop](https://freesound.org/people/vintage2005/sounds/438988/) | vintage2005 | CC0 1.0 | The thump |
+| `arrival/sheets/` | [Sheets - Laying Down](https://freesound.org/people/MWsfx/sounds/573724/) | MWsfx | CC0 1.0 | 2.3 s, raised 25 dB |
+| `arrival/sigh/` | [male long sigh- close](https://freesound.org/people/morganveilleux/sounds/389998/) | morganveilleux | CC0 1.0 | The sigh, 4.5 s |
 | `pickup/keys/`, `pickup/keys_b/` | [Picking Up Keys](https://freesound.org/people/WeeJee_vdH/sounds/267711/), [Pick Up Keys 1](https://freesound.org/people/sophiehall3535/sounds/248037/) | WeeJee_vdH, sophiehall3535 | CC0 1.0 | One pickup each, mono |
 | `pickup/paper/` (2 takes), `pickup/paper_b/`, `pickup/paper_c/` | [pickup_paper](https://freesound.org/people/slamaxu/sounds/509878/), [Grab_Paper](https://freesound.org/people/Harrisando/sounds/496460/), [Paper_Grab_2](https://freesound.org/people/Harrisando/sounds/496468/) | slamaxu, Harrisando | CC0 1.0 | Single grabs; Harrisando's raised 39 and 49 dB |
 | `pickup/bag/` (2 takes) | [Grab_From_Bag](https://freesound.org/people/Harrisando/sounds/496461/) | Harrisando | CC0 1.0 | Two moves, raised 41 and 51 dB |
