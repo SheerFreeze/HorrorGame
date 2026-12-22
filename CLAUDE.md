@@ -63,6 +63,10 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `scenes/props/attic_hatch.tscn` (`scripts/props/attic_hatch.gd`): a ceiling hatch with a ladder that folds down (origin on the underside of the ceiling in the middle of the hole, ladder toward +Z). E on the cord pulls it down, then it is walked like stairs (the invisible `Ramp`).
   It is in `upper_floor.tscn` as `AtticHatch`, with its hole `Hole_AtticHatch` in `Floors`: move both together. `Key Id` locks it; `Open Id` keeps it open after dying. `open()` and `close()` work it from outside;
   signals `swing_started`, `ladder_dropped`, `opened`, `closed` and `rattled` are for sounds. Check: `tests/attic_hatch_check.tscn` (headless, `--fixed-fps 60`).
+- `scenes/levels/house/attic_maze.tscn` (in `house.tscn` as `AtticMaze`): the maze in the attic, one solid box per piece under `Walls` (move, resize or delete them; tops stay under the roof slope). The hatch comes up inside it.
+  The cellar key's place (`Spots/Key`) is beside the hatch, shut off by `Shortcut/Blocker`, which will be pushed aside from the key side (not built: it is a plain solid piece so far). The way to the key is about 140 m.
+  `Spots` holds one marker per wrong way, named for what is planned there (`Monster`, `Battery`, `Ammo`, `Scare`, `Empty`); nothing is placed on them yet. `IndoorDark/Attic` in `night.tscn` keeps the attic without light.
+  Check: `tests/attic_maze_check.tscn` (headless, `--fixed-fps 60`) compares the walls with the plan in `tests/attic_maze.json`: change both together, or drop a moved wall's passage from the plan.
 - `scenes/levels/house/house.tscn` instances `cellar.tscn`, `ground_floor.tscn`, `upper_floor.tscn`, `roof.tscn` and `porch.tscn`.
   In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
