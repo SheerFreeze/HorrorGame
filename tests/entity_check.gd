@@ -1380,7 +1380,7 @@ func _check_placed_furniture() -> void:
 			continue
 		await _place(goal + Vector3.UP * 0.05, points[maxi(points.size() - 4, 0)], Entity.State.CHASE)
 		if await _wait_for("caught", 40.0) < 0.0:
-			missed.append("%s (%s)" % [room.name, Entity.State.keys()[_entity.state]])
+			missed.append("%s (%s, it %s, player %s, %.1f m apart, %s)" % [room.name, Entity.State.keys()[_entity.state], _entity.global_position, _player.global_position, _entity.global_position.distance_to(_player.global_position), _log.slice(maxi(_log.size() - 6, 0))])
 	_say(rooms > 0 and missed.is_empty(), "placed furniture: reaches and takes the player in all %d rooms that have some %s" % [rooms, missed])
 	# Copies of what stands there, wherever it stands.
 	_watch_copies()
