@@ -16,16 +16,54 @@ var _rooms: Node3D
 var _own_pieces: Array[Node3D] = []
 ## The level the checks run in. Another one: -- --scene=res://scenes/other.tscn
 var _scene: String = "res://scenes/main.tscn"
+var _copy: String = ""
 
 
 func _ready() -> void:
 	_run.call_deferred()
 
 
+## The story (`Route`) locks doors, holds the player and keeps the entity away until its
+## moment, so the checks run in a copy of the level without it. The copy is a file, because
+## the level is started again from its file after a death.
+func _without_story(path: String) -> String:
+	var level: Node = (load(path) as PackedScene).instantiate()
+	var route: Node = level.get_node_or_null("Route")
+	if route == null:
+		level.free()
+		return path
+	level.remove_child(route)
+	route.free()
+	var packed: PackedScene = PackedScene.new()
+	packed.pack(level)
+	level.free()
+	_copy = "user://entity_check_level_%d.tscn" % OS.get_process_id()
+	if ResourceSaver.save(packed, _copy) != OK:
+		push_error("could not save the level without the story")
+		return path
+	return _copy
+
+
+func _exit_tree() -> void:
+	if _copy != "":
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_copy))
+
+
+## True when the screen has gone black for a death: the entity's own black, or the
+## player's death scene (`Player/Death`) when the level has one.
+func _is_black(entity: Entity) -> bool:
+	if (entity.get_node("Screen/Black") as ColorRect).color.a == 1.0:
+		return true
+	var scene: Node = get_tree().current_scene
+	var black: CanvasItem = scene.get_node_or_null("Player/Death/Screen/Black") as CanvasItem if scene != null else null
+	return black != null and black.is_visible_in_tree()
+
+
 func _run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--scene="):
 			_scene = argument.trim_prefix("--scene=")
+	_scene = _without_story(_scene)
 	_level = (load(_scene) as PackedScene).instantiate()
 	# The one in the main scene, or a new one if it has been taken out.
 	_entity = _level.get_node_or_null("Entity")
@@ -2353,7 +2391,7 @@ func _check_dying_by_follower() -> void:
 	entity._follower.phase = EntityFollower.Phase.FOLLOWING
 	entity._follower._answer_turn()
 	await _frames(45)
-	var black: bool = (entity.get_node("Screen/Black") as ColorRect).color.a == 1.0
+	var black: bool = _is_black(entity)
 	await get_tree().create_timer(3.0).timeout
 	await _frames(30)
 	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
@@ -4488,7 +4526,7 @@ func _check_dying_outside() -> void:
 		if died[0]:
 			break
 	await _frames(10)
-	var black: bool = (entity.get_node("Screen/Black") as ColorRect).color.a == 1.0
+	var black: bool = _is_black(entity)
 	await get_tree().create_timer(3.0).timeout
 	await _frames(30)
 	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
