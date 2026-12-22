@@ -107,7 +107,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   what differs per form (speed, sight, hearing, doors, light, lunges) is set on that node, with Enabled and Chance. `Only Form` on the root always takes
   one form, and `take_form("Crawler")` or ticking Take Form Now in the running game makes it come at once. `Body` holds the look of the placeholder. `Show State` prints what it is doing.
   It works out where it can walk when the level starts, so moved furniture needs nothing; if the house grows, change `Walk Area` on `Navigation`.
-  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, sanity lost in the dark), and whatever shows goes at once.
+  The land round the house (`Outdoor Walk Area`, up to the woods) is worked out more roughly right after, so hunts work outside too; no size there keeps it in the house.
+  Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, house, the watcher outside, sanity lost in the dark), and whatever shows goes at once.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.
   It also switches on a TV by itself (`tv_stand.tscn` must be placed): now and then an image jumps out when the player comes to turn it off. Images are under its `Tv` node.
@@ -120,6 +121,11 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   thirteen and lit lamps go out one by one, then come back. It uses only what is placed. It never touches a locked door, a door a story node names in `door_name`,
   anything in the group `house_leaves_alone` (or named in House Leaves Alone), or a door near or in sight of the player, and nothing happens in a hunt.
   `stir_house("Clock")` asks for one; its signals start with `house_`. Turn `uses_house` off for a story moment that must not be disturbed.
+  Outside it watches the player from cover (`entity_stalker.tscn`, `Outside` on its root, `uses_stalker`): behind trunks, low in the tall grass, round the corners of buildings.
+  It finds that cover in the level by itself (every `*_tree.tscn`, the tiles under `TallGrass`, every solid CSG shape that stands on the ground), so nothing is placed for it.
+  It only moves where the player cannot see it, now and then lets itself be seen, and looked at it slips back and starts again further off on another side. Each time it is
+  not spotted it comes nearer (22, 15, 8 m), and the fourth time it reaches a player in the open and kills them: `caught`, as in a hunt. In the grass or within 10 m of a
+  building it begins a hunt from cover instead. 1 time in 5 it is only a post. `stalk_player()` starts it, `stalk_player(true)` makes it come all the way; its signals start with `stalker_`.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/enemies/door_hand.tscn` (`scripts/enemies/door_hand.gd`): a hand that takes hold of the edge of an open door. Only the look: put it under the door's `Hinge` (how it stands is at the top of its script)
   and swing the door yourself. `reach_in(seconds)`, `grip()`, `pull_back(seconds)`, with the signals `reached_in`, `gripped` and `pulled_back`; `vanish()`. Check: `tests/door_hand_check.tscn`.

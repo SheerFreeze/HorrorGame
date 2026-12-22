@@ -4104,9 +4104,14 @@ func _check_outside_where(stalker: EntityStalker) -> void:
 ## Someone who keeps looking round: it is never seen moving, and it never gets them.
 func _check_outside_looking(stalker: EntityStalker) -> void:
 	_quick_stalker()
-	_entity.stalk_show_chance = 0.3
-	_entity.stalk_give_up_seconds = 40.0
+	# At its own pace: only the waits between two times are cut short.
+	_entity.stalk_speed = 3.0
+	_entity.stalk_pause_shortest = 2.0
+	_entity.stalk_pause_longest = 6.0
+	_entity.stalk_show_seconds = 6.0
+	_entity.stalk_show_chance = 0.4
 	var seen_moving: int = 0
+	var most_unnoticed: int = 0
 	var arriving: int = 0
 	var times: int = 0
 	var spotted: int = 0
@@ -4118,7 +4123,8 @@ func _check_outside_looking(stalker: EntityStalker) -> void:
 		await _begin_outside(spot, spot + Vector3(0, 1.6, -5))
 		stalker.wait_left = 0.0
 		var sanity: float = _entity.get_sanity()
-		await _look_round(45.0, spot == OUT_OPEN)
+		await _look_round(150.0, spot == OUT_OPEN, "stalker_struck")
+		most_unnoticed = maxi(most_unnoticed, stalker.unnoticed)
 		seen_moving += _stalk_seen_moving
 		arriving += _stalk_seen_arriving
 		times += _stalk_starts.size()
@@ -4127,7 +4133,7 @@ func _check_outside_looking(stalker: EntityStalker) -> void:
 		nearest = minf(nearest, _stalk_nearest)
 		if _log.has("stalker_spotted") and _entity.get_sanity() >= sanity:
 			sides_ok = false
-	print("      looking round: %d times out, %d spotted, %d slipped back, nearest %.1f m, cover %s" % [times, spotted, slipped, nearest, _stalk_kinds.keys()])
+	print("      looking round for 450 s: %d times out, %d spotted, %d slipped back, nearest %.1f m, unnoticed at most %d times in a row, cover %s" % [times, spotted, slipped, nearest, most_unnoticed, _stalk_kinds.keys()])
 	_say(times >= 6 and seen_moving == 0 and arriving == 0, "outside: over %d times it is never seen moving and never turns up in view (%d, %d)" % [times, seen_moving, arriving])
 	_say(spotted >= 3 and slipped >= spotted - 3 and sides_ok, "outside: looked at, it is spotted (%d times), slips back (%d), and it costs sanity" % [spotted, slipped])
 	_say(not _log.has("stalker_struck") and not _log.has("caught") and _entity.state == Entity.State.GONE, "outside: a player who keeps looking round is never reached")
@@ -4310,6 +4316,36 @@ func _check_outside_grass(stalker: EntityStalker) -> void:
 	_entity.fade_away()
 	_entity._change_state(Entity.State.GONE)
 	_entity._state_time = -100000.0
+	# From outside the grass it is only seen when it comes to the edge.
+	await _begin_outside(Vector3(81, 0.05, 100), Vector3(96, 1.3, 101))
+	_entity.stalk_show_chance = 1.0
+	_entity.stalk_show_seconds = 3.0
+	_entity.stalk_spot_seconds = 100000.0
+	var cover := EntityStalker.Cover.new()
+	cover.kind = EntityStalker.Kind.GRASS
+	cover.at = Vector3(96, -0.02, 101)
+	stalker._cover = cover
+	stalker._begin(EntityStalker.Kind.GRASS, cover.at, EntityStalker.LOW)
+	stalker.reach = 0.0
+	stalker.phase = EntityStalker.Phase.HIDING
+	stalker._pause_left = 0.5
+	await _outside_frames(20)
+	var deep: bool = stalker._is_visible_now or _stalker_on_screen(stalker)
+	_log.clear()
+	var at_edge: bool = false
+	var edge: Vector3 = Vector3.ZERO
+	for _i: int in 600:
+		await _outside_frame()
+		if stalker.phase == EntityStalker.Phase.SHOWING and stalker._is_visible_now and stalker._show_left > 0.0:
+			at_edge = true
+			edge = stalker.place
+		if at_edge and stalker.phase == EntityStalker.Phase.HIDING:
+			break
+	_say(not deep and at_edge and stalker._is_in_grass(edge) and not stalker._is_in_grass(edge + Vector3(-1.2, 0, 0)) and stalker.phase == EntityStalker.Phase.HIDING
+			and not stalker._is_visible_now and not _stalker_on_screen(stalker) and _log.has("appeared Grass") and _log.count("stalker_grass_parted") >= 4,
+			"outside: deep in the grass it is not seen; it comes to the edge %.1f m in, shows itself, and goes back in" % (edge.x - 88.0))
+	_entity.stalk_spot_seconds = 0.4
+	stalker.vanish()
 
 
 func _check_outside_barn(stalker: EntityStalker) -> void:

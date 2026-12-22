@@ -31,16 +31,16 @@ const KIND_NAMES: Array[StringName] = [&"Open", &"Trees", &"Grass", &"Corner", &
 ## Half of what the player's screen shows from side to side, in degrees, and a bit over.
 const VIEW_ANGLE: float = 63.0
 const HEIGHT: float = 2.1
-## Low in the grass, and how far its head comes out over it when it shows.
+## Low in the grass. To show itself there it comes to the edge, if that is this near.
 const LOW: float = 1.1
-const OVER_GRASS: float = 0.45
+const GRASS_EDGE_FARTHEST: float = 14.0
 ## Half its width, turned sideways as it keeps behind things.
 const HALF_WIDTH: float = 0.11
 ## Looking this far through tall grass shows nothing, in metres.
 const GRASS_HIDES: float = 2.5
 ## Tall grass when its tiles cannot be measured, as in a run without a screen.
 const GRASS_TILE: float = 25.0
-const GRASS_TOP: float = 2.3
+const GRASS_TOP: float = 2.6
 const PARTING_METRES: float = 1.5
 const OUTDOORS_SECONDS: float = 1.0
 const INDOORS_SECONDS: float = 1.0
@@ -338,6 +338,12 @@ func _hide(delta: float) -> void:
 	if _cover != null:
 		# It keeps the cover between itself and the player as they walk.
 		var wanted: Vector3 = _hide_place(_cover, eye)
+		if _is_visible_now and not _cover.is_round and _cover.kind == Kind.CORNER:
+			# They are coming round the corner: further back along the wall.
+			for back: float in [1.6, 3.0, 5.0]:
+				wanted = _cover.at + _cover.wall * 0.45 - _cover.past * back
+				if not _is_in_sight(wanted, stance, eye, HALF_WIDTH + 0.03):
+					break
 		if wanted.distance_to(place) > 0.02:
 			_step(wanted, _entity.stalk_slip_speed * 0.5, delta, _hide_stance(_cover))
 	_pause_left -= delta
@@ -417,7 +423,18 @@ func _show_itself(delta: float) -> void:
 	var out: bool = _show_left > 0.0 and not _is_leaving
 	var wanted: Vector3 = _peek_place(_cover, eye) if out else _hide_place(_cover, eye)
 	var tall: float = _peek_stance(_cover) if out else _hide_stance(_cover)
-	place = place.move_toward(wanted, LEAN_SPEED * delta)
+	if _cover.kind == Kind.GRASS:
+		# Through the grass to its edge and back: the grass parts, and it rises only there.
+		var before: Vector3 = place
+		place = place.move_toward(wanted, _entity.stalk_speed * delta)
+		_parted += before.distance_to(place)
+		if _parted >= PARTING_METRES:
+			_parted = 0.0
+			grass_parted.emit(place)
+		if place.distance_to(wanted) > 0.5:
+			tall = LOW
+	else:
+		place = place.move_toward(wanted, LEAN_SPEED * delta)
 	stance = move_toward(stance, tall, LEAN_SPEED * 1.5 * delta)
 	if not out and place.distance_to(wanted) < 0.02 and is_equal_approx(stance, tall):
 		phase = Phase.HIDING
@@ -605,8 +622,8 @@ func _pose(delta: float) -> void:
 		var i: int = 0
 		for blade: Node in _grass_stir.get_children():
 			var clump: Node3D = blade as Node3D
-			clump.rotation.x = sin(_stir + i * 1.7) * 0.28 * strength
-			clump.rotation.z = cos(_stir * 0.8 + i * 2.3) * 0.28 * strength
+			clump.rotation.x = sin(_stir + i * 1.7) * 0.4 * strength
+			clump.rotation.z = cos(_stir * 0.8 + i * 2.3) * 0.4 * strength
 			i += 1
 
 
@@ -744,11 +761,11 @@ func _find_cover() -> void:
 				if parts.size() < 3:
 					continue
 				var corner: Vector3 = tile.global_position + Vector3(parts[1].to_float(), 0.0, parts[2].to_float())
-				box = AABB(corner, Vector3(GRASS_TILE, GRASS_TOP + 0.5, GRASS_TILE))
+				box = AABB(corner, Vector3(GRASS_TILE, GRASS_TOP + 0.2, GRASS_TILE))
 			var rect := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 			_grass.append(rect)
 			_grass_bounds = rect if _grass.size() == 1 else _grass_bounds.merge(rect)
-			_grass_top = box.size.y - 0.5
+			_grass_top = box.size.y - 0.2
 	for node: Node in level.find_children("*", "CSGShape3D", true, false):
 		var solid: CSGShape3D = node as CSGShape3D
 		if not solid.is_root_shape() or not solid.use_collision or not solid.is_visible_in_tree():
@@ -857,9 +874,24 @@ func _is_usable(cover: Cover, eye: Vector3) -> bool:
 	return cover.wall.dot(eye - cover.at) < -0.5
 
 
-## Leaning out past a corner only shows it to someone on that side.
+## Leaning out past a corner only shows it to someone on that side, and in the grass it
+## has to come to the edge: nobody sees it from inside the grass, or deep in it.
 func _can_lean_out(cover: Cover, eye: Vector3) -> bool:
-	return cover.kind == Kind.GRASS or cover.is_round or cover.past.dot(eye - cover.at) > 1.0
+	if cover.kind == Kind.GRASS:
+		return not _is_in_grass(eye) and _grass_edge(cover.at, eye) != Vector3.INF
+	return cover.is_round or cover.past.dot(eye - cover.at) > 1.0
+
+
+## Where it stands just inside the grass on the way from a place in it to the eye, or
+## Vector3.INF when that is too far.
+func _grass_edge(from: Vector3, eye: Vector3) -> Vector3:
+	var way: Vector3 = _flat(eye - from)
+	var at: float = 0.0
+	while at <= GRASS_EDGE_FARTHEST:
+		if not _is_in_grass(from + way * (at + 0.9)):
+			return from + way * at
+		at += 0.3
+	return Vector3.INF
 
 
 func _hide_place(cover: Cover, eye: Vector3) -> Vector3:
@@ -873,7 +905,8 @@ func _hide_place(cover: Cover, eye: Vector3) -> Vector3:
 ## Half out from behind it.
 func _peek_place(cover: Cover, eye: Vector3) -> Vector3:
 	if cover.kind == Kind.GRASS:
-		return cover.at
+		var edge: Vector3 = _grass_edge(cover.at, eye)
+		return cover.at if edge == Vector3.INF else edge
 	if cover.is_round:
 		var away: Vector3 = _flat(cover.at - eye)
 		return cover.at + away * 0.15 + Vector3(-away.z, 0.0, away.x) * _side * (cover.radius + 0.16)
@@ -889,7 +922,7 @@ func _hide_stance(cover: Cover) -> float:
 
 
 func _peek_stance(cover: Cover) -> float:
-	return _grass_top + OVER_GRASS if cover.kind == Kind.GRASS else _hide_stance(cover)
+	return HEIGHT if cover.kind == Kind.GRASS else _hide_stance(cover)
 
 
 func _is_deep_in_grass(spot: Vector3) -> bool:

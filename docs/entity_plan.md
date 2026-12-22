@@ -62,6 +62,48 @@ Notes:
   fridge open and lit in the dark kitchen, lamps in the great room going out toward the player and coming back. Not seen on
   screen: the door while it moves, the door found open, the fan, the bulb and the clock (those only in the headless check).
 
+### Outside: what watches from cover (built)
+- **Decided:** which form depends on where the player is: one among the trees, something in the tall grass, one behind
+  the corners of the windmill, barn and other buildings. In the open it stalks from a distance, lowers sanity, stays
+  out of sight and works its way closer. Shortly after being spotted it disappears and starts again further back at a
+  different spot. In the grass or at the barn it uses the shorter distance to start hunting. The player should always
+  question whether they saw it. **Decided:** if it reaches the player unnoticed in the open, it kills.
+- `scripts/enemies/entity_stalker.gd`, `scenes/enemies/entity_stalker.tscn`, the node `Stalker` under the entity; numbers
+  on the entity root in the group Outside. Only while the player has no roof overhead (not in the house, cellar, garage
+  or barn, not on a porch), only while the entity has no body, with `can_haunt` on, and not while a copy, the TV, the
+  figure, the follower or the house is at something. When the player goes in, it goes as soon as they do not see it.
+- Cover comes from the level as it is: every tree (pine and apple), the tiles of tall grass, and every solid CSG shape
+  that stands on the ground and is at least 1.2 m wide (house, garage, barn, silo, windmill, well, car). A low thing
+  such as the well or the car makes it crouch. Nothing is placed for it.
+- It comes after 20 to 50 s outside, and that long after each time. It starts 40 to 60 m away behind something that
+  hides it, or with nothing there, further off than it can be made out (55 m). It goes from cover to cover at 3 m/s,
+  2 to 6 s in each, and takes no step while the place it stands on or the next one is on the player's screen (with 12
+  degrees to spare) with nothing in between. In the tall grass it goes low, unseen, and the grass parts. With no
+  cover on the way it crosses the open while the player looks elsewhere, and stands still the moment they turn.
+- In 4 covers out of 10 it shows itself for 6 s: beside the trunk, leaning out past the corner, at the edge of the
+  grass. While it is somewhere the player could see it, they lose 0.4% sanity a second, and 3% while they look at it.
+- Spotted is: within 35 degrees of the middle of the screen for 0.4 s. It stays 1 s, slides back behind its cover (or
+  the next thing within 8 m, or sinks into the ground in 0.5 s where there is nothing), and 8 to 20 s later starts
+  again at 52 to 60 m on another side.
+- Each time it is not spotted it comes nearer: 22 m, then 15, then 8, and the fourth time to the player. Spotted, it
+  keeps one step further off again. Within 2 m, beside or behind them, it is in their face as the follower is and
+  they are dead 0.6 s later (`caught`, `is_physical` false, so the death screen goes dark without a scene). Coming all
+  the way from its start takes about 25 to 55 s at these numbers. Seeing it in time always saves the player.
+- In the tall grass, or within 10 m of a building, the player is not in the open: there it never kills by reaching
+  them. It comes to cover within 14 m unseen and then takes form there and hunts, the same hunt as indoors. With
+  `can_hunt` off it only watches there.
+- One time in 5 what comes is only a decoy: a post 18 to 40 m away that does nothing, costs nothing, and is gone when
+  the player has looked at it and away again.
+- So that hunts work outside, the entity can now walk on the land round the house up to the woods (`Outdoor Walk
+  Area` on `Navigation`), worked out roughly in a fraction of a second after the house is ready.
+- Signals on the entity for sound: `stalker_appeared(place, cover)` (cover is Trees, Grass, Corner, Open or Decoy),
+  `stalker_moved(place, cover)`, `stalker_spotted(place)`, `stalker_slipped_back(place)`,
+  `stalker_grass_parted(place)`, `stalker_struck(place)`, `stalker_gone(place)`. `stalk_player()` makes it come for
+  the story, `stalk_player(true)` all the way.
+- Stand-in looks: a thin black shape with a pale head, a post for the decoy, clumps of grass that sway where it is.
+- Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
+  the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
+
 ## Not built yet
 
 ### The false catch
@@ -92,15 +134,8 @@ Notes:
   runs screaming and falls by itself; the progression session puts it under `Body` of its scene.
 - Suggested numbers, in use there: 5 hits in the body or 2 in the head, runs at 7 m/s, a hit halves its speed.
 
-### Outside
-- **Decided:** which form depends on where the player is: one among the trees, something in the tall grass, one behind
-  the corners of the windmill, barn and other buildings. In the open it stalks from a distance, lowers sanity, stays
-  out of sight and works its way closer. Shortly after being spotted it disappears and starts again further back at a
-  different spot. In the grass or at the barn it uses the shorter distance to start hunting. The player should always
-  question whether they saw it.
-- Starts at 40 to 60 m, moves only while unseen, stays about 1 second after being spotted. Now and then what they spot
-  is only a tree or a post.
-- The walkable area now covers the house and its surroundings only (`Walk Area` on `Navigation`).
+### Things that happen outside
+- What watches from cover is built (above). These are separate.
 - Ideas for events: a light and someone in the bedroom window, the car's headlights, the windmill turning the wrong way,
   knocking in the well, barn doors open, one tree too many in the orchard, three seconds without rain sound.
 
@@ -117,6 +152,6 @@ Notes:
 
 ## Open questions for the user
 1. The first enemy: are 5 body hits or 2 head hits right?
-2. Outside: if it reaches the player unnoticed in the open, does a chase start (suggested), or does it kill?
+2. Answered: outside, if it reaches the player unnoticed in the open, it kills.
 3. A hit on the entity while it hunts: buys a few seconds (suggested), or do several hits end the hunt?
 4. Which events happen outside?
