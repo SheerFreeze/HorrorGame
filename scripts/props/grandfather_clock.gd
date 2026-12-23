@@ -121,6 +121,11 @@ func get_hour() -> int:
 	return 12 if hour == 0 else hour
 
 
+## The minute the hands show, 0 to 59.
+func get_minute() -> int:
+	return int(fmod(_seconds, 3600.0) / 60.0)
+
+
 func _run(delta: float) -> void:
 	_beat += delta / BEAT
 	if _beat >= 1.0:

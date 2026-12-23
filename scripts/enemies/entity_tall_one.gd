@@ -55,7 +55,7 @@ func update(delta: float, entity: Entity) -> void:
 	_walk(entity)
 	var tall: EntityTallBody = _tall_body()
 	tall.room_above = entity.lowest_ceiling_near(1.8)
-	tall.bow = move_toward(tall.bow, 1.0 if look == Look.BENDING or look == Look.LOOKING else 0.0, delta / maxf(bend_seconds, 0.1))
+	tall.bow = move_toward(tall.bow, 1.0 if look == Look.BENDING or look == Look.LOOKING or entity.is_checking_low() else 0.0, delta / maxf(bend_seconds, 0.1))
 	tall.is_reaching = entity.state == Entity.State.CHASE and entity.distance_to_player() < catch_distance + 1.2
 	tall.reach_at = entity.player_position() + Vector3.UP * 1.1
 

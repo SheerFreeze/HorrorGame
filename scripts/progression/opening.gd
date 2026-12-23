@@ -2,8 +2,9 @@ class_name Opening
 extends Node3D
 ## How the game starts: the player lies in bed, the bedroom door is open a crack, and it
 ## is dark. A noise wakes them. He sits up, reaches into the bag beside the bed for his
-## flashlight and shines it at the door: a hand has hold of it, pulls it shut, and it
-## locks. He gets up at once and takes the gun out of the bag. All of that plays by itself.
+## flashlight. Then the player has the light and looks round the room with it, still
+## sitting. Once it finds the door the view is taken and held there: a hand has hold of it,
+## pulls it shut, and it locks. He gets up at once and takes the gun out of the bag.
 ## Move `BedView` to where the eyes are on the pillow, `SitPoint` to where they are when he
 ## sits on the edge of the bed, and `StandPoint` to where the player ends up standing, next
 ## to `Bag`. The first checkpoint is here: after dying the
@@ -48,8 +49,12 @@ signal finished
 @export_range(0.0, 20.0, 0.1, "suffix:s") var wakes_seconds: float = 1.8
 ## Sitting up on the edge of the bed, toward the bag.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var sit_seconds: float = 1.3
-## From the flashlight coming on to turning it on the door.
-@export_range(0.0, 10.0, 0.1, "suffix:s") var light_seconds: float = 0.5
+## The door has to be in the light this long before the view is taken.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var look_seconds: float = 0.35
+## The view turns to the door by itself after this long, so nobody gets stuck.
+@export_range(1.0, 120.0, 0.5, "suffix:s") var longest_wait: float = 25.0
+## How close to the middle of the view the door has to be.
+@export_range(1.0, 60.0, 1.0, "suffix:°") var look_angle: float = 16.0
 ## The light is on the hand this long before the hand moves.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var seen_seconds: float = 1.1
 @export_range(0.0, 10.0, 0.1, "suffix:s") var lock_delay: float = 1.4
@@ -164,8 +169,10 @@ func _play() -> void:
 	await _wait(bag_seconds)
 	player.flashlight.turn_on()
 	flashlight_taken.emit()
-	await _wait(light_seconds)
-	# He shines it at the door, and the view locks onto what is there.
+	# The light is the player's now: they look round the room with it, sitting where they are.
+	player.set_process_unhandled_input(true)
+	await _until_door_is_seen(player, door)
+	# The light has found the door, and the view locks onto what is there.
 	var camera: Camera3D = player.get_node("Head/Camera")
 	var fov: float = camera.fov
 	create_tween().tween_property(camera, "fov", stare_fov, 1.8).set_trans(Tween.TRANS_SINE)
@@ -299,6 +306,20 @@ func _give_back(player: PlayerController) -> void:
 	player.pistol.can_shoot = true
 	is_playing = false
 	finished.emit()
+
+
+func _until_door_is_seen(player: PlayerController, door: Door) -> void:
+	var camera: Camera3D = player.get_node("Head/Camera")
+	var hinge: Node3D = door.get_node("Hinge")
+	var waited: float = 0.0
+	var looked: float = 0.0
+	while waited < longest_wait and looked < look_seconds:
+		await get_tree().physics_frame
+		var step: float = get_physics_process_delta_time()
+		waited += step
+		var to_hand: Vector3 = hinge.to_global(Vector3(door.width - 0.05, hand_height, 0.0)) - camera.global_position
+		var is_looking: bool = to_hand.angle_to(-camera.global_basis.z) < deg_to_rad(look_angle)
+		looked = looked + step if is_looking else 0.0
 
 
 ## Stops while the game is paused.

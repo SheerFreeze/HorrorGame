@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/tried_thing.gd" id="1_tried"]
+[ext_resource type="Script" path="res://scripts/progression/drain_pipe.gd" id="2_pipe"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.02, 0.02, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glint"]
+albedo_color = Color(0.9, 0.85, 0.6, 1)
+emission_enabled = true
+emission = Color(0.9, 0.8, 0.5, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_pipe"]
+albedo_color = Color(0.75, 0.75, 0.72, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="Mesh_hole"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.004
+
+[sub_resource type="CylinderMesh" id="Mesh_glint"]
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.002
+
+[sub_resource type="CylinderMesh" id="Mesh_down"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.42
+
+[sub_resource type="BoxMesh" id="Mesh_trap"]
+size = Vector3(0.2, 0.07, 0.07)
+
+[sub_resource type="BoxShape3D" id="Shape_drain"]
+size = Vector3(0.34, 0.08, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_pipe"]
+size = Vector3(0.2, 0.7, 0.2)
+
+[node name="DrainWatch" type="Node3D"]
+
+[node name="Drain" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.02)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_tried")
+id = &"drain_seen"
+prompt = "Look down the drain"
+message = "[test: something glints down in the drain, out of reach]"
+
+[node name="Reach" type="CollisionShape3D" parent="Drain"]
+shape = SubResource("Shape_drain")
+
+[node name="Hole" type="MeshInstance3D" parent="Drain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+mesh = SubResource("Mesh_hole")
+surface_material_override/0 = SubResource("Mat_dark")
+
+[node name="Glint" type="MeshInstance3D" parent="Drain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, -0.037, 0.004)
+mesh = SubResource("Mesh_glint")
+surface_material_override/0 = SubResource("Mat_glint")
+
+[node name="Pipe" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.45, 0.1)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_pipe")
+message_without = "[test: the pipe will not turn by hand. It needs a wrench]"
+message_opened = "[test: a watch, stopped]"
+drain = NodePath("../Drain")
+comes_off = NodePath("Trap")
+
+[node name="Reach" type="CollisionShape3D" parent="Pipe"]
+shape = SubResource("Shape_pipe")
+
+[node name="Down" type="MeshInstance3D" parent="Pipe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.28, -0.1)
+mesh = SubResource("Mesh_down")
+surface_material_override/0 = SubResource("Mat_pipe")
+
+[node name="Trap" type="MeshInstance3D" parent="Pipe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.04, -0.1)
+mesh = SubResource("Mesh_trap")
+surface_material_override/0 = SubResource("Mat_pipe")
+

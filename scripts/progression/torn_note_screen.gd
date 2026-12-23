@@ -20,6 +20,8 @@ signal pieces_joined
 @export_range(4.0, 80.0, 1.0, "suffix:px") var snap_distance: float = 26.0
 ## Walking further than this from where it was opened puts it away.
 @export_range(0.5, 5.0, 0.1, "suffix:m") var walk_off: float = 1.5
+## How it is named in the journal, where the table can be opened again.
+@export var journal_title: String = "The torn note"
 
 ## Whether piece 0 and 1, and piece 1 and 2, are fitted together.
 var _joined: Array[bool] = [false, false]
@@ -43,6 +45,9 @@ func _ready() -> void:
 		box.set("code", "%d%d%d" % [code[0], code[1], code[2]])
 		if box.has_signal(&"rattled"):
 			box.connect(&"rattled", _on_box_rattled)
+	# A game saved before the journal kept it.
+	if piece_ids.any(func(id: StringName) -> bool: return Progress.has(id)):
+		Journal.keep_thing(&"torn_note", journal_title, &"torn_note")
 	for gap: int in _joined.size():
 		if Progress.has(_join_id(gap)):
 			_joined[gap] = true
@@ -72,6 +77,8 @@ static func code_for(id: StringName) -> PackedInt32Array:
 
 
 func open() -> void:
+	if piece_ids.any(func(id: StringName) -> bool: return Progress.has(id)):
+		Journal.keep_thing(&"torn_note", journal_title, &"torn_note")
 	for i: int in _pieces.size():
 		_pieces[i].visible = Progress.has(piece_ids[i])
 	_hint.text = Settings.key_name("interact") + "   Put it away"
