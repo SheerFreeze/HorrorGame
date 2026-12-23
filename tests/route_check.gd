@@ -81,6 +81,17 @@ func _run() -> void:
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 		get_tree().quit(_failed)
 		return
+	if _part == "lane":
+		get_tree().current_scene = null
+		get_tree().change_scene_to_file(LEVEL)
+		await _new_level()
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), OUTSIDE_DONE)
+		await _check_lit_lane()
+		await _check_beer()
+		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+		get_tree().quit(_failed)
+		return
 	if _part == "arrival":
 		await _check_arrival()
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
@@ -884,6 +895,112 @@ func _open_the_barn_road() -> void:
 	_say(not mill.is_open and _log.back().contains("barn first"), "the windmill's gate stays shut, and he says what comes first")
 	await _stand_at(Vector3(136.2, 0.1, -55.0))
 	_say(_entity.can_hunt, "out of the lane it may hunt again")
+
+
+## What happens in the lit lane: each costs sanity only for what the player does.
+func _check_lit_lane() -> void:
+	_entity.set_physics_process(false)
+	var road: LaneLights = _level.get_node("Route/Outside/Lanes/BarnRoad")
+	var scares: LaneScares = road.get_node("Scares")
+	scares.shortest_wait = 900.0
+	scares.longest_wait = 900.0
+	scares._wait_left = 900.0
+	await _stand_at(Vector3(78.6, 0.1, -25.0))
+	_say(not scares.begin(&"Steps"), "in the dark lane there are no scares")
+	road.is_deadly = false
+	road._turn_on()
+	await _frames(int((road.hum_seconds + road.step_seconds * 6.0) * 60.0))
+	await _stand_at(Vector3(78.6, 0.1, -23.0))
+	_look_at(Vector3(82.0, 1.6, -36.0))
+	await _frames(3)
+	var before: float = _entity.get_sanity()
+	_say(scares.begin(&"Pole"), "a pole ahead can go dark")
+	var dark: LightFixture = scares._lamp
+	await _frames(5)
+	_say(dark != null and not dark.is_lit() and scares._figure.visible, "it is dark, and something stands under it")
+	_look_at(Vector3(78.6, 1.6, 0.0))
+	before = _entity.get_sanity()
+	await _frames(60)
+	_say(is_equal_approx(_entity.get_sanity(), before), "looking away costs nothing")
+	_look_at(scares._figure.global_position + Vector3.UP * 1.4)
+	await _frames(90)
+	_say(before - _entity.get_sanity() > 0.02 and before - _entity.get_sanity() < 0.04, "looking at it costs: %.3f" % (before - _entity.get_sanity()))
+	await _frames(int(scares.pole_seconds * 60.0) - 130)
+	_say(scares.kind == &"" and dark.is_lit() and not scares._figure.visible, "then the light is back and nobody is there")
+	_say(scares.begin(&"Pole"), "it can happen again")
+	dark = scares._lamp
+	before = _entity.get_sanity()
+	_player.global_position = scares._figure.global_position + Vector3(1.0, 0.1, 1.0)
+	_look_at(_player.global_position + Vector3(0.0, 1.0, 10.0))
+	await _frames(5)
+	_say(scares.kind == &"" and dark.is_lit() and absf(before - _entity.get_sanity() - scares.pole_enter_cost) < 0.01, "walking into its dark costs more, and ends it")
+	await _stand_at(Vector3(78.6, 0.1, -24.0))
+	_look_at(Vector3(80.0, 1.6, -31.0))
+	await _frames(3)
+	var steps: Array[Vector3] = []
+	scares.follower_stepped.connect(func(place: Vector3, _loud: float, _surface: FootstepSurface) -> void: steps.append(place))
+	before = _entity.get_sanity()
+	_say(scares.begin(&"Steps"), "footsteps can begin behind him")
+	_say(await _walk([Vector3(80.0, 0, -31.0)]), "he walks on")
+	_say(steps.size() >= 6 and steps[-1].z > _player.global_position.z + 2.0, "%d steps behind him" % steps.size())
+	_say(before - _entity.get_sanity() < 0.001, "walking on costs nothing")
+	var after_him: int = steps.size()
+	await _frames(150)
+	_say(steps.size() - after_him <= 2, "they stop when he stops")
+	_say(before - _entity.get_sanity() > 0.02, "standing still with them costs: %.3f" % (before - _entity.get_sanity()))
+	before = _entity.get_sanity()
+	_player.rotation.y += PI
+	await _frames(3)
+	_say(scares.kind == &"" and before - _entity.get_sanity() > 0.05, "turning round costs, and nobody is there")
+	await _stand_at(Vector3(78.6, 0.1, -24.0))
+	before = _entity.get_sanity()
+	await _frames(int(scares.linger_after * 60.0) - 180)
+	_say(before - _entity.get_sanity() < 0.0005, "standing a moment is free: %.4f, %.1f s" % [before - _entity.get_sanity(), scares._lingered])
+	await _frames(400)
+	_say(_entity.get_sanity() < before, "standing about is not")
+	_entity.lose_sanity(-1.0)
+
+
+## The beer: out of the fridge, drunk from the bag.
+func _check_beer() -> void:
+	var fridge: Fridge = _level.find_children("*", "Fridge", true, false)[0] as Fridge
+	var beer: ItemPickup = _level.get_node("Route/Beers/InFridge/Beer01")
+	await _stand_at(fridge.to_global(Vector3(-0.1, 0.05, 1.5)))
+	_look_at(beer.to_global(Vector3(0.0, 0.12, 0.0)))
+	await _frames(5)
+	_say(not _player._prompt.text.contains("beer"), "the fridge is shut")
+	fridge.open_door()
+	await _frames(120)
+	_look_at(beer.to_global(Vector3(0.0, 0.12, 0.0)))
+	await _frames(5)
+	_say(_player._prompt.text.contains("beer"), "open, the beer can be reached: %s" % _player._prompt.text)
+	await _press("interact")
+	_say(Inventory.bag.count_of(&"beer") == 1, "it goes in the bag")
+	for path: String in ["Beer03", "Beer04"]:
+		var other: ItemPickup = _level.get_node("Route/Beers/" + path)
+		await _stand_at(other.global_position * Vector3(1, 0, 1) + (Vector3(0, 0.1, 1.2) if path == "Beer03" else Vector3(-1.0, 0.1, 0.0)))
+		_look_at(other.to_global(Vector3(0.0, 0.12, 0.0)))
+		await _frames(5)
+		_say(_player._prompt.text.contains("beer"), "%s can be reached" % path)
+		await _press("interact")
+	_say(Inventory.bag.count_of(&"beer") == 3, "three in the bag")
+	_entity.lose_sanity(0.6)
+	var before: float = _entity.get_sanity()
+	var kind: Item = Inventory.bag.items[_slot_of(&"beer")]
+	var bag: BagScreen = _player.get_node("BagScreen")
+	bag.open()
+	(bag.get_node("Screen/Sides/Bag/Slots").get_child(_slot_of(&"beer")) as ItemSlot).pressed.emit()
+	_say(_player.drink.is_drinking and not bag.visible and Inventory.bag.count_of(&"beer") == 2, "clicked in the bag, he drinks one")
+	await _frames(60)
+	_say(not _player.pistol.can_shoot and not _player.can_sprint and not _player.drink.start(kind), "meanwhile he can neither shoot nor sprint")
+	await _frames(int(_player.drink.seconds * 60.0) - 50)
+	_say(absf(_entity.get_sanity() - before - 0.25) < 0.01, "it gives a quarter of his sanity back: %.2f" % (_entity.get_sanity() - before))
+	_say(_player.pistol.can_shoot and _player.can_sprint and _player.drink.drunk == 0.0, "one does nothing else to him")
+	_player.drink.start(kind)
+	await _frames(int(_player.drink.seconds * 60.0) + 400)
+	_say(_player.drink.drunk > 0.9 and Inventory.bag.count_of(&"beer") == 1, "a second one so soon, and the view sways")
+	await _frames(int(_player.drink.drunk_seconds * 60.0) - 380)
+	_say(_player.drink.drunk == 0.0 and (_player.get_node("Head/Camera") as Camera3D).rotation.z == 0.0, "after a while that is over")
 
 
 ## The well's rope: not on its hook at the windmill, but on a tree in the orchard.

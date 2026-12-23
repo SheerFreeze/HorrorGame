@@ -59,10 +59,30 @@ func _run() -> void:
 	await _picture("lit_lane")
 	await _stand(Vector3(81.5, 0.1, -32.0), Vector3(104.0, 1.8, -55.0))
 	await _picture("toward_the_barn")
+	var scares: LaneScares = road.get_node("Scares")
+	await _stand(Vector3(79.0, 0.1, -24.5), Vector3(77.5, 1.6, -34.0))
+	scares.begin(&"Pole")
+	await get_tree().create_timer(0.6).timeout
+	await _picture("pole_goes_dark")
+	scares._end()
 	await _stand(Vector3(99.0, 0.1, -53.5), Vector3(97.0, 1.0, -60.0))
 	await _picture("windmill_gate")
 	await _stand(Vector3(102.0, 0.1, -53.0), Vector3(80.0, 1.6, -30.0))
 	await _picture("back_from_the_barn")
+	var fridge: Fridge = _level.find_children("*", "Fridge", true, false)[0] as Fridge
+	fridge.open_door()
+	await _stand(fridge.to_global(Vector3(-0.1, 0.05, 1.4)), fridge.to_global(Vector3(-0.2, 0.7, 0.1)))
+	await get_tree().create_timer(1.0).timeout
+	await _picture("beer_in_the_fridge")
+	var beer: Item = load("res://resources/items/beer.tres")
+	Inventory.pick_up(beer, 2)
+	_player.drink.start(beer)
+	await get_tree().create_timer(1.5).timeout
+	await _picture("drinking")
+	await _player.drink.finished
+	_player.drink.start(beer)
+	await get_tree().create_timer(9.5).timeout
+	await _picture("one_too_many")
 	print("PIC done, %d pictures" % _count)
 	get_tree().quit()
 

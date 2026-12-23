@@ -103,6 +103,8 @@ func _describe() -> void:
 		action = "Click to hold it."
 	elif slot.item.charge > 0.0:
 		action = "Click to put them in the flashlight."
+	elif slot.item.sanity > 0.0:
+		action = "Click to drink it."
 	elif slot.item.id == AMMO:
 		action = "%s loads them, one by one." % Settings.key_name("reload")
 	var about: String = slot.item.description
@@ -125,6 +127,9 @@ func _on_bag_pressed(index: int) -> void:
 			_about.text = "No room in the chest"
 	elif item.is_weapon:
 		Inventory.hold(index)
+	elif item.sanity > 0.0:
+		if _player.drink.start(item):
+			close()
 	elif item.charge > 0.0:
 		if _player.flashlight.charge >= FULL_CHARGE:
 			_about.text = "The flashlight is already full"

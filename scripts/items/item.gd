@@ -16,3 +16,5 @@ extends Resource
 @export_range(0, 99) var rounds: int = 0
 ## Batteries: how much one fills the flashlight. 1 fills it completely, 0 is not a battery.
 @export_range(0.0, 1.0, 0.05) var charge: float = 0.0
+## A drink: how much sanity it gives back. 0 is not a drink.
+@export_range(0.0, 1.0, 0.05) var sanity: float = 0.0

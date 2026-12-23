@@ -69,6 +69,12 @@
 [ext_resource type="PackedScene" path="res://scenes/progression/light_lever.tscn" id="light_lever"]
 [ext_resource type="PackedScene" path="res://scenes/progression/pole_light.tscn" id="pole_light"]
 [ext_resource type="Script" path="res://scripts/progression/lane_lights.gd" id="lane_lights"]
+[ext_resource type="Script" path="res://scripts/progression/lane_scares.gd" id="lane_scares"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/entity_figure.tscn" id="entity_figure"]
+[ext_resource type="PackedScene" path="res://scenes/audio/follower_sounds.tscn" id="follower_sounds"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/gravel.tres" id="gravel"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/beer.tscn" id="beer"]
+[ext_resource type="Script" path="res://scripts/progression/stands_in.gd" id="stands_in"]
 
 [sub_resource type="BoxShape3D" id="Shape_closet"]
 size = Vector3(2.7, 2, 3.4)
@@ -991,6 +997,30 @@ shape = SubResource("Shape_lane_near")
 [node name="Far" type="CollisionShape3D" parent="Outside/Lanes/BarnRoad/Lane"]
 transform = Transform3D(-0.721387, 0, 0.692532, 0, 1, 0, -0.692532, 0, -0.721387, 92, 3, -43)
 shape = SubResource("Shape_lane_far")
+
+[node name="Scares" type="Node3D" parent="Outside/Lanes/BarnRoad"]
+script = ExtResource("lane_scares")
+figure_scene = ExtResource("entity_figure")
+steps_surface = ExtResource("gravel")
+
+[node name="Sounds" parent="Outside/Lanes/BarnRoad/Scares" instance=ExtResource("follower_sounds")]
+
+[node name="Beers" type="Node3D" parent="."]
+
+[node name="InFridge" type="Node3D" parent="Beers"]
+script = ExtResource("stands_in")
+
+[node name="Beer01" parent="Beers/InFridge" instance=ExtResource("beer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.56, 0.1)
+
+[node name="Beer02" parent="Beers/InFridge" instance=ExtResource("beer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.56, 0.06)
+
+[node name="Beer03" parent="Beers" instance=ExtResource("beer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.1, 0.9, 46.05)
+
+[node name="Beer04" parent="Beers" instance=ExtResource("beer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136.9, 0, -57.2)
 
 [node name="Cellphone" parent="." instance=ExtResource("cellphone")]
 message = "[test: No signal. Maybe this place has a phone. I've got to get out of here.]"
