@@ -123,8 +123,43 @@ func _run() -> void:
 	lightning.listens_to_thunder = false
 	thunder.lightning_struck.emit(Vector3(-120, 0, 0), 120.0, 0.35, true)
 	_say(not lightning.is_flashing(), "Listens To Thunder off: it leaves the thunder alone")
+	await _check_real_thunder()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(int(_failed > 0))
+
+
+## With the sound session's own thunder, in the main scene.
+func _check_real_thunder() -> void:
+	for child: Node in get_children():
+		child.queue_free()
+	await _frames(2)
+	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	for gone: String in ["Entity", "Route"]:
+		if level.has_node(gone):
+			var node: Node = level.get_node(gone)
+			level.remove_child(node)
+			node.free()
+	var lightning: Lightning = (load(LIGHTNING) as PackedScene).instantiate()
+	level.add_child(lightning)
+	get_tree().root.add_child(level)
+	await _frames(5)
+	var thunder: Node = get_tree().get_first_node_in_group(&"thunder")
+	_say(thunder != null and thunder.has_signal(&"lightning_struck") and thunder.has_method(&"strike"), "the main scene has the real thunder")
+	if thunder == null:
+		return
+	var struck: Array = []
+	thunder.connect(&"lightning_struck", func(place: Vector3, metres: float, _wait: float, hits: bool) -> void: struck.assign([place, metres, hits]))
+	thunder.call(&"strike", 120.0)
+	_say(struck.size() == 3 and lightning.is_flashing(), "its strike(120) makes the lightning flash on the same frame")
+	if struck.size() == 3:
+		var bolt: MeshInstance3D = lightning.get_node("Bolt")
+		_say(bolt.visible == (struck[2] as bool) and (not bolt.visible or bolt.global_position.is_equal_approx(struck[0])), "the bolt stands where the thunder says (%s, bolt %s)" % [struck[0], struck[2]])
+	var lit: int = 0
+	for light: Node in lightning.get_node("WindowLights").get_children():
+		lit += int((light as OmniLight3D).visible)
+	_say(lightning._windows.size() >= 30 and lit == 4, "it found the house's windows (%d) and lit the 4 nearest the player" % lightning._windows.size())
+	level.queue_free()
+	await _frames(2)
 
 
 func _take_pictures(out: String) -> void:
