@@ -1,5 +1,5 @@
 extends ColorRect
-## The edges of the view while the player is hurt: darker and redder the less they have left,
+## The edges of the view while the player is hurt: a red, veined haze that reaches further in the less they have left,
 ## and stronger for a moment at each hit. There is no health bar. It is `Health/Screen/Edges`.
 
 ## How long the edges take to settle after a change.
