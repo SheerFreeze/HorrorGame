@@ -162,6 +162,11 @@ signal door_scratched(door: Door)
 signal about_to_lunge
 ## The rush itself.
 signal lunged
+## The flashlight's beam shows something that is not there: `kind` is Corner (a figure),
+## Door, Furniture or Wall.
+signal flashlight_lied(kind: StringName, place: Vector3)
+## The beam comes back and it is gone.
+signal flashlight_lie_missed(kind: StringName, place: Vector3)
 ## The Crawler goes up a wall here, out of sight, to search from the ceiling.
 signal climbed_ceiling(place: Vector3)
 ## Its nails on the ceiling at `place`, now and then as it moves up there.
@@ -460,6 +465,25 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## this far past where they came in, or to the middle of a smaller room.
 @export_range(0.5, 10.0, 0.1, "suffix:m") var room_deep_distance: float = 3.0
 
+@export_group("The flashlight lies")
+## Below a certain sanity the beam now and then shows on one pass something that is not
+## there on the next: a figure in a corner, a door that looks shut when it is open (or open
+## when it is shut), a piece of furniture, a blank wall across a hall. Only a look: nothing
+## solid, no real door moves, never before something real. It comes and goes outside the
+## beam; a beam held still on it fails for a moment and it is gone. Never in a hunt or
+## with another trick on. Off with Can Haunt.
+@export var uses_flashlight_lies: bool = true
+@export_range(0.0, 1.0, 0.05) var lie_sanity_below: float = 0.6
+## Seconds from one to the next: the longest just below that sanity, the shortest with none left.
+@export var lie_shortest: float = 180.0
+@export var lie_longest: float = 300.0
+## Never nearer to the player than this; it goes when they come this near.
+@export_range(1.0, 15.0, 0.1, "suffix:m") var lie_nearest: float = 3.0
+## Lost once, when the player looks back and it is gone.
+@export_range(0.0, 1.0) var sanity_lost_by_lie: float = 0.05
+## The furniture it shows, by file name. The level must have one of them somewhere.
+@export var lie_pieces: PackedStringArray = ["dining_chair", "armchair", "side_table", "coat_rack", "kids_chair", "covered_chair"]
+
 @export_group("The slow one")
 ## Now and then, when the player has come well into a changed room, something starts
 ## toward them from outside that room, out of sight, and walks. It opens doors, no light
@@ -608,6 +632,7 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 			_bulbs.forget()
 			_changed_rooms.forget()
 			_hiding.vanish()
+			_lies.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
 ## Seconds before it can take form again after it loses the player.
@@ -815,6 +840,14 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			take_form()
+## The lie Lie Now asks for: Corner, Door, Furniture or Wall; empty takes any.
+@export var lie_kind_now: StringName = &""
+## Tick it while the game runs: the flashlight lies as soon as there is a place for it and
+## the beam is not on that.
+@export var lie_now: bool = false:
+	set(value):
+		if value:
+			lie(lie_kind_now)
 ## Tick it while the game runs and the Crawler wanders or searches: it goes up onto the
 ## ceiling as soon as it finds a wall out of the player's sight, whatever the chance.
 @export var ceiling_now: bool = false:
@@ -979,6 +1012,7 @@ var _bow: float = 0.0
 @onready var _changed_rooms: EntityRooms = $ChangedRooms
 @onready var _slow: EntitySlow = $SlowOne
 @onready var _ceiling: EntityCeiling = $Ceiling
+@onready var _lies: EntityLies = $Lies
 @onready var _shadow: EntityShadow = $Shadow
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -1068,6 +1102,8 @@ func _ready() -> void:
 	_slow.was_hit.connect(slow_one_hit.emit)
 	_slow.died.connect(slow_one_died.emit)
 	_slow.caught_player.connect(slow_one_caught.emit)
+	_lies.lied.connect(flashlight_lied.emit)
+	_lies.missed.connect(flashlight_lie_missed.emit)
 	_ceiling.dropped.connect(dropped_from_ceiling.emit)
 	_ceiling.scratched.connect(ceiling_scratched.emit)
 	_ceiling.climbed.connect(climbed_ceiling.emit)
@@ -1195,6 +1231,7 @@ func _process(_delta: float) -> void:
 		parts.append(_bulbs.describe())
 		parts.append(_changed_rooms.describe())
 		parts.append(_slow.describe())
+		parts.append(_lies.describe())
 		parts.append(_stalker.describe())
 	if uses_hiding_memory:
 		parts.append(_hiding.describe())
@@ -1397,6 +1434,12 @@ func room_stage(room: Node3D) -> int:
 	return _changed_rooms.stage_of(room)
 
 
+## The flashlight lies as soon as it can, whatever the sanity and the time.
+func lie(kind: StringName = &"") -> void:
+	if state == State.GONE and can_haunt and _player != null:
+		_lies.ask(kind)
+
+
 ## The slow one comes as soon as it can start out of sight, whatever the chance and times.
 func send_slow_one() -> void:
 	if _player != null:
@@ -1429,6 +1472,10 @@ func is_player_outdoors() -> bool:
 ## A copy of furniture stands somewhere, or a TV is on by its doing, or there is a figure
 ## or a follower: nothing new now.
 func is_other_trick_on() -> bool:
+	return _is_trick_on() or _lies.is_on()
+
+
+func _is_trick_on() -> bool:
 	return _presence.place == EntityPresence.Place.FURNITURE or _presence.mimic.copy != null or _presence.gaze > 0.0 \
 			or _tv.phase != EntityTv.Phase.OFF or _figure.is_standing() or _follower.is_following() or _house.is_busy() \
 			or _stalker.is_out() or _well.is_on() or _hiding.is_waiting_shown()
@@ -1671,6 +1718,7 @@ func _on_ready_to_walk() -> void:
 	_changed_rooms.setup(self, _senses, _navigation, _player)
 	_slow.setup(self, _player, _senses, _navigation)
 	_ceiling.setup(self, _player, _senses, _navigation, _mover)
+	_lies.setup(self, _player, _senses, _navigation, _house)
 	# Keeps which bulbs are blown through a death.
 	BulbKeeper.ensure(self)
 	_hiding.setup(self, _player, _senses, _navigation, _mover)
@@ -1722,6 +1770,7 @@ func _haunt(delta: float) -> void:
 			_presence.update(delta)
 		if not _house.is_busy():
 			_tv.update(delta)
+	_lies.update(delta, not _is_trick_on() and not is_player_grabbed() and not _is_hunt_due() and not _must_form)
 	var gaze: float = maxf(_presence.gaze, _figure.gaze)
 	var in_tv_light: bool = _tv.shines_on_player()
 	if in_tv_light:
@@ -1896,6 +1945,7 @@ func _clear_tricks() -> void:
 	_house.vanish()
 	_stalker.vanish()
 	_hiding.vanish()
+	_lies.vanish()
 
 
 ## A body for a story moment that moves it by itself. False when there is no form for it.

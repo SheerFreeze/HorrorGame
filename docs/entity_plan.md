@@ -440,6 +440,22 @@ disappear in light."
   Sanity stands still, in the dark and in light, and looking at it costs nothing: it is a body to run from or shoot.
 - Off with Can Hunt. Testing: Slow One Now.
 
+### The flashlight lies (built, looks are stand-ins)
+
+- **Decided:** below 60% sanity, every 3 to 5 minutes, more often as sanity drops. One pass of the beam shows something
+  that is not so, the next does not. The time from one to the next runs from 300 s just below 60% to 180 s with none left.
+- Four kinds, one at random: a figure in a corner, its face to the wall; a door that looks open when it is shut, or shut
+  when it is open; a piece of furniture on clear floor; a blank wall across a hall, at least 2 m before its real end.
+- It is put where the beam is not (10 degrees or more outside it), indoors, in the dark, on the player's floor, in reach of
+  the eyes and at least 4 m off, and is taken away once the beam has passed. Not swept over within 25 s it goes again.
+- A beam that slows down on it (under 25 degrees a second for 0.15 s) or stays on it 1.2 s fails for 0.14 s, and in that
+  blink it goes. The same when the player comes within 3 m, the real door moves, or a hunt begins.
+- When the beam comes back within 30 s and it is gone: 5% sanity, once. Never looked back: nothing lost.
+- Only a look. No collision, the real door is where it was, and it is never put before anything that can be taken, used or
+  shot. Doors named by a story node and what the house leaves alone are never lied about.
+- Never in a hunt, never with another trick on, and none begins while one stands there. Off with Can Haunt.
+  Nothing of it is kept through a death. Testing: Lie Now, with Lie Kind Now for which.
+
 ## Not built yet
 
 ### The first enemy (upstairs left hall)

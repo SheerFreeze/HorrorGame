@@ -93,6 +93,7 @@ func _run() -> void:
 	_entity.uses_slow_one = false
 	# The Crawler stays on the floor but in its own part.
 	(_entity.get_node("Forms/Crawler") as EntityCrawler).climbs_ceiling = false
+	_entity.uses_flashlight_lies = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -141,7 +142,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory, bulbs, rooms, slow or ceiling.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory, bulbs, rooms, slow, ceiling or lies.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -249,6 +250,9 @@ func _run() -> void:
 	# Also: -- --part=slow, the slow one that comes into a changed room.
 	if part in ["", "slow"]:
 		await _check_slow()
+	# Also: -- --part=lies, what the flashlight shows that is not there.
+	if part in ["", "lies"]:
+		await _check_lies()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -6803,6 +6807,14 @@ func _check_bulbs_after_death() -> void:
 	entity.bulb_burst.connect(func(lamp: LightFixture, _seen: bool) -> void: burst.append(lamp))
 	for round_number: int in 3:
 		entity._bulbs.wait_left = 0.0
+		if round_number == 2:
+			# The last one is a lamp the player can reach to put a new bulb in.
+			entity._bulbs.wait_left = 1000.0
+			for lamp: LightFixture in all:
+				if lamp.scene_file_path.contains("table_lamp") or lamp.scene_file_path.contains("floor_lamp"):
+					if not lamp.is_broken:
+						entity.burst_bulb(lamp)
+						break
 		for _frame: int in 120:
 			await get_tree().physics_frame
 			if burst.size() > round_number:
@@ -6815,8 +6827,12 @@ func _check_bulbs_after_death() -> void:
 	for lamp: LightFixture in burst:
 		paths.append(level.get_path_to(lamp))
 	var fitting: BulbKeeper = get_tree().get_first_node_in_group(BulbKeeper.GROUP) as BulbKeeper
-	burst[2].repair()
+	# With the use key, as the player does it.
+	Inventory.bag.add(load("res://resources/items/light_bulb.tres") as Item)
+	var user: PlayerController = level.get_node("Player")
+	burst[2].interact(user)
 	await _frames(10)
+	_say(not burst[2].is_broken and not fitting.blown().has(String(paths[2])), "bulbs: a spare bulb put in with the use key: the light is no longer kept as blown")
 	_say(not burst[2].is_broken and fitting.blown().size() == 2, "bulbs: one of them gets a new bulb, two stay blown")
 	entity._catch()
 	await get_tree().create_timer(3.5).timeout
@@ -7139,6 +7155,7 @@ func _quiet(entity: Entity) -> void:
 	entity.house_sanity_below = 0.0
 	entity.uses_slow_one = false
 	(entity.get_node("Forms/Crawler") as EntityCrawler).climbs_ceiling = false
+	entity.uses_flashlight_lies = false
 	entity._presence.leave()
 	entity._presence._stay_left = 100000.0
 	entity._presence._copy_left = 100000.0
@@ -8385,3 +8402,203 @@ func _ceiling_in_view() -> bool:
 		if camera.is_position_in_frustum(point) and _entity._senses.is_clear_to_eyes(point):
 			return true
 	return false
+
+
+## The flashlight lies: each of the four kinds, in the level as placed. It comes and goes
+## outside the beam, is only a look, and costs a little once, when the player looks back.
+func _check_lies() -> void:
+	var entity: Entity = await _placed_level()
+	var level: Node = get_tree().current_scene
+	var player: PlayerController = level.get_node("Player")
+	var lies: EntityLies = entity._lies
+	var log: Array[String] = []
+	entity.flashlight_lied.connect(func(kind: StringName, _p: Vector3) -> void: log.append("lied " + kind))
+	entity.flashlight_lie_missed.connect(func(kind: StringName, _p: Vector3) -> void: log.append("missed " + kind))
+	entity._mind.sanity = 0.59
+	player.flashlight._set_on(true)
+	player.flashlight.charge = 1.0
+	# The switch and the sanity.
+	lies.due = 0.0
+	await _frames(60)
+	var stood_still: bool = is_zero_approx(lies.due)
+	entity.uses_flashlight_lies = true
+	entity._mind.sanity = 0.65
+	await _frames(60)
+	stood_still = stood_still and is_zero_approx(lies.due)
+	_say(stood_still and is_equal_approx(lies.wait_seconds(0.6), 300.0) and is_equal_approx(lies.wait_seconds(0.0), 180.0) and lies.wait_seconds(0.3) < 245.0,
+			"lies: every 5 minutes just below 60%% sanity, every 3 with none left (%.0f s at 30%%), never above it or switched off" % lies.wait_seconds(0.3))
+	entity._mind.sanity = 0.5
+	await _frames(120)
+	_say(absf(lies.due - 2.0 / lies.wait_seconds(0.5)) < 0.002, "lies: below it the time goes on")
+	lies.due = 0.0
+	entity.uses_flashlight_lies = false
+	var bodies: int = 0
+	var popped: Array[String] = []
+	var too_near: int = 0
+	var hidden: int = 0
+	var made: Dictionary = {}
+	var wrong: Array[String] = []
+	for kind: StringName in EntityLies.KINDS:
+		made[kind] = 0
+		for run: int in 40:
+			if made[kind] >= 3:
+				break
+			# Somewhere in the house, looking about, till there is one.
+			var spot: Vector3 = entity._navigation.random_point()
+			if kind == &"Wall":
+				spot = _hall_spot(entity)
+			if entity._navigation.is_on_outdoor_map(spot) or entity._navigation.is_up(spot):
+				continue
+			_put_player(player, spot)
+			player.get_node("Head").rotation.x = 0.0
+			player.rotation.y = randf() * TAU
+			await _frames(8)
+			log.clear()
+			lies.phase = EntityLies.Phase.NONE
+			lies.ask(kind)
+			entity._mind.sanity = 0.5
+			for frame: int in 60 * 4:
+				await get_tree().physics_frame
+				if lies.is_on():
+					break
+				if frame % 60 == 59:
+					player.rotation.y += 1.7
+			if not lies.is_on():
+				lies.vanish()
+				continue
+			if lies.points.is_empty() or lies._is_in_beam(8.0):
+				popped.append("%s came in the beam" % kind)
+			if lies._distance() < 3.9:
+				too_near += 1
+			if lies._hides_something():
+				hidden += 1
+			if not lies.look.find_children("*", "CollisionObject3D", true, false).is_empty() or lies.look is CollisionObject3D:
+				bodies += 1
+			var middle: Vector3 = lies.box.get_center()
+			var door: Door = lies._door
+			var was_open: bool = door != null and door.is_open
+			var leaf: Node3D = lies._hidden[0] if door != null else null
+			# One pass of the beam, 150 degrees a second, over it and on.
+			var ended: Array = await _sweep(entity, player, lies, middle, 1.0)
+			if not log.has("lied " + kind):
+				# Something stood between this point of the pass and it.
+				lies.vanish()
+				continue
+			made[kind] += 1
+			if ended[0] != "":
+				popped.append("%s %s" % [kind, ended[0]])
+			if lies.is_on() or lies.look != null:
+				wrong.append("%s still there after the pass" % kind)
+			if door != null and (door.is_open != was_open or not leaf.visible):
+				wrong.append("the real door changed")
+			var kept: float = entity.get_sanity()
+			var lost_before: bool = log.has("missed " + kind)
+			await _sweep(entity, player, lies, middle, -1.0, 0.5)
+			await _sweep(entity, player, lies, middle, 1.0, 0.5)
+			var lost: float = kept - entity.get_sanity()
+			if log.count("missed " + kind) != 1 or log.count("lied " + kind) != 1 or (not lost_before and absf(lost - 0.05) > 0.002):
+				wrong.append("%s: looked back %d times, lost %.3f" % [kind, log.count("missed " + kind), lost])
+	_say(made[&"Corner"] >= 2 and made[&"Door"] >= 2 and made[&"Furniture"] >= 2 and made[&"Wall"] >= 1, "lies: each of the four shows on one pass of the beam %s" % [made])
+	_say(popped.is_empty(), "lies: all of them come and go outside the beam %s" % [popped])
+	_say(wrong.is_empty(), "lies: on the next pass there is nothing; that costs 5%% of sanity once, and the real doors are as they were %s" % [wrong])
+	_say(bodies == 0 and too_near == 0 and hidden == 0, "lies: nothing solid (%d), never within 3 m (%d), never before anything real (%d)" % [bodies, too_near, hidden])
+	# Held still on it, walked up to, a hunt, Can Haunt off.
+	for ending: String in ["held still", "walked up to", "hunt", "off"]:
+		var got: bool = false
+		for run: int in 30:
+			var spot: Vector3 = entity._navigation.random_point()
+			if entity._navigation.is_on_outdoor_map(spot) or entity._navigation.is_up(spot):
+				continue
+			_put_player(player, spot)
+			player.rotation.y = randf() * TAU
+			player.get_node("Head").rotation.x = 0.0
+			await _frames(8)
+			lies.phase = EntityLies.Phase.NONE
+			lies.ask(&"Door" if ending != "held still" else &"Furniture")
+			for _frame: int in 60 * 2:
+				await get_tree().physics_frame
+				if lies.is_on():
+					break
+			if lies.is_on():
+				got = true
+				break
+			lies.vanish()
+		if not got:
+			_say(false, "lies: one stands there to be %s" % ending)
+			continue
+		var leaf: Node3D = lies._hidden[0] if lies._door != null else null
+		log.clear()
+		match ending:
+			"held still":
+				var point: Vector3 = lies.box.get_center()
+				var held: int = -1
+				var dark: bool = false
+				for frame: int in 120:
+					_turn_player(player, point)
+					await get_tree().physics_frame
+					if not lies.is_on():
+						held = frame
+						dark = player.flashlight.is_blacked_out()
+						break
+				_say(held >= 0 and held < 60 and dark, "lies: a beam held still on one fails for a moment and it is gone (after %.2f s, dark %s)" % [held / 60.0, dark])
+			"walked up to":
+				_put_player(player, entity._navigation.closest(lies.box.get_center() + Vector3.DOWN) + Vector3(0.4, 0, 0.4))
+				await _frames(5)
+				_say(not lies.is_on() and leaf.visible, "lies: walked up to, it is gone and the real door shows")
+			"hunt":
+				entity._clear_tricks()
+				_say(not lies.is_on() and leaf.visible, "lies: when a hunt begins it is gone and the real door shows")
+			"off":
+				entity.can_haunt = false
+				_say(not lies.is_on() and leaf.visible, "lies: with Can Haunt off it is gone")
+				lies.ask()
+				await _frames(120)
+				_say(not lies.is_on(), "lies: and none comes")
+				entity.can_haunt = true
+	# Not with another trick on.
+	lies.phase = EntityLies.Phase.NONE
+	lies.ask()
+	var both: bool = false
+	entity._house.phase = EntityHouse.Phase.values()[1]
+	for _frame: int in 30:
+		lies.update(1.0 / 60.0, not entity._is_trick_on())
+		both = both or lies.is_on()
+	entity._house.phase = EntityHouse.Phase.IDLE
+	lies.vanish()
+	_say(not both, "lies: none comes while another trick is on")
+
+
+## A place in a hall: walls close on both sides and a long way to go.
+func _hall_spot(entity: Entity) -> Vector3:
+	var spot: Vector3 = entity._navigation.random_point()
+	for _try: int in 600:
+		var eyes: Vector3 = spot + Vector3.UP * 1.4
+		for way: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+			var side: Vector3 = way.cross(Vector3.UP)
+			if not entity._navigation.is_on_outdoor_map(spot) and not entity._navigation.is_up(spot) \
+					and not entity._lies._wall_hit(eyes, side * 4.0).is_empty() and not entity._lies._wall_hit(eyes, -side * 4.0).is_empty() \
+					and (entity._senses.first_hit(eyes, eyes + way * 9.0, []).is_empty() or entity._senses.first_hit(eyes, eyes - way * 9.0, []).is_empty()):
+				return spot
+		spot = entity._navigation.random_point()
+	return spot
+
+
+## Turns the player so that the beam passes over a point, from 60 degrees before it to 60
+## degrees past it. Says how a lie went, if it went while the beam was on it.
+func _sweep(entity: Entity, player: PlayerController, lies: EntityLies, point: Vector3, way: float, seconds: float = 0.8) -> Array:
+	var said: String = ""
+	var steps: int = roundi(seconds * 60.0)
+	_turn_player(player, point)
+	var middle: float = player.rotation.y
+	# Round to where the pass begins, without crossing the point.
+	for step: int in 50:
+		player.rotation.y = lerp_angle(player.rotation.y, middle - way * deg_to_rad(75.0), 1.0) if step == 0 else player.rotation.y
+		await get_tree().physics_frame
+	for step: int in steps + 1:
+		player.rotation.y = middle + way * deg_to_rad(lerpf(-75.0, 75.0, float(step) / steps))
+		var was_on: bool = lies.is_on()
+		await get_tree().physics_frame
+		if was_on and not lies.is_on() and lies._is_in_beam(2.0) and not player.flashlight.is_blacked_out():
+			said = "went in the beam"
+	await _frames(25)
+	return [said]
