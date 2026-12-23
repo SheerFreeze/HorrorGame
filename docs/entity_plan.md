@@ -331,6 +331,35 @@ Notes:
   `hiding_door_slammed(place)`; the doors' own signals come as ever.
 - Check: `-- --part=memory`.
 
+### Bulbs burst by themselves, and new bulbs (built)
+
+The user's idea (2026-12-22): "every now and then a bulb bursts somewhere in the house whether you did anything or
+not. and we can put replacement bulbs around the house too", every 6 to 10 minutes.
+
+- `Bulbs burst` on the entity's root (`scripts/enemies/entity_bulbs.gd`, node `Bulbs`): every 360 to 600 s one working
+  bulb is blown for good. Any light that takes a bulb, lit or not: lamps, ceiling lights, the lights of fans, cellar
+  bulbs. Never a TV or a fridge. Whatever the player's sanity.
+- 1 time in 4 it is one whose light the player stands in (within its Reach, nothing in between), when there is one;
+  the others burst where the player neither stands in their light nor has them on screen, so they are only heard.
+- Never while it has a body (the time waits through a hunt, the stand-off and the chase from the well), not in the
+  quiet after a false catch, never the lamp it hides in, never what the house leaves alone (the group
+  `house_leaves_alone`, or a name in `House Leaves Alone`), and never the last working bulb on a floor.
+  A floor is told by the height of the light itself (`Bulb Floor Tops`: below -0.05 m the cellar, up to 4.65 m the
+  ground floor, above that upstairs), so lights in the outbuildings count with the ground floor.
+- With `Uses House` off (a story moment) the time goes by but the bulb waits; with `Can Haunt` off nothing counts.
+- `burst_bulb(lamp)` asks for one (any when none is given); the signal is `bulb_burst(lamp, seen)`.
+- New bulbs are a prop, not the entity's: `scripts/props/bulb_fitting.gd`. The item is `light_bulb`
+  (`scenes/props/items/light_bulb.tscn`, four to a slot). With one in the bag the use key on a blown light fits it in
+  2 s; walking more than 0.6 m away breaks it off and keeps the bulb. The player is not held and can look around.
+  A ceiling light has nothing to point at, so while it is blown it can be reached from below (looking up, standing
+  under it). A new bulb is fresh: the wear from holding the entity in earlier hunts is gone.
+- Which bulbs are blown is kept in `Progress` (`burst_bulbs`, the lights' paths in the level): every blown bulb,
+  whoever blew it, stays blown after dying and on Continue, and a fitted one stays fitted. A new game clears it.
+  What the player carries goes back to the checkpoint as always, so a bulb fitted after the checkpoint is back in the
+  bag after dying while the lamp stays fitted.
+- In the main scene as placed there are 55 lights that take a bulb (cellar 10, ground floor 20, upstairs 25). At one
+  every 8 minutes that is about 7 an hour; nothing more can burst once each floor is down to one, after about 7 hours.
+
 ### The furniture copy is never seen coming or going (how it looks)
 
 - Before a copy comes, and before one that was left behind goes, the entity looks from the player's eyes at the

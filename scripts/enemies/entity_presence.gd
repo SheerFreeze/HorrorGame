@@ -101,6 +101,11 @@ func update(delta: float) -> void:
 			_update_eyes(delta)
 
 
+## The lamp it hides in now, or null.
+func hiding_lamp() -> LightFixture:
+	return _lamp if place == Place.LAMP and is_instance_valid(_lamp) else null
+
+
 ## Where it is now.
 func spot() -> Vector3:
 	if place == Place.FURNITURE:

@@ -86,6 +86,8 @@ func _run() -> void:
 	_entity.uses_false_catch = false
 	# The checks of lamps are written for a lamp that only holds it; the stand-off has its own part.
 	_entity.uses_lamp_standoff = false
+	# A bulb that bursts by itself would spoil any of them; it has its own part.
+	_entity.uses_bulb_bursts = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -134,7 +136,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff or memory.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory or bulbs.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -211,6 +213,9 @@ func _run() -> void:
 	# Also: -- --part=memory, the hiding places it remembers.
 	if part in ["", "memory"]:
 		await _check_memory()
+	# Also: -- --part=bulbs, the bulbs that burst by themselves and the new ones fitted.
+	if part in ["", "bulbs"]:
+		await _check_bulbs()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -226,6 +231,8 @@ func _run() -> void:
 		await _check_false_catch_with_death()
 	if part in ["", "memory"]:
 		await _check_memory_after_death()
+	if part in ["", "bulbs"]:
+		await _check_bulbs_after_death()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -6454,3 +6461,282 @@ func _check_lamp_nearness() -> void:
 	_entity.uses_follower = uses[1]
 	_entity.uses_house = uses[2]
 	_entity.uses_stalker = uses[3]
+
+func _bulb_lamp(lamp_name: String, at: Vector3, path: String = "res://scenes/props/lights/table_lamp.tscn") -> LightFixture:
+	var lamp: LightFixture = (load(path) as PackedScene).instantiate()
+	lamp.name = lamp_name
+	lamp.position = at
+	_level.add_child(lamp)
+	return lamp
+
+
+## Counts what pick() takes in so many tries: {lamp: times}, and "near" for the ones the player stands in the light of.
+func _bulb_picks(tries: int) -> Dictionary:
+	var counts: Dictionary = {"near": 0, "none": 0}
+	for _try: int in tries:
+		var lamp: LightFixture = _entity._bulbs.pick()
+		if lamp == null:
+			counts["none"] += 1
+			continue
+		counts[lamp] = counts.get(lamp, 0) + 1
+		if _entity._bulbs.is_near(lamp):
+			counts["near"] += 1
+	return counts
+
+
+## Lets the time to the next bulb run out and says which one burst, or null.
+func _bulb_bursts_within(seconds: float) -> LightFixture:
+	var burst: Array[LightFixture] = []
+	var note: Callable = func(lamp: LightFixture, _seen: bool) -> void: burst.append(lamp)
+	_entity.bulb_burst.connect(note)
+	for _frame: int in roundi(seconds * 60.0):
+		await get_tree().physics_frame
+		if not burst.is_empty():
+			break
+	_entity.bulb_burst.disconnect(note)
+	return null if burst.is_empty() else burst[0]
+
+
+func _check_bulbs() -> void:
+	var bulbs: EntityBulbs = _entity._bulbs
+	var at := Vector3(8, 0, 20)
+	await _place(at, Vector3(20, 0, 20), Entity.State.GONE)
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_lamp.repair()
+	_lamp.set_on(true)
+	# Two near the player on the ground floor, two elsewhere on it, two upstairs, one in the cellar.
+	var near_two: LightFixture = _bulb_lamp("BulbNear", Vector3(10, 0.8, 22))
+	var far_one: LightFixture = _bulb_lamp("BulbFarOne", Vector3(40, 0.8, 8))
+	var far_two: LightFixture = _bulb_lamp("BulbFarTwo", Vector3(52, 0.8, 22))
+	var up_one: LightFixture = _bulb_lamp("BulbUpOne", Vector3(14, 5.6, 2))
+	var up_two: LightFixture = _bulb_lamp("BulbUpTwo", Vector3(40, 5.6, 8))
+	var cellar: LightFixture = _bulb_lamp("BulbCellar", Vector3(8, -2.0, 20))
+	var tv: LightFixture = _bulb_lamp("BulbTv", Vector3(30, 0, 30), "res://scenes/props/furniture/living/tv_stand.tscn")
+	var fridge: LightFixture = _bulb_lamp("BulbFridge", Vector3(34, 0, 30), "res://scenes/props/furniture/kitchen/fridge.tscn")
+	near_two.set_on(true)
+	_look_at(_lamp.global_position)
+	await _frames(5)
+	var ours: Array[LightFixture] = [_lamp, near_two, far_one, far_two, up_one, up_two, cellar]
+	var others: int = 0
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		if not ours.has(node as LightFixture) and node != tv and node != fridge:
+			others += 1
+	_say(others == 0, "bulbs: the only lights in this level are the ones of this check (%d others)" % others)
+	_say(bulbs.is_near(_lamp) and bulbs.is_near(near_two) and not bulbs.is_near(far_one) and not bulbs.is_near(far_two) and not bulbs.is_near(up_one) and not bulbs.is_near(cellar),
+			"bulbs: the player stands in the light of two lamps and of no other")
+	_say(bulbs.floor_of(cellar) == 0 and bulbs.floor_of(_lamp) == 1 and bulbs.floor_of(far_one) == 1 and bulbs.floor_of(up_one) == 2,
+			"bulbs: the floors are told apart by height: cellar, ground floor, upstairs")
+	# The time from one to the next.
+	var least: float = INF
+	var most: float = 0.0
+	for _roll: int in 400:
+		var wait: float = bulbs.next_wait()
+		least = minf(least, wait)
+		most = maxf(most, wait)
+	_say(least >= 360.0 and most <= 600.0 and most - least > 200.0, "bulbs: 6 to 10 minutes from one to the next (%.0f to %.0f s in 400 rolls)" % [least, most])
+	_say(bulbs.wait_left >= 0.0 and bulbs.wait_left <= 600.0, "bulbs: the first one is that far off too (%.0f s)" % bulbs.wait_left)
+	# Off for all the other parts: nothing counts, nothing bursts.
+	bulbs.wait_left = 0.5
+	var none: LightFixture = await _bulb_bursts_within(2.0)
+	_say(none == null and is_equal_approx(bulbs.wait_left, 0.5), "bulbs: with Uses Bulb Bursts off the time stands still and nothing bursts")
+	_entity.uses_bulb_bursts = true
+	_entity.uses_house = true
+	_entity.house_sanity_below = 0.0
+	# Which ones may burst.
+	var free: Array[LightFixture] = bulbs.free_bulbs()
+	_say(free.size() == 6 and not free.has(cellar) and not free.has(tv) and not free.has(fridge),
+			"bulbs: six of them may burst: not the only bulb in the cellar, not the TV, not the fridge (%d)" % free.size())
+	var counts: Dictionary = _bulb_picks(400)
+	_say(counts["near"] > 65 and counts["near"] < 135 and counts["none"] == 0,
+			"bulbs: about 1 time in 4 it is one whose light the player stands in (%d of 400)" % counts["near"])
+	_say(counts.get(cellar, 0) == 0 and counts.get(tv, 0) == 0 and counts.get(fridge, 0) == 0, "bulbs: never the last bulb in the cellar, the TV or the fridge in 400 picks")
+	_say(counts.get(far_one, 0) > 30 and counts.get(far_two, 0) > 30 and counts.get(up_one, 0) > 30 and counts.get(up_two, 0) > 30,
+			"bulbs: the others are spread over the rest of the house, upstairs too (%d, %d, %d, %d)" % [counts.get(far_one, 0), counts.get(far_two, 0), counts.get(up_one, 0), counts.get(up_two, 0)])
+	# Lit or not makes no difference.
+	_say(not far_one.is_lit() and counts.get(far_one, 0) > 0, "bulbs: a lamp that is switched off can burst as well")
+	# The lamp it hides in.
+	_entity._presence.hide_in(_lamp)
+	counts = _bulb_picks(400)
+	_say(_entity._presence.hiding_lamp() == _lamp and counts.get(_lamp, 0) == 0 and counts["near"] > 65, "bulbs: never the lamp it hides in (%d near ones, all the other lamp)" % counts["near"])
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	# What the house leaves alone.
+	far_one.add_to_group(EntityHouse.LEFT_ALONE_GROUP)
+	_entity.house_leaves_alone = ["BulbUpOne"]
+	counts = _bulb_picks(400)
+	_say(counts.get(far_one, 0) == 0 and counts.get(up_one, 0) == 0 and counts.get(far_two, 0) > 0,
+			"bulbs: never one in the group house_leaves_alone or named in House Leaves Alone")
+	far_one.remove_from_group(EntityHouse.LEFT_ALONE_GROUP)
+	_entity.house_leaves_alone = []
+	# The time runs out.
+	bulbs.wait_left = 1.0
+	_entity._mind.sanity = 1.0
+	none = await _bulb_bursts_within(0.8)
+	_say(none == null, "bulbs: none before its time")
+	var seen_flags: Array[bool] = []
+	var note: Callable = func(_l: LightFixture, seen: bool) -> void: seen_flags.append(seen)
+	_entity.bulb_burst.connect(note)
+	var first: LightFixture = await _bulb_bursts_within(1.0)
+	_say(first != null and first.is_broken and ours.has(first) and first != cellar, "bulbs: then one bursts by itself, with the player's sanity at 100%%: %s" % (String(first.name) if first != null else "none"))
+	_say(bulbs.wait_left >= 360.0 and bulbs.wait_left <= 600.0, "bulbs: and the next is 6 to 10 minutes off again (%.0f s)" % bulbs.wait_left)
+	_say(seen_flags.size() == 1 and first != null and seen_flags[0] == (first == _lamp or first == near_two), "bulbs: the signal says whether the player stood in its light")
+	var fitting: BulbFitting = get_tree().get_first_node_in_group(BulbFitting.GROUP) as BulbFitting
+	_say(fitting != null and first != null and fitting.blown().has(String(_level.get_path_to(first))), "bulbs: which bulb is blown is kept for when the level starts again")
+	# Asked for by name.
+	if first == up_two:
+		up_two.repair()
+	seen_flags.clear()
+	bulbs.wait_left = 400.0
+	_say(_entity.burst_bulb(up_two), "bulbs: burst_bulb(lamp) asks for one")
+	var asked: LightFixture = await _bulb_bursts_within(1.0)
+	_say(asked == up_two and up_two.is_broken and seen_flags == [false], "bulbs: the lamp asked for bursts at once, unseen upstairs")
+	near_two.repair()
+	near_two.set_on(true)
+	seen_flags.clear()
+	_entity.burst_bulb(near_two)
+	await _bulb_bursts_within(1.0)
+	_say(near_two.is_broken and seen_flags == [true], "bulbs: one beside the player bursts seen")
+	_entity.bulb_burst.disconnect(note)
+	for lamp: LightFixture in ours:
+		lamp.repair()
+	await _frames(2)
+	_say(fitting != null and fitting.blown().is_empty(), "bulbs: with every bulb put right nothing is kept as blown")
+	# Never in a hunt: the time waits.
+	near_two.set_on(false)
+	_lamp.set_on(false)
+	await _place(at, Vector3(30, 0, 20), Entity.State.WANDER)
+	bulbs.wait_left = 0.5
+	none = await _bulb_bursts_within(3.0)
+	_say(none == null and is_equal_approx(bulbs.wait_left, 0.5) and _entity.is_physical, "bulbs: while it has a body nothing bursts and the time waits")
+	_say(_entity.burst_bulb(far_one), "bulbs: one can be asked for in a hunt")
+	none = await _bulb_bursts_within(1.0)
+	_say(none == null and not far_one.is_broken, "bulbs: it does not burst while the hunt is on")
+	_entity.fade_away()
+	_entity._state_time = -100000.0
+	var after: LightFixture = await _bulb_bursts_within(2.0)
+	_say(after == far_one, "bulbs: when the hunt is over it does")
+	far_one.repair()
+	# A story moment that turned the house off.
+	_entity.uses_house = false
+	bulbs.wait_left = 0.5
+	none = await _bulb_bursts_within(2.0)
+	_say(none == null and bulbs.wait_left == 0.0, "bulbs: with Uses House off (a story moment) the time goes by but the bulb waits")
+	_entity.can_haunt = false
+	_say(not _entity.burst_bulb(far_two), "bulbs: with Can Haunt off none can be asked for")
+	bulbs.wait_left = 0.5
+	none = await _bulb_bursts_within(2.0)
+	_say(none == null and is_equal_approx(bulbs.wait_left, 0.5), "bulbs: with Can Haunt off the time stands still and nothing bursts")
+	_entity.can_haunt = true
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity.uses_house = true
+	bulbs.wait_left = 0.0
+	after = await _bulb_bursts_within(2.0)
+	_say(after != null, "bulbs: back on, the one that was due bursts")
+	for lamp: LightFixture in ours:
+		lamp.repair()
+	# Down to the last bulb on every floor.
+	up_one.pop()
+	far_one.pop()
+	far_two.pop()
+	near_two.pop()
+	counts = _bulb_picks(100)
+	_say(counts["none"] == 100, "bulbs: with one working bulb left on each floor none bursts (%d of 100 picks gave none)" % counts["none"])
+	bulbs.wait_left = 0.2
+	none = await _bulb_bursts_within(1.5)
+	_say(none == null and not _lamp.is_broken and not up_two.is_broken and not cellar.is_broken and bulbs.wait_left > 0.0, "bulbs: and it is tried again a little later")
+	# A new bulb.
+	_entity._lamps.add_wear(near_two, 0.6)
+	Inventory.clear()
+	Inventory.pick_up(load("res://resources/items/light_bulb.tres") as Item, 1)
+	_say(fitting != null and fitting.try_fit(near_two, _player), "bulbs: a spare bulb can be fitted in one that burst")
+	await _frames(roundi(fitting.fit_seconds * 60.0) + 10)
+	_say(not near_two.is_broken and near_two.is_lit() and fitting.bulbs_carried() == 0, "bulbs: after 2 s it works and is on, and the spare is used up")
+	_say(_entity._lamps.wear_of(near_two) == 0.0, "bulbs: the new bulb is fresh: nothing of the old one's wear from holding it is left")
+	_say(bulbs.free_bulbs().has(near_two) and bulbs.free_bulbs().has(_lamp), "bulbs: with two working on that floor again, either may burst")
+	_say(_entity._presence.hide_in(near_two), "bulbs: it can hide in a lamp with a new bulb")
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	Inventory.clear()
+	_entity.uses_bulb_bursts = false
+	_entity.uses_house = false
+	_entity.house_sanity_below = 0.85
+	for lamp: LightFixture in [near_two, far_one, far_two, up_one, up_two, cellar, tv, fridge]:
+		lamp.queue_free()
+	_lamp.repair()
+	_lamp.set_on(false)
+	await _frames(3)
+
+
+func _check_bulbs_after_death() -> void:
+	Progress.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(5)
+	var per_floor: Dictionary[int, int] = {}
+	var all: Array[LightFixture] = []
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		if lamp != null and BulbFitting.takes_bulb(lamp) and not lamp.is_broken:
+			per_floor[entity._bulbs.floor_of(lamp)] = per_floor.get(entity._bulbs.floor_of(lamp), 0) + 1
+			all.append(lamp)
+	print("bulbs: lights that take a bulb in the level: cellar %d, ground floor %d, upstairs %d" % [per_floor.get(0, 0), per_floor.get(1, 0), per_floor.get(2, 0)])
+	_say(all.size() >= 4, "bulbs: the level as placed has lights that can burst (%d)" % all.size())
+	if all.size() < 4:
+		return
+	# Three burst by themselves, and the player fits a new bulb in one of them.
+	var burst: Array[LightFixture] = []
+	entity.bulb_burst.connect(func(lamp: LightFixture, _seen: bool) -> void: burst.append(lamp))
+	for round_number: int in 3:
+		entity._bulbs.wait_left = 0.0
+		for _frame: int in 120:
+			await get_tree().physics_frame
+			if burst.size() > round_number:
+				break
+	_say(burst.size() == 3 and burst[0] != burst[1] and burst[1] != burst[2] and burst[0] != burst[2], "bulbs: three bulbs burst by themselves in the placed level (%d)" % burst.size())
+	if burst.size() < 3:
+		return
+	var level: Node = get_tree().current_scene
+	var paths: Array[NodePath] = []
+	for lamp: LightFixture in burst:
+		paths.append(level.get_path_to(lamp))
+	var fitting: BulbFitting = get_tree().get_first_node_in_group(BulbFitting.GROUP) as BulbFitting
+	Inventory.pick_up(load("res://resources/items/light_bulb.tres") as Item, 1)
+	fitting.try_fit(burst[2], level.get_node("Player"))
+	await _frames(roundi(fitting.fit_seconds * 60.0) + 10)
+	_say(not burst[2].is_broken and fitting.blown().size() == 2, "bulbs: one of them gets a new bulb, two stay blown")
+	entity._catch()
+	await get_tree().create_timer(3.5).timeout
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again != null and not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+	await _frames(5)
+	level = get_tree().current_scene
+	var kept: bool = again != null and not is_instance_valid(entity)
+	var states: Array[bool] = []
+	if kept:
+		for path: NodePath in paths:
+			var lamp: LightFixture = level.get_node_or_null(path) as LightFixture
+			states.append(lamp != null and lamp.is_broken)
+	_say(kept and states == [true, true, false], "bulbs: after dying the two are still blown and the fitted one still works (%s)" % str(states))
+	var broken: int = 0
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		if (node as LightFixture).is_broken:
+			broken += 1
+	_say(broken == 2, "bulbs: and no other bulb is blown (%d blown)" % broken)
+	Progress.clear()
+	Inventory.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var fresh: Entity = get_tree().current_scene.get_node("Entity")
+	await fresh.get_node("Navigation").ready_to_walk
+	await _frames(5)
+	broken = 0
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		if (node as LightFixture).is_broken:
+			broken += 1
+	_say(broken == 0, "bulbs: a new game has every bulb working again (%d blown)" % broken)

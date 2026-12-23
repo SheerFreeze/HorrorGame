@@ -139,6 +139,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
   Those sounds are `scenes/audio/clock_sounds.tscn`, inside the clock; an empty slot is silent. Check: `tests/clock_sounds_check.tscn` (headless).
+- `scenes/props/items/light_bulb.tscn`: a spare light bulb (item `light_bulb`, four to a slot). With one in the bag, E on a blown light fits it in 2 s and the light is on again; walking away breaks it off.
+  `scripts/props/bulb_fitting.gd` does it: one node per level that makes itself (a bulb in the level or the entity asks for it), needs no entity, and gives a blown ceiling light something to point at from below. Not a TV or a fridge.
+  It also keeps which bulbs are blown in `Progress` (`burst_bulbs`), so a blown bulb stays blown after dying and a fitted one stays fitted. Its signals `fitting_started`, `fitting_cancelled` and `bulb_fitted` are for sounds. Check: `tests/bulb_fitting_check.tscn` (headless, `--fixed-fps 60`).
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.
@@ -155,6 +158,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   (2nd time it searches there first, 3rd it stops and checks, from the 4th it goes straight there and opens a wardrobe; under a bed lying still without a light always saves the player). Hiding somewhere else makes it forget one time.
   A wardrobe used 3 times has scratch marks inside (`entity_scratches.tscn`), and without a hunt it stands inside 1 time in 5 (`entity_waiting.tscn`): the doors slam, 20% sanity, never a kill.
   `remember_hiding_place(place, times)` and `wait_inside(place)` are for story moments; its signals are `hiding_place_searched`, `waited_inside` and `hiding_door_slammed`. `uses_hiding_memory` off means none of it.
+  Every 6 to 10 minutes a working bulb bursts somewhere in the house by itself, at any sanity (`Bulbs burst` on its root, `scripts/enemies/entity_bulbs.gd`): 1 time in 4 one whose light the player stands in, else out of sight.
+  Never while it has a body, never the lamp it hides in, a TV, a fridge, what the house leaves alone, or the last working bulb on a floor (`Bulb Floor Tops`). `burst_bulb(lamp)` asks for one; signal `bulb_burst(lamp, seen)`. `uses_bulb_bursts` off means none.
   Other things can call `hear(point, metres)`, `take_form()`, `fade_away()` and `lose_sanity(0 to 1)` on it, and read `get_sanity()`. `can_hunt` off means presence only; `can_haunt` off means nothing without a body (lamps, eyes, furniture, TV, figure, follower, house, the watcher outside, sanity lost in the dark), and whatever shows goes at once.
   Below 80% sanity it now and then stands as a copy of a small piece of furniture (`Copying furniture` on its root): it turns to face the player,
   a hand grabs from underneath (`entity_hand.tscn`, can be reused) and roaches crawl out. It copies only the scenes named in `Copied Pieces`.

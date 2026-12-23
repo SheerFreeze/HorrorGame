@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/light_bulb.gd" id="1_bulb"]
+[ext_resource type="Resource" path="res://resources/items/light_bulb.tres" id="2_item"]
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(0.16, 0.16, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="Mat_cap"]
+albedo_color = Color(0.55, 0.53, 0.48, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="Mesh_glass"]
+material = SubResource("Mat_glass")
+radius = 0.03
+height = 0.062
+radial_segments = 20
+rings = 10
+
+[sub_resource type="CylinderMesh" id="Mesh_neck"]
+material = SubResource("Mat_glass")
+top_radius = 0.022
+bottom_radius = 0.014
+height = 0.03
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_cap"]
+material = SubResource("Mat_cap")
+top_radius = 0.014
+bottom_radius = 0.012
+height = 0.026
+radial_segments = 16
+
+[node name="LightBulb" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_bulb")
+item = ExtResource("2_item")
+prompt = "Take the light bulb"
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+shape = SubResource("Shape_reach")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.013, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.041, 0)
+mesh = SubResource("Mesh_neck")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.078, 0)
+mesh = SubResource("Mesh_glass")
