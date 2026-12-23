@@ -50,11 +50,12 @@ enum State { HIDDEN, CRAWLING_OUT, SNEAKING, RUSHING, RETURNING, DEAD, DONE }
 ## A hit stops it for this long.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var hit_stops_seconds: float = 0.12
 ## A blow by hand stops it for this long: time to step back before the next swing.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var blow_stops_seconds: float = 1.0
+@export_range(0.0, 3.0, 0.05, "suffix:s") var blow_stops_seconds: float = 1.2
 ## How many bullets a blow of strength 1 is worth. The bat's strength is 0.5: six blows drop it.
 @export_range(0.1, 20.0, 0.01) var blow_worth: float = 3.34
-## A blow knocks it this far back, unless a wall is in the way.
-@export_range(0.0, 5.0, 0.1, "suffix:m") var blow_pushes: float = 1.5
+## A blow knocks it back until it is this far from the player, unless a wall is in the way.
+## Always the same distance, so a swing that comes a little late does not make the next one harder.
+@export_range(0.0, 6.0, 0.1, "suffix:m") var blow_pushes_to: float = 2.9
 ## Out of its sight for this long, it sneaks again.
 @export_range(0.5, 60.0, 0.5, "suffix:s") var lose_seconds: float = 4.0
 @export_group("Giving up")
@@ -127,7 +128,8 @@ func take_shot(_point: Vector3, _direction: Vector3) -> void:
 func take_blow(_point: Vector3, strength: float) -> void:
 	_take_hit(strength * blow_worth, blow_stops_seconds)
 	if (state == State.SNEAKING or state == State.RUSHING) and _find_player():
-		_push = _flat(global_position - _player.global_position).normalized() * (blow_pushes / PUSH_SECONDS)
+		var away: Vector3 = _flat(global_position - _player.global_position)
+		_push = away.normalized() * (maxf(blow_pushes_to - away.length(), 0.0) / PUSH_SECONDS)
 		_push_left = PUSH_SECONDS
 
 

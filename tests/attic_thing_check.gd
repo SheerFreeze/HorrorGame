@@ -147,39 +147,30 @@ func _part_sprint() -> void:
 
 
 func _part_shots() -> void:
-	# Blows with the bat, by a player who stands still and swings every two seconds.
-	await _fresh()
-	var caught: Array[int] = [0]
-	_first.caught_player.connect(func() -> void: caught[0] += 1)
-	_put_player(_cell(11, 0))
-	_first.come_out()
-	await _wait(_first.crawl_seconds + 0.1)
-	for i: int in 60 * 20:
-		if _first.global_position.distance_to(_player.global_position) < 1.5:
-			break
-		await get_tree().physics_frame
-	var hit_at: Vector3 = _first.global_position
-	_first.take_blow(hit_at, 0.5)
-	_check("a blow hurts it and rouses it", _first.health == 9 and _first.state == AtticThing.State.RUSHING, str(_first.health))
-	await _wait(0.8)
-	var back: float = _first.global_position.distance_to(_player.global_position) - hit_at.distance_to(_player.global_position)
-	_check("it is knocked back about a metre and a half and stands", absf(back - 1.5) < 0.25, "%.2f m" % back)
-	await _wait(1.2)
-	for i: int in 4:
+	# Blows with the bat, by a player who stands still: at the bat's best pace, then a late one.
+	for pace: float in [2.0, 2.3]:
+		var caught: Array[int] = [0]
+		await _bat_fight(caught)
 		_first.take_blow(_first.global_position, 0.5)
-		await _wait(2.0)
-	_check("five blows leave it up, and a player who holds their ground is not caught", _first.state == AtticThing.State.RUSHING and caught[0] == 0, "%s caught %d" % [_first.state, caught[0]])
+		_check("%.1f s: a blow hurts it and rouses it" % pace, _first.health == 9 and _first.state == AtticThing.State.RUSHING, str(_first.health))
+		await _wait(0.8)
+		_check("%.1f s: it is knocked back out of reach and stands" % pace, absf(_gap() - 2.9) < 0.25, "%.2f m" % _gap())
+		await _wait(pace - 0.8)
+		var gaps: String = ""
+		var in_reach: bool = true
+		for i: int in 4:
+			gaps += " %.2f" % _gap()
+			in_reach = in_reach and _gap() < 1.7
+			_first.take_blow(_first.global_position, 0.5)
+			await _wait(pace)
+		_check("%.1f s: it is in the bat's reach at every swing, and never catches the player" % pace, in_reach and caught[0] == 0 and _first.state == AtticThing.State.RUSHING, "gaps%s, caught %d" % [gaps, caught[0]])
+		_first.take_blow(_first.global_position, 0.5)
+		_check("%.1f s: the sixth drops it" % pace, _first.state == AtticThing.State.DEAD)
+	var caught_after: Array[int] = [0]
+	await _bat_fight(caught_after)
 	_first.take_blow(_first.global_position, 0.5)
-	_check("the sixth drops it", _first.state == AtticThing.State.DEAD)
-	await _fresh()
-	caught[0] = 0
-	_first.caught_player.connect(func() -> void: caught[0] += 1)
-	_put_player(_cell(11, 0))
-	_first.come_out()
-	await _wait(_first.crawl_seconds + 0.1)
-	_first.take_blow(_first.global_position, 0.5)
-	await _wait(9.0)
-	_check("a player who stops swinging is caught", caught[0] == 1)
+	await _wait(6.0)
+	_check("a player who stops swinging is caught", caught_after[0] == 1)
 
 	# Shots.
 	await _fresh()
@@ -198,6 +189,22 @@ func _part_shots() -> void:
 	_put_player(_cell(10, 0))
 	await _wait(1.0)
 	_check("it stays down when the level starts again", _first.state == AtticThing.State.DEAD and (_first.get_node("Body") as Node3D).visible)
+
+
+## A fresh one, out of its sheet and come within the bat's reach of a player who stands still.
+func _bat_fight(caught: Array[int]) -> void:
+	await _fresh()
+	_first.caught_player.connect(func() -> void: caught[0] += 1)
+	_put_player(_cell(11, 0))
+	_first.come_out()
+	for i: int in 60 * 20:
+		if _first.state == AtticThing.State.RUSHING and _gap() < 1.5:
+			break
+		await get_tree().physics_frame
+
+
+func _gap() -> float:
+	return _first.global_position.distance_to(_player.global_position)
 
 
 func _wants(part: String) -> bool:
