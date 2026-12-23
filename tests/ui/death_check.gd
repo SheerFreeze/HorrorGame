@@ -21,7 +21,7 @@ func _run() -> void:
 	var beats: Array[StringName] = []
 	var ended: Array[bool] = [false]
 	death.connect(&"finished", func() -> void: ended[0] = true)
-	death.call(&"kill", killer, &"Crawler")
+	death.call(&"kill", killer, &"HallThing")
 	await _wait(2)
 	var scene: Node3D = current_scene.find_children("*", "DeathScene", true, false)[0]
 	scene.connect(&"beat", func(what: StringName) -> void: beats.append(what))
@@ -58,7 +58,7 @@ func _run() -> void:
 		entity.set(&"is_physical", false)
 		await _wait(3)
 		_check("caught by the entity: its own restart is off, it is hidden and a death scene plays", entity.get(&"restart_when_caught") == false and not entity.visible and current_scene.find_children("*", "DeathScene", true, false).size() == 1)
-		await create_timer(9.0).timeout
+		await create_timer(10.5).timeout
 		again = current_scene.get_node_or_null("Player") if current_scene != null else null
 		_check("and the level starts again after it", again != null and not is_instance_valid(entity))
 		entity = current_scene.get_node_or_null("Entity") as Node3D
@@ -104,4 +104,48 @@ func _run() -> void:
 		other.call(&"kill", null, &"unseen")
 		await _wait(3)
 		_check("killed by something without a body: dark at once, no scene", (other.get_node("Screen/Black") as Control).visible and current_scene.find_children("*", "DeathScene", true, false).is_empty())
+		await _crawler(again, film)
 	_finish()
+
+
+## The Crawler has a scene of its own: its model plays its `kill` and the player stays standing.
+func _crawler(player: Node3D, film: bool) -> void:
+	# The dark of the kill before this one has to be over.
+	await create_timer(2.0).timeout
+	var death: Node = player.get_node("Death")
+	var camera: Camera3D = player.get_node("Head/Camera")
+	death.set(&"is_dying", false)
+	(death.get_node("Screen/Black") as Control).hide()
+	var killer := Node3D.new()
+	current_scene.add_child(killer)
+	killer.global_position = player.global_position - player.global_basis.z * 1.2
+	var made_for_it: bool = true
+	for i: int in 6:
+		var picked: Node = death.call(&"_pick", &"Crawler")
+		made_for_it = made_for_it and picked.name == &"DeathByCrawler"
+		picked.free()
+	_check("the Crawler always gets its own scene", made_for_it)
+	var beats: Array[StringName] = []
+	var ended: Array[bool] = [false]
+	death.connect(&"finished", func() -> void: ended[0] = true)
+	death.call(&"kill", killer, &"Crawler")
+	await _wait(2)
+	var scene: Node3D = current_scene.find_children("*", "DeathScene", true, false)[0]
+	scene.connect(&"beat", func(what: StringName) -> void: beats.append(what))
+	var model: AnimationPlayer = scene.get_node("Killer/Model/AnimationPlayer")
+	var lowest: float = 99.0
+	var played: bool = false
+	var shots: int = 0
+	var time: float = 0.0
+	while not ended[0] and time < 14.0:
+		await process_frame
+		time += root.get_process_delta_time()
+		played = played or (model.current_animation == &"kill" and model.current_animation_position > 3.0)
+		lowest = minf(lowest, camera.global_position.y - player.global_position.y)
+		if film and time > shots * 0.4 and time < 8.0:
+			await _snap("c_%02d" % shots)
+			shots += 1
+	_check("its model plays its kill", played)
+	_check("the player stays on their feet (%.2f m up at the lowest)" % lowest, lowest > 1.5)
+	_check("it takes 8 s and 1.4 s of dark (%.1f s)" % time, time > 9.0 and time < 10.0)
+	_check("its moments for sounds came: %s" % [beats], beats.has(&"grab") and beats.has(&"tongue") and beats.has(&"choke") and beats.has(&"open") and beats.has(&"swallow"))
