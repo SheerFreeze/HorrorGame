@@ -9,6 +9,7 @@ extends Node
 ## the darkest place.
 ## With --house, only the house joining in: a door ajar, the fridge open in the dark, the lamps going out.
 ## With --outside, only what watches outside: by a trunk, in the grass, at the barn, and the end.
+## With --smoke, only the dark smoke on each form; with --standoff, only the stand-off at a lamp.
 ## It always stops by itself after 55 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
@@ -22,6 +23,10 @@ var _only_lamp: bool = false
 var _only_outside: bool = false
 var _only_well: bool = false
 var _only_crawler: bool = false
+var _only_attic: bool = false
+var _only_memory: bool = false
+var _only_smoke: bool = false
+var _only_standoff: bool = false
 
 
 func _ready() -> void:
@@ -39,6 +44,12 @@ func _ready() -> void:
 		_only_outside = _only_outside or argument == "--outside"
 		_only_well = _only_well or argument == "--well"
 		_only_crawler = _only_crawler or argument == "--crawler"
+		_only_attic = _only_attic or argument == "--attic"
+		_only_memory = _only_memory or argument == "--memory"
+		_only_smoke = _only_smoke or argument == "--smoke"
+		_only_standoff = _only_standoff or argument == "--standoff"
+	if _only_attic or _only_memory or _only_smoke or _only_standoff:
+		get_tree().create_timer(110.0).timeout.connect(get_tree().quit.bind(1))
 	_run.call_deferred()
 
 
@@ -50,7 +61,7 @@ func _run() -> void:
 		var well_node: Node3D = level.find_child("Well", true, false) as Node3D
 		if well_node != null:
 			well_node.position = Vector3(22.0, 0.0, -20.0)
-	if (_only_well or _only_crawler) and level.has_node("Route"):
+	if (_only_well or _only_crawler or _only_attic or _only_memory or _only_smoke or _only_standoff) and level.has_node("Route"):
 		# The story would hold the player in bed and lock the doors.
 		var route: Node = level.get_node("Route")
 		level.remove_child(route)
@@ -70,6 +81,23 @@ func _run() -> void:
 	entity.uses_follower = false
 	entity.uses_house = false
 	entity.uses_stalker = false
+	if _only_attic or _only_memory:
+		entity.show_state = false
+		if _only_attic:
+			await _attic_pictures(level, entity, player)
+		else:
+			await _memory_pictures(level, entity, player)
+		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
+		get_tree().quit()
+		return
+	if _only_smoke:
+		await _smoke_pictures(level, entity, player)
+		get_tree().quit()
+		return
+	if _only_standoff:
+		await _standoff_pictures(lamp, entity, player)
+		get_tree().quit()
+		return
 	if _only_crawler:
 		await _crawler_pictures(level, entity, player)
 		print("fps %d" % Performance.get_monitor(Performance.TIME_FPS))
@@ -785,7 +813,127 @@ func _crawler_pictures(level: Node3D, entity: Entity, player: PlayerController) 
 	lamp.queue_free()
 
 
-func _put_crawler(entity: Entity, at: Vector3) -> void:
+## The dark smoke on each form: hunting in the flashlight, and from the side in a lit room. -- --smoke
+func _smoke_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	entity.show_state = false
+	entity._state_label.visible = false
+	for form_name: String in ["Crawler", "TallOne", "StillOne"]:
+		var form: EntityForm = entity.get_node("Forms/" + form_name)
+		entity.only_form = StringName(form_name)
+		for setting: String in ["lunge_wait_shortest", "lunge_wait_longest"]:
+			if setting in form:
+				form.set(setting, 1000.0)
+		form.light_drives_back = false
+		form.light_slowdown = 1.0
+		var middle_height: float = minf(form.eye_height, 1.5) * 0.6
+		player.global_position = Vector3(23.5, 4.85, 9)
+		player.flashlight._set_on(true)
+		await _frames(30)
+		await _put_crawler(entity, Vector3(32.0, 4.8, 9), form)
+		for frame: int in 150:
+			player.flashlight.charge = 1.0
+			# The Still One only moves unseen: looked away from at first, then caught in the beam.
+			var aside: float = 2.5 if form_name == "StillOne" and frame < 60 else 0.0
+			_aim(player, entity.global_position + Vector3.UP * middle_height)
+			player.rotation.y += aside
+			await get_tree().physics_frame
+			if frame in [8, 40, 75, 100]:
+				await _save("s_%s_beam_%d" % [form_name, frame])
+			if entity.global_position.distance_to(player.global_position) < 2.6:
+				await _save("s_%s_beam_near" % form_name)
+				break
+		print("smoke %s: shown %.2f, wisps %.2f, swirl %.2f by %.2f" % [form_name, entity._shadow.swirl.get_shown(), entity._shadow.wisps.get_amount(), entity._shadow.swirl.radius, entity._shadow.swirl.height])
+		# From the side, under a lamp that goes along with it.
+		player.flashlight._set_on(false)
+		player.global_position = Vector3(23.5, 4.85, 9)
+		await _put_crawler(entity, Vector3(33.0, 4.8, 9), form)
+		var lamp: OmniLight3D = OmniLight3D.new()
+		level.add_child(lamp)
+		lamp.omni_range = 6.0
+		lamp.light_energy = 1.2
+		var side: Camera3D = Camera3D.new()
+		level.add_child(side)
+		side.fov = 75.0
+		side.make_current()
+		var tall: float = form.shadow_height
+		var back: float = clampf(tall * 0.8, 1.6, 2.6)
+		for frame: int in 100:
+			# A little behind it, so the wisps it leaves are in the picture.
+			var middle: Vector3 = entity.global_position + Vector3(0.7, tall * 0.5, 0.0)
+			lamp.global_position = entity.global_position + Vector3(0.0, minf(tall + 0.6, 3.3), 0.8)
+			side.look_at_from_position(middle + Vector3(0.0, 0.1, back), middle)
+			await get_tree().physics_frame
+			if frame in [8, 45, 70]:
+				await _save("s_%s_side_%d" % [form_name, frame])
+			if entity.global_position.distance_to(player.global_position) < 3.0:
+				break
+		entity.fade_away()
+		await _frames(20)
+		await _save("s_%s_side_fading" % form_name)
+		side.queue_free()
+		lamp.queue_free()
+		await _frames(90)
+	# What it costs: the same hunting body in view, held in place, with the smoke and without.
+	player.global_position = Vector3(23.5, 4.85, 9)
+	player.flashlight._set_on(true)
+	await _put_crawler(entity, Vector3(27.5, 4.8, 9), entity.get_node("Forms/Crawler"))
+	for with_smoke: bool in [true, false]:
+		entity.uses_shadow = with_smoke
+		var calls: float = 0.0
+		var spent: float = 0.0
+		var started: int = 0
+		for frame: int in 240:
+			entity.stagger()
+			player.flashlight.charge = 1.0
+			_aim(player, entity.global_position + Vector3.UP * 0.4)
+			await get_tree().process_frame
+			if frame == 120:
+				started = Time.get_ticks_usec()
+			if frame >= 120:
+				calls = maxf(calls, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		spent = (Time.get_ticks_usec() - started) / 120000.0
+		print("smoke cost, %s: %d draw calls, %.2f ms a frame" % ["with" if with_smoke else "without", int(calls), spent])
+
+
+## The stand-off: the player in a lit lamp's light, it waiting in the dark beyond. -- --standoff
+func _standoff_pictures(lamp: LightFixture, entity: Entity, player: PlayerController) -> void:
+	entity.show_state = false
+	entity._state_label.visible = false
+	entity.only_form = &"Crawler"
+	entity.lamp_pop_chance = 0.0
+	lamp.set_on(true)
+	var from: Vector3 = Vector3(8, 0.05, 21.5)
+	player.global_position = from
+	player.flashlight._set_on(false)
+	await _frames(30)
+	await _put_crawler(entity, Vector3(8, 0, 30.5), entity.get_node("Forms/Crawler"))
+	entity._mind.sanity = 0.0
+	var broke: Array[int] = [-1]
+	entity.lamp_standoff_broke.connect(func(_l: LightFixture) -> void: broke[0] = 0)
+	for frame: int in 60 * 16:
+		player.global_position = from
+		player.velocity = Vector3.ZERO
+		_aim(player, entity.global_position + Vector3.UP * 0.5)
+		if frame > 300 and frame < 420:
+			# A look with the flashlight, to show where it waits.
+			player.flashlight._set_on(true)
+			player.flashlight.charge = 1.0
+		elif player.flashlight.is_on:
+			player.flashlight._set_on(false)
+		await get_tree().physics_frame
+		if frame in [120, 124, 128, 240, 380, 400, 600, 604, 608, 700, 704]:
+			await _save("o_wait_%d" % frame)
+		if broke[0] >= 0:
+			broke[0] += 1
+			if broke[0] in [2, 30, 60]:
+				await _save("o_after_pop_%d" % broke[0])
+			if broke[0] > 60:
+				break
+	print("standoff: waits %.1f m from the player, sanity %.2f, standing off %s" % [entity.distance_to_player(), entity.get_sanity(), entity.is_standing_off])
+	entity.fade_away()
+
+
+func _put_crawler(entity: Entity, at: Vector3, form: EntityForm = null) -> void:
 	entity.fade_away()
 	entity._mind.sanity = 1.0
 	entity.state = Entity.State.GONE
@@ -795,6 +943,8 @@ func _put_crawler(entity: Entity, at: Vector3) -> void:
 	entity.global_position = entity._navigation.closest(at)
 	entity.is_physical = true
 	entity._fear_left = 0.0
+	if form != null:
+		entity._use_form(form)
 	entity._body.gather()
 	entity._mover.doors_moved_by_others()
 	entity.form.begin(entity)
@@ -805,3 +955,121 @@ func _put_crawler(entity: Entity, at: Vector3) -> void:
 func _frames(count: int) -> void:
 	for _i: int in count:
 		await get_tree().physics_frame
+
+
+## It comes up the hatch's ladder and at the player in the attic: -- --attic
+func _attic_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	var navigation: EntityNavigation = entity._navigation
+	var hatch: AtticHatch = level.find_child("AtticHatch", true, false) as AtticHatch
+	hatch.open()
+	await _frames(int((hatch.swing_seconds + hatch.ladder_seconds) * 60.0) + 20)
+	for _i: int in 3000:
+		if navigation.is_attic_known:
+			break
+		OS.delay_msec(2)
+		await get_tree().physics_frame
+	print("attic: known %s, worked out in %.2f s after the house (%.2f s), the map took %.0f ms" % [navigation.is_attic_known, navigation.attic_bake_seconds, navigation.bake_seconds, navigation.attic_swap_msec])
+	for form_name: String in ["Crawler", "TallOne"]:
+		entity.only_form = StringName(form_name)
+		var form: EntityForm = entity.get_node("Forms/" + form_name)
+		form.light_drives_back = false
+		form.light_slowdown = 1.0
+		if form is EntityCrawler:
+			(form as EntityCrawler).lunge_wait_shortest = 1000.0
+			(form as EntityCrawler).lunge_wait_longest = 1000.0
+		player.global_position = Vector3(47.0, 8.62, 12.6)
+		player.velocity = Vector3.ZERO
+		player.flashlight._set_on(true)
+		entity.fade_away()
+		entity._mind.sanity = 1.0
+		entity.state = Entity.State.GONE
+		entity._state_time = -100000.0
+		await _frames(20)
+		entity._use_form(form)
+		entity._mover.stop()
+		entity.global_position = navigation.closest(Vector3(46.0, 4.8, 11.9))
+		entity.is_physical = true
+		entity._fear_left = 0.0
+		entity._body.gather()
+		entity.form.begin(entity)
+		entity._forget_shots()
+		entity._start_chase()
+		var taken: Dictionary = {}
+		for frame: int in 60 * 30:
+			player.flashlight.charge = 1.0
+			var on_ladder: bool = navigation.hatch_at(entity.global_position) != null
+			var target: Vector3 = entity.global_position + Vector3.UP * minf(entity.form.eye_height, 1.2)
+			if not navigation.is_up(entity.global_position):
+				target = hatch.global_position + Vector3(0.6, 0.2, 0.0)
+			_aim(player, target)
+			await get_tree().physics_frame
+			var gap: float = entity.global_position.distance_to(player.global_position)
+			var moment: String = ""
+			if on_ladder and entity.global_position.y > 7.4:
+				moment = "ladder"
+			elif navigation.is_in_attic(entity.global_position) and gap < 4.5 and gap > 3.0:
+				moment = "attic_far"
+			elif navigation.is_in_attic(entity.global_position) and gap < 2.6:
+				moment = "attic_near"
+			if moment != "" and not taken.has(moment):
+				taken[moment] = true
+				await _save("a_%s_%s" % [form_name.to_lower(), moment])
+			if entity.state == Entity.State.CAUGHT or taken.size() == 3:
+				break
+		print("attic: %s pictures %s, ends %s" % [form_name, taken.keys(), entity.global_position])
+		entity.state = Entity.State.GONE
+
+
+## It waits inside a wardrobe as the player opens it: -- --memory
+func _memory_pictures(level: Node3D, entity: Entity, player: PlayerController) -> void:
+	var wardrobe: Node3D = null
+	for node: Node in level.find_children("*", "Node3D", true, false):
+		if node.scene_file_path.ends_with("wardrobe.tscn"):
+			wardrobe = node as Node3D
+			break
+	if wardrobe == null:
+		wardrobe = (load("res://scenes/props/furniture/bedroom/wardrobe.tscn") as PackedScene).instantiate()
+		wardrobe.name = "Wardrobe"
+		wardrobe.position = Vector3(8, 0, 14)
+		level.add_child(wardrobe)
+	print("memory: the wardrobe is %s at %s" % [level.get_path_to(wardrobe), wardrobe.global_position])
+	var events: Array[String] = []
+	entity.waited_inside.connect(func(_place: Node3D) -> void: events.append("inside"))
+	entity.hiding_door_slammed.connect(func(_place: Node3D) -> void: events.append("slam"))
+	entity._mind.sanity = 1.0
+	entity.hiding_wait_show_seconds = 0.6
+	player.global_position = wardrobe.to_global(Vector3(0.0, 0.05, 2.0))
+	player.velocity = Vector3.ZERO
+	player.flashlight._set_on(true)
+	entity.remember_hiding_place(wardrobe, 3)
+	await _frames(70)
+	var armed: bool = entity.wait_inside(wardrobe)
+	for door_name: String in ["DoorLeft", "DoorRight"]:
+		(wardrobe.get_node(door_name) as Door).interact(player)
+	var shown: int = -1
+	var slammed: int = -1
+	for frame: int in 240:
+		_aim(player, wardrobe.to_global(Vector3(0.0, 1.5, 0.0)))
+		player.flashlight.charge = 1.0
+		await get_tree().physics_frame
+		if shown < 0 and events.has("inside"):
+			shown = frame
+		if slammed < 0 and events.has("slam"):
+			slammed = frame
+		if shown >= 0 and frame == shown + 14:
+			await _save("m_inside_14")
+		if shown >= 0 and frame == shown + 32:
+			await _save("m_inside_32")
+		if slammed >= 0 and frame == slammed + 5:
+			await _save("m_slam_5")
+		if slammed >= 0 and frame == slammed + 40:
+			await _save("m_shut")
+			break
+	print("memory: waited %s, shown at frame %d, slammed at %d, sanity %.2f, state %s" % [armed, shown, slammed, entity.get_sanity(), entity.state])
+	for door_name: String in ["DoorLeft", "DoorRight"]:
+		(wardrobe.get_node(door_name) as Door).interact(player)
+	for frame: int in 100:
+		_aim(player, wardrobe.to_global(Vector3(0.0, 1.4, 0.0)))
+		await get_tree().physics_frame
+	await _save("m_empty_scratched")
+	print("memory: opened again %s, scratch marks %s" % [events, wardrobe.get_node_or_null("EntityScratches") != null])

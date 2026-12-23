@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/progression/journal.gd" id="1_journal"]
 [ext_resource type="Script" path="res://scripts/progression/journal_line.gd" id="2_line"]
 [ext_resource type="Theme" path="res://resources/ui/menu_theme.tres" id="3_theme"]
+[ext_resource type="PackedScene" path="res://scenes/audio/journal_sounds.tscn" id="journal_sounds"]
 
 [node name="Journal" type="CanvasLayer"]
 layer = 2
@@ -64,6 +65,39 @@ script = ExtResource("2_line")
 begins = &"cellar_key_well"
 ends = &"storm_run_done"
 text = "Run."
+
+[node name="AtticKey" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"cellar_keys_note"
+ends = &"cellar_key_house_1"
+text = "[test: one of the keys is up in the attic]"
+
+[node name="Drain" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"drain_seen"
+ends = &"drain_watch"
+text = "[test: something down the drain of the upstairs bathroom]"
+clearer_text = "[test: the pipe under that sink comes apart]"
+
+[node name="Wrench" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"pipe_tried"
+ends = &"wrench"
+text = "[test: the pipe will not turn by hand]"
+clearer_text = "[test: a wrench. There will be tools in the garage]"
+
+[node name="Watch" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"drain_watch"
+ends = &"clock_time_set"
+text = "[test: a stopped watch. Why that time?]"
+clearer_text = "[test: the big clock downstairs. Its hands can be moved]"
+
+[node name="Strongbox" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"strongbox_tried"
+ends = &"cellar_key_house_2"
+text = "[test: a steel box in the big bedroom, no keyhole]"
 
 [node name="Screen" type="Control" parent="."]
 visible = false
@@ -170,3 +204,5 @@ theme = ExtResource("3_theme")
 theme_override_font_sizes/font_size = 22
 text = "J   Journal"
 horizontal_alignment = 2
+
+[node name="JournalSounds" parent="." instance=ExtResource("journal_sounds")]

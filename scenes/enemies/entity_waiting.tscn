@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.03, 0.03, 0.035, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.55, 0.52, 0.48, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_eye"]
+albedo_color = Color(1, 1, 1, 1)
+emission_enabled = true
+emission = Color(1, 0.95, 0.85, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="Mesh_torso"]
+material = SubResource("Mat_body")
+size = Vector3(0.34, 0.75, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+material = SubResource("Mat_body")
+size = Vector3(0.11, 1.05, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+material = SubResource("Mat_body")
+size = Vector3(0.07, 1.15, 0.07)
+
+[sub_resource type="BoxMesh" id="Mesh_hand"]
+material = SubResource("Mat_skin")
+size = Vector3(0.08, 0.26, 0.04)
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Mat_skin")
+radius = 0.13
+height = 0.33
+
+[sub_resource type="SphereMesh" id="Mesh_eye"]
+material = SubResource("Mat_eye")
+radius = 0.016
+height = 0.032
+
+[node name="EntityWaiting" type="Node3D"]
+
+[node name="Torso" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)
+mesh = SubResource("Mesh_torso")
+
+[node name="LegLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.53, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="LegRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.53, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9982, 0.059964, 0, -0.059964, 0.9982, 0, 0, 0, 1, -0.23, 1.2, 0.03)
+mesh = SubResource("Mesh_arm")
+
+[node name="ArmRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9982, -0.059964, 0, 0.059964, 0.9982, 0, 0, 0, 1, 0.23, 1.2, 0.03)
+mesh = SubResource("Mesh_arm")
+
+[node name="HandLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.52, 0.05)
+mesh = SubResource("Mesh_hand")
+
+[node name="HandRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.52, 0.05)
+mesh = SubResource("Mesh_hand")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.93937, -0.3429, 0, 0.3429, 0.93937, 0, 0, 0, 1, 0.03, 1.97, 0.04)
+mesh = SubResource("Mesh_head")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 2, 0.155)
+mesh = SubResource("Mesh_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, 1.985, 0.15)
+mesh = SubResource("Mesh_eye")

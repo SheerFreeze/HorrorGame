@@ -5,6 +5,9 @@ extends Node
 
 signal door_reached(door: Door)
 signal door_opened(door: Door)
+## It stands under (or over) a shut attic hatch that is in its way, and has pulled it down.
+signal hatch_reached(hatch: AtticHatch)
+signal hatch_opened(hatch: AtticHatch)
 
 ## How far ahead on its path it looks for a closed door.
 const DOOR_LOOKAHEAD: float = 0.8
@@ -17,6 +20,8 @@ var door_seconds: float = 3.0
 var is_at_door: bool = false
 ## The closed door it is waiting at, or null.
 var door_ahead: Door
+## The shut attic hatch it is waiting at, or null.
+var hatch_ahead: AtticHatch
 
 var _body: Node3D
 var _navigation: EntityNavigation
@@ -24,6 +29,7 @@ var _path: PackedVector3Array = []
 var _next: int = 0
 var _destination: Vector3 = Vector3.INF
 var _repath_left: float = 0.0
+var _stale_left: float = 0.0
 var _door_left: float = 0.0
 var _swing_left: float = 0.0
 var _door_states: Dictionary[Door, bool] = {}
@@ -39,7 +45,14 @@ func stop() -> void:
 	_next = 0
 	_destination = Vector3.INF
 	door_ahead = null
+	hatch_ahead = null
 	is_at_door = false
+
+
+## Where it can walk has changed: it looks for its way again, also to the same place.
+## The map takes a change in over some frames, so it keeps looking for a moment.
+func look_again() -> void:
+	_stale_left = 1.0
 
 
 func has_arrived() -> bool:
@@ -48,7 +61,7 @@ func has_arrived() -> bool:
 
 ## Heads for a point. Fine to call every frame with a moving target.
 func go_to(point: Vector3) -> void:
-	if _destination.distance_squared_to(point) < 0.01:
+	if _destination.distance_squared_to(point) < 0.01 and _stale_left <= 0.0:
 		return
 	if _repath_left > 0.0 and _next < _path.size():
 		return
@@ -61,6 +74,7 @@ func go_to(point: Vector3) -> void:
 ## Moves one step. Returns the direction walked, or zero when standing still.
 func advance(delta: float, speed: float) -> Vector3:
 	_repath_left -= delta
+	_stale_left -= delta
 	_swing_left -= delta
 	if _swing_left > 0.0 or _wait_at_door(delta) or _next >= _path.size():
 		return Vector3.ZERO
@@ -110,8 +124,11 @@ func _wait_at_door(delta: float) -> bool:
 	var ahead: Door = _closed_door_ahead()
 	if ahead == null:
 		door_ahead = null
+		if _wait_at_hatch(delta):
+			return true
 		is_at_door = false
 		return false
+	hatch_ahead = null
 	if ahead != door_ahead:
 		door_ahead = ahead
 		_door_left = door_seconds
@@ -124,6 +141,34 @@ func _wait_at_door(delta: float) -> bool:
 		_swing_left = DOOR_SWING_TIME
 		door_opened.emit(ahead)
 	return true
+
+
+## A shut hatch holds it as long as a door, then it pulls it down and waits for the ladder.
+func _wait_at_hatch(delta: float) -> bool:
+	var ahead: AtticHatch = _shut_hatch_ahead()
+	if ahead == null:
+		hatch_ahead = null
+		return false
+	if ahead != hatch_ahead:
+		hatch_ahead = ahead
+		_door_left = door_seconds
+		is_at_door = true
+		hatch_reached.emit(ahead)
+	_door_left -= delta
+	if _door_left <= 0.0 and not ahead.is_moving:
+		ahead.open()
+		hatch_opened.emit(ahead)
+	return true
+
+
+func _shut_hatch_ahead() -> AtticHatch:
+	if _next >= _path.size() or _navigation.hatches.is_empty():
+		return null
+	for point: Vector3 in points_ahead(DOOR_LOOKAHEAD):
+		var hatch: AtticHatch = _navigation.hatch_at(point)
+		if hatch != null and not (hatch.is_open and not hatch.is_moving):
+			return hatch
+	return null
 
 
 func _closed_door_ahead() -> Door:

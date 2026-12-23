@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/house/house_walls.glb" id="walls"]
+[ext_resource type="PackedScene" path="res://assets/models/house/house_garden.glb" id="garden"]
+[ext_resource type="PackedScene" path="res://assets/models/house/house_walkways.glb" id="walkways"]
+
+[node name="Outside" type="Node3D"]
+
+[node name="Walls" parent="." instance=ExtResource("walls")]
+
+[node name="Garden" parent="." instance=ExtResource("garden")]
+
+[node name="Walkways" parent="." instance=ExtResource("walkways")]

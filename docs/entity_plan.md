@@ -113,6 +113,13 @@ Notes:
   test as before, only the flashlight no longer passes it. A lamp that is out, blown or switched off gives nothing.
 - Looking at the entity costs as before, whatever the light. The entity's own TV still takes sanity in its light.
 - With `can_haunt` off nothing takes sanity; a lit lamp still gives it back, the flashlight does nothing.
+- **Decided:** "staying near a lamp when it has the entity should make it burst just like looking at it. if in range to
+  use it to gain sanity it should make you lose it and burst". So the lamp it hides in gives nothing back: standing
+  where that lamp would steady the player (within its Reach, nothing in between) counts exactly as looking straight at
+  it. The flicker speeds up, sanity goes at the looking rate (4.5% a second), and after 9 s the bulb blows for good:
+  40.5% by then, and the 12% for the bulb blowing on top, as when it is looked at: 52.5% in all. Looking as well is no
+  faster (the larger of the two counts). Another lit lamp in reach does not save the player. Out of its reach and not
+  looking: as before. `seen(place)` now also comes when the player steps into its light.
 - What follows: sanity now only comes back at lamps and after a hunt (60% once it is escaped); the 40% after a false catch
   stays 40% until the player finds a lit lamp. Blown bulbs and the house putting lamps out matter more than before.
 
@@ -212,15 +219,138 @@ Notes:
   `no_false_catch_here`, means never. Testing: False Catch Next makes the next catch by a hunt a false one.
 - For sound: `false_catch_began(place)` with the catch, `woke_elsewhere(place)` when they stand there, still in the dark.
 
-## Not built yet
+### The attic (built)
+- **Decided:** it follows the player up into the attic. The attic is not a safe place.
+- The walkable area is worked out twice: the house as before, and right after, in the background, the same house with
+  the hatch's ladder down and the attic on top (`Attic Height` on `Navigation`, 7.5 m above the hatch; 0 switches it
+  off). The level starts no later. Whatever stands in the attic is walked round, like furniture. The outside of the
+  roof is taken out.
+- It uses the second one only while the hatch is down, or while the player (or its own body) is up there. So with the
+  hatch shut and nobody up there it never goes up, never picks a place up there, and never pulls the hatch down by
+  itself before the player has.
+- A hunt follows up and down the ladder in every form. The Tall One bends in the hole and under the low parts of the
+  roof, the way it does under doorways.
+- The hatch cannot be shut by the player (only `close()` from a story moment can). If it is shut while the player is
+  up there, it is treated like a door: it holds a form for that form's door time, then the form pulls it down
+  (`hatch_reached(hatch)`, and the hatch's own signals for the sound) and comes up once the ladder is out, about 2 s
+  more. A locked hatch does not stop it either. So the attic is never a place of perfect safety.
+- What else happens up there: eyes in the dark, the footsteps that follow, lamps, copied furniture and the house's
+  tricks go by walls, roofs and what is placed, so they work in the attic as anywhere, as far as lamps and furniture
+  stand there (not tried one by one up there). The figure does not stand up
+  there (it looks for halls, doorways, stairs and windows, and the attic has none; the ladder is not one of its
+  stairs). A false catch can wake the player in the attic only if they have been there and the way is open.
+  Under the roof counts as indoors, so nothing watches from cover there.
+- The maze's shortcut: 1.6 s after the player pulls the blocker aside, the walking area is worked out again
+  (`rebuild()`, about 1 s in the background, one frame of 60 to 70 ms at its start). Until the new one is in, the old
+  one stays in use, attic and all, so a body up there keeps its floor. A hunt under way takes the gap as soon as it is
+  in: with the player beside the key, 20 m instead of 131 m. The same holds for a door that is unlocked.
+- Check: `-- --part=attic`.
 
-### It remembers where the player hides
+### The stand-off at a lamp (built)
+- **Decided:** reaching a lit lamp helps for a moment. The lamp starts to flicker, it waits in the dark, and the bulb
+  can break as it does when it is in a lamp. If sanity gets high enough (40%) it backs away and disappears. One fresh
+  lamp alone is never enough.
+- **Not decided:** whether it takes two lamps or three. Built so it follows from two numbers: a fresh bulb lasts
+  `Standoff Lamp Seconds` (12) and sanity comes back at `Standoff Regain` (2% a second), so one lamp gives 24% and the
+  second reaches 40% after 8 s more. For three lamps: 8 seconds (16% each), or 0.014 a second (17% each).
+- A hunt whose player stands within a lit house lamp's reach, with the light falling on them, does not come in. It
+  goes to a place in the dark from which it sees the player, 1.5 m or more outside the lamp's reach (or nearer, behind
+  a wall the light does not pass), and stays there facing them. It is still hunting (state CHASE, so its drone plays
+  on), but it cannot catch or lunge.
+- The lamp flickers, slowly at first and fast at the end. Its bulb wears at the stand-off's own rate; wear from an
+  earlier hunt counts, so a worn bulb goes sooner. When it goes, the hunt comes on at once. The fuse trick
+  (`Lamp Pop Chance`, 3 in 10) never takes the lamp of the stand-off, but other lit lamps within 9 m of where it waits
+  still flicker and can blow as in any hunt, so a second lamp close by may be gone before the player gets to it.
+- Sanity: in a hunt it stands still everywhere, as before. Only while it waits at a lamp does it come back. Looking at
+  it while it waits costs what looking at it always costs (4.5% a second straight on), so staring undoes it.
+  What came back is kept between lamps and after the hunt.
+- With 40% reached, and not before it has waited 20 s in all in this hunt (so a story hunt begun with sanity left is
+  not sent off by one lamp either; this second rule is the entity session's choice), it backs away from the player,
+  out of sight if a way leads there, never nearer, and is gone after 4 s. The hunt is over as an escape: sanity is the
+  higher of what it is and `Sanity After Hunt` (60%), so in practice 60%.
+- What ends it at once: the lamp switched off, popped or cut by anything else, or the player out of its light. Then
+  it hunts on, and the bulb is whole if it had not gone.
+- Per form: all three wait. The Still One keeps its own rules on top: watched it does not move at all, not even back
+  into the dark, and after 8 s watched it cuts the lights as it always does, which ends the stand-off. The Crawler and
+  the Tall One do not lunge or reach while they wait.
+- Bullets count while it waits; staggered it stays where it is and the bulb burns on. The lamp it hid in before the
+  hunt is a lamp like any other once it hunts. TVs and the fridge's light do not count; ceiling lights, fans with
+  light and the cellar bulb do. The house's own tricks do not happen in a hunt. The chase from the well never stands
+  off. A catch after the bulb goes can be a false catch like any other. Outdoors and in the attic there are no lamps,
+  so nothing changes there unless one is placed.
+- With `Can Haunt` off it is the same (this is its hunting body). With `Can Hunt` off there is no hunt, so none.
+  `Uses Lamp Standoff` off gives the old rule: a lamp holds it 4 s within 4 m, pops, and nothing comes back.
+- `back_away()` sends any hunting body off the same way, for story moments. Signals: `lamp_standoff_began(lamp)`,
+  `lamp_standoff_broke(lamp)`, `backed_away(place)`. Testing has the tick Back Away Now.
+- Seen on screen: from the lit spot nothing of it shows in the dark beyond the lamp; the flashlight finds it at the
+  wall with its smoke. Sounds for the wait are not made.
+- Check: `-- --part=standoff`.
+
+### Dark smoke on its bodies (built, look not approved)
+- The effects session's swirl and wisps, on the hunting body in all three forms (one of each under `Shadow`, sized by
+  the form it has) and the swirl on the figure. They gather with the body and come apart with it; hidden there is
+  nothing, and nothing is worked out.
+- Sizes: Crawler 1.0 m round, 0.9 m high, wisps 0.6 by 0.7; Tall One 0.6 round, up to 3.3 high (less when it is bent
+  under a ceiling), wisps 0.3 by 3.0; Still One 0.55 round, 1.9 high, wisps 0.3 by 1.7. Wisps are thickest at the
+  form's chase speed.
+- The Still One only moves unseen, so its wisps are seen as what still hangs in the air (2.5 s) where it just was when
+  the player looks back: kept on for that. Its swirl turns while it stands frozen.
+- Not on the furniture copy, the watcher outside, the follower, the hand or the one waiting in the wardrobe.
+- Cost: 2 draw calls and at most 88 puffs for the hunting body, 1 and 40 for the figure. On screen the frame time was
+  the same with and without (6.0 ms).
+- Seen on screen: the Crawler's smoke and trail read well in the flashlight and in a lit room. On the Tall One the
+  same 40 puffs are spread over 3.3 m and are thin above the knees.
+- Check: in `-- --part=form` and `-- --part=figure`; pictures: `tests/entity_pictures.tscn -- --smoke` and `--standoff`.
+
+### It remembers where the player hides (built)
 - **Decided:** it searches a place harder each time it is used. Rarely it already waits inside a place used too often:
   the door slams, and when opened again it is empty. That costs sanity but does not kill.
-- 1st time: as now. 2nd: searches near there first. 3rd: checks inside unless the player holds still. 4th and later:
-  goes straight there and opens it. One step is forgotten for every hunt the player hides somewhere else.
-- All forms share the memory, and it is kept after dying. Scratch marks inside a wardrobe used too often.
-- Waiting inside: from the 4th time, only when no hunt is going on, 20% sanity.
+- A place is a wardrobe the player stood in, or a bed (any furniture) they lay under, while a hunt was on and it was
+  looking for them or within 10 m. A place counts once a hunt, when the hunt ends (also when it ends in a catch).
+- 1st time: as before. 2nd: when it has lost the player it goes to that place first and searches round it. 3rd: it
+  stops there for 3 s and checks: moving, or a light switched on, gives the player away; holding still saves them.
+  4th and later: as soon as it has lost them it goes straight there. A wardrobe it opens, and takes whoever is inside,
+  still or not.
+- **The bed rule stays** ("it shouldn't look under the bed unless you move when it's close"): a bed is never opened or
+  reached under. From the 4th time it goes straight to the bed and stays beside it for 10 s (the Tall One bent down);
+  lying still without a light still saves the player, anything else gives them away. To be decided by the user:
+  whether the 4th time under a bed should find them whatever they do.
+- It only goes to a place it can walk to within 16 m, the most used first, each place once a hunt.
+- One time is forgotten for every hunt in which the player hides somewhere else. Never more than 5 times are counted.
+- All forms share the memory. It is kept in `Progress` (`entity_hiding`): through a death, gone with a new game.
+- Scratch marks inside a wardrobe used 3 times or more (`entity_scratches.tscn`, a stand-in; they come while the
+  player is not in it).
+- Waiting inside: only without a hunt, only a wardrobe used 3 times or more, 1 time in 5 of walking up to it (within
+  3.5 m, after having been well away), at most once in 5 minutes. When the player opens it, it stands inside
+  (`entity_waiting.tscn`, a stand-in) for 0.6 s, the doors slam, and it is gone: 20% sanity, never a kill. If they
+  walk away without opening it, nothing happened. Off with `can_haunt`.
+- Numbers: group `Hiding memory` on the entity root; `Uses Hiding Memory` off means it remembers and does none of
+  this. Testing: Remember Place Now (with Remember Place Times) and Wait Inside Next. From outside:
+  `remember_hiding_place(place, times)`, `hiding_times(place)`, `wait_inside(place)`.
+- For sound: `hiding_place_searched(place, step)` when it reaches the place (step 2, 3 or 4), `waited_inside(place)`,
+  `hiding_door_slammed(place)`; the doors' own signals come as ever.
+- Check: `-- --part=memory`.
+
+### The furniture copy is never seen coming or going (how it looks)
+
+- Before a copy comes, and before one that was left behind goes, the entity looks from the player's eyes at the
+  piece: its corners, and a point every 5 cm on each side that faces the player. One clear line and it waits.
+- Where two of those lines side by side end on different things (a wall and a door, a wall and a sofa, two faces of
+  one wall) there may be a gap between those things, so it looks again halfway, and halfway again, until the lines
+  are closer together than about one pixel of a 1080 screen at that distance (1.3 mm for each metre, never under
+  2 mm). So a strip of the piece half a pixel wide through the crack round a shut door, or past the edge of a
+  doorway, is found. Two lines that end on one flat face are left alone: nothing shows between them.
+- Why: once in a few thousand copies the check caught a cardboard box going, seen from 13.8 m through the 1 cm crack
+  beside the shut coat closet door. What showed was a line 1 to 5 mm wide, under a third of a pixel, so nobody could
+  have seen it; but the same hole let a strip 2 to 3 pixels wide through from 1.5 to 2.5 m in front of such a crack
+  (about 1 look in 300 where something showed). Both are closed now.
+- Cost: in the worst place found (a box among boxes behind that door) up to 210 more lines on top of the 440 of
+  before, 1 to 2 ms more for one look in the editor build; one look every 4th frame, and only while a copy that
+  was left behind is in front of the player and hidden. With more than 400 extra lines it counts as seen.
+- The check counts a part as seen when it shows in a strip at least one pixel wide (of a screen 1080 high), and its
+  failure line now names the point, the piece's turn, how far and how many pixels wide.
+
+## Not built yet
 
 ### The first enemy (upstairs left hall)
 - **Decided:** humanoid; its hand is the one that closed the bedroom door and is clearly wrong. It must be shot or it

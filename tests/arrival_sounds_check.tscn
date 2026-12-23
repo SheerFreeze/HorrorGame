@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/arrival_sounds_check.gd" id="1"]
+
+[node name="ArrivalSoundsCheck" type="Node"]
+script = ExtResource("1")

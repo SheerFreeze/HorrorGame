@@ -1,6 +1,7 @@
 class_name Journal
 extends CanvasLayer
-## The journal: every note that was read, to read again, and his thoughts, which are the
+## The journal: every note that was read, to read again (and the things that are looked
+## at: the torn note on its table, the watch), and his thoughts, which are the
 ## vague hints of where to go. Scene: scenes/progression/journal.tscn, once in the route.
 ## The thoughts are the `JournalLine` nodes under `Lines`. The key for it opens and shuts
 ## it; the game keeps running behind it. What it knows is kept in `Progress`, so it comes
@@ -44,7 +45,20 @@ static func keep_note(id: StringName, title: String, text: String) -> void:
 	Progress.remember_value(&"journal_new_note", true)
 
 
-## The notes read so far, oldest first: each has "id", "title" and "text".
+## Keeps something that is looked at rather than read, once: the torn note, the watch.
+## Reading it again calls open() on the first node in `group`.
+static func keep_thing(id: StringName, title: String, group: StringName) -> void:
+	var notes: Array = Progress.value_of(NOTES) if Progress.value_of(NOTES) is Array else []
+	for note: Dictionary in notes:
+		if note["id"] == String(id):
+			return
+	notes.append({"id": String(id), "title": title, "text": "", "group": String(group)})
+	Progress.remember_value(NOTES, notes)
+	Progress.remember_value(&"journal_new_note", true)
+
+
+## The notes read so far, oldest first: each has "id", "title" and "text"; a thing to look
+## at has "group" as well.
 static func notes() -> Array:
 	return Progress.value_of(NOTES) if Progress.value_of(NOTES) is Array else []
 
@@ -157,6 +171,12 @@ func read_again(index: int) -> void:
 		return
 	var player: PlayerController = _player if _player != null else _find_player()
 	close()
+	var group: String = list[index].get("group", "")
+	if group != "":
+		var thing: Node = get_tree().get_first_node_in_group(group)
+		if thing != null:
+			thing.call(&"open")
+		return
 	(player.get_node("NotePage") as NotePage).open(list[index]["title"], list[index]["text"])
 
 

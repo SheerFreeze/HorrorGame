@@ -20,9 +20,20 @@ const TURN_BACK_MARGIN: float = 5.0
 ## Degrees from the middle of the view that count as seen when it comes or goes; a bit
 ## more than the corners of the screen.
 const VIEW_ANGLE: float = 63.0
-## Metres between the points along its edges that are checked for sight when it comes or
-## goes. Inside the edges they are twice as far apart.
+## Metres between the points on its sides that are checked for sight when it comes or
+## goes.
 const SEEN_STEP: float = 0.05
+## Where a gap may be (a door's crack, the edge of a doorway) it looks this much closer:
+## metres for each metre it is away, about one pixel of a 1080 screen, and never finer
+## than the second number. A strip half that wide is always found.
+const SEEN_FINEST: float = 0.0013
+const SEEN_FINEST_NEAR: float = 0.002
+## The most closer looks in one go; with more than that in the way it counts as seen.
+const SEEN_CLOSER_MOST: int = 400
+## Two looks end on the same flat face when the faces point the same way (this much, 1
+## is exactly) and lie in one plane to within this many metres.
+const SAME_FACE: float = 0.98
+const SAME_FACE_DEPTH: float = 0.01
 ## Frames between two looks whether it can go.
 const GO_EVERY: int = 4
 ## Places it tries beside one piece before it takes another.
@@ -66,6 +77,7 @@ var _age: float = 0.0
 var _unseen: float = 0.0
 var _was_seen: bool = false
 var _hand_used: bool = false
+var _closer_looks: int = 0
 
 @onready var hand: EntityHand = $Hand
 @onready var roaches: EntityRoaches = $Roaches
@@ -451,7 +463,10 @@ func _is_on_screen(camera: Camera3D) -> bool:
 
 
 ## Is any bit of it in view? A corner past the arm of a sofa is enough, so it looks
-## along every edge that faces the player, and across the sides in between.
+## along every edge that faces the player, and across the sides in between. Where two
+## looks next to each other end on different things (a wall and a door, a wall and a
+## sofa) there may be a gap between those, so it looks closer there: a strip of it
+## through the crack round a shut door is still seen.
 func _would_be_seen(there: Transform3D) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
@@ -466,17 +481,14 @@ func _would_be_seen(there: Transform3D) -> bool:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var query: PhysicsRayQueryParameters3D = _senses.sight_query(_rids())
 	var least: float = cos(deg_to_rad(VIEW_ANGLE))
-	for point: Vector3 in _points(there) + _facing_points(there, eye):
+	for point: Vector3 in _points(there):
 		if forward.dot((point - eye).normalized()) > least:
 			query.to = point
 			if space.intersect_ray(query).is_empty():
 				return true
-	return false
-
-
-## Points on the sides that face the eye, close together.
-func _facing_points(there: Transform3D, eye: Vector3) -> PackedVector3Array:
-	var points: PackedVector3Array = []
+	# The sides that face the eye, a point every few centimetres.
+	_closer_looks = 0
+	var finest: float = maxf(toward.length() * SEEN_FINEST, SEEN_FINEST_NEAR)
 	var from: Vector3 = there.affine_inverse() * eye
 	for axis: int in 3:
 		var side: float
@@ -490,16 +502,71 @@ func _facing_points(there: Transform3D, eye: Vector3) -> PackedVector3Array:
 		var along: int = (axis + 2) % 3
 		var columns: int = maxi(ceili(_box.size[across] / SEEN_STEP), 1)
 		var rows: int = maxi(ceili(_box.size[along] / SEEN_STEP), 1)
-		# Every point: a sliver of it down a hall and through a doorway is still seen. It
-		# costs little, since the first point in view ends the look.
+		# What each look ended on: which thing (0 where the point is off the screen), where,
+		# and which way that face of it points.
+		var points: PackedVector3Array = []
+		var things: PackedInt64Array = []
+		var places: PackedVector3Array = []
+		var normals: PackedVector3Array = []
 		for column: int in columns + 1:
 			for row: int in rows + 1:
 				var point := Vector3.ZERO
 				point[axis] = side
 				point[across] = _box.position[across] + _box.size[across] * column / columns
 				point[along] = _box.position[along] + _box.size[along] * row / rows
-				points.append(there * point)
-	return points
+				point = there * point
+				points.append(point)
+				if forward.dot((point - eye).normalized()) > least:
+					query.to = point
+					var end: Dictionary = space.intersect_ray(query)
+					if end.is_empty():
+						return true
+					things.append(end["collider_id"])
+					places.append(end["position"])
+					normals.append(end["normal"])
+				else:
+					things.append(0)
+					places.append(Vector3.ZERO)
+					normals.append(Vector3.ZERO)
+		for i: int in points.size():
+			var thing: int = things[i]
+			if thing == 0:
+				continue
+			# The point below it in the same column, then the one beside it in the next.
+			for other: int in [i + 1 if i % (rows + 1) < rows else -1, i + rows + 1]:
+				if other < 0 or other >= points.size() or things[other] == 0:
+					continue
+				if things[other] == thing and normals[i].dot(normals[other]) > SAME_FACE and absf(normals[i].dot(places[other] - places[i])) < SAME_FACE_DEPTH:
+					continue
+				if _shows_between(points[i], points[other], thing, places[i], normals[i], things[other], places[other], normals[other], finest, space, query):
+					return true
+	return false
+
+
+## Two looks side by side that ended on different things, or on different faces of one:
+## is there a gap between those that shows a strip of it? Halves the way until it is
+## finer than a pixel. Nothing shows between two looks that end on one flat face.
+func _shows_between(a: Vector3, b: Vector3, thing_a: int, place_a: Vector3, normal_a: Vector3,
+		thing_b: int, place_b: Vector3, normal_b: Vector3, finest: float,
+		space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D) -> bool:
+	if a.distance_to(b) <= finest:
+		return false
+	if thing_a == thing_b and normal_a.dot(normal_b) > SAME_FACE and absf(normal_a.dot(place_b - place_a)) < SAME_FACE_DEPTH:
+		return false
+	_closer_looks += 1
+	if _closer_looks > SEEN_CLOSER_MOST:
+		# Too much in the way to be sure: as good as seen.
+		return true
+	var middle: Vector3 = (a + b) * 0.5
+	query.to = middle
+	var end: Dictionary = space.intersect_ray(query)
+	if end.is_empty():
+		return true
+	var thing: int = end["collider_id"]
+	var place: Vector3 = end["position"]
+	var normal: Vector3 = end["normal"]
+	return _shows_between(a, middle, thing_a, place_a, normal_a, thing, place, normal, finest, space, query) \
+			or _shows_between(middle, b, thing, place, normal, thing_b, place_b, normal_b, finest, space, query)
 
 
 ## In the open for the player, whichever way they look.

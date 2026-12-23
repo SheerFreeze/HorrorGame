@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/strongbox.gd" id="1_box"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel"]
+albedo_color = Color(0.13, 0.15, 0.14, 1)
+metallic = 0.6
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.62, 0.5, 0.2, 1)
+metallic = 0.8
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_bottom"]
+size = Vector3(0.5, 0.03, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_side"]
+size = Vector3(0.02, 0.27, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_long"]
+size = Vector3(0.5, 0.27, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_lid"]
+size = Vector3(0.5, 0.03, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_bow"]
+size = Vector3(0.03, 0.006, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_shaft"]
+size = Vector3(0.06, 0.006, 0.008)
+
+[sub_resource type="BoxShape3D" id="Shape_box"]
+size = Vector3(0.5, 0.33, 0.36)
+
+[node name="Strongbox" type="StaticBody3D"]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_box")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, 0.18)
+shape = SubResource("Shape_box")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0.18)
+mesh = SubResource("Mesh_bottom")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.165, 0.18)
+mesh = SubResource("Mesh_side")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.165, 0.18)
+mesh = SubResource("Mesh_side")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, 0.01)
+mesh = SubResource("Mesh_long")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, 0.35)
+mesh = SubResource("Mesh_long")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Lid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Panel" type="MeshInstance3D" parent="Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0.18)
+mesh = SubResource("Mesh_lid")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Key" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034, 0.18)
+
+[node name="Bow" type="MeshInstance3D" parent="Key"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0, 0)
+mesh = SubResource("Mesh_bow")
+surface_material_override/0 = SubResource("Mat_brass")
+
+[node name="Shaft" type="MeshInstance3D" parent="Key"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.005, 0, 0)
+mesh = SubResource("Mesh_shaft")
+surface_material_override/0 = SubResource("Mat_brass")
+

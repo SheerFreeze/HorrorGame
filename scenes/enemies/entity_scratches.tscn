@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_gouge"]
+albedo_color = Color(0.62, 0.5, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.09, 0.03, 0.02, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_gouge"]
+material = SubResource("Mat_gouge")
+size = Vector3(0.014, 0.55, 0.004)
+
+[sub_resource type="BoxMesh" id="Mesh_short"]
+material = SubResource("Mat_gouge")
+size = Vector3(0.012, 0.3, 0.004)
+
+[sub_resource type="BoxMesh" id="Mesh_dark"]
+material = SubResource("Mat_dark")
+size = Vector3(0.02, 0.4, 0.003)
+
+[node name="EntityScratches" type="Node3D"]
+
+[node name="Back01" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9759, -0.21823, 0, 0.21823, 0.9759, 0, 0, 0, 1, -0.35, 1.35, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back02" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9759, -0.21823, 0, 0.21823, 0.9759, 0, 0, 0, 1, -0.305, 1.32, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back03" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9759, -0.21823, 0, 0.21823, 0.9759, 0, 0, 0, 1, -0.26, 1.29, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back04" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9759, -0.21823, 0, 0.21823, 0.9759, 0, 0, 0, 1, -0.215, 1.26, -0.381)
+mesh = SubResource("Mesh_short")
+cast_shadow = 0
+
+[node name="Back05" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94924, -0.31457, 0, 0.31457, 0.94924, 0, 0, 0, 1, -0.15, 1, -0.3815)
+mesh = SubResource("Mesh_dark")
+cast_shadow = 0
+
+[node name="Back06" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95534, 0.29552, 0, -0.29552, 0.95534, 0, 0, 0, 1, 0.3, 1, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back07" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95534, 0.29552, 0, -0.29552, 0.95534, 0, 0, 0, 1, 0.345, 0.97, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back08" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95534, 0.29552, 0, -0.29552, 0.95534, 0, 0, 0, 1, 0.39, 0.94, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back09" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95534, 0.29552, 0, -0.29552, 0.95534, 0, 0, 0, 1, 0.435, 0.91, -0.381)
+mesh = SubResource("Mesh_short")
+cast_shadow = 0
+
+[node name="Back10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98007, 0.19867, 0, -0.19867, 0.98007, 0, 0, 0, 1, 0.5, 0.65, -0.3815)
+mesh = SubResource("Mesh_dark")
+cast_shadow = 0
+
+[node name="Back11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99281, -0.11971, 0, 0.11971, 0.99281, 0, 0, 0, 1, 0.05, 1.75, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99281, -0.11971, 0, 0.11971, 0.99281, 0, 0, 0, 1, 0.095, 1.72, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99281, -0.11971, 0, 0.11971, 0.99281, 0, 0, 0, 1, 0.14, 1.69, -0.381)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Back14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99281, -0.11971, 0, 0.11971, 0.99281, 0, 0, 0, 1, 0.185, 1.66, -0.381)
+mesh = SubResource("Mesh_short")
+cast_shadow = 0
+
+[node name="Back15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9759, -0.21823, 0, 0.21823, 0.9759, 0, 0, 0, 1, 0.25, 1.4, -0.3815)
+mesh = SubResource("Mesh_dark")
+cast_shadow = 0
+
+[node name="Side00" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.9329e-17, -1.5149e-17, 1, 0.2474, 0.96891, 0, -0.96891, 0.2474, 6.1232e-17, -0.797, 1.2, -0.1)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Side01" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.9329e-17, -1.5149e-17, 1, 0.2474, 0.96891, 0, -0.96891, 0.2474, 6.1232e-17, -0.797, 1.18, -0.05)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Side02" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.9329e-17, -1.5149e-17, 1, 0.2474, 0.96891, 0, -0.96891, 0.2474, 6.1232e-17, -0.797, 1.16, 0)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Side10" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.0012e-17, 1.2165e-17, -1, -0.19867, 0.98007, 0, 0.98007, 0.19867, 6.1232e-17, 0.797, 1.3, -0.1)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Side11" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.0012e-17, 1.2165e-17, -1, -0.19867, 0.98007, 0, 0.98007, 0.19867, 6.1232e-17, 0.797, 1.28, -0.05)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
+
+[node name="Side12" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.0012e-17, 1.2165e-17, -1, -0.19867, 0.98007, 0, 0.98007, 0.19867, 6.1232e-17, 0.797, 1.26, 0)
+mesh = SubResource("Mesh_gouge")
+cast_shadow = 0
