@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/shadow_wisps.tscn" id="30_wisps"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 [ext_resource type="PackedScene" path="res://scenes/audio/chase_drone.tscn" id="chase_drone"]
+[ext_resource type="PackedScene" path="res://scenes/audio/sanity_drone.tscn" id="sanity_drone"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
 shading_mode = 0
@@ -464,3 +465,5 @@ mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
 [node name="ChaseDrone" parent="." instance=ExtResource("chase_drone")]
+
+[node name="SanityDrone" parent="." instance=ExtResource("sanity_drone")]
