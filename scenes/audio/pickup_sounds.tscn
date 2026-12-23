@@ -6,6 +6,7 @@
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/pickup/bag_takes.tres" id="Bag"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/pickup/gun_takes.tres" id="Gun"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/wire_takes.tres" id="Wire"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/pickup_takes.tres" id="Bat"]
 
 [node name="PickupSounds" type="Node"]
 script = ExtResource("script")
@@ -32,5 +33,10 @@ bus = &"Effects"
 
 [node name="Wire" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("Wire")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="Bat" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Bat")
 max_polyphony = 2
 bus = &"Effects"
