@@ -54,7 +54,9 @@ func _run() -> void:
 		["house_game_mudroom_walk", Vector3(72.5, 1.65, 30.0), Vector3(64.5, 1.2, 27.4), Vector3(69.5, 4.0, 29.0)],
 		["house_game_roof_back_corner", Vector3(-9.0, 1.65, -11.0), Vector3(3.0, 9.0, 2.0), Vector3(-4.0, 8.0, -6.0)],
 		["house_game_roof_front", Vector3(22.0, 1.65, 54.0), Vector3(28.0, 10.0, 32.0), Vector3(27.0, 11.0, 44.0)],
-		["house_game_roof_chimney", Vector3(4.0, 1.65, 46.0), Vector3(11.4, 13.0, 30.9), Vector3(9.0, 13.0, 38.0)]]
+		["house_game_roof_chimney", Vector3(4.0, 1.65, 46.0), Vector3(11.4, 13.0, 30.9), Vector3(9.0, 13.0, 38.0)],
+		["house_game_roof_porch", Vector3(-16.0, 1.65, 50.0), Vector3(0.0, 3.6, 36.0), Vector3(-10.0, 6.5, 43.0)],
+		["house_game_roof_porch_eave", Vector3(-10.5, 1.65, 44.0), Vector3(-6.5, 3.9, 39.0), Vector3(-9.5, 3.0, 42.0)]]
 	for shot: Array in shots:
 		if _only != "" and not (shot[0] as String).contains(_only):
 			continue

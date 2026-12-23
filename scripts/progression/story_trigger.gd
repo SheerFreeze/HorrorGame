@@ -10,6 +10,8 @@ signal triggered
 ## Only works once this has been done. Empty: always.
 @export var needs: StringName = &""
 @export var also_needs: StringName = &""
+## Never happens once this has been done. Empty: nothing stops it.
+@export var unless: StringName = &""
 ## The player does not have to be here.
 @export var anywhere: bool = false
 ## The player has to stay this long first.
@@ -38,6 +40,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _is_ready_for_it() -> bool:
+	if unless != &"" and Progress.has(unless):
+		return false
 	return [needs, also_needs].all(func(step: StringName) -> bool: return step == &"" or Progress.has(step))
 
 

@@ -20,9 +20,9 @@ clearer_text = "Old houses have odd corners. The closet goes back further than i
 
 [node name="GetOut" type="Node" parent="Lines"]
 script = ExtResource("2_line")
-begins = &"hall_thing_dead"
+begins = &"cellphone_tried"
 ends = &"phone_rang"
-text = "It's dead. I think it's dead. I need to get out and get help."
+text = "[test: It's dead. I think it's dead. No signal on my phone. I need a way out of here, or a phone that works.]"
 clearer_text = "Try every door downstairs. There has to be a phone in a house like this."
 
 [node name="PhoneRings" type="Node" parent="Lines"]
@@ -36,7 +36,7 @@ clearer_text = "It's coming from upstairs, past where I left that thing."
 script = ExtResource("2_line")
 begins = &"call_heard"
 ends = &"outside_key"
-text = "Nobody is coming. The owners must keep a spare key somewhere."
+text = "[test: Nobody is coming. There was a torn piece of paper by that phone. Part of a number, something about a key.]"
 clearer_text = "There's a lock box by the side door. They wrote the number down, then tore it up. Pieces of paper, around the house."
 
 [node name="CarKeys" type="Node" parent="Lines"]
