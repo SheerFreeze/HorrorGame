@@ -45,7 +45,7 @@ def wallpaper_textures():
     line between, every other column half a step down. The print has rubbed thin in places."""
     rng = np.random.default_rng(74); s = 1024
     y, x = np.mgrid[0:s, 0:s] / s
-    gx = x * 8; column = np.floor(gx); gy = y * 8 + 0.5 * (column % 2)
+    gx = x * 4; column = np.floor(gx); gy = y * 4 + 0.5 * (column % 2)
     fx, fy = gx % 1.0 - 0.5, gy % 1.0 - 0.5
     r, turn = np.hypot(fx, fy), np.arctan2(fy, fx)
     rose = 1 - step(r - 0.15 * (0.72 + 0.28 * np.cos(5 * turn + 0.6)), -0.012, 0.012)
@@ -54,12 +54,12 @@ def wallpaper_textures():
     for ox, oy, lean in ((-0.24, -0.20, 0.7), (0.24, -0.20, -0.7)):
         a, b = (fx - ox) * math.cos(lean) + (fy - oy) * math.sin(lean), -(fx - ox) * math.sin(lean) + (fy - oy) * math.cos(lean)
         leaf = np.maximum(leaf, 1 - step(np.hypot(a / 0.11, b / 0.045), 0.85, 1.0))
-    line = 1 - step(np.abs(np.abs(fx) - 0.5), 0.006, 0.014)
-    rubbed = 0.45 + 0.55 * fbm(s, 6, 4, rng)                                       # how much of the print is left
+    line = 1 - step(np.abs(np.abs(fx) - 0.5), 0.004, 0.009)
+    rubbed = 0.62 + 0.38 * fbm(s, 6, 4, rng)                                       # how much of the print is left
     fibre = fbm(s, 200, 2, rng); cloud = fbm(s, 4, 3, rng)
     ground = np.array([0.60, 0.57, 0.44])[None, None, :] * (0.95 + 0.05 * cloud + 0.03 * (fibre - 0.5))[..., None]
     colour = ground
-    for mask, ink, much in ((leaf, (0.33, 0.38, 0.26), 0.60), (rose, (0.50, 0.27, 0.25), 0.62), (heart, (0.62, 0.50, 0.28), 0.7), (line, (0.42, 0.40, 0.30), 0.45)):
+    for mask, ink, much in ((leaf, (0.24, 0.31, 0.19), 0.85), (rose, (0.45, 0.18, 0.18), 0.88), (heart, (0.66, 0.52, 0.24), 0.9), (line, (0.36, 0.36, 0.24), 0.6)):
         k = (mask * much * rubbed)[..., None]
         colour = colour * (1 - k) + np.array(ink)[None, None, :] * k
     seam = 1 - step(np.minimum((x * 2) % 1.0, 1 - (x * 2) % 1.0), 0.0008, 0.0025)
@@ -74,7 +74,7 @@ def paint_textures():
     """Indoor gloss paint on wood, 1 m a side: brush strokes along the board and the odd knock, no weather."""
     rng = np.random.default_rng(75); s = 512
     brush = smear(fbm(s, 160, 2, rng), 1, 200, 20); cloud = fbm(s, 4, 3, rng)
-    knock = step(fbm(s, 24, 3, rng), 0.80 - 0.25 * WEAR, 0.84 - 0.25 * WEAR)
+    knock = step(fbm(s, 24, 3, rng), 0.93 - 0.3 * WEAR, 0.96 - 0.3 * WEAR)
     colour = np.array([0.80, 0.78, 0.70])[None, None, :] * (0.95 + 0.05 * cloud + 0.03 * (brush - 0.5))[..., None]
     colour = colour * (1 - 0.35 * knock[..., None])
     return (make_image("room_paint_color", np.clip(colour, 0, 1)), make_image("room_paint_orm", orm_from(0.34 + 0.10 * cloud + 0.3 * knock), "Non-Color"),
@@ -140,12 +140,12 @@ for n, (run, at, a, b, facing, cuts) in enumerate(WALLS):
     def shade(u, y):
         """Faintly uneven: a little yellowed up under the ceiling, a little grubby low down and round a door."""
         d = 0.10 * max(0.0, blotch(u / 2.1, y / 1.6) - 0.4) / 0.6
-        d += (0.05 + 0.25 * WEAR) * damp_at(u / 1.9, 0.0) * math.exp(-(Y1 - y) / (0.3 + 0.9 * damp_at(u / 2.7, 3.0)))
+        d += (0.16 + 0.25 * WEAR) * damp_at(u / 1.9, 0.0) * math.exp(-(Y1 - y) / (0.3 + 0.9 * damp_at(u / 2.7, 3.0)))
         d += 0.06 * math.exp(-(y - Y0) / 0.5)
         for c in cuts:
             if c[2] <= Y0 + 0.01:                         # hands beside a door, at handle height
                 near = min(abs(u - c[0]), abs(u - c[1]))
-                d += 0.07 * math.exp(-near / 0.25) * math.exp(-abs(y - (Y0 + 1.05)) / 0.35)
+                d += 0.14 * math.exp(-near / 0.25) * math.exp(-abs(y - (Y0 + 1.05)) / 0.35)
         s = 1 - min(0.6, d)
         return (s, s * (1 - 0.10 * d), s * (1 - 0.45 * d))
     us = split(sorted({a, b} | {e for c in cuts for e in c[:2]}), 0.6)
