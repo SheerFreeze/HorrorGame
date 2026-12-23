@@ -2,11 +2,12 @@ extends Node
 ## Saves pictures of the outside of the house in the real level, under a plain lamp: the back wall with its beds and ivy,
 ## the back door, the front walk and door, and the mudroom walk.
 ## the roof from the ground, and the dining room.
-## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining)
+## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining, shelves) [--scene=res://...]
 ## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
 var _only: String = ""
+var _scene: String = "res://scenes/main.tscn"
 
 
 func _ready() -> void:
@@ -16,11 +17,13 @@ func _ready() -> void:
 			_out = argument.trim_prefix("--out=")
 		if argument.begins_with("--only="):
 			_only = argument.trim_prefix("--only=")
+		if argument.begins_with("--scene="):
+			_scene = argument.trim_prefix("--scene=")
 	_run.call_deferred()
 
 
 func _run() -> void:
-	var level: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var level: Node3D = (load(_scene) as PackedScene).instantiate()
 	var entity: Entity = level.get_node_or_null("Entity") as Entity
 	if entity != null:
 		entity.can_hunt = false
@@ -58,7 +61,10 @@ func _run() -> void:
 		["house_game_roof_porch", Vector3(-16.0, 1.65, 50.0), Vector3(0.0, 3.6, 36.0), Vector3(-10.0, 6.5, 43.0)],
 		["house_game_roof_porch_eave", Vector3(-10.5, 1.65, 44.0), Vector3(-6.5, 3.9, 39.0), Vector3(-9.5, 3.0, 42.0)],
 		["house_game_dining_room", Vector3(35.0, 1.65, 8.4), Vector3(30.2, 0.7, 5.0), Vector3(32.0, 2.9, 7.4)],
-		["house_game_dining_chair", Vector3(33.0, 1.55, 8.5), Vector3(32.1, 0.7, 6.9), Vector3(33.4, 2.4, 8.4)]]
+		["house_game_dining_chair", Vector3(33.0, 1.55, 8.5), Vector3(32.1, 0.7, 6.9), Vector3(33.4, 2.4, 8.4)],
+		["house_game_shelves_pantry", Vector3(49.0, 1.65, 12.9), Vector3(49.0, 1.0, 17.2), Vector3(49.0, 2.8, 13.6)],
+		["house_game_shelves_pantry_left", Vector3(50.4, 1.65, 14.0), Vector3(45.7, 0.95, 14.8), Vector3(49.0, 2.8, 14.4)],
+		["house_game_shelves_cellar", Vector3(17.6, -1.05, 11.2), Vector3(16.6, -1.7, 7.6), Vector3(17.0, -0.5, 10.6)]]
 	for shot: Array in shots:
 		if _only != "" and not (shot[0] as String).contains(_only):
 			continue

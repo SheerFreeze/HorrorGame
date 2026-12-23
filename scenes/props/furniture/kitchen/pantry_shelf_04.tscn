@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/furniture/pantry_shelf_04.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="Shape_SideLeft"]
+size = Vector3(0.05, 2.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_SideRight"]
+size = Vector3(0.05, 2.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf1"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf2"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf3"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf4"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf5"]
+size = Vector3(1.75, 0.04, 0.42)
+
+[node name="PantryShelf" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="SideLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.1, 0)
+shape = SubResource("Shape_SideLeft")
+
+[node name="SideRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 0)
+shape = SubResource("Shape_SideRight")
+
+[node name="Shelf1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("Shape_Shelf1")
+
+[node name="Shelf2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+shape = SubResource("Shape_Shelf2")
+
+[node name="Shelf3Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+shape = SubResource("Shape_Shelf3")
+
+[node name="Shelf4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+shape = SubResource("Shape_Shelf4")
+
+[node name="Shelf5Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, 0)
+shape = SubResource("Shape_Shelf5")
