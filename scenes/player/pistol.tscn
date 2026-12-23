@@ -13,30 +13,37 @@ hole = ExtResource("2_hole")
 
 [node name="Slide" parent="Model/PistolModel" index="5"]
 layers = 524288
+ignore_occlusion_culling = true
 cast_shadow = 0
 
 [node name="Barrel" parent="Model/PistolModel" index="0"]
 layers = 524288
+ignore_occlusion_culling = true
 cast_shadow = 0
 
 [node name="Frame" parent="Model/PistolModel" index="1"]
 layers = 524288
+ignore_occlusion_culling = true
 cast_shadow = 0
 
 [node name="Grips" parent="Model/PistolModel" index="2"]
 layers = 524288
+ignore_occlusion_culling = true
 cast_shadow = 0
 
 [node name="Magazine" parent="Model/PistolModel" index="4"]
 layers = 524288
+ignore_occlusion_culling = true
 cast_shadow = 0
 
 [node name="Trigger" parent="Model/PistolModel" index="6"]
 layers = 524288
+ignore_occlusion_culling = true
 cast_shadow = 0
 
 [node name="Hammer" parent="Model/PistolModel" index="3"]
 layers = 524288
+ignore_occlusion_culling = true
 cast_shadow = 0
 
 [node name="Flash" type="OmniLight3D" parent="."]

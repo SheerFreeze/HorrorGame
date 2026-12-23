@@ -21,6 +21,8 @@ environment = SubResource("Env")
 realm_parts = Array[String](["res://scenes/levels/realm/realm_entry.tscn", "res://scenes/levels/realm/realm_far.tscn"])
 unload = Array[NodePath]([NodePath("../StandInHouse")])
 
+[node name="Rain" type="Node3D" parent="."]
+
 [node name="StandInHouse" type="Node3D" parent="."]
 
 [node name="Passage" type="CSGCombiner3D" parent="StandInHouse"]
@@ -255,3 +257,8 @@ material = ExtResource("wall")
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.8, 0.05, 0)
+
+[node name="RainFollow" type="RemoteTransform3D" parent="Player"]
+remote_path = NodePath("../../Rain")
+update_rotation = false
+update_scale = false

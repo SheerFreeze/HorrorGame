@@ -127,6 +127,7 @@
 [ext_resource type="PackedScene" uid="uid://dceil6light3m" path="res://scenes/props/lights/ceiling_light.tscn" id="lights_ceiling_light"]
 [ext_resource type="PackedScene" path="res://scenes/props/lights/outlet.tscn" id="lights_outlet"]
 [ext_resource type="PackedScene" uid="uid://bvjoc8wdt5dev" path="res://scenes/props/lights/wall_switch.tscn" id="lights_wall_switch"]
+[ext_resource type="PackedScene" path="res://scenes/levels/moon_shadow_skip.tscn" id="128_mskip"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_pibwh"]
 size = Vector3(0.8, 0.12, 0.45)
@@ -1886,6 +1887,8 @@ on_wall_switch = true
 
 [node name="WallSwitch" parent="Rooms/MechanicalRoom" unique_id=617992661 instance=ExtResource("lights_wall_switch")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.535, -1.5, 8.702)
+
+[node name="MoonShadowSkip" parent="." unique_id=795425564 instance=ExtResource("128_mskip")]
 
 [node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
 
