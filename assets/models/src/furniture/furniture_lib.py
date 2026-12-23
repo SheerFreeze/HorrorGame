@@ -163,13 +163,18 @@ class Piece(Part):
             self.face(rings[-1], (0, 1, 0), [self.place_uv(band, r + math.cos(k * 2 * math.pi / seg) * r, r + math.sin(k * 2 * math.pi / seg) * r, 2 * r, shift) for k in range(seg)], tints[-1])
 
 
-def finish(piece, name, mat, review_only=False):
+def save_blend(name):
+    bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(FHERE, name + ".blend"))
+
+
+def finish(piece, name, mat, review_only=False, keep_blend=True):
     """Names the mesh, saves <name>.blend here and writes assets/models/furniture/<name>.glb without its pictures:
     the game gives every piece the one shared material (see scripts/tools/model_post_import.gd)."""
     o = piece.done(name, mat, auto_smooth=40)
     print("PART", name, sum(len(p.vertices) - 2 for p in o.data.polygons), "tris")
-    bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(FHERE, name + ".blend"))
+    if keep_blend:
+        save_blend(name)
     if ROTTEN or review_only:
         return o
     os.makedirs(FOUT, exist_ok=True)
