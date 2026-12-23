@@ -21,6 +21,10 @@ func _ready() -> void:
 	_chase.follow_time = 0.05
 	_chase.set_distance(40.0)
 	_sanity.follow_time = 0.1
+	# What is heard is measured with a steady tone in the drone's place: the drone itself swells by 6 dB,
+	# so two levels heard at different places in it cannot be compared.
+	var drone: AudioStream = _sanity.stream
+	_sanity.stream = _steady_tone()
 	_expect("its own loudest (dB): in the background", _sanity.full_db, -20.0, -8.0)
 	# The rest is measured from 0 dB, where the giving way shows.
 	_sanity.full_db = 0.0
@@ -36,7 +40,13 @@ func _ready() -> void:
 	_expect("level at 10 % (dB): half way", await _level(0.10), -6.5, -5.5)
 	_expect("level at 0 % (dB): full", await _level(0.0), -0.2, 0.1)
 	_expect("heard at 15, 10, 5 and 0 %% it rises: %.1f %.1f %.1f %.1f dBFS" % [a, b, c, full], 1.0 if a < b and b < c and c < full else 0.0, 1.0, 1.0)
-	_expect("loudest heard (dBFS RMS)", full, -22.0, -8.0)
+	_expect("each step is 3 to 9 dB over the last (smallest step, dB)", minf(b - a, minf(c - b, full - c)), 2.0, 9.0)
+	_expect("the tone at full (dBFS RMS)", full, -16.5, -14.5)
+	# The drone itself, over a quarter of its length: its swell goes from -11 to -5 dBFS around -14.
+	_sanity.stream = drone
+	await get_tree().create_timer(0.3).timeout
+	_expect("the drone is back and playing", 1.0 if _sanity.get_node("Drone").playing else 0.0, 1.0, 1.0)
+	_expect("the drone at full (dBFS RMS)", await _at(0.0), -26.0, -6.0)
 
 	_chase.start()
 	await get_tree().create_timer(0.5).timeout
@@ -102,6 +112,21 @@ func _at(sanity: float) -> float:
 	for frame: Vector2 in frames:
 		energy += (frame.x * frame.x + frame.y * frame.y) * 0.5
 	return maxf(linear_to_db(sqrt(energy / maxi(frames.size(), 1))), -200.0)
+
+
+## One second of a 200 Hz sine at -15 dBFS RMS, looping.
+func _steady_tone() -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(44100 * 2)
+	for i: int in 44100:
+		data.encode_s16(i * 2, int(sin(TAU * 200.0 * i / 44100.0) * 0.2515 * 32767.0))
+	var tone := AudioStreamWAV.new()
+	tone.format = AudioStreamWAV.FORMAT_16_BITS
+	tone.mix_rate = 44100
+	tone.data = data
+	tone.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	tone.loop_end = 44100
+	return tone
 
 
 func _expect(what: String, value: float, low: float, high: float) -> void:
