@@ -1,8 +1,8 @@
 extends Node
 ## Saves pictures of the outside of the house in the real level, under a plain lamp: the back wall with its beds and ivy,
 ## the back door, the front walk and door, and the mudroom walk.
-## the roof from the ground.
-## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]
+## the roof from the ground, and the dining room.
+## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining)
 ## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
@@ -56,7 +56,9 @@ func _run() -> void:
 		["house_game_roof_front", Vector3(22.0, 1.65, 54.0), Vector3(28.0, 10.0, 32.0), Vector3(27.0, 11.0, 44.0)],
 		["house_game_roof_chimney", Vector3(4.0, 1.65, 46.0), Vector3(11.4, 13.0, 30.9), Vector3(9.0, 13.0, 38.0)],
 		["house_game_roof_porch", Vector3(-16.0, 1.65, 50.0), Vector3(0.0, 3.6, 36.0), Vector3(-10.0, 6.5, 43.0)],
-		["house_game_roof_porch_eave", Vector3(-10.5, 1.65, 44.0), Vector3(-6.5, 3.9, 39.0), Vector3(-9.5, 3.0, 42.0)]]
+		["house_game_roof_porch_eave", Vector3(-10.5, 1.65, 44.0), Vector3(-6.5, 3.9, 39.0), Vector3(-9.5, 3.0, 42.0)],
+		["house_game_dining_room", Vector3(35.0, 1.65, 8.4), Vector3(30.2, 0.7, 5.0), Vector3(32.0, 2.9, 7.4)],
+		["house_game_dining_chair", Vector3(33.0, 1.55, 8.5), Vector3(32.1, 0.7, 6.9), Vector3(33.4, 2.4, 8.4)]]
 	for shot: Array in shots:
 		if _only != "" and not (shot[0] as String).contains(_only):
 			continue

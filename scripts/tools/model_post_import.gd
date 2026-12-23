@@ -5,6 +5,10 @@ extends EditorScenePostImport
 ## (worn edges painted into the model). Godot does not switch that on by itself for materials with a picture.
 ## A mesh whose name ends in "Shadow" is a plain version that only casts the shadow: it is not seen, and the other
 ## meshes of that model then cast none. A shadow shows no fine shape, and every caster is drawn again for each shadow layer.
+## A material named in SHARED is swapped for the one material file every such model uses (all furniture has one),
+## so the model carries no pictures of its own. Godot takes the "_vcol" off a name before this runs.
+
+const SHARED: Dictionary = {"farm_furniture": "res://resources/materials/farm_furniture.tres"}
 
 
 func _post_import(scene: Node) -> Object:
@@ -20,6 +24,9 @@ func _post_import(scene: Node) -> Object:
 			continue
 		for surface: int in mesh.get_surface_count():
 			var material: BaseMaterial3D = mesh.surface_get_material(surface) as BaseMaterial3D
+			if material != null and SHARED.has(material.resource_name):
+				mesh.surface_set_material(surface, load(SHARED[material.resource_name] as String) as Material)
+				continue
 			if material != null and material.resource_name.ends_with("_vcol"):
 				material.vertex_color_use_as_albedo = true
 	return scene
