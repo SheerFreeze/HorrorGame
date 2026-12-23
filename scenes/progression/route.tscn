@@ -29,6 +29,12 @@
 [ext_resource type="PackedScene" path="res://scenes/progression/clock_setter.tscn" id="clock_setter"]
 [ext_resource type="PackedScene" path="res://scenes/progression/strongbox.tscn" id="strongbox"]
 [ext_resource type="Script" path="res://scripts/progression/storm_trip.gd" id="storm_trip"]
+[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://scenes/progression/switch_safe.tscn" id="switch_safe"]
+[ext_resource type="PackedScene" path="res://scenes/progression/safe_picture.tscn" id="safe_picture"]
+[ext_resource type="PackedScene" path="res://scenes/progression/photo_box.tscn" id="photo_box"]
+[ext_resource type="PackedScene" path="res://scenes/progression/photos_screen.tscn" id="photos_screen"]
+[ext_resource type="Script" path="res://scripts/progression/hatch_lock.gd" id="hatch_lock"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/wire_hanger_bent.tscn" id="wire_hanger_bent"]
 [ext_resource type="PackedScene" path="res://scenes/props/closet/closet_rail.tscn" id="rail"]
 [ext_resource type="PackedScene" path="res://scenes/props/closet/adult_clothes_a.tscn" id="clothes_a"]
@@ -136,6 +142,18 @@ size = Vector3(2.4, 0.9, 0.7)
 [sub_resource type="StandardMaterial3D" id="Mat_tool_bench"]
 albedo_color = Color(0.3, 0.22, 0.14, 1)
 
+[sub_resource type="BoxMesh" id="Mesh_barn_side"]
+size = Vector3(0.2, 6, 2.4)
+
+[sub_resource type="BoxShape3D" id="Shape_barn_side"]
+size = Vector3(0.2, 6, 2.4)
+
+[sub_resource type="BoxMesh" id="Mesh_barn_top"]
+size = Vector3(0.2, 3.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_barn_top"]
+size = Vector3(0.2, 3.8, 1.2)
+
 [node name="Route" type="Node3D"]
 script = ExtResource("route")
 
@@ -167,6 +185,17 @@ door_name = "Door_Outside_to_BackHall"
 locked_message = "Locked"
 tried_id = &"outside_door_tried"
 key_id = &"outside_key"
+
+[node name="AtticHatch" type="Node" parent="Locks"]
+script = ExtResource("hatch_lock")
+locked_message = "[test: locked. It will not come down]"
+
+[node name="GarageSideDoor" type="Node" parent="Locks"]
+script = ExtResource("lock")
+door_name = "Door_GarageSide"
+locked_message = "Locked"
+tried_id = &"garage_door_tried"
+key_id = &"garage_key"
 
 [node name="SideDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
@@ -599,18 +628,83 @@ mesh = SubResource("Mesh_barn_bucket")
 
 [node name="WellDraw" parent="Outside" instance=ExtResource("well_draw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 135)
+also_gives = Array[StringName]([&"garage_key"])
 no_bucket_message = "[test: an empty hook on the rope. something glints far down]"
-drawn_message = "[test: a key in the bucket. one of the cellar keys]"
+drawn_message = "[test: two keys in the bucket. One of the cellar keys, and one with a tag: GARAGE]"
 
 [node name="StormRun" parent="Outside" instance=ExtResource("storm_run")]
 rises_from = NodePath("../WellDraw")
 shut_message = "[test: not in that storm]"
+
+[node name="BarnKey" parent="Outside" instance=ExtResource("key_item")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 54.56, 9.05, 15.95)
+id = &"barn_key"
+taken_message = "[test: a second key lies with it. Its tag says BARN]"
+
+[node name="BarnFront" type="Node3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, 0, -55)
+
+[node name="Left" type="StaticBody3D" parent="Outside/BarnFront"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1.8)
+
+[node name="Look" type="MeshInstance3D" parent="Outside/BarnFront/Left"]
+mesh = SubResource("Mesh_barn_side")
+surface_material_override/0 = SubResource("Mat_tool_bench")
+
+[node name="Collision" type="CollisionShape3D" parent="Outside/BarnFront/Left"]
+shape = SubResource("Shape_barn_side")
+
+[node name="Right" type="StaticBody3D" parent="Outside/BarnFront"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 1.8)
+
+[node name="Look" type="MeshInstance3D" parent="Outside/BarnFront/Right"]
+mesh = SubResource("Mesh_barn_side")
+surface_material_override/0 = SubResource("Mat_tool_bench")
+
+[node name="Collision" type="CollisionShape3D" parent="Outside/BarnFront/Right"]
+shape = SubResource("Shape_barn_side")
+
+[node name="Top" type="StaticBody3D" parent="Outside/BarnFront"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+
+[node name="Look" type="MeshInstance3D" parent="Outside/BarnFront/Top"]
+mesh = SubResource("Mesh_barn_top")
+surface_material_override/0 = SubResource("Mat_tool_bench")
+
+[node name="Collision" type="CollisionShape3D" parent="Outside/BarnFront/Top"]
+shape = SubResource("Shape_barn_top")
+
+[node name="Door_Barn" parent="Outside/BarnFront" instance=ExtResource("door")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -0.6)
+width = 1.2
+
+[node name="Lock" type="Node" parent="Outside/BarnFront"]
+script = ExtResource("lock")
+door_name = "Door_Barn"
+locked_message = "Locked"
+tried_id = &"barn_door_tried"
+key_id = &"barn_key"
 
 [node name="StormTrip" type="Node" parent="Outside"]
 script = ExtResource("storm_trip")
 storm_run = NodePath("../StormRun")
 begins_message = "[test: the wrench is out in the garage. He has to go out in that]"
 door_message = "[test: not in that storm]"
+
+[node name="PhotosScreen" parent="." instance=ExtResource("photos_screen")]
+
+[node name="SwitchSafe" type="Node3D" parent="."]
+
+[node name="Safe" parent="SwitchSafe" instance=ExtResource("switch_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.7, 0.084)
+shut_message = "[test: a safe in the wall. No dial, no keyhole]"
+taken_message = "[test: a key with a tag: ATTIC. Some rounds, a battery]"
+
+[node name="Picture" parent="SwitchSafe" instance=ExtResource("safe_picture")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.7, 0.2)
+
+[node name="PhotoBox" parent="SwitchSafe" instance=ExtResource("photo_box")]
+transform = Transform3D(0.34, 0, 0.94, 0, 1, 0, -0.94, 0, 0.34, 0.55, 0, 2.5)
 
 [node name="WatchScreen" parent="." instance=ExtResource("watch_screen")]
 

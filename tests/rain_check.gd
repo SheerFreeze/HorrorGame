@@ -5,6 +5,8 @@ extends Node
 const PLACES: Dictionary[String, Vector3] = {
 	"lawn": Vector3(28, 0.1, -12), "great room": Vector3(6, 0.1, 22), "kitchen side": Vector3(50, 0.1, 22),
 	"Bedroom 2": Vector3(12.44, 4.85, 6), "cellar": Vector3(28, -2.6, 16),
+	# Standing: the ears are 1.65 m over the passage floor.
+	"hidden passage": Vector3(68.78, -2.7, 22.3),
 }
 
 var _capture := AudioEffectCapture.new()

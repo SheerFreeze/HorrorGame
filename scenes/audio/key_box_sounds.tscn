@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/key_box_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/key_box/dial_takes.tres" id="Dial"]
+[ext_resource type="AudioStream" path="res://assets/audio/key_box/latch/latch_01.wav" id="Latch"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/key_box/door_takes.tres" id="Door"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/key_box/rattle_takes.tres" id="Rattle"]
+
+[node name="KeyBoxSounds" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Dial" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("Dial")
+unit_size = 3.0
+max_distance = 25.0
+max_polyphony = 3
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Latch" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("Latch")
+unit_size = 3.0
+max_distance = 25.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Door" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("Door")
+unit_size = 3.0
+max_distance = 25.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Rattle" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("Rattle")
+unit_size = 3.0
+max_distance = 25.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"

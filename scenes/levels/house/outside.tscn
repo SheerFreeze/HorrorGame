@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/house/house_garden.glb" id="garden"]
 [ext_resource type="PackedScene" path="res://assets/models/house/house_walkways.glb" id="walkways"]
 
+[ext_resource type="PackedScene" path="res://assets/models/house/house_roof.glb" id="roof"]
+
 [node name="Outside" type="Node3D"]
 
 [node name="Walls" parent="." instance=ExtResource("walls")]
@@ -30,6 +32,18 @@ cast_shadow = 0
 [node name="Walkways" parent="Walkways" index="0"]
 cast_shadow = 0
 
+[node name="Roof" parent="." instance=ExtResource("roof")]
+
+[node name="RoofShingles" parent="Roof" index="0"]
+cast_shadow = 0
+
+[node name="RoofTrim" parent="Roof" index="1"]
+cast_shadow = 0
+
+[node name="RoofChimney" parent="Roof" index="2"]
+cast_shadow = 0
+
 [editable path="Walls"]
 [editable path="Garden"]
 [editable path="Walkways"]
+[editable path="Roof"]
