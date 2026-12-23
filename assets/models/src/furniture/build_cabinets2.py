@@ -13,8 +13,8 @@ SOAPSTONE, WHITE, IRONC = (0.20, 0.215, 0.21), (0.92, 0.90, 0.82), (1.3, 1.25, 1
 AGED, STEEL = (0.74, 0.71, 0.61), (0.36, 0.40, 0.36)
 
 
-def out(c, name):
-    made[name] = finish(c, name, MAT, keep_blend=False)
+def out(c, name, parts=()):
+    made[name] = finish(c, name, MAT, keep_blend=False, parts=parts)
 
 
 def top(c, x0, x1, y0, y1, z0, z1, ends=("x-", "x+")):
@@ -106,10 +106,13 @@ for sx in (-1, 1):
 c.slab((-0.34, 0.905, -0.26), (0.34, 0.965, -0.217), WOOD, t, grain=0, skip=("x-", "x+")); c.slab((-0.34, 1.80, -0.26), (0.34, 1.86, -0.217), WOOD, t, grain=0, skip=("x-", "x+")); c.slab((-0.20, 1.86, -0.256), (0.20, 1.895, -0.221), WOOD, shade(t, 1.05), grain=0); c.slab((-0.10, 1.895, -0.254), (0.10, 1.92, -0.223), WOOD, shade(t, 1.1), grain=0)
 G = (0.34, 0.37, 0.38); xs = (-0.34, -0.29, 0.0, 0.29, 0.34); ys = (0.965, 1.02, 1.38, 1.74, 1.80); dim = lambda i, j: shade(G, c.rng.uniform(0.25, 0.45) if i in (0, 4) or j in (0, 4) else c.rng.uniform(0.9, 1.1))
 g = [[dim(i, j) for j in range(5)] for i in range(5)]
+m = Piece(4171)            # the glass is a mesh of its own, its origin in its middle: the entity shows things in it by the name MirrorGlass
+MID = ((ys[0] + ys[-1]) / 2, -0.228)
 for i in range(4):
     for j in range(4):
-        c.quad([(xs[i], ys[j], -0.228), (xs[i + 1], ys[j], -0.228), (xs[i + 1], ys[j + 1], -0.228), (xs[i], ys[j + 1], -0.228)], (0, 0, 1), GLAZE, [g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]], 1)
-out(c, "vanity")
+        m.quad([(xs[i], ys[j] - MID[0], 0.0), (xs[i + 1], ys[j] - MID[0], 0.0), (xs[i + 1], ys[j + 1] - MID[0], 0.0), (xs[i], ys[j + 1] - MID[0], 0.0)], (0, 0, 1), GLAZE, [g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]], 1)
+glass = m.done("MirrorGlass", MAT, auto_smooth=40); glass.location = (0.0, -MID[1], MID[0])      # Blender's axes: Z up, -Y to the front
+out(c, "vanity", (glass,))
 c = Cabinet(418); c.drawer(0.248, 0.258, 0.398, knobs=1); out(c, "vanity_drawer"); c = Cabinet(419); c.drawer(0.248, 0.278, 0.398, knobs=1); out(c, "vanity_drawer_low")
 
 # the filing cabinet: painted steel, four drawers with a card in a holder
