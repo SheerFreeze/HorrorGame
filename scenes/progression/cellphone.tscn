@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/cellphone.gd" id="1_phone"]
+
+[node name="Cellphone" type="CanvasLayer"]
+script = ExtResource("1_phone")
+
+[node name="Phone" type="ColorRect" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -470.0
+offset_right = -110.0
+offset_bottom = -40.0
+rotation = -0.06
+mouse_filter = 2
+color = Color(0.03, 0.03, 0.035, 1)
+
+[node name="Glass" type="ColorRect" parent="Phone"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 14.0
+offset_right = -10.0
+offset_bottom = -14.0
+mouse_filter = 2
+color = Color(0.1, 0.13, 0.2, 1)
+
+[node name="Status" type="Label" parent="Phone/Glass"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 6.0
+offset_bottom = 28.0
+theme_override_colors/font_color = Color(0.85, 0.87, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "No service"
+horizontal_alignment = 1
+
+[node name="Time" type="Label" parent="Phone/Glass"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 70.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.92, 0.93, 0.97, 1)
+theme_override_font_sizes/font_size = 44
+text = "2:41"
+horizontal_alignment = 1
+
+[node name="Calling" type="Label" parent="Phone/Glass"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 200.0
+offset_bottom = 260.0
+theme_override_colors/font_color = Color(0.85, 0.45, 0.42, 1)
+theme_override_font_sizes/font_size = 16
+text = "Call failed
+No signal"
+horizontal_alignment = 1

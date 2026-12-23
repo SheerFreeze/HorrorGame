@@ -72,6 +72,13 @@ func _run() -> void:
 	setter.close()
 	await _stand(box.to_global(Vector3(0.3, 0.05, 0.9)), box.to_global(Vector3(0.0, 0.1, 0.18)))
 	await _picture("strongbox_open")
+	# His own phone, as after the first kill.
+	(_level.get_node("Route/Cellphone") as Cellphone)._try()
+	await get_tree().create_timer(1.5).timeout
+	await _picture("cellphone_no_signal")
+	await get_tree().create_timer(3.5).timeout
+	await _picture("cellphone_line")
+	await get_tree().create_timer(1.0).timeout
 	# The safe behind the picture, and the photos.
 	var safe: SwitchSafe = _level.get_node("Route/SwitchSafe/Safe")
 	await _stand(Vector3(2.9, 0.05, 2.3), safe.global_position)
