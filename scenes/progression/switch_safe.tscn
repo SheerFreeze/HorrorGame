@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/switch_safe.gd" id="1_safe"]
+[ext_resource type="Resource" path="res://resources/items/ammo.tres" id="2_ammo"]
+[ext_resource type="Resource" path="res://resources/items/battery.tres" id="3_battery"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel"]
+albedo_color = Color(0.2, 0.22, 0.22, 1)
+metallic = 0.7
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.02, 0.02, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.62, 0.5, 0.2, 1)
+metallic = 0.8
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_card"]
+albedo_color = Color(0.45, 0.33, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_body"]
+size = Vector3(0.5, 0.4, 0.07)
+
+[sub_resource type="BoxMesh" id="Mesh_hole"]
+size = Vector3(0.44, 0.34, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_door"]
+size = Vector3(0.46, 0.36, 0.012)
+
+[sub_resource type="BoxMesh" id="Mesh_key"]
+size = Vector3(0.07, 0.025, 0.005)
+
+[sub_resource type="BoxMesh" id="Mesh_rounds"]
+size = Vector3(0.1, 0.06, 0.008)
+
+[sub_resource type="BoxMesh" id="Mesh_cell"]
+size = Vector3(0.05, 0.022, 0.008)
+
+[sub_resource type="BoxShape3D" id="Shape_safe"]
+size = Vector3(0.5, 0.4, 0.1)
+
+[node name="SwitchSafe" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_safe")
+ammo = ExtResource("2_ammo")
+battery = ExtResource("3_battery")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+shape = SubResource("Shape_safe")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
+mesh = SubResource("Mesh_body")
+surface_material_override/0 = SubResource("Mat_steel")
+
+[node name="Hole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.071)
+mesh = SubResource("Mesh_hole")
+surface_material_override/0 = SubResource("Mat_dark")
+
+[node name="Inside" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.075)
+
+[node name="Key" type="MeshInstance3D" parent="Inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.1, 0)
+mesh = SubResource("Mesh_key")
+surface_material_override/0 = SubResource("Mat_brass")
+
+[node name="Rounds" type="MeshInstance3D" parent="Inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -0.12, 0)
+mesh = SubResource("Mesh_rounds")
+surface_material_override/0 = SubResource("Mat_card")
+
+[node name="Battery" type="MeshInstance3D" parent="Inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.05, 0)
+mesh = SubResource("Mesh_cell")
+surface_material_override/0 = SubResource("Mat_brass")
+
+[node name="Door" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 0, 0.09)
+
+[node name="Panel" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0, 0)
+mesh = SubResource("Mesh_door")
+surface_material_override/0 = SubResource("Mat_steel")
+

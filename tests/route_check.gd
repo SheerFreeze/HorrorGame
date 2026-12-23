@@ -61,6 +61,16 @@ func _run() -> void:
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 		get_tree().quit(_failed)
 		return
+	if _part == "safe":
+		get_tree().current_scene = null
+		get_tree().change_scene_to_file(LEVEL)
+		await _new_level()
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), OUTSIDE_DONE)
+		await _check_switch_safe()
+		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+		get_tree().quit(_failed)
+		return
 	if _part == "arrival":
 		await _check_arrival()
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
@@ -1181,3 +1191,96 @@ func _check_order_locks() -> void:
 	garage.interact(_player)
 	await _frames(20)
 	_say(garage.locked and garage.key_id == &"garage_key" and Progress.has(&"garage_door_tried"), "the garage stays shut until the well gives its key")
+
+
+## The safe behind the picture: the photos, the wall switches, and the attic hatch's key.
+func _check_switch_safe() -> void:
+	var safe: SwitchSafe = _level.get_node("Route/SwitchSafe/Safe")
+	var picture: Movable = _level.get_node("Route/SwitchSafe/Picture")
+	var hatch: AtticHatch = _level.find_child("AtticHatch", true, false)
+	var wanted: Array[bool] = safe.pattern()
+	_say(wanted.size() == 6 and wanted.count(true) == 3 and safe.pattern() == wanted, "three of its six rooms have to be on, and that stays: %s" % [wanted])
+	_say(hatch.is_locked(), "the attic hatch is locked")
+	hatch.interact(_player)
+	await _frames(5)
+	_say(not hatch.is_open and not hatch.is_moving and Progress.has(&"attic_hatch_tried"), "pulling at it does nothing")
+	for room: StringName in safe.room_names:
+		var has_light: bool = _room_switch(room) != null and not _room_switch(room)._worked_lights().is_empty()
+		_say(has_light and not SwitchSafe.is_room_on(_level, room), "%s has a wall switch with a light, off at first" % room)
+	await _stand_at(Vector3(2.5, 0.05, 1.6))
+	_look_at(safe.to_global(Vector3(0.0, 0.0, 0.05)))
+	await _frames(5)
+	_say(_player._prompt.text.contains("picture"), "a picture hangs over the safe: %s" % _player._prompt.text)
+	await _press("interact")
+	await _frames(70)
+	_say(picture.is_moved and Progress.has(&"safe_picture_moved"), "it is moved aside")
+	await _use("Route/SwitchSafe/Safe", Vector3(0.0, 0.0, 0.05))
+	_say(Progress.has(&"switch_safe_tried") and not safe.is_open and _log[-1].contains("safe"), "behind it a safe that will not open")
+	await _stand_at(Vector3(1.6, 0.05, 2.5))
+	await _use("Route/SwitchSafe/PhotoBox", Vector3(0.0, 0.14, 0.0))
+	var photos: PhotosScreen = _level.get_node("Route/PhotosScreen")
+	var photo: HousePhoto = photos.get_node("Screen/Photo")
+	_say(photos.visible and Progress.has(&"house_photos"), "a box of photos in the same room is held up")
+	var kept: Array = Journal.notes().map(func(note: Dictionary) -> String: return note["id"])
+	_say(kept.has("house_photos"), "and the journal keeps them")
+	var shown: Dictionary[StringName, bool] = {}
+	var count: int = 0
+	for side: int in 4:
+		for window: Dictionary in photo.windows_of(side):
+			count += 1
+			shown[window["room"]] = shown.get(window["room"], false) or window["lit"]
+	_say(count >= 25, "the four photos show the windows of the house: %d" % count)
+	var is_shown_right: bool = true
+	for index: int in safe.room_names.size():
+		is_shown_right = is_shown_right and shown.get(safe.room_names[index], not wanted[index]) == wanted[index]
+	_say(is_shown_right, "lit where a room has to be on, dark where it has to be off")
+	_say(shown.keys().filter(func(room: StringName) -> bool: return shown[room]).size() == 3, "and no other window is lit")
+	photos.turn(1)
+	_say(photo.side == HousePhoto.Face.RIGHT, "the next photo is another side")
+	await _press("interact")
+	await _frames(5)
+	_say(not photos.visible, "E puts them away")
+	# All right but one.
+	for index: int in safe.room_names.size():
+		if wanted[index] and index != wanted.find(true):
+			_room_switch(safe.room_names[index]).interact(_player)
+	await _frames(60)
+	_say(not safe.is_open, "one room still wrong: nothing opens")
+	# A blown bulb in a room that is on changes nothing.
+	var last: StringName = safe.room_names[wanted.rfind(true)]
+	for light: LightFixture in _room_switch(last)._worked_lights():
+		light.pop()
+	await _frames(10)
+	_say(SwitchSafe.is_room_on(_level, last) and not _room_switch(last)._is_any_lit(), "a bulb blows in a room that is on: its switch still counts")
+	_room_switch(safe.room_names[wanted.find(true)]).interact(_player)
+	await _frames(120)
+	_say(safe.is_open and Progress.has(&"switch_safe_open") and (safe.get_node("Door") as Node3D).rotation_degrees.y < -90.0, "with the last switch the safe stands open")
+	var rounds: int = _count_of("ammo")
+	await _stand_at(Vector3(2.5, 0.05, 1.6))
+	await _use("Route/SwitchSafe/Safe", Vector3(0.0, 0.0, 0.05))
+	_say(Progress.has(&"attic_hatch_key") and _count_of("ammo") == rounds + 6 and _count_of("battery") == 1, "in it the attic hatch's key, six rounds and a battery")
+	_say(safe.get_prompt() == "" and not hatch.is_locked(), "then it is empty, and the hatch can be pulled down")
+	# Changing the switches afterwards shuts nothing.
+	_room_switch(safe.room_names[wanted.find(false)]).interact(_player)
+	Progress.save_checkpoint(&"landing", Transform3D(Basis.IDENTITY, Vector3(19.0, 4.85, 12.57)), _level)
+	get_tree().reload_current_scene()
+	await _new_level()
+	await _frames(40)
+	safe = _level.get_node("Route/SwitchSafe/Safe")
+	_say(safe.is_open and safe.get_prompt() == "" and safe.pattern() == wanted, "after dying it stands open and empty, and the pattern is the same")
+	_say((_level.get_node("Route/SwitchSafe/Picture") as Movable).is_moved, "and the picture is still aside")
+
+
+func _room_switch(room: StringName) -> WallSwitch:
+	for node: Node in _level.get_node("Rooms/%s" % room).get_children():
+		if node is WallSwitch:
+			return node as WallSwitch
+	return null
+
+
+func _count_of(item_name: String) -> int:
+	var total: int = 0
+	for slot: int in Inventory.bag.items.size():
+		if Inventory.bag.items[slot] != null and Inventory.bag.items[slot].resource_path.get_file().get_basename() == item_name:
+			total += Inventory.bag.counts[slot]
+	return total
