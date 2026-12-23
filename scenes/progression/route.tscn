@@ -252,6 +252,7 @@ locked_message = "Latched on the other side"
 [node name="FrontDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
 door_name = "Door_EntranceHall_to_Outside"
+says_nothing_untried = true
 locked_message = "Locked"
 tried_id = &"outside_door_tried"
 key_id = &"outside_key"
@@ -259,6 +260,7 @@ key_id = &"outside_key"
 [node name="BackDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
 door_name = "Door_Outside_to_BackHall"
+says_nothing_untried = true
 locked_message = "Locked"
 tried_id = &"outside_door_tried"
 key_id = &"outside_key"
@@ -270,6 +272,7 @@ locked_message = "[test: locked. It will not come down]"
 [node name="GarageSideDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
 door_name = "Door_GarageSide"
+says_nothing_untried = true
 locked_message = "Locked"
 tried_id = &"garage_door_tried"
 key_id = &"garage_key"
@@ -277,6 +280,7 @@ key_id = &"garage_key"
 [node name="SideDoor" type="Node" parent="Locks"]
 script = ExtResource("lock")
 door_name = "Door_Mudroom_to_Outside"
+says_nothing_untried = true
 locked_message = "Locked"
 tried_id = &"outside_door_tried"
 key_id = &"outside_key"
@@ -850,6 +854,7 @@ width = 1.2
 [node name="Lock" type="Node" parent="Outside/BarnFront"]
 script = ExtResource("lock")
 door_name = "Door_Barn"
+says_nothing_untried = true
 locked_message = "Locked"
 tried_id = &"barn_door_tried"
 key_id = &"barn_key"
