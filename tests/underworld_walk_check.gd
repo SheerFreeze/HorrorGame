@@ -29,7 +29,9 @@ func _ready() -> void:
 	var rain: Node3D = _level.get_node("Night/Rain")
 	var sound: RainSound = _level.get_node("RainSound")
 	var camera: Camera3D = get_viewport().get_camera_3d()
+	var lightning: Node = _level.get_node("Lightning")
 	await _wait(1.0)
+	_check("in the house the storm is not shut out", not lightning.call(&"is_storm_shut_out"))
 
 	# The end of the hidden passage: the way onto the stairs is open and its floor is whole.
 	# The passage is 1 m high: they are on their belly from the start.
@@ -82,6 +84,8 @@ func _ready() -> void:
 	var zone: RainZone = sound.current_zone()
 	_check("the rain is not heard in the realm", zone != null and zone.name == "Realm", zone.name if zone != null else "open air")
 
+	_check("no lightning shows in the realm", lightning.call(&"is_storm_shut_out"))
+
 	# The door at the end and the cell.
 	var cell: RealmCell = entry.get_node("Cell")
 	var room: Node3D = cell.get_node("Room")
@@ -108,6 +112,8 @@ func _ready() -> void:
 	_check("the realm is gone", _descent.has_left_realm and entry.get_child_count() == 1 and realm.get_node("RealmFar").get_child_count() == 0, "%d frames, %d and %d children" % [frames, entry.get_child_count(), realm.get_node("RealmFar").get_child_count()])
 	await _wait(1.0)
 	_check("they still stand on the cell's floor, in the light", _player.is_on_floor() and (room.get_node("CeilingLight") as LightFixture).is_lit() and not rain.visible)
+	zone = sound.current_zone()
+	_check("in the cell, with the realm gone, the rain is still silent and no lightning shows", zone != null and zone.name == "Realm" and lightning.call(&"is_storm_shut_out"), zone.name if zone != null else "open air")
 	var left: Array[String] = []
 	for child: Node in _level.get_children():
 		left.append(child.name)
