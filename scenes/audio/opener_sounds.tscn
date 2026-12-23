@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/opener_sounds.gd" id="script"]
+
+[node name="OpenerSounds" type="Node"]
+script = ExtResource("script")
