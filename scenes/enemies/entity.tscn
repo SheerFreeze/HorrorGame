@@ -118,6 +118,7 @@ radius = 0.6
 
 [node name="Entity" type="Node3D"]
 script = ExtResource("1_entity")
+uses_follower = false
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavigationMesh_house")
