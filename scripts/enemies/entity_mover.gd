@@ -155,7 +155,9 @@ func _wait_at_hatch(delta: float) -> bool:
 		is_at_door = true
 		hatch_reached.emit(ahead)
 	_door_left -= delta
-	if _door_left <= 0.0 and not ahead.is_moving:
+	# A locked hatch is the story's gate: it only pulls that one down for a player who is
+	# already above it, which cannot be before they have its key.
+	if _door_left <= 0.0 and not ahead.is_moving and (not ahead.is_locked() or _navigation.is_visitor_in_attic()):
 		ahead.open()
 		hatch_opened.emit(ahead)
 	return true

@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/progression/switch_safe.tscn" id="switch_safe"]
 [ext_resource type="PackedScene" path="res://scenes/progression/cellphone.tscn" id="cellphone"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/bat.tscn" id="bat"]
 [ext_resource type="PackedScene" path="res://scenes/progression/safe_picture.tscn" id="safe_picture"]
 [ext_resource type="PackedScene" path="res://scenes/progression/photo_box.tscn" id="photo_box"]
 [ext_resource type="PackedScene" path="res://scenes/progression/photos_screen.tscn" id="photos_screen"]
@@ -459,6 +460,9 @@ taken_message = "A small key. STUDY is scratched into it."
 
 [node name="KeyBox" parent="WayOut" instance=ExtResource("key_box")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.98, 1.4, 28.95)
+
+[node name="Bat" parent="." instance=ExtResource("bat")]
+transform = Transform3D(1, 0, 0, 0, -0.98769, -0.15643, 0, 0.15643, -0.98769, 45.62, 0.815, 23.52)
 
 [node name="CarKeys" type="Node3D" parent="."]
 

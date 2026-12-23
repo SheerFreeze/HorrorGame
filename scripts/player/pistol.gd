@@ -72,7 +72,8 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_in_hand() or not can_shoot or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
-	if event.is_action_pressed("fire"):
+	# It has to be up first: changing from the bat takes a moment.
+	if event.is_action_pressed("fire") and _raised >= 1.0:
 		shoot()
 	elif event.is_action_pressed("reload"):
 		reload()

@@ -331,6 +331,56 @@ Notes:
   `hiding_door_slammed(place)`; the doors' own signals come as ever.
 - Check: `-- --part=memory`.
 
+### Bulbs burst by themselves, and new bulbs (built)
+
+The user's idea (2026-12-22): "every now and then a bulb bursts somewhere in the house whether you did anything or
+not. and we can put replacement bulbs around the house too", every 6 to 10 minutes.
+
+- `Bulbs burst` on the entity's root (`scripts/enemies/entity_bulbs.gd`, node `Bulbs`): every 360 to 600 s one working
+  bulb is blown for good. Any light that takes a bulb, lit or not: lamps, ceiling lights, the lights of fans, cellar
+  bulbs. Never a TV or a fridge. Whatever the player's sanity.
+- 1 time in 4 it is one whose light the player stands in (within its Reach, nothing in between), when there is one;
+  the others burst where the player neither stands in their light nor has them on screen, so they are only heard.
+- Never while it has a body (the time waits through a hunt, the stand-off and the chase from the well), not in the
+  quiet after a false catch, never the lamp it hides in, never what the house leaves alone (the group
+  `house_leaves_alone`, or a name in `House Leaves Alone`), and never the last working bulb on a floor.
+  A floor is told by the height of the light itself (`Bulb Floor Tops`: below -0.05 m the cellar, up to 4.65 m the
+  ground floor, above that upstairs), so lights in the outbuildings count with the ground floor.
+- With `Uses House` off (a story moment) the time goes by but the bulb waits; with `Can Haunt` off nothing counts.
+- `burst_bulb(lamp)` asks for one (any when none is given); the signal is `bulb_burst(lamp, seen)`.
+- New bulbs are not the entity's: the spare bulb and putting one in belong to the light itself (the PC session's
+  `light_fixture.gd`). A mended light is fresh: the wear from holding the entity in earlier hunts is gone.
+  The entity only remembers which are blown: `scripts/enemies/bulb_keeper.gd`.
+- Which bulbs are blown is kept in `Progress` (`burst_bulbs`, the lights' paths in the level): every blown bulb,
+  whoever blew it, stays blown after dying and on Continue, and a fitted one stays fitted. A new game clears it.
+  What the player carries goes back to the checkpoint as always, so a bulb fitted after the checkpoint is back in the
+  bag after dying while the lamp stays fitted.
+- In the main scene as placed there are 55 lights that take a bulb (cellar 10, ground floor 20, upstairs 25). At one
+  every 8 minutes that is about 7 an hour; nothing more can burst once each floor is down to one, after about 7 hours.
+
+### The eyes in the dark (rebuilt 2026-12-22)
+
+The user: "the eyes should only work in the dark and should be a lot further off in the distance. and immediately
+disappear in light."
+
+- Where: 14 to 28 m from the player (`Eyes Least Distance`, `Eyes Most Distance`), level with them in any direction,
+  over ground it could stand on, with nothing in between but perhaps a window: down a hall, across a big room, through
+  an open doorway, out on the porch or in the yard. They come where the player is not looking and are found by turning.
+  Where there is no such place they do not show; it looks again every half second. In the house as placed, standing in
+  80 places taken at random, about half had a place at the first look and two in three within 5 s; small shut rooms
+  have none.
+- Only in real dark: not where a lit house light reaches (within its Reach, nothing in between; a TV and an open fridge
+  count in front of them), and not in the flashlight's beam. Whether the flashlight is on does not matter otherwise.
+- Light on them and they are gone the same step: the flashlight's beam (the forms' test: within 20 degrees of where it
+  points, nothing in between but perhaps a window, up to `Eyes Beam Reach` 45 m, a dying flashlight does not count) or
+  a house light that reaches them. No fade, no darting, no sound, and that step costs no sanity. Signal `eyes_lit(place)`.
+  They are back somewhere else after the usual 4 to 12 s.
+- Watched in the dark they cost what they always did, and after 2.5 s they dart off. What changed: they used to dart
+  off when the player came within 3 m, now within half the least distance (7 m), and the dart goes further the further
+  off they are, so it can be seen.
+- Size: they grow with distance, so on screen they are always as big as real eyes from 4 m: 8 pixels wide each and
+  21 apart at 1080p. Fog no longer dims them (`disable_fog` on their material), or they would fade out at that range.
+
 ### The furniture copy is never seen coming or going (how it looks)
 
 - Before a copy comes, and before one that was left behind goes, the entity looks from the player's eyes at the

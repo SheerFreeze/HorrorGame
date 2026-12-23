@@ -30,15 +30,18 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_hiding.gd" id="26_hiding"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_standoff.gd" id="27_standoff"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_shadow.gd" id="28_shadow"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_bulbs.gd" id="31_bulbs"]
 [ext_resource type="PackedScene" path="res://scenes/effects/shadow_swirl.tscn" id="29_swirl"]
 [ext_resource type="PackedScene" path="res://scenes/effects/shadow_wisps.tscn" id="30_wisps"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
 [ext_resource type="PackedScene" path="res://scenes/audio/chase_drone.tscn" id="chase_drone"]
 [ext_resource type="PackedScene" path="res://scenes/audio/sanity_drone.tscn" id="sanity_drone"]
+[ext_resource type="PackedScene" path="res://scenes/audio/follower_sounds.tscn" id="follower_sounds"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
 shading_mode = 0
-albedo_color = Color(0.62, 0.58, 0.42, 1)
+albedo_color = Color(3.2, 3.0, 2.3, 1)
+disable_fog = true
 
 [sub_resource type="SphereMesh" id="SphereMesh_eye"]
 material = SubResource("StandardMaterial3D_eyes")
@@ -188,6 +191,9 @@ script = ExtResource("26_hiding")
 
 [node name="Standoff" type="Node" parent="."]
 script = ExtResource("27_standoff")
+
+[node name="Bulbs" type="Node" parent="."]
+script = ExtResource("31_bulbs")
 
 [node name="Shadow" type="Node3D" parent="."]
 script = ExtResource("28_shadow")
@@ -467,3 +473,5 @@ color = Color(0, 0, 0, 0)
 [node name="ChaseDrone" parent="." instance=ExtResource("chase_drone")]
 
 [node name="SanityDrone" parent="." instance=ExtResource("sanity_drone")]
+
+[node name="FollowerSounds" parent="." instance=ExtResource("follower_sounds")]
