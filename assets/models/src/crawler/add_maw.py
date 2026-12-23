@@ -4,7 +4,7 @@ of the face all the way round, so the whole opening is maw. Run after build_craw
 It can be run again on a finished crawler.blend (the actions stay as they are); export_crawler.py comes after.
 
 Run: blender --background crawler.blend --python add_maw.py"""
-import bpy, bmesh, os, math
+import bpy, bmesh, os, math, tempfile
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,9 +27,72 @@ bm = bmesh.new(); bm.from_mesh(me); dl = bm.verts.layers.deform.verify()
 hollow = [f for f in bm.faces if f.material_index == flesh and all(list(v[dl].keys()) == [head_group] for v in f.verts)]
 if hollow:
     bmesh.ops.delete(bm, geom=hollow, context="FACES")
-    normals = None
-    bm.to_mesh(me)
 print("HOLLOW", len(hollow), "faces taken out")
+
+# The insides of the flaps are the same flesh as the maw: its pinks, in ridges that run round the mouth like the maw's
+# rings, so the open face reads as one mouth. (The tongue keeps the darker flesh.)
+import numpy as np
+
+
+def noise(size, cells, rng, octaves=3):
+    out = np.zeros((size, size)); amp = 1.0; total = 0.0
+    for _ in range(octaves):
+        g = rng.random((cells, cells)); t = np.arange(size) * cells / size
+        i0 = np.floor(t).astype(int) % cells; i1 = (i0 + 1) % cells; f = t - np.floor(t); f = f * f * (3 - 2 * f)
+        a = g[i0][:, i0] * (1 - f)[None, :] + g[i0][:, i1] * f[None, :]; b = g[i1][:, i0] * (1 - f)[None, :] + g[i1][:, i1] * f[None, :]
+        out += (a * (1 - f)[:, None] + b * f[:, None]) * amp; total += amp; amp *= 0.5; cells *= 2
+    return out / total
+
+
+def picture(name, rgb, space):
+    img = bpy.data.images.get(name)
+    if img:
+        bpy.data.images.remove(img)
+    h, w = rgb.shape[:2]; img = bpy.data.images.new(name, w, h, alpha=False)
+    px = np.ones((h, w, 4), dtype=np.float32); px[..., :3] = rgb
+    img.pixels.foreach_set(px.ravel())
+    # written out once and then packed into the Blender file: a picture that only exists in memory is saved as black
+    img.filepath_raw = os.path.join(tempfile.gettempdir(), name + ".png"); img.file_format = "PNG"; img.save()
+    img.colorspace_settings.name = space; img.pack()
+    return img
+
+
+rng = np.random.default_rng(12); N = 512; RIDGES = 6
+yy, xx = np.mgrid[0:N, 0:N] / N
+wave = noise(N, 3, rng, 2); fine = noise(N, 48, rng, 2); blotch = noise(N, 5, rng)
+phase = (yy * RIDGES + 0.3 * (wave - 0.5) * 2) % 1.0                # ridges across the picture's height, a little wavy
+ridge = 0.5 - 0.5 * np.cos(phase * math.tau)                          # 0 in a furrow, 1 on a crest
+ridge = ridge ** 0.6 * (0.55 + 0.45 * noise(N, 10, rng, 2))      # soft, and broken up along their length
+PINK, DEEP, PALE = np.array([0.46, 0.20, 0.22]), np.array([0.31, 0.11, 0.14]), np.array([0.60, 0.40, 0.38])     # the maw's own colours
+colour = DEEP + (PINK - DEEP) * ridge[..., None]
+colour = colour + (PALE - colour) * (np.clip(ridge - 0.8, 0, 1) * 3.0 * (0.4 + 0.6 * fine))[..., None]
+colour *= (0.78 + 0.44 * blotch)[..., None]
+height = ridge * 1.0 + 0.15 * fine
+dx = np.roll(height, -1, 1) - np.roll(height, 1, 1); dy = np.roll(height, -1, 0) - np.roll(height, 1, 0)
+nrm = np.stack([-dx * 3.0, -dy * 3.0, np.ones_like(dx)], axis=-1); nrm = nrm / np.linalg.norm(nrm, axis=-1, keepdims=True) * 0.5 + 0.5
+old_mat = bpy.data.materials.get("crawler_flap")
+flap_mat = old_mat or bpy.data.materials.new("crawler_flap")
+flap_mat.use_nodes = True; nt = flap_mat.node_tree; nt.nodes.clear()
+shader = nt.nodes.new("ShaderNodeBsdfPrincipled"); end = nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(shader.outputs["BSDF"], end.inputs["Surface"])
+shader.inputs["Roughness"].default_value = 0.28                       # wet
+tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = picture("crawler_flap_color", np.clip(colour, 0, 1), "sRGB"); nt.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = picture("crawler_flap_normal", nrm, "Non-Color")
+bump = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(tex.outputs["Color"], bump.inputs["Color"]); nt.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+if "crawler_flap" not in [m.name for m in me.materials]:
+    me.materials.append(flap_mat)
+flap_index = [m.name for m in me.materials].index("crawler_flap")
+uvl = bm.loops.layers.uv.verify()
+mid_z = rig.data.bones["tongue_01"].head_local.z
+inside = [f for f in bm.faces if f.material_index in (flesh, flap_index)]
+for f in inside:
+    f.material_index = flap_index
+    c = f.calc_center_median(); a0 = math.atan2(c.z - mid_z, c.x)
+    for lp in f.loops:
+        p = lp.vert.co; a = math.atan2(p.z - mid_z, p.x)
+        a += math.tau * round((a0 - a) / math.tau)                     # no jump where the angle wraps
+        lp[uvl].uv = (a / math.tau * 2.0, math.hypot(p.x, p.z - mid_z) / 0.075)
+print("FLAPS", len(inside), "faces given the maw's flesh")
+bm.to_mesh(me)
 bm.free()
 
 # The opening: the points of the face that lie on the edge of the flaps (a flap bone holds them, with no weight yet).
