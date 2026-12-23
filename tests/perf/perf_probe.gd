@@ -266,9 +266,15 @@ func _same_picture(spot: String) -> void:
 	var rain: Node3D = _level.get_node_or_null("Night/Rain")
 	if rain != null:
 		rain.hide()
+	var far_mode: bool = _argument("same-picture", "") == "far"
+	var far_pieces: Dictionary = _far_pieces()
 	var shots: Array[Image] = []
 	for hiding: bool in [true, false, true]:
-		window.use_occlusion_culling = hiding
+		if far_mode:
+			for piece: GeometryInstance3D in far_pieces:
+				piece.visibility_range_end = far_pieces[piece] if hiding else 0.0
+		else:
+			window.use_occlusion_culling = hiding
 		await get_tree().create_timer(0.8).timeout
 		await RenderingServer.frame_post_draw
 		var shot: Image = window.get_texture().get_image()
@@ -283,6 +289,17 @@ func _same_picture(spot: String) -> void:
 	if folder != "":
 		shots[0].save_png(folder.path_join(spot + "_hiding.png"))
 		shots[1].save_png(folder.path_join(spot + "_all_drawn.png"))
+
+
+## Every mesh that is left out by distance, with that distance.
+func _far_pieces() -> Dictionary:
+	var pieces: Dictionary = {}
+	var rooms: Node = _level.get_node_or_null("Rooms")
+	if rooms != null:
+		for node: Node in rooms.find_children("*", "GeometryInstance3D", true, false):
+			if (node as GeometryInstance3D).visibility_range_end > 0.0:
+				pieces[node] = (node as GeometryInstance3D).visibility_range_end
+	return pieces
 
 
 func _difference(a: Image, b: Image) -> String:
@@ -412,10 +429,12 @@ func _toggles() -> Array[Array]:
 				piece.layers = 1 << 10 if on else 1
 			moon.shadow_caster_mask = (0xFFFFFFFF & ~(1 << 10)) if on else 0xFFFFFFFF
 		list.append(["furniture_out_of_moon_shadow", skip_furniture])
-		var far_off: Callable = func(on: bool) -> void:
-			for piece: GeometryInstance3D in pieces:
-				piece.visibility_range_end = 45.0 if on else 0.0
-		list.append(["furniture_gone_past_45m", far_off])
+		var far_pieces: Dictionary = _far_pieces()
+		if not far_pieces.is_empty():
+			# Here "off" is the game with furniture drawn at any distance.
+			list.append(["undo_far_furniture", func(on: bool) -> void:
+				for piece: GeometryInstance3D in far_pieces:
+					piece.visibility_range_end = 0.0 if on else far_pieces[piece]])
 	var skip: MoonShadowSkip = _level.get_node_or_null("MoonShadowSkip")
 	if skip != null and moon != null:
 		var bit: int = 1 << (skip.render_layer - 1)
