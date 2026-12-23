@@ -276,9 +276,10 @@ def save_blend(name):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(FHERE, name + ".blend"))
 
 
-def finish(piece, name, mat, review_only=False, keep_blend=True, mesh_name=None):
+def finish(piece, name, mat, review_only=False, keep_blend=True, mesh_name=None, parts=()):
     """Names the mesh, saves <name>.blend here and writes assets/models/furniture/<name>.glb without its pictures:
-    the game gives every piece the one shared material (see scripts/tools/model_post_import.gd)."""
+    the game gives every piece the one shared material (see scripts/tools/model_post_import.gd).
+    parts: ready objects that go in the same file as meshes of their own."""
     o = piece.done(mesh_name or name, mat, auto_smooth=40)
     print("PART", name, sum(len(p.vertices) - 2 for p in o.data.polygons), "tris")
     if keep_blend:
@@ -287,7 +288,7 @@ def finish(piece, name, mat, review_only=False, keep_blend=True, mesh_name=None)
         return o
     os.makedirs(FOUT, exist_ok=True)
     for x in bpy.data.objects:
-        x.select_set(x is o)
+        x.select_set(x is o or x in parts)
     bpy.context.view_layer.objects.active = o
     path = os.path.join(FOUT, name + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_apply=True, export_yup=True, export_image_format="NONE")
