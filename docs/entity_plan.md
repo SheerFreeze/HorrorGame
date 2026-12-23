@@ -114,11 +114,12 @@ Notes:
 - Looking at the entity costs as before, whatever the light. The entity's own TV still takes sanity in its light.
 - With `can_haunt` off nothing takes sanity; a lit lamp still gives it back, the flashlight does nothing.
 - **Decided:** "staying near a lamp when it has the entity should make it burst just like looking at it. if in range to
-  use it to gain sanity it should make you lose it and burst". So the lamp it hides in gives nothing back: standing
-  where that lamp would steady the player (within its Reach, nothing in between) counts exactly as looking straight at
-  it. The flicker speeds up, sanity goes at the looking rate (4.5% a second), and after 9 s the bulb blows for good:
-  40.5% by then, and the 12% for the bulb blowing on top, as when it is looked at: 52.5% in all. Looking as well is no
-  faster (the larger of the two counts). Another lit lamp in reach does not save the player. Out of its reach and not
+  use it to gain sanity it should make you lose it and burst". So the lamp it hides in gives nothing back.
+  Later: "standing should cost half in red light but stacks with looking". Standing where that lamp would steady the
+  player (within its Reach, nothing in between) costs `Lamp Stand Share` (0.5) of looking straight at it, on top of
+  any looking: standing 2.25% a second and the bulb blows for good after 18 s, looking 4.5% and 9 s, both 6.75% and
+  6 s. The flicker speeds up with it. Each way takes 40.5% by the time it blows, and the 12% for the bulb blowing on
+  top: 52.5% in all. Another lit lamp in reach does not save the player. Out of its reach and not
   looking: as before. `seen(place)` now also comes when the player steps into its light.
 - What follows: sanity now only comes back at lamps and after a hunt (60% once it is escaped); the 40% after a false catch
   stays 40% until the player finds a lit lamp. Blown bulbs and the house putting lamps out matter more than before.

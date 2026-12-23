@@ -6470,7 +6470,7 @@ func _lamp_run(at: Vector3, look: Vector3, other: LightFixture = null) -> Array[
 	_log.clear()
 	var before_pop: float = 0.0
 	var seconds: float = -1.0
-	for i: int in 60 * 14:
+	for i: int in 60 * 22:
 		if other != null:
 			other.repair()
 			other.set_on(true)
@@ -6485,7 +6485,7 @@ func _lamp_run(at: Vector3, look: Vector3, other: LightFixture = null) -> Array[
 	return result
 
 
-## Standing in the light of the lamp it hides in counts as looking straight at it.
+## Standing in the light of the lamp it hides in costs half of looking at it, and adds to it.
 func _check_lamp_nearness() -> void:
 	var uses: Array[bool] = [_entity.uses_figure, _entity.uses_follower, _entity.uses_house, _entity.uses_stalker]
 	_entity.uses_figure = false
@@ -6506,11 +6506,11 @@ func _check_lamp_nearness() -> void:
 	var both: Array[float] = await _lamp_run(near, lamp_at)
 	var neither: Array[float] = await _lamp_run(far, far + Vector3(0, 1.6, -5))
 	var cost: float = _entity.lamp_look_seconds * _entity.sanity_lost_looking
-	_say(in_reach and looking[0] > 0.0 and absf(standing[0] - _entity.lamp_look_seconds) < 0.3 and absf(standing[0] - looking[0]) < 0.6 and absf(standing[1] - cost) < 0.02,
+	_say(in_reach and looking[0] > 0.0 and absf(looking[0] - _entity.lamp_look_seconds) < 0.6 and absf(standing[0] - _entity.lamp_look_seconds * 2.0) < 0.3 and absf(standing[1] - cost) < 0.02,
 			"lamp: standing in its light and looking away, the bulb blows after %.1f s (looked at from outside its light: %.1f s) and that takes %.1f%% sanity" % [standing[0], looking[0], standing[1] * 100.0])
 	_say(absf(standing[2] - standing[1] - _entity.sanity_lost_when_lamp_blows) < 0.01, "lamp: the bulb blowing costs its %.0f%% on top, as when looked at (%.1f%% in all)" % [_entity.sanity_lost_when_lamp_blows * 100.0, standing[2] * 100.0])
-	_say(absf(both[0] - standing[0]) < 0.1 and absf(both[1] - standing[1]) < 0.01, "lamp: standing in its light and looking at it is no faster and costs no more (%.1f s, %.1f%%)" % [both[0], both[1] * 100.0])
-	_say(neither[0] < 0.0 and _lamp.is_lit() and neither[2] < 0.06, "lamp: out of its reach and not looking, nothing happens to the bulb (the dark took %.1f%% in 14 s)" % (neither[2] * 100.0))
+	_say(absf(both[0] - _entity.lamp_look_seconds / 1.5) < 0.4 and absf(both[1] - cost) < 0.02, "lamp: standing in its light and looking at it add up: one and a half times as fast (%.1f s, %.1f%%)" % [both[0], both[1] * 100.0])
+	_say(neither[0] < 0.0 and _lamp.is_lit() and neither[2] < 0.08, "lamp: out of its reach and not looking, nothing happens to the bulb (the dark took %.1f%% in 22 s)" % (neither[2] * 100.0))
 	# A second lit lamp in reach does not save them.
 	var second: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
 	second.position = near + Vector3(1.2, 0.8, 0.0)
