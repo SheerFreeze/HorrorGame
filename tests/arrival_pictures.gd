@@ -2,6 +2,7 @@ extends Node
 ## Takes pictures of the cutscene of arriving, of waking and of the held view on the hand.
 ## Needs a window, so it is a drawing test:
 ## run: godot --path . --resolution 1280x720 res://tests/arrival_pictures.tscn -- --out=<folder>
+## `--waking` leaves the cutscene out and begins with him waking.
 
 var _out: String = "user://"
 var _level: Node3D
@@ -19,7 +20,7 @@ func _ready() -> void:
 func _run() -> void:
 	Progress.clear()
 	Inventory.clear()
-	Arrival.always = true
+	Arrival.always = not OS.get_cmdline_user_args().has("--waking")
 	_level = (load("res://scenes/test/route_test.tscn") as PackedScene).instantiate()
 	get_tree().root.add_child(_level)
 	var player: PlayerController = Progress.find_player(_level)
