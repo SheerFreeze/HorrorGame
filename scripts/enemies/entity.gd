@@ -189,8 +189,8 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## The eyes show no nearer to the player than this, in metres, and no further than
 ## Eyes Most Distance: down a hall, across a big room, through a doorway, outside a window.
 ## Where there is no dark place that far off in the open, they do not show at all.
-@export var eyes_least_distance: float = 14.0
-@export var eyes_most_distance: float = 28.0
+@export var eyes_least_distance: float = 16.0
+@export var eyes_most_distance: float = 40.0
 ## The flashlight's beam on them sends them away at once from up to this far, in metres.
 ## (The beam itself shines 45 m.) A lit house light does the same within its own Reach.
 @export var eyes_beam_reach: float = 45.0
