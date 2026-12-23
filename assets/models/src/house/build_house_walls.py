@@ -38,7 +38,10 @@ def siding_textures():
     paint = (np.array([0.76, 0.75, 0.70]) * (1 - 0.5 * AGE) + np.array([0.60, 0.62, 0.61]) * 0.5 * AGE)[None, None, :] * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
     paint = paint * (1 - 0.14 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
     paint = paint * (1 - (0.04 + 0.16 * WEAR + 0.18 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
-    peel = step(0.45 * fbm(s, 9, 6, rng) + 0.20 * fbm(s, 40, 3, rng) + 0.35 * smear(fbm(s, 12, 3, rng), 1, 240, 10), 0.97 - 0.37 * WEAR - 0.34 * AGE, 1.0 - 0.37 * WEAR - 0.34 * AGE)
+    flake = 0.45 * fbm(s, 9, 6, rng) + 0.20 * fbm(s, 40, 3, rng) + 0.35 * smear(fbm(s, 12, 3, rng), 1, 240, 10)
+    bare = 0.01 + 0.13 * AGE + 0.35 * WEAR                                      # how much of the wall has lost its paint
+    edge = np.quantile(flake, 1 - bare)
+    peel = step(flake, edge, edge + 0.012)
     peel = peel * (0.75 + 0.25 * step(within, 0.0, 0.5))                        # flakes start at a board's lower edge
     wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.33, 0.33, 0.32]) * AGE)[None, None, :]   # old bare wood goes silver * (0.55 + 0.9 * grain)[..., None]
     colour = paint * (1 - peel[..., None]) + wood * peel[..., None]
@@ -94,7 +97,7 @@ def grime(side, cut):
         under = max(0.0, TOP - y if under is None else under)
         d = 0.30 * max(0.0, blotch(u / 3.1, y / 2.3) - 0.35) / 0.65                 # big soft patches
         d += 0.30 * max(0.0, runs(u / 0.35, y / 9.0) - 0.55) / 0.45                 # runs: narrow across, long down
-        d += 0.10 * fine(u / 0.9, y / 0.5)
+        d += 0.10 * fine(u / 1.5, y / 1.1)
         for su, sy in sills:                                                        # water off the ends of a sill
             if y < sy and abs(u - su) < 0.5:
                 d += 0.55 * math.exp(-abs(u - su) / 0.10) * math.exp(-(sy - y) / 1.1)
@@ -102,15 +105,16 @@ def grime(side, cut):
         # damp under the roof: a band that is deep in one place and hardly there in the next, and dark runs that start at
         # the roof's edge and trail down, some short and some a third of the way down the wall
         damp = (0.25 + 0.75 * eave_much(u / 1.7, 0.0)) * math.exp(-under / (0.25 + 1.5 * eave_deep(u / 2.9, 0.0)))
-        run = max(0.0, drip(u / 0.28, 0.0) - 0.62) / 0.38
-        damp += 1.3 * run * math.exp(-under / (0.6 + 3.2 * drip_long(u / 0.28, 0.0))) * (0.6 + 0.4 * fine(u / 0.2, y / 0.7))
+        run = max(0.0, drip(u / 0.55, 0.0) - 0.55) / 0.45
+        damp += 1.3 * run * math.exp(-under / (0.6 + 3.2 * drip_long(u / 0.55, 0.0)))
         d += 0.75 * low + 0.70 * min(1.0, damp)
         d = min(1.0, d * (DIRT + 0.8 * WEAR))
         green = min(1.0, low * 1.2 + 0.25 * d)
         shade = 1 - 0.62 * d
         # paint worn thin in big uneven patches, no two alike along the wall, so the picture's repeat does not show
-        thin = max(0.0, min(1.0, (0.7 * worn(u / 2.6, y / 1.7) + 0.3 * worn_fine(u / 0.8, y / 0.6) - 0.45) / 0.25))
-        shade *= 1 - 0.30 * AGE * thin
+        thin = max(0.0, min(1.0, (0.7 * worn(u / 3.4, y / 2.2) + 0.3 * worn_fine(u / 1.7, y / 1.3) - 0.38) / 0.40))
+        thin = thin * thin * (3 - 2 * thin)
+        shade *= 1 - 0.24 * AGE * thin
         return (shade * (1 - 0.16 * green), shade * (1 - 0.10 * green), shade * (1 - 0.34 * green))
     return at
 
@@ -137,7 +141,7 @@ def sheet(side, u0, u1, cut):
     band of eight boards is slid along by its own amount so the boards' joints never line up in a pattern."""
     dirt_at = grime(side, cut)
     uv = boards(500 + list(SIDES).index(side))
-    us = split(sorted({u0, u1} | {e for o in cut for e in o[:2]}), 0.6)
+    us = split(sorted({u0, u1} | {e for o in cut for e in o[:2]}), 0.36)
     bands = [STRIP * k for k in range(0, 40) if BOTTOM < STRIP * k < TOP]
     ys = split(sorted({BOTTOM, TOP} | set(bands) | {e for o in cut for e in o[2:4]}), 0.46)
     for ua, ub in zip(us, us[1:]):
@@ -169,7 +173,7 @@ def gable(side, u0, u1, top):
     pts = [place(side, u0, TOP, SKIN), place(side, u1, TOP, SKIN), place(side, mid, top, SKIN)]
     dirt_at = grime(side, []); half = (u1 - u0) / 2; rise = (top - TOP) / half
     edge = lambda u: top - rise * abs(u - mid)                # the roof's edge above a point
-    us = split([u0, mid, u1], 0.6)
+    us = split([u0, mid, u1], 0.36)
     ys = sorted({TOP, top} | {STRIP * k for k in range(0, 60) if TOP < STRIP * k < top}); uv = boards(700 + list(SIDES).index(side))
     for ua, ub in zip(us, us[1:]):
         for ya, yb in zip(ys, ys[1:]):
