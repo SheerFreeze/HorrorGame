@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5flqusru2lk6"
-path.s3tc="res://.godot/imported/crawler_Image_2_8.jpg-d30fb112eb27a9e36cfa3b824a3c0645.s3tc.ctex"
+uid="uid://dkladymab3qn"
+path.s3tc="res://.godot/imported/crawler_Image_0_6.jpg-885cddf5c187f59ae5b1c8263891dddd.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "bb01f2ce1268005a9d7181fd294a2b11"
+"md5": "863609de1c2ed461888ab244acd2f98b"
 }
 
 [deps]
 
-source_file="res://assets/models/creatures/crawler_Image_2_8.jpg"
-dest_files=["res://.godot/imported/crawler_Image_2_8.jpg-d30fb112eb27a9e36cfa3b824a3c0645.s3tc.ctex"]
+source_file="res://assets/models/creatures/crawler_Image_0_6.jpg"
+dest_files=["res://.godot/imported/crawler_Image_0_6.jpg-885cddf5c187f59ae5b1c8263891dddd.s3tc.ctex"]
 
 [params]
 

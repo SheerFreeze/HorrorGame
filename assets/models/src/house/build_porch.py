@@ -232,6 +232,17 @@ bal = join("PorchRailBalusters", balusters)
 finish(bal, 0.002, "Z")
 rail = join("PorchRail", [rails, bal])
 
+# ---------------------------------------------------------------- what casts their shadows
+# A shadow shows none of the fine shape, and each piece is drawn again for every shadow layer. So each piece comes with a
+# plain version, a little inside the real one, that only casts the shadow (the import script sees the name ending in Shadow).
+post_shadow = join("PorchPostShadow", [box("c_s", (-0.178, -0.178, 0.0), (0.178, 0.178, 0.16)), box("c_s", (-0.12, -0.12, 0.16), (0.12, 0.12, 3.36)),
+                                       box("c_s", (-0.2, -0.2, 3.36), (0.2, 0.2, 3.45))])
+rail_shadow = join("PorchRailShadow", [box("c_s", (-L / 2, -0.055, 0.905), (L / 2, 0.055, 0.995)), box("c_s", (-L / 2, -0.035, 0.095), (L / 2, 0.035, 0.145))]
+                   + [box("c_s", (-L / 2 + gap * (i + 0.5) - 0.017, -0.017, 0.145), (-L / 2 + gap * (i + 0.5) + 0.017, 0.017, 0.905)) for i in range(count)])
+for o in (post_shadow, rail_shadow):
+    o.data.materials.clear()
+    print("PART", o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), "tris")
+
 for o in (post, rail):
     tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
     bb = [Vector(c) for c in o.bound_box]
@@ -250,7 +261,7 @@ nt = PAINT.node_tree
 nt.links.new(nt.nodes["colour"].outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
 os.makedirs(OUT, exist_ok=True)
 for o, name in (() if ROTTEN else ((post, "porch_post"), (rail, "porch_rail"))):
-    only(o)
+    only(o); bpy.data.objects[o.name + "Shadow"].select_set(True)
     path = os.path.join(OUT, name + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_apply=True, export_yup=True, export_image_format="JPEG", export_jpeg_quality=90)
     print("EXPORTED", name, os.path.getsize(path) // 1024, "KB")
