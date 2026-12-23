@@ -29,9 +29,9 @@
 [ext_resource type="PackedScene" uid="uid://cj60e2ahcyicq" path="res://scenes/props/furniture/living/side_table.tscn" id="19_fuf3a"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/entity.tscn" id="20_entity"]
 [ext_resource type="PackedScene" uid="uid://c5om62ym0gntv" path="res://scenes/props/furniture/living/tv_stand.tscn" id="20_pibwh"]
-[ext_resource type="PackedScene" uid="uid://d6os7uqv5xuob" path="res://scenes/props/furniture/kitchen/kitchen_island.tscn" id="24_c6pm6"]
+[ext_resource type="PackedScene" uid="uid://caxmstnlqywj" path="res://scenes/props/furniture/kitchen/kitchen_island.tscn" id="24_c6pm6"]
 [ext_resource type="PackedScene" uid="uid://bbpb2fn2o6ptv" path="res://scenes/props/furniture/kitchen/stove.tscn" id="25_5he1u"]
-[ext_resource type="PackedScene" uid="uid://d5ph53y14gxkh" path="res://scenes/props/furniture/kitchen/wall_cabinet.tscn" id="26_5poiv"]
+[ext_resource type="PackedScene" uid="uid://bbmk12sj82sp" path="res://scenes/props/furniture/kitchen/wall_cabinet.tscn" id="26_5poiv"]
 [ext_resource type="PackedScene" uid="uid://c76d5gjt8fb6w" path="res://scenes/props/furniture/bedroom/bed_single.tscn" id="29_j8jky"]
 [ext_resource type="PackedScene" path="res://scenes/audio/ambience.tscn" id="34_kmb1v"]
 [ext_resource type="PackedScene" path="res://scenes/progression/route.tscn" id="35_fuf3a"]
@@ -127,6 +127,7 @@
 [ext_resource type="PackedScene" uid="uid://dceil6light3m" path="res://scenes/props/lights/ceiling_light.tscn" id="lights_ceiling_light"]
 [ext_resource type="PackedScene" path="res://scenes/props/lights/outlet.tscn" id="lights_outlet"]
 [ext_resource type="PackedScene" uid="uid://bvjoc8wdt5dev" path="res://scenes/props/lights/wall_switch.tscn" id="lights_wall_switch"]
+[ext_resource type="PackedScene" path="res://scenes/levels/moon_shadow_skip.tscn" id="128_mskip"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_pibwh"]
 size = Vector3(0.8, 0.12, 0.45)
@@ -1886,6 +1887,8 @@ on_wall_switch = true
 
 [node name="WallSwitch" parent="Rooms/MechanicalRoom" unique_id=617992661 instance=ExtResource("lights_wall_switch")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.535, -1.5, 8.702)
+
+[node name="MoonShadowSkip" parent="." unique_id=795425564 instance=ExtResource("128_mskip")]
 
 [node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
 

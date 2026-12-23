@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/deaths/death_scene.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://assets/models/creatures/crawler.glb" id="2_crawler"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blood"]
+albedo_color = Color(0.28, 0.01, 0.01, 1)
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="SphereMesh_drop"]
+material = SubResource("StandardMaterial3D_blood")
+radius = 0.01
+height = 0.02
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="Gradient_red"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.4, 0, 0, 0, 0.35, 0, 0, 0.25, 0.2, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_red"]
+gradient = SubResource("Gradient_red")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Animation" id="Animation_kill"]
+length = 8.0
+tracks/0/type = "animation"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Killer/Model/AnimationPlayer")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"clips": PackedStringArray("kill"),
+"times": PackedFloat32Array(0)
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Victim/Eyes:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.7, 0.76, 0.84, 0.95, 1.5, 2, 2.5, 2.62, 2.8, 2.94, 3.15, 3.3, 3.5, 3.66, 3.9, 4.05, 4.3, 4.6, 6.3, 6.8, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.65, 0), Vector3(0, 1.65, 0), Vector3(0.01, 1.61, 0.05), Vector3(-0.008, 1.64, 0.03), Vector3(0, 1.65, 0.02), Vector3(0, 1.65, 0.02), Vector3(0, 1.655, 0.01), Vector3(0, 1.655, 0.01), Vector3(0.006, 1.635, 0.02), Vector3(-0.004, 1.655, 0.01), Vector3(0.005, 1.63, 0.02), Vector3(0, 1.655, 0.01), Vector3(-0.006, 1.632, 0.02), Vector3(0.003, 1.655, 0.01), Vector3(0.005, 1.63, 0.02), Vector3(0, 1.655, 0.01), Vector3(-0.005, 1.634, 0.02), Vector3(0, 1.65, 0.01), Vector3(0, 1.65, 0.01), Vector3(0, 1.65, 0.01), Vector3(0, 1.63, 0.03), Vector3(0, 1.6, 0.04)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Victim/Eyes:rotation_degrees")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.7, 0.78, 0.95, 2, 2.5, 4.6, 6.3, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-22, 0, 0), Vector3(-26, 0, 0), Vector3(-4, 0, 0), Vector3(5, 0, 2.5), Vector3(0, 0, 0), Vector3(3, 0, 0), Vector3(6, 0, -1.5), Vector3(4, 0, 1), Vector3(2, 0, 0), Vector3(-3, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Screen/Red:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.7, 0.78, 1.4, 2, 2.5, 2.62, 2.9, 3.3, 3.6, 4.05, 4.6, 6.3, 7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.1), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.65), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0.7), Color(1, 1, 1, 0.9)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Screen/Black:color")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 6.5, 7.3, 7.7, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.7), Color(0, 0, 0, 1), Color(0, 0, 0, 1)]
+}
+tracks/5/type = "method"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Victim/Spit")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(2.62, 2.94, 3.3, 3.66, 4.05, 4.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"values": [{
+"args": [],
+"method": &"restart"
+}, {
+"args": [],
+"method": &"restart"
+}, {
+"args": [],
+"method": &"restart"
+}, {
+"args": [],
+"method": &"restart"
+}, {
+"args": [],
+"method": &"restart"
+}, {
+"args": [],
+"method": &"restart"
+}]
+}
+tracks/6/type = "method"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath(".")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0.38, 0.72, 1.54, 2.5, 4.6, 6.3, 7.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"values": [{
+"args": [&"lunge"],
+"method": &"mark"
+}, {
+"args": [&"grab"],
+"method": &"mark"
+}, {
+"args": [&"tongue"],
+"method": &"mark"
+}, {
+"args": [&"choke"],
+"method": &"mark"
+}, {
+"args": [&"open"],
+"method": &"mark"
+}, {
+"args": [&"swallow"],
+"method": &"mark"
+}, {
+"args": [&"end"],
+"method": &"mark"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_kill"]
+_data = {
+&"kill": SubResource("Animation_kill")
+}
+
+[node name="DeathByCrawler" type="Node3D"]
+script = ExtResource("1_scene")
+killers = PackedStringArray("Crawler")
+
+[node name="Killer" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+
+[node name="Model" parent="Killer" instance=ExtResource("2_crawler")]
+
+[node name="Victim" type="Node3D" parent="."]
+
+[node name="Eyes" type="Marker3D" parent="Victim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+
+[node name="DimLight" type="OmniLight3D" parent="Victim/Eyes"]
+light_color = Color(0.7, 0.78, 0.9, 1)
+light_energy = 0.3
+omni_range = 3.5
+
+[node name="Spit" type="CPUParticles3D" parent="Victim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, -0.06)
+emitting = false
+amount = 24
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("SphereMesh_drop")
+direction = Vector3(0, 0.25, -1)
+spread = 28.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.3
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Red" type="TextureRect" parent="Screen"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_red")
+
+[node name="Black" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Animation" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_kill")

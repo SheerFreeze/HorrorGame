@@ -8,14 +8,13 @@
 shader = ExtResource("2_motion")
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_smoke"]
-noise_type = 3
+noise_type = 1
 frequency = 0.012
 fractal_octaves = 3
 
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_smoke"]
-width = 128
-height = 128
-seamless = true
+width = 256
+height = 256
 generate_mipmaps = true
 noise = SubResource("FastNoiseLite_smoke")
 

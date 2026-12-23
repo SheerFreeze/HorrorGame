@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://d5ph53y14gxkh"]
+[gd_scene format=3 uid="uid://bbmk12sj82sp"]
 
 [ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
 [ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
