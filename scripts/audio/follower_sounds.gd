@@ -2,7 +2,8 @@ class_name FollowerSounds
 extends Node3D
 ## The footsteps that follow the player, and the board that creaks where they stopped.
 ## Scene: scenes/audio/follower_sounds.tscn, inside the entity; it listens to the entity's signals.
-## The steps are the player's own takes on the same ground, through the same bus, so they pass for theirs.
+## The steps have takes of their own for each ground (heavier than the player's: Follower Steps on the surface),
+## through the same bus. The user's choice: they need not pass for the player's.
 ## There is on purpose no sound for its coming, its going or for turning round: nothing may hint at the rule.
 
 ## Used where the ground is not known.
@@ -43,10 +44,16 @@ func _on_stepped(place: Vector3, loudness: float, surface: FootstepSurface) -> v
 	var player: AudioStreamPlayer3D = _steps[_next_player]
 	_next_player = (_next_player + 1) % _steps.size()
 	player.global_position = place + Vector3.UP * 0.1
-	player.stream = _ground.run if loudness >= run_from_loudness and _ground.run != null else _ground.steps
+	player.stream = _takes_for(_ground, loudness >= run_from_loudness)
 	player.volume_db = step_db + linear_to_db(loudness) + _ground.trim_db
 	player.max_db = loudest_step_db + _ground.trim_db
 	player.play()
+
+
+func _takes_for(ground: FootstepSurface, runs: bool) -> AudioStreamRandomizer:
+	if runs and ground.follower_run != null:
+		return ground.follower_run
+	return ground.follower_steps if ground.follower_steps != null else ground.steps
 
 
 func _on_creaked(place: Vector3) -> void:
