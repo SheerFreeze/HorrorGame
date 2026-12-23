@@ -11,7 +11,7 @@ var _count: int = 0
 
 
 func _ready() -> void:
-	get_tree().create_timer(100.0).timeout.connect(func() -> void: get_tree().quit(2))
+	get_tree().create_timer(130.0).timeout.connect(func() -> void: get_tree().quit(2))
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
@@ -72,6 +72,28 @@ func _run() -> void:
 	setter.close()
 	await _stand(box.to_global(Vector3(0.3, 0.05, 0.9)), box.to_global(Vector3(0.0, 0.1, 0.18)))
 	await _picture("strongbox_open")
+	# The safe behind the picture, and the photos.
+	var safe: SwitchSafe = _level.get_node("Route/SwitchSafe/Safe")
+	await _stand(Vector3(2.9, 0.05, 2.3), safe.global_position)
+	await _picture("picture_in_the_study")
+	(_level.get_node("Route/SwitchSafe/Picture") as Movable).interact(_player)
+	await get_tree().create_timer(1.0).timeout
+	await _picture("safe_behind_it")
+	var photos: PhotosScreen = _level.get_node("Route/PhotosScreen")
+	(_level.get_node("Route/SwitchSafe/PhotoBox") as PhotoBox).interact(_player)
+	for side: int in 4:
+		await _picture("photo_%d" % (side + 1))
+		photos.turn(1)
+	photos.close()
+	var wanted: Array[bool] = safe.pattern()
+	for index: int in wanted.size():
+		if wanted[index]:
+			for node: Node in _level.get_node("Rooms/%s" % safe.room_names[index]).get_children():
+				if node is WallSwitch:
+					(node as WallSwitch).interact(_player)
+					break
+	await get_tree().create_timer(2.0).timeout
+	await _picture("safe_open")
 	var journal: Journal = _level.get_node("Route/Journal")
 	(_level.get_node("Route/TornNote") as TornNoteScreen).open()
 	await _picture("torn_note_again")
