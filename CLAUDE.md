@@ -81,6 +81,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   run that again whenever a wall, floor or the roof moves, or things vanish behind walls that are gone. Doors and windows hide nothing.
 - `scenes/levels/moon_shadow_skip.tscn` (`scripts/levels/moon_shadow_skip.gd`), placed once in a level after `Rooms`: at the start it moves the furniture meshes to render layer 11
   and the moon leaves that layer out of its shadow (flashlight and lamp shadows stay; curtains keep their moon shadow). Any camera or light with a cull mask keeps layer 11 on.
+  The same pieces are not drawn further than `Hide Beyond` from the camera (85 m, just past the house's longest sightline, so never while inside or on the porch); curtains and the house lights are drawn at any distance. 0 turns that off.
   Check: `tests/moon_shadow_skip_check.tscn` (headless).
 - `tests/perf/perf_probe.tscn` measures frame time, draw calls and triangles at fixed spots (a drawing test; its options are at the top of its script).
   `--toggles` switches single things off and on in the same run, the only fair comparison while other programs run; `--same-picture` checks that occlusion culling changes no picture.
