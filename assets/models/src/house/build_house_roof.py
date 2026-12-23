@@ -1,4 +1,4 @@
-"""Builds the roof's skin: shingles, ridge caps, the boards along the eaves and gable ends, gutters and the fieldstone chimney.
+"""Builds the skin of the roof and of the porch roof: shingles, ridge caps, the boards along the eaves and gable ends, gutters and the fieldstone chimney.
     blender --background --factory-startup --python build_house_roof.py
 Writes house_roof.blend next to this file and ../../house/house_roof.glb. It goes in the game at 0,0,0.
 Looks only: it lies just over the gray-box roof (scenes/levels/house/roof.tscn), which stays for collision, the attic
@@ -89,7 +89,7 @@ def sample(field, a, b):
     return float(field[int(b * 6) % 512, int(a * 6) % 512])
 
 
-def roof_colour(x, z, from_eave, to_valley, back):
+def roof_colour(x, z, from_eave, to_valley, back, sooty=True):
     """The dirt painted into the shingles: blotches, runs down the slope, moss along the eaves and in the valleys
     (more on the back, which the sun never dries), soot under the chimney."""
     shade = 0.80 + 0.30 * sample(blotch, x, z)
@@ -98,7 +98,7 @@ def roof_colour(x, z, from_eave, to_valley, back):
     moss = min(1.0, damp * (1.6 if back else 1.0)) * (0.35 + 0.65 * (sample(moss_at, x, z) > 0.5)) * (0.5 + DIRT)
     moss = min(0.8, moss)
     cx, cz = CHIMNEY[0], CHIMNEY[1]
-    soot = 0.55 * math.exp(-((x - cx) / 1.4) ** 2) * (1.0 if z > cz else 0.0) * math.exp(-max(0.0, z - cz) / 2.5)
+    soot = 0.0 if not sooty else 0.55 * math.exp(-((x - cx) / 1.4) ** 2) * (1.0 if z > cz else 0.0) * math.exp(-max(0.0, z - cz) / 2.5)
     shade *= 0.82
     base = (shade * (1 - soot), shade * (1 - soot), shade * (1 - soot))
     green = (0.62, 0.86, 0.36)                                               # over the grey shingle this reads as dull moss
@@ -292,5 +292,59 @@ for (xa, za), (xb, zb), want in (((x_lo, z_lo), (x_hi, z_lo), (0, 0, -1)), ((x_l
     d = (want[0] * 0.012, want[2] * 0.012)
     quad([(xa + d[0], main_y(za) + LIFT, za + d[1]), (xb + d[0], main_y(zb) + LIFT, zb + d[1]), (xb + d[0], main_y(zb) + LIFT + 0.22, zb + d[1]), (xa + d[0], main_y(za) + LIFT + 0.22, za + d[1])],
          want, LEAD)
+
+# ---------------------------------------------------------------- the porch roof
+# The gray-box porch roof (scenes/levels/house/porch.tscn) leans on the left, front and right walls at Y 4.95 and falls
+# 1.2 m over its 7.7152 m, with a hip at each front corner. It ends at the back at Z 6.9152.
+P_TOP, P_OUT, P_BACK = 4.95, 7.7152, 6.9152
+PK = 1.2 / P_OUT
+P_LEN = math.sqrt(1 + PK * PK)
+PORCH = {   # which way it falls, the box it covers, and the hips that end it (n . p <= c keeps this slope's side)
+    "left": ((-1, 0), (-P_OUT, -SKIN, P_BACK, LZ + P_OUT), [((1, 1), LZ)]),
+    "right": ((1, 0), (LX + SKIN, LX + P_OUT, P_BACK, LZ + P_OUT), [((-1, 1), LZ - LX)]),
+    "front": ((0, 1), (-P_OUT, LX + P_OUT, LZ + SKIN, LZ + P_OUT), [((-1, -1), -LZ), ((1, -1), LX - LZ)])}
+
+
+def porch_out(side, x, z):
+    """How far a point is from the wall the slope leans on."""
+    return {"left": -x, "right": x - LX, "front": z - LZ}[side]
+
+
+def porch_y(x, z):
+    return P_TOP - PK * max(-x, x - LX, z - LZ, 0.0)
+
+
+for side, (fall, (xa, xb, za, zb), hips) in PORCH.items():
+    for poly in cells(xa, xb, za, zb, 1.3):
+        for n, c in hips:
+            poly = clip(poly, n, c)
+        if len(poly) < 3:
+            continue
+        shingles.face([(x, porch_y(x, z) + LIFT, z) for x, z in poly], (0.2 * fall[0], 1, 0.2 * fall[1]),
+                      [((z if fall[0] else x) * (fall[0] or -fall[1]) / 4.0 + 0.19, (P_OUT - porch_out(side, x, z)) * P_LEN / 4.0) for x, z in poly],
+                      [roof_colour(x, z, (P_OUT - porch_out(side, x, z)) * P_LEN, 99.0, False, sooty=False) for x, z in poly])
+# a row of shingles bent over each hip
+for sign, corner in ((-1, 0.0), (1, LX)):
+    steps = int(P_OUT * math.sqrt(2) / 0.3)
+    for k in range(steps):
+        t0, t1 = k / steps * P_OUT, (k + 1) / steps * P_OUT; tone = 0.75 + 0.3 * rng.random()
+        for across in (-1, 1):                     # the two halves of the cap, one on each slope
+            pts = []
+            for t, w, up in ((t0, 0.0, 0.025), (t1, 0.0, 0.02), (t1, 0.16, 0.012), (t0, 0.16, 0.02)):
+                x = corner + sign * t + across * w * 0.7071
+                z = LZ + t - across * w * 0.7071 * sign
+                pts.append((x, porch_y(x, z) + LIFT + up, z))
+            shingles.face(pts, (0, 1, 0), [(0.02, t0 / 4), (0.02, t1 / 4), (0.06, t1 / 4), (0.06, t0 / 4)], tuple(c * tone for c in CAP))
+# metal up the wall where the porch roof meets it, and a gutter along the three eaves
+for (xa, za), (xb, zb), want in (((-SKIN - 0.012, P_BACK), (-SKIN - 0.012, LZ + SKIN + 0.012), (-1, 0, 0)), ((-SKIN - 0.012, LZ + SKIN + 0.012), (LX + SKIN + 0.012, LZ + SKIN + 0.012), (0, 0, 1)),
+                                  ((LX + SKIN + 0.012, LZ + SKIN + 0.012), (LX + SKIN + 0.012, P_BACK), (1, 0, 0))):
+    quad([(xa, P_TOP + LIFT - 0.02, za), (xb, P_TOP + LIFT - 0.02, zb), (xb, P_TOP + LIFT + 0.16, zb), (xa, P_TOP + LIFT + 0.16, za)], want, LEAD)
+p_eave = P_TOP - 1.2 + LIFT + 0.012
+for lo, hi in (((-P_OUT - 0.16, p_eave - 0.15, P_BACK), (-P_OUT - 0.04, p_eave - 0.02, LZ + P_OUT + 0.16)),
+               ((-P_OUT - 0.16, p_eave - 0.15, LZ + P_OUT + 0.04), (LX + P_OUT + 0.16, p_eave - 0.02, LZ + P_OUT + 0.16)),
+               ((LX + P_OUT + 0.04, p_eave - 0.15, P_BACK), (LX + P_OUT + 0.16, p_eave - 0.02, LZ + P_OUT + 0.16))):
+    trim.box(lo, hi, white)
+    quad([(lo[0] + 0.012, hi[1] + 0.002, lo[2] + 0.012), (hi[0] - 0.012, hi[1] + 0.002, lo[2] + 0.012), (hi[0] - 0.012, hi[1] + 0.002, hi[2] - 0.012), (lo[0] + 0.012, hi[1] + 0.002, hi[2] - 0.012)],
+         (0, 1, 0), (0.10, 0.10, 0.09))
 
 save_and_export("house_roof", "house_roof", [shingles.done("RoofShingles", SHINGLE), trim.done("RoofTrim", TRIM), bricks.done("RoofChimney", BRICK)], [SHINGLE, TRIM, BRICK])

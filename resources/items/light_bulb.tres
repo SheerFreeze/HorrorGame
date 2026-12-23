@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://resources/items/light_bulb.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"light_bulb"
+title = "Light bulb"
+description = "A spare bulb. Put it in a lamp whose bulb has blown."
+icon = ExtResource("2_icon")
+stack_size = 4
