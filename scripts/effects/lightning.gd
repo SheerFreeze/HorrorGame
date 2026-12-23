@@ -4,7 +4,8 @@ extends Node3D
 ## clouds over it and, when it hits the ground near enough, a bolt down to that place.
 ## Put it in the level once, anywhere. It listens by itself to the node in the group
 ## "thunder" (the sound session's, signal lightning_struck), which decides when and
-## where; without one it does nothing until flash() is called.
+## where; without one it does nothing until flash() is called. Where the rain is silent
+## altogether (far under the earth) the thunder's strikes are not shown.
 ## The nearer the strike, the brighter and more sudden: near is one hard flash, far is
 ## fainter, slower and flickers. Outdoors the light comes down from the strike's side.
 ## Indoors the rooms light up softly from their windows: the lights under WindowLights
@@ -18,6 +19,9 @@ signal flash_ended
 
 ## Listens to the node in the group "thunder". Off: only flash() makes lightning.
 @export var listens_to_thunder: bool = true
+## No lightning where the player cannot hear the storm at all: the stairs under the cellar
+## and the realm, where the rain is silent. flash() by hand still works there.
+@export var hidden_where_rain_is_silent: bool = true
 @export_group("Flash")
 ## How bright the light of the nearest strike is. The moon is 0.2.
 @export_range(0.0, 16.0, 0.05) var flash_energy: float = 3.0
@@ -240,5 +244,17 @@ func _find_thunder() -> void:
 
 
 func _on_lightning_struck(place: Vector3, metres: float, _seconds_until_thunder: float, hits_ground: bool) -> void:
-	if listens_to_thunder:
+	if listens_to_thunder and not (hidden_where_rain_is_silent and is_storm_shut_out()):
 		flash(place, metres, hits_ground)
+
+
+## True where the player is so far under the earth that the rain is not heard at all
+## (a rain zone with all three of its loudnesses silent). The thunder is silent there too.
+func is_storm_shut_out() -> bool:
+	if _thunder == null or not is_instance_valid(_thunder):
+		return false
+	var sound: Node = _thunder.get_parent()
+	if sound == null or not sound.has_method(&"current_zone"):
+		return false
+	var zone: RainZone = sound.call(&"current_zone") as RainZone
+	return zone != null and zone.energies() == Vector3.ZERO
