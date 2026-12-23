@@ -7240,17 +7240,40 @@ func _check_eyes() -> void:
 		_eyes_away()
 		_look_at(_player.global_position + Vector3(0, 1.6, -5))
 		await _frames(10)
-		if not _eyes_shown():
+		var place: Vector3 = Vector3.INF
+		var light: LightFixture
+		# Not where the nearest floor is round a corner or behind a wall from them: there its
+		# light does not reach them, and they are right to stay.
+		for _try: int in 20:
+			if not _eyes_shown():
+				break
+			var at_eyes: Vector3 = presence.global_position
+			# On the way to them, 1.5 m short, with its front toward them.
+			var way: Vector3 = ((at_eyes - _entity.player_eyes()) * Vector3(1, 0, 1)).normalized()
+			light = _bulb_lamp("EyesLight", _entity._navigation.closest(at_eyes - way * 1.5), kind)
+			light.rotation.y = atan2(way.x, way.z)
+			light.set_on(false)
+			await _frames(2)
+			var ray := PhysicsRayQueryParameters3D.create(light.light.global_position, at_eyes, 1)
+			var own: Array[RID] = []
+			for body: Node in light.find_children("*", "CollisionObject3D", true, false):
+				own.append((body as CollisionObject3D).get_rid())
+			var whole: Node = light
+			if whole is CollisionObject3D:
+				own.append((whole as CollisionObject3D).get_rid())
+			ray.exclude = own
+			var is_clear: bool = _player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+			if is_clear:
+				place = at_eyes
+				break
+			light.queue_free()
+			_eyes_away()
+			await _frames(2)
+		if place == Vector3.INF:
 			_say(false, "eyes: a place to show them for the light of %s" % kind.get_file())
 			continue
 		lit_at.clear()
 		_log.clear()
-		var place: Vector3 = presence.global_position
-		# On the way to them, 1.5 m short, with its front toward them.
-		var way: Vector3 = ((place - _entity.player_eyes()) * Vector3(1, 0, 1)).normalized()
-		var ground: Vector3 = _entity._navigation.closest(place - way * 1.5)
-		var light: LightFixture = _bulb_lamp("EyesLight", ground, kind)
-		light.rotation.y = atan2(way.x, way.z)
 		light.set_on(false)
 		await _frames(5)
 		var still_there: bool = presence.place == EntityPresence.Place.EYES
