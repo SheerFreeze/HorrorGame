@@ -489,6 +489,14 @@ func _census() -> void:
 	_say("census | nodes=%d | lights=%d lit=%d lit_with_shadow=%d | particles=%d | collision_shapes=%d | sounds_playing=%d | physics_objects=%d islands=%d" % [
 		total, lights, lights_on, lights_shadowed, drops, shapes, sounds_playing,
 		int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)), int(Performance.get_monitor(Performance.PHYSICS_3D_ISLAND_COUNT))])
+	var moon_light: Light3D = _level.find_child("Moon", true, false) as Light3D
+	if moon_light != null:
+		var on_layer: int = 0
+		for node: Node in _level.find_children("*", "GeometryInstance3D", true, false):
+			if (node as GeometryInstance3D).layers == 1 << 10:
+				on_layer += 1
+		_say("census moon | shadow_caster_mask layer 11 %s | meshes on layer 11: %d" % [
+			"ON" if moon_light.shadow_caster_mask & (1 << 10) else "off", on_layer])
 	_say("census kinds | " + _top(kinds, 22))
 	_say("census scripts running every frame | " + _top(busy, 40))
 
