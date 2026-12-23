@@ -656,6 +656,7 @@ func _check_outside() -> void:
 	var mud: Node3D = _level.get_node("Route/MudTrail")
 	var hanging: Node3D = _level.get_node("Route/CarKeys/KeyRack/Keys")
 	var had_key: bool = Progress.has(&"outside_key")
+	await _check_order_locks()
 	if not had_key:
 		_say(not mud.visible and hanging.visible, "no mud yet, and the car keys hang by the front door")
 		await _stand_at(Vector3(32.55, 0.05, 30.9))
@@ -696,6 +697,7 @@ func _check_outside() -> void:
 	await _use("Route/Outside/WellDraw", Vector3(0, 0.9, -1.3))
 	await _frames(260)
 	_say(Progress.has(&"cellar_key_well") and Progress.checkpoint_id() == &"well", "the bucket brings up a key, and the game is saved there")
+	_say(Progress.has(&"garage_key"), "and the key of the garage with it")
 	_say(run.is_running and not _entity.can_hunt, "something rises from the well, and the entity keeps out")
 	var caught: Array[bool] = [false]
 	run.caught_player.connect(func() -> void: caught[0] = true)
@@ -1153,3 +1155,29 @@ func _check_storm_trip() -> void:
 	await _frames(30)
 	trip = _level.get_node("Route/Outside/StormTrip")
 	_say(not trip.is_running and Progress.find_door(_level, "Door_EntranceHall_to_Outside").locked, "and stay so after dying")
+
+
+## The keys come in a fixed order: the barn's key lies in the attic, the garage's is down the well.
+func _check_order_locks() -> void:
+	var barn: Door = Progress.find_door(_level, "Door_Barn")
+	var garage: Door = Progress.find_door(_level, "Door_GarageSide")
+	_say(barn.locked and garage.locked and not barn.is_open and not garage.is_open, "the barn and the garage are locked")
+	await _stand_at(barn.to_global(Vector3(0.6, 0.05, 1.2)))
+	barn.interact(_player)
+	await _frames(20)
+	_say(barn.locked and Progress.has(&"barn_door_tried"), "the barn stays shut without its key")
+	var barn_key: Node3D = _level.get_node("Route/Outside/BarnKey")
+	var attic_key: Node3D = _level.get_node("House/AtticMaze/KeyPlace/Key")
+	_say(barn_key.global_position.distance_to(attic_key.global_position) < 0.4, "its key lies beside the cellar key in the attic")
+	(barn_key as KeyItem).interact(_player)
+	await _frames(5)
+	barn.interact(_player)
+	await _frames(20)
+	_say(not barn.locked, "with it the barn unlocks")
+	barn.interact(_player)
+	await _frames(90)
+	_say(barn.is_open, "and opens")
+	await _stand_at(garage.to_global(Vector3(0.5, 0.05, 1.2)))
+	garage.interact(_player)
+	await _frames(20)
+	_say(garage.locked and garage.key_id == &"garage_key" and Progress.has(&"garage_door_tried"), "the garage stays shut until the well gives its key")

@@ -12,6 +12,8 @@ signal drawn_up
 @export var bucket_id: StringName = &"well_bucket"
 ## What comes up in the bucket.
 @export var gives_id: StringName = &"cellar_key_well"
+## Whatever else comes up with it.
+@export var also_gives: Array[StringName] = []
 ## Remembered once the player has looked down the well without a bucket.
 @export var seen_id: StringName = &"well_seen"
 @export var checkpoint_id: StringName = &"well"
@@ -58,6 +60,8 @@ func interact(_user: Node3D) -> void:
 	rope.tween_property(_bucket, "position:y", top, draw_seconds * 0.45)
 	await rope.finished
 	_is_busy = false
+	for other: StringName in also_gives:
+		Progress.add(other)
 	Progress.add(gives_id)
 	if drawn_message != "":
 		Progress.message_shown.emit(drawn_message)
