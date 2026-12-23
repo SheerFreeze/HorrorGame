@@ -147,23 +147,39 @@ func _part_sprint() -> void:
 
 
 func _part_shots() -> void:
-	# Blows by hand, half a bullet each.
+	# Blows with the bat, by a player who stands still and swings every two seconds.
 	await _fresh()
+	var caught: Array[int] = [0]
+	_first.caught_player.connect(func() -> void: caught[0] += 1)
 	_put_player(_cell(11, 0))
 	_first.come_out()
-	await _wait(_first.crawl_seconds + 0.2)
-	_first.take_blow(_first.global_position, 0.5)
+	await _wait(_first.crawl_seconds + 0.1)
+	for i: int in 60 * 20:
+		if _first.global_position.distance_to(_player.global_position) < 1.5:
+			break
+		await get_tree().physics_frame
 	var hit_at: Vector3 = _first.global_position
-	_check("half a hit takes nothing off yet but rouses it", _first.health == 10 and _first.state == AtticThing.State.RUSHING)
+	_first.take_blow(hit_at, 0.5)
+	_check("a blow hurts it and rouses it", _first.health == 9 and _first.state == AtticThing.State.RUSHING, str(_first.health))
 	await _wait(0.8)
-	_check("a blow stops it where it stands", _first.global_position.distance_to(hit_at) < 0.05, str(_first.global_position.distance_to(hit_at)))
-	await _wait(0.7)
-	_check("then it comes on", _first.global_position.distance_to(hit_at) > 0.3, str(_first.global_position.distance_to(hit_at)))
-	for i: int in 18:
+	var back: float = _first.global_position.distance_to(_player.global_position) - hit_at.distance_to(_player.global_position)
+	_check("it is knocked back about a metre and a half and stands", absf(back - 1.5) < 0.25, "%.2f m" % back)
+	await _wait(1.2)
+	for i: int in 4:
 		_first.take_blow(_first.global_position, 0.5)
-	_check("nineteen blows leave it up", _first.health == 1 and _first.state == AtticThing.State.RUSHING, str(_first.health))
+		await _wait(2.0)
+	_check("five blows leave it up, and a player who holds their ground is not caught", _first.state == AtticThing.State.RUSHING and caught[0] == 0, "%s caught %d" % [_first.state, caught[0]])
 	_first.take_blow(_first.global_position, 0.5)
-	_check("the twentieth drops it", _first.state == AtticThing.State.DEAD)
+	_check("the sixth drops it", _first.state == AtticThing.State.DEAD)
+	await _fresh()
+	caught[0] = 0
+	_first.caught_player.connect(func() -> void: caught[0] += 1)
+	_put_player(_cell(11, 0))
+	_first.come_out()
+	await _wait(_first.crawl_seconds + 0.1)
+	_first.take_blow(_first.global_position, 0.5)
+	await _wait(9.0)
+	_check("a player who stops swinging is caught", caught[0] == 1)
 
 	# Shots.
 	await _fresh()
