@@ -128,6 +128,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/lights/outlet.tscn" id="lights_outlet"]
 [ext_resource type="PackedScene" uid="uid://bvjoc8wdt5dev" path="res://scenes/props/lights/wall_switch.tscn" id="lights_wall_switch"]
 [ext_resource type="PackedScene" path="res://scenes/levels/moon_shadow_skip.tscn" id="128_mskip"]
+[ext_resource type="PackedScene" path="res://scenes/effects/lightning.tscn" id="129_lightn"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_pibwh"]
 size = Vector3(0.8, 0.12, 0.45)
@@ -1889,6 +1890,8 @@ on_wall_switch = true
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.535, -1.5, 8.702)
 
 [node name="MoonShadowSkip" parent="." unique_id=795425564 instance=ExtResource("128_mskip")]
+
+[node name="Lightning" parent="." unique_id=1640233071 instance=ExtResource("129_lightn")]
 
 [node name="RainSound" parent="." unique_id=1703857053 instance=ExtResource("11_ya4ey")]
 

@@ -99,6 +99,32 @@ begins = &"strongbox_tried"
 ends = &"cellar_key_house_2"
 text = "[test: a steel box in the big bedroom, no keyhole]"
 
+[node name="BarnLocked" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"barn_door_tried"
+ends = &"barn_key"
+text = "[test: the barn is locked]"
+
+[node name="GarageKey" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"garage_key"
+ends = &"wrench"
+text = "[test: a second key came up from the well, marked GARAGE]"
+clearer_text = "[test: the pipe under the upstairs sink. A wrench would be in the garage]"
+
+[node name="AtticLocked" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"attic_hatch_tried"
+ends = &"attic_hatch_key"
+text = "[test: the attic hatch is locked]"
+
+[node name="WallSafe" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"switch_safe_tried"
+ends = &"switch_safe_open"
+text = "[test: a safe behind the picture in the study. Nothing to turn, nothing to put a key in]"
+clearer_text = "[test: the box of photos in that room. Which windows are lit]"
+
 [node name="Screen" type="Control" parent="."]
 visible = false
 layout_mode = 3
