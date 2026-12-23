@@ -509,7 +509,9 @@ func _check_lamps() -> void:
 	_entity.global_position = _entity._navigation.closest(Vector3(20, 0, 28))
 	_entity._mover.stop()
 	await _frames(20)
-	_say(_lamp.is_lit(), "the lamp comes back when it has left")
+	var is_left_off: bool = not _lamp.is_out and not _lamp.is_lit()
+	_lamp.interact(_player)
+	_say(is_left_off and _lamp.is_lit(), "the lamp stays off when it has left, until the player switches it on")
 	# The player stands by the lit lamp and it comes for them.
 	_lamp.repair()
 	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
@@ -543,7 +545,9 @@ func _check_lamps() -> void:
 	await _frames(10)
 	_entity.fade_away()
 	await _frames(5)
-	_say(_lamp.is_lit(), "lamps come back when it fades")
+	is_left_off = not _lamp.is_out and not _lamp.is_lit()
+	_lamp.interact(_player)
+	_say(is_left_off and _lamp.is_lit(), "lamps stay off when it fades, until the player switches them on")
 	_entity.lamp_pop_chance = 0.3
 
 
@@ -671,7 +675,8 @@ func _check_other_lights() -> void:
 		await _frames(10)
 		_say(light.is_out, kind + ": goes out while it is close by")
 		_entity.fade_away()
-		_say(light.is_lit(), kind + ": comes back when it is gone")
+		_say(not light.is_out and not light.is_lit(), kind + ": stays off when it is gone, and works again")
+		light.set_on(true)
 		await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 30.5), Entity.State.GONE)
 		_say(_entity._presence.hide_in(light), kind + ": it can hide in it")
 		for _i: int in 60 * 12:
@@ -3953,9 +3958,12 @@ func _check_house_lamps(house: EntityHouse) -> void:
 	lamps[1].set_on(false)
 	var back: bool = await _wait_for("house LampsBack", 5.0) >= 0.0
 	await _frames(5)
-	_say(toward and paced and dark and back and lamps[0].is_lit() and lamps[2].is_lit() and not lamps[1].is_on and not lamps[1].is_out \
+	_say(toward and paced and dark and back and not lamps[0].is_lit() and not lamps[2].is_lit() and not lamps[0].is_out and not lamps[2].is_out and not lamps[1].is_on and not lamps[1].is_out \
 			and lamps[3].is_broken and not lamps[3].is_out and not _lamp.is_on and not _lamp.is_out and not house.is_busy() and lost < 0.03, \
-			"house: lamps go out toward the player %s apart and come back; one blown, one off and one switched off meanwhile stay so; seen once (%.1f%%) %s" % [times, lost * 100.0, [toward, paced, dark, back]])
+			"house: lamps go out toward the player %s apart, and all stay off when it is over; seen once (%.1f%%) %s" % [times, lost * 100.0, [toward, paced, dark, back]])
+	for index: int in [0, 2]:
+		lamps[index].interact(_player)
+	_say(lamps[0].is_lit() and lamps[2].is_lit(), "house: and then the player can switch them on again")
 	# Below 50% only, when nobody asks for it.
 	lamps[1].set_on(true)
 	for lamp: LightFixture in lamps:
@@ -4015,14 +4023,16 @@ func _check_house_and_others(house: EntityHouse) -> void:
 		house.update(1.0 / 60.0)
 	_entity.set_physics_process(true)
 	_say(waited and _log.has("house Clock"), "house: nothing while another scare shows, and it comes right after")
-	# Can Haunt off: the lamps it put out are back at once, and nothing more comes.
+	# Can Haunt off: the lamps it put out work again at once, and nothing more comes.
 	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
 	_entity.stir_house(&"Lamps")
 	await _wait_for("house Lamps", 3.0)
 	await _frames(100)
 	var out: bool = lamps[0].is_out and lamps[2].is_out
 	_entity.can_haunt = false
-	var back: bool = lamps[0].is_lit() and lamps[1].is_lit() and lamps[2].is_lit() and not house.is_busy()
+	var back: bool = not lamps[0].is_out and not lamps[1].is_out and not lamps[2].is_out and not lamps[0].is_lit() and not house.is_busy()
+	for index: int in 3:
+		lamps[index].set_on(true)
 	_house_kinds.clear()
 	_entity.stir_house(&"Clock")
 	_entity.house_now = true
@@ -4030,7 +4040,7 @@ func _check_house_and_others(house: EntityHouse) -> void:
 	await _frames(180)
 	var quiet: bool = _house_kinds.is_empty() and not house._must
 	_entity.can_haunt = true
-	_say(out and back and quiet and house.wait_left >= _entity.house_shortest - 1.0, "house: Can Haunt off brings the lamps back at once and keeps it quiet %s" % [[out, back, quiet]])
+	_say(out and back and quiet and house.wait_left >= _entity.house_shortest - 1.0, "house: Can Haunt off frees the lamps at once, switched off, and keeps it quiet %s" % [[out, back, quiet]])
 	# A hunt begins while the lamps are out: they are back before it has its body.
 	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
 	_entity.stir_house(&"Lamps")
@@ -4044,7 +4054,7 @@ func _check_house_and_others(house: EntityHouse) -> void:
 	_house_kinds.clear()
 	_entity.stir_house(&"Clock")
 	await _frames(90)
-	_say(out and took and order and not house.is_busy() and _house_kinds.is_empty() and not house._must, "house: a hunt brings the lamps back first, and nothing of the house happens in one %s" % [[out, took, order]])
+	_say(out and took and order and not house.is_busy() and _house_kinds.is_empty() and not house._must, "house: a hunt frees the lamps first, and nothing of the house happens in one %s" % [[out, took, order]])
 	_entity.fade_away()
 	_entity.can_hunt = false
 	for lamp: LightFixture in lamps:

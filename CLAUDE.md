@@ -190,7 +190,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   turning round 120 degrees kills 1 time in 8. Nothing in the game may say or hint so: no text, no sound when it goes. `follow_player()` starts it; its steps are the signal `follower_stepped`.
   Below 85% sanity the house joins in every 2 to 5 minutes (`The house` on its root, `scripts/enemies/entity_house.gd`): a closed door opens a crack, a door the player shut
   stands open again, a door shuts out of sight, a turning fan stops over the player and turns back, the cellar bulb swings, the fridge opens; below 50% the clock strikes
-  thirteen and lit lamps go out one by one, then come back. It uses only what is placed. It never touches a locked door, a door a story node names in `door_name`,
+  thirteen and lit lamps go out one by one for 12 s. Whatever lights the entity puts out stay off afterwards until the player switches them on. It uses only what is placed. It never touches a locked door, a door a story node names in `door_name`,
   anything in the group `house_leaves_alone` (or named in House Leaves Alone), or a door near or in sight of the player, and nothing happens in a hunt.
   `stir_house("Clock")` asks for one; its signals start with `house_`. Turn `uses_house` off for a story moment that must not be disturbed.
   Outside it watches the player from cover (`entity_stalker.tscn`, `Outside` on its root, `uses_stalker`): behind trunks, low in the tall grass, round the corners of buildings.

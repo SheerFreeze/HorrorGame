@@ -45,7 +45,9 @@ Notes:
   shuts fast and is heard (the door's own `creaking` and `swing_ended`).
 - A turning fan stops when the player walks under it (2 m), then turns backwards for 20 s. The cellar bulb is pushed
   25 degrees while the player is in the cellar. A fridge out of sight opens and stays open. Below 50% only: the clock
-  strikes thirteen; up to 5 lit lamps within 25 m go out 0.9 s apart, the farthest first, and come back after 12 s.
+  strikes thirteen; up to 5 lit lamps within 25 m go out 0.9 s apart, the farthest first, and their switches do
+  nothing for 12 s. **Decided:** "the lights should stay off when it's over until you turn them back on yourself": so too for
+  the lamps that go out as it passes or takes form. Only the Still One's blink gives the light back by itself.
 - It never touches: a locked door, a door with a key or a free side, a door about to lock, any door a part of the story
   names in a `door_name` (DoorLock, StoryTrigger and the like), anything in the group `house_leaves_alone` or named in
   House Leaves Alone, a door within 3 m of the player (6 by default), a door in the player's line of sight for the silent

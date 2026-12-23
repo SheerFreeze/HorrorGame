@@ -1,12 +1,13 @@
 class_name EntityLamps
 extends Node
 ## What the entity does to the lamps in the house. They flicker when it is near,
-## go out as it passes and come back when it has left. While it hunts, a lit lamp
+## go out as it passes. When it has left they work again, but stay switched off until the
+## player switches them on. While it hunts, a lit lamp
 ## stops it for a moment, until the bulb blows. Numbers come from entity.gd.
 
 signal lamp_blown(lamp: LightFixture)
 
-## How much further than the going-out distance it must be before a lamp comes back.
+## How much further than the going-out distance it must be before a lamp works again.
 const COME_BACK_EXTRA: float = 2.0
 
 var flicker_distance: float = 9.0
@@ -65,9 +66,10 @@ func take_form() -> void:
 	for lamp: LightFixture in _lamps():
 		if lamp.is_lit() and _distance(lamp) < flicker_distance:
 			lamp.go_out(randf_range(1.5, 4.0))
+			_switch_off(lamp)
 
 
-## It is gone: every lamp it put out comes back.
+## It is gone: every lamp it put out works again, switched off.
 func let_go() -> void:
 	_forget_removed_lamps()
 	holding = null
@@ -122,7 +124,19 @@ func _on_repaired(lamp: LightFixture) -> void:
 
 func _let_back(lamp: LightFixture) -> void:
 	_put_out.erase(lamp)
+	free_switched_off(lamp)
+
+
+## A light that was put out works again, but stays dark until somebody switches it on.
+static func free_switched_off(lamp: LightFixture) -> void:
+	_switch_off(lamp)
 	lamp.come_back()
+
+
+## Not a fridge: its light goes by its door, and nobody could switch it on again.
+static func _switch_off(lamp: LightFixture) -> void:
+	if not lamp is Fridge:
+		lamp.set_on(false)
 
 
 func _lamps() -> Array[LightFixture]:

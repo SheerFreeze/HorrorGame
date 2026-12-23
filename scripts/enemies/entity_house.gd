@@ -111,7 +111,7 @@ func vanish() -> void:
 	stop()
 
 
-## Ends what is going on: lamps come back, a fan is let go. A door keeps swinging to
+## Ends what is going on: lamps work again, a fan is let go. A door keeps swinging to
 ## where it was going. For a hunt that starts, or another scare.
 func stop() -> void:
 	if phase == Phase.LAMPS_GO or phase == Phase.LAMPS_DARK:
@@ -511,11 +511,11 @@ func _update_lamps_going() -> void:
 	phase = Phase.LAMPS_DARK
 
 
-## Every lamp it put out works again. One that was switched off or blew stays so.
+## Every lamp it put out works again, but stays off until the player switches it on.
 func _bring_lamps_back() -> void:
 	for lamp: LightFixture in _lamps:
 		if is_instance_valid(lamp) and lamp.is_out:
-			lamp.come_back()
+			EntityLamps.free_switched_off(lamp)
 	_lamps.clear()
 	_lamps_out = 0
 	lamps_came_back.emit()

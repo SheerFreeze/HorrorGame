@@ -86,7 +86,7 @@ signal house_fan_turned_back(fan: CeilingFan)
 signal house_bulb_swung(bulb: HangingBulb)
 signal house_fridge_opened(fridge: Fridge)
 signal house_clock_struck_thirteen(clock: GrandfatherClock)
-## One of the lamps that go out one by one, and all of them working again.
+## One of the lamps that go out one by one, and all of them working again (switched off).
 signal house_lamp_went_out(lamp: LightFixture)
 signal house_lamps_came_back
 ## The player saw one of these happen. `kind` is DoorOpens, DoorFoundOpen, DoorShuts, Fan, Bulb, Fridge, Clock or Lamps.
@@ -551,7 +551,8 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export_group("House lamps")
 ## Lit lamps this close to it flicker, in metres.
 @export var lamp_flicker_distance: float = 9.0
-## Lamps this close go out while it passes, and come back when it has left.
+## Lamps this close go out while it passes, and stay off until the player
+## switches them on, which works again when it has left.
 @export var lamp_out_distance: float = 3.5
 ## While it hunts, the light of a lamp stops it this far from the lamp.
 @export var lamp_hold_distance: float = 4.0
