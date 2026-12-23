@@ -17,6 +17,8 @@ signal flicker_started
 signal popped
 ## Somebody put in a new bulb.
 signal repaired
+## The player put a spare bulb in by hand.
+signal bulb_put_in
 
 const GROUP: StringName = &"light_fixtures"
 ## Seconds a message stays up after a switch does nothing.
@@ -63,6 +65,12 @@ const POP_FLASH_TIME: float = 0.07
 @export_group("Messages")
 @export var dead_message: String = "Nothing happens"
 @export var broken_message: String = "The bulb is blown"
+@export_group("Spare bulbs")
+## A blown one is mended with the use key by a player who carries a spare bulb, which is used up.
+@export var takes_bulb: bool = true
+## The item that mends it (resources/items/light_bulb.tres).
+@export var bulb_id: StringName = &"light_bulb"
+@export var bulb_prompt: String = "Put in a new bulb"
 
 @export_group("Parts")
 @export var light: Light3D
@@ -113,13 +121,17 @@ func is_lit() -> bool:
 
 func get_prompt() -> String:
 	if is_broken:
-		return broken_message
+		return bulb_prompt if _has_spare_bulb() else broken_message
 	if _message_left > 0.0:
 		return dead_message
 	return "Turn off" if is_lit() else "Turn on"
 
 
 func interact(_user: Node3D) -> void:
+	if is_broken and _has_spare_bulb() and Inventory.bag.take(bulb_id):
+		repair()
+		bulb_put_in.emit()
+		return
 	if not can_switch or is_broken:
 		return
 	switch_used.emit()
@@ -170,6 +182,10 @@ func pop() -> void:
 		_flash_left = POP_FLASH_TIME
 		_show(pop_flash)
 	popped.emit()
+
+
+func _has_spare_bulb() -> bool:
+	return takes_bulb and bulb_id != &"" and Inventory.bag.count_of(bulb_id) > 0
 
 
 ## Puts in a working bulb. The switch stays where it was.
