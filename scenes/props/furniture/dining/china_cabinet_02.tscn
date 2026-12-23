@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/furniture/china_cabinet_02.glb" id="model_china_cabinet_02"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/china_cabinet_door_left.glb" id="model_china_cabinet_door_left"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/china_cabinet_door_right.glb" id="model_china_cabinet_door_right"]
+[ext_resource type="Script" path="res://scripts/props/drawer.gd" id="drawer"]
+[ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="door"]
+
+[sub_resource type="BoxShape3D" id="Shape_Base"]
+size = Vector3(1.7, 1, 0.55)
+
+[sub_resource type="BoxShape3D" id="Shape_Back"]
+size = Vector3(1.7, 1.4, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_SideLeft"]
+size = Vector3(0.04, 1.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_SideRight"]
+size = Vector3(0.04, 1.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Crown"]
+size = Vector3(1.8, 0.08, 0.5)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_2"]
+size = Vector3(1.7, 0.03, 0.528)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_4"]
+size = Vector3(1.7, 0.03, 0.528)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_6"]
+size = Vector3(1.7, 1, 0.03)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_8"]
+size = Vector3(0.03, 1, 0.528)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_10"]
+size = Vector3(0.03, 1, 0.528)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_12"]
+size = Vector3(1.61, 0.02, 0.378)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_13"]
+size = Vector3(0.814, 0.928, 0.022)
+
+[sub_resource type="BoxShape3D" id="Open_BoxShape3D_16"]
+size = Vector3(0.814, 0.928, 0.022)
+
+[node name="ChinaCabinet" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("model_china_cabinet_02")]
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.24)
+shape = SubResource("Shape_Back")
+
+[node name="SideLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 1.7, -0.05)
+shape = SubResource("Shape_SideLeft")
+
+[node name="SideRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 1.7, -0.05)
+shape = SubResource("Shape_SideRight")
+
+[node name="CrownCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.44, -0.03)
+shape = SubResource("Shape_Crown")
+
+[node name="BaseTopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.985, -0.011)
+shape = SubResource("Open_BoxShape3D_2")
+
+[node name="BaseBottomCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -0.011)
+shape = SubResource("Open_BoxShape3D_4")
+
+[node name="BaseBackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.26)
+shape = SubResource("Open_BoxShape3D_6")
+
+[node name="BaseLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.835, 0.5, -0.011)
+shape = SubResource("Open_BoxShape3D_8")
+
+[node name="BaseRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.835, 0.5, -0.011)
+shape = SubResource("Open_BoxShape3D_10")
+
+[node name="BaseShelf0Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.061)
+shape = SubResource("Open_BoxShape3D_12")
+
+[node name="BaseDoor1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.5, 0.275)
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("door")
+open_angle = 110
+
+[node name="Model" parent="BaseDoor1" instance=ExtResource("model_china_cabinet_door_left")]
+
+[node name="Collision" type="CollisionShape3D" parent="BaseDoor1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.407, 0, -0.011)
+shape = SubResource("Open_BoxShape3D_13")
+
+[node name="Handle" type="Marker3D" parent="BaseDoor1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.764, 0, 0.012)
+
+[node name="BaseDoor2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.5, 0.275)
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("door")
+open_angle = -110
+
+[node name="Model" parent="BaseDoor2" instance=ExtResource("model_china_cabinet_door_right")]
+
+[node name="Collision" type="CollisionShape3D" parent="BaseDoor2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.407, 0, -0.011)
+shape = SubResource("Open_BoxShape3D_16")
+
+[node name="Handle" type="Marker3D" parent="BaseDoor2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.764, 0, 0.012)

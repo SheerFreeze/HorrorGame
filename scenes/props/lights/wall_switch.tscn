@@ -1,39 +1,27 @@
 [gd_scene format=3 uid="uid://bvjoc8wdt5dev"]
 
+[ext_resource type="PackedScene" path="res://assets/models/furniture/wall_switch_plate.glb" id="model_wall_switch_plate"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/wall_switch_lever.glb" id="model_wall_switch_lever"]
 [ext_resource type="Script" path="res://scripts/props/wall_switch.gd" id="script"]
-[ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="plate"]
-[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="PackedScene" path="res://scenes/audio/wall_switch_sounds.tscn" id="sounds"]
 
 [sub_resource type="BoxShape3D" id="Shape_reach"]
 size = Vector3(0.2, 0.26, 0.08)
-
-[sub_resource type="BoxMesh" id="Mesh_plate"]
-material = ExtResource("plate")
-size = Vector3(0.11, 0.17, 0.014)
-
-[sub_resource type="BoxMesh" id="Mesh_lever"]
-material = ExtResource("dark")
-size = Vector3(0.02, 0.036, 0.042)
 
 [node name="WallSwitch" type="StaticBody3D"]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("script")
 
+[node name="Model" parent="." instance=ExtResource("model_wall_switch_plate")]
+
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
 shape = SubResource("Shape_reach")
 
-[node name="Plate" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
-mesh = SubResource("Mesh_plate")
-
 [node name="Lever" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 
-[node name="Stick" type="MeshInstance3D" parent="Lever"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.018)
-mesh = SubResource("Mesh_lever")
+[node name="Model" parent="Lever" instance=ExtResource("model_wall_switch_lever")]
 
 [node name="WallSwitchSounds" parent="." instance=ExtResource("sounds")]
