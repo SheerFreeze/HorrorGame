@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house_lib import *
 
-PAINT_COLOUR = (0.43, 0.48, 0.42)      # the siding: a dusty sage green
+PAINT_COLOUR = (0.33, 0.39, 0.45)      # the siding: slate blue, picked by the user
 AGE = 0.12     # how far the paint has gone toward the style board's grey, flaking clapboard: 0 fresh, 1 bare
 FLAKING = (0.1, 0.25, 0.5, 0.8, 1.0, 1.3, 1.7, 2.4)   # each strip of the picture against the average
 DIRT = 0.22    # cleaner than house_lib's: soft shading, not stains
