@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="FootstepSurface" format=3]
 
-[ext_resource type="Script" path="res://scripts/audio/footstep_surface.gd" id="1"]
-[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/mud_takes.tres" id="2"]
-[ext_resource type="Material" path="res://resources/materials/graybox_ground.tres" id="4"]
-[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/mud_run_takes.tres" id="run"]
+[ext_resource type="Script" path="res://scripts/audio/footstep_surface.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/grass_takes.tres" id="steps"]
+[ext_resource type="Material" path="res://resources/materials/graybox_ground.tres" id="material"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/mud_takes.tres" id="follower_steps"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/mud_run_takes.tres" id="follower_run"]
 
 [resource]
-script = ExtResource("1")
-steps = ExtResource("2")
-materials = Array[Material]([ExtResource("4")])
-run = ExtResource("run")
+script = ExtResource("script")
+steps = ExtResource("steps")
+materials = Array[Material]([ExtResource("material")])
+follower_steps = ExtResource("follower_steps")
+follower_run = ExtResource("follower_run")

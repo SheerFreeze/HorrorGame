@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="FootstepSurface" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/footstep_surface.gd" id="script"]
-[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/concrete_takes.tres" id="steps"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/stone_takes.tres" id="steps"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/crawl_takes.tres" id="crawl"]
-[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="m0"]
+[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="material"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/concrete_takes.tres" id="follower_steps"]
 
 [resource]
 script = ExtResource("script")
 steps = ExtResource("steps")
 crawl = ExtResource("crawl")
-materials = Array[Material]([ExtResource("m0")])
+materials = Array[Material]([ExtResource("material")])
+follower_steps = ExtResource("follower_steps")

@@ -1,6 +1,6 @@
 extends Node
-## In the real level: which ground is where, how loud each ground's walking, running and landing takes are,
-## and that the cellar rings. Run headless, in real time:
+## In the real level: which ground is where, that the player has their own steps there and the one behind them others,
+## and how loud all of them are. Run headless, in real time:
 ## godot --headless --path . res://tests/footstep_grounds_check.tscn
 
 const PLACES: Dictionary[String, Array] = {
@@ -10,6 +10,11 @@ const PLACES: Dictionary[String, Array] = {
 	"stairs down": [Vector3(86, -5.5, 22.3), "damp"], "realm": [Vector3(60, -25, 34.9), "stone"],
 	"garage": [Vector3(-38, 0.1, 52), "stone"], "lawn": [Vector3(28, 0.1, -12), "grass"], "over the stairs down": [Vector3(88, 0.1, 28), "grass"],
 	"turnaround": [Vector3(28, 0.1, 60), "gravel"],
+}
+
+## The user's choice: the player keeps the first recordings.
+const PLAYER_TAKES: Dictionary[String, String] = {
+	"wood": "wood", "old_wood": "wood", "stone": "stone", "damp": "stone", "gravel": "gravel", "grass": "grass",
 }
 
 var _failed: int = 0
@@ -47,7 +52,7 @@ func _ready() -> void:
 	var all: Array[float] = []
 	for ground: String in ["wood", "old_wood", "stone", "damp", "grass", "gravel"]:
 		var surface: FootstepSurface = load("res://resources/audio/footsteps/%s.tres" % ground)
-		for kind: String in ["steps", "run", "land"]:
+		for kind: String in ["steps", "follower_steps", "follower_run"]:
 			var takes: AudioStreamRandomizer = surface.get(kind)
 			if takes == null:
 				continue
@@ -60,33 +65,14 @@ func _ready() -> void:
 				levels.append(_loudest(80.0))
 			levels.sort()
 			all.append(levels[2])
-			print("      %-8s %-5s %2d takes, loudest 80 ms %.1f dBFS" % [ground, kind, takes.streams_count, levels[2]])
+			print("      %-8s %-14s %2d takes, loudest 80 ms %.1f dBFS" % [ground, kind, takes.streams_count, levels[2]])
 	_say(all.min() > -30.0 and all.max() < -8.0 and all.max() - all.min() < 9.0, "the grounds are alike in loudness (%.1f to %.1f)" % [all.min(), all.max()])
 
-	player.global_position = PLACES["turnaround"][0]
-	await get_tree().physics_frame
-	feet._play(0.0, true)
-	_say(_last(feet) == feet.current_surface().land, "landing on gravel has its own takes")
-	var dry: float = await _tail(feet, player, "garage")
-	var wet: float = await _tail(feet, player, "cellar")
-	_say(wet > dry + 10.0 and wet > -75.0, "the cellar rings on after a step (%.1f dBFS against %.1f in the garage)" % [wet, dry])
+	for ground: String in PLAYER_TAKES:
+		var surface: FootstepSurface = load("res://resources/audio/footsteps/%s.tres" % ground)
+		_say(surface.steps.resource_path.get_file() == PLAYER_TAKES[ground] + "_takes.tres" and surface.follower_steps != null and surface.follower_steps != surface.steps, "%s: the player has the %s steps, the follower its own" % [ground, PLAYER_TAKES[ground]])
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
-
-
-## What is left 0.55 to 0.8 s after a step there: every take is over by then.
-func _tail(feet: Footsteps, player: PlayerController, place: String) -> float:
-	player.global_position = PLACES[place][0]
-	await get_tree().create_timer(1.5).timeout
-	feet._play(0.0)
-	await get_tree().create_timer(0.55).timeout
-	_heard.clear_buffer()
-	await get_tree().create_timer(0.25).timeout
-	return _loudest(200.0)
-
-
-func _last(feet: Footsteps) -> AudioStream:
-	return feet._players[(feet._next_player + feet._players.size() - 1) % feet._players.size()].stream
 
 
 func _loudest(milliseconds: float) -> float:

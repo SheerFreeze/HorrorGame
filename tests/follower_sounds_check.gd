@@ -50,7 +50,10 @@ func _ready() -> void:
 	_say(await _loudness(func() -> void: entity.follower_stepped.emit(place.call(5.0), 0.45, null)) > -50.0, "ground that is not known still sounds")
 
 	entity.follower_stepped.emit(place.call(5.0), 0.45, STONE)
-	_say(_stream_of(sounds) == STONE.steps, "stone sounds like stone")
+	_say(_stream_of(sounds) == STONE.follower_steps and STONE.follower_steps != STONE.steps, "on stone it has its own steps for stone")
+	entity.follower_stepped.emit(place.call(5.0), 0.9, WOOD)
+	_say(_stream_of(sounds) == WOOD.follower_run, "running it has its running steps")
+	entity.follower_stepped.emit(place.call(5.0), 0.45, STONE)
 	entity.follower_creaked.emit(place.call(5.0))
 	_say(not (sounds.get_node("Creak") as AudioStreamPlayer3D).playing, "no board creaks on stone")
 	entity.follower_stepped.emit(place.call(5.0), 0.45, WOOD)
