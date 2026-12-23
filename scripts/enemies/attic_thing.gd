@@ -49,6 +49,13 @@ enum State { HIDDEN, CRAWLING_OUT, SNEAKING, RUSHING, RETURNING, DEAD, DONE }
 @export_range(0.3, 2.0, 0.05, "suffix:m") var catch_distance: float = 0.85
 ## A hit stops it for this long.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var hit_stops_seconds: float = 0.12
+## A blow by hand stops it for this long: time to step back before the next swing.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var blow_stops_seconds: float = 1.2
+## How many bullets a blow of strength 1 is worth. The bat's strength is 0.5: six blows drop it.
+@export_range(0.1, 20.0, 0.01) var blow_worth: float = 3.34
+## A blow knocks it back until it is this far from the player, unless a wall is in the way.
+## Always the same distance, so a swing that comes a little late does not make the next one harder.
+@export_range(0.0, 6.0, 0.1, "suffix:m") var blow_pushes_to: float = 2.9
 ## Out of its sight for this long, it sneaks again.
 @export_range(0.5, 60.0, 0.5, "suffix:s") var lose_seconds: float = 4.0
 @export_group("Giving up")
@@ -64,6 +71,8 @@ const EYE: Vector3 = Vector3(0.0, 1.45, 0.0)
 ## The grid it finds its way on, and how much room it needs round it.
 const GRID: float = 0.5
 const ROOM: float = 0.34
+## How long being knocked back takes.
+const PUSH_SECONDS: float = 0.3
 const PLAN_EVERY: float = 0.6
 const PLAN_MOST: int = 9000
 
@@ -78,6 +87,10 @@ var _mask: int = 0
 var _lit: float = 0.0
 var _crawl: float = 0.0
 var _stopped: float = 0.0
+## Part of a hit that does not make a whole one yet.
+var _hurt: float = 0.0
+var _push: Vector3 = Vector3.ZERO
+var _push_left: float = 0.0
 var _unseen: float = 0.0
 var _gone: float = 0.0
 var _plan_in: float = 0.0
@@ -108,10 +121,26 @@ func _ready() -> void:
 
 
 func take_shot(_point: Vector3, _direction: Vector3) -> void:
+	_take_hit(1.0, hit_stops_seconds)
+
+
+## Something swung at it by hand landed: it is knocked back from the player. Parts of a hit add up.
+func take_blow(_point: Vector3, strength: float) -> void:
+	_take_hit(strength * blow_worth, blow_stops_seconds)
+	if (state == State.SNEAKING or state == State.RUSHING) and _find_player():
+		var away: Vector3 = _flat(global_position - _player.global_position)
+		_push = away.normalized() * (maxf(blow_pushes_to - away.length(), 0.0) / PUSH_SECONDS)
+		_push_left = PUSH_SECONDS
+
+
+func _take_hit(strength: float, stops: float) -> void:
 	if state == State.DEAD or state == State.DONE or state == State.HIDDEN:
 		return
-	health -= 1
-	_stopped = hit_stops_seconds
+	_hurt += strength
+	while _hurt >= 0.999:
+		_hurt -= 1.0
+		health -= 1
+	_stopped = maxf(_stopped, stops)
 	was_hit.emit(health)
 	if health <= 0:
 		_die()
@@ -212,7 +241,12 @@ func _come(delta: float) -> void:
 			_lit = 0.0
 	_stopped -= delta
 	if _stopped > 0.0:
-		_go(Vector3.ZERO, 0.0, delta)
+		if _push_left > 0.0:
+			_push_left -= delta
+			velocity = Vector3(_push.x, -0.5, _push.z)
+			move_and_slide()
+		else:
+			_go(Vector3.ZERO, 0.0, delta)
 		_face(gap, delta * 8.0)
 		return
 	var speed: float = rush_speed if state == State.RUSHING else sneak_speed
