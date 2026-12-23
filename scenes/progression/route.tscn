@@ -65,6 +65,11 @@
 [ext_resource type="PackedScene" path="res://scenes/progression/note.tscn" id="note"]
 [ext_resource type="PackedScene" path="res://scenes/props/mud/mud_smear.tscn" id="mud_smear"]
 [ext_resource type="PackedScene" path="res://scenes/props/mud/mud_handprint.tscn" id="mud_hand"]
+[ext_resource type="PackedScene" path="res://scenes/progression/lane_gate.tscn" id="lane_gate"]
+[ext_resource type="PackedScene" path="res://scenes/progression/light_lever.tscn" id="light_lever"]
+[ext_resource type="PackedScene" path="res://scenes/progression/pole_light.tscn" id="pole_light"]
+[ext_resource type="Script" path="res://scripts/progression/lane_lights.gd" id="lane_lights"]
+
 [sub_resource type="BoxShape3D" id="Shape_closet"]
 size = Vector3(2.7, 2, 3.4)
 
@@ -191,6 +196,34 @@ size = Vector3(0.2, 3.8, 1.2)
 
 [sub_resource type="BoxShape3D" id="Shape_barn_top"]
 size = Vector3(0.2, 3.8, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_fence"]
+albedo_color = Color(0.2, 0.16, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="Shape_fence_barn_a"]
+size = Vector3(4.1, 1.6, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_fence_barn_a"]
+size = Vector3(4.1, 0.14, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_fence_barn_b"]
+size = Vector3(4.3, 1.6, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_fence_barn_b"]
+size = Vector3(4.3, 0.14, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_fence_mill"]
+size = Vector3(2.6, 1.6, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_fence_mill"]
+size = Vector3(2.6, 0.14, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_lane_near"]
+size = Vector3(14, 6, 27)
+
+[sub_resource type="BoxShape3D" id="Shape_lane_far"]
+size = Vector3(13, 6, 34)
 
 [node name="Route" type="Node3D"]
 script = ExtResource("route")
@@ -820,6 +853,144 @@ script = ExtResource("storm_trip")
 storm_run = NodePath("../StormRun")
 begins_message = "[test: the wrench is out in the garage. He has to go out in that]"
 door_message = "[test: not in that storm]"
+
+[node name="Lanes" type="Node3D" parent="Outside"]
+
+[node name="GateBarnRoad" parent="Outside/Lanes" instance=ExtResource("lane_gate")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 78.5, 0, -20)
+id = &"gate_barn_road_open"
+
+[node name="RailsBarnLeft" type="StaticBody3D" parent="Outside/Lanes"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 74.05, 0, -20)
+
+[node name="Rail1" type="MeshInstance3D" parent="Outside/Lanes/RailsBarnLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.35, 0)
+mesh = SubResource("Mesh_fence_barn_a")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail2" type="MeshInstance3D" parent="Outside/Lanes/RailsBarnLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.85, 0)
+mesh = SubResource("Mesh_fence_barn_a")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail3" type="MeshInstance3D" parent="Outside/Lanes/RailsBarnLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 1.4, 0)
+mesh = SubResource("Mesh_fence_barn_a")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Collision" type="CollisionShape3D" parent="Outside/Lanes/RailsBarnLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.8, 0)
+shape = SubResource("Shape_fence_barn_a")
+
+[node name="RailsBarnRight" type="StaticBody3D" parent="Outside/Lanes"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 82.95, 0, -20)
+
+[node name="Rail1" type="MeshInstance3D" parent="Outside/Lanes/RailsBarnRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.35, 0)
+mesh = SubResource("Mesh_fence_barn_b")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail2" type="MeshInstance3D" parent="Outside/Lanes/RailsBarnRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.85, 0)
+mesh = SubResource("Mesh_fence_barn_b")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail3" type="MeshInstance3D" parent="Outside/Lanes/RailsBarnRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 1.4, 0)
+mesh = SubResource("Mesh_fence_barn_b")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Collision" type="CollisionShape3D" parent="Outside/Lanes/RailsBarnRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.8, 0)
+shape = SubResource("Shape_fence_barn_b")
+
+[node name="GateWindmill" parent="Outside/Lanes" instance=ExtResource("lane_gate")]
+transform = Transform3D(-0.8, 0, -0.6, 0, 1, 0, 0.6, 0, -0.8, 97, 0, -60)
+id = &"gate_windmill_open"
+needs = &"well_bucket"
+shut_message = "[test: Not that way yet. I should see what is in the barn first]"
+
+[node name="RailsMillLeft" type="StaticBody3D" parent="Outside/Lanes"]
+transform = Transform3D(-0.8, 0, -0.6, 0, 1, 0, 0.6, 0, -0.8, 94.08, 0, -57.81)
+
+[node name="Rail1" type="MeshInstance3D" parent="Outside/Lanes/RailsMillLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.35, 0)
+mesh = SubResource("Mesh_fence_mill")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail2" type="MeshInstance3D" parent="Outside/Lanes/RailsMillLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.85, 0)
+mesh = SubResource("Mesh_fence_mill")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail3" type="MeshInstance3D" parent="Outside/Lanes/RailsMillLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 1.4, 0)
+mesh = SubResource("Mesh_fence_mill")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Collision" type="CollisionShape3D" parent="Outside/Lanes/RailsMillLeft"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.8, 0)
+shape = SubResource("Shape_fence_mill")
+
+[node name="RailsMillRight" type="StaticBody3D" parent="Outside/Lanes"]
+transform = Transform3D(-0.8, 0, -0.6, 0, 1, 0, 0.6, 0, -0.8, 99.92, 0, -62.19)
+
+[node name="Rail1" type="MeshInstance3D" parent="Outside/Lanes/RailsMillRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.35, 0)
+mesh = SubResource("Mesh_fence_mill")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail2" type="MeshInstance3D" parent="Outside/Lanes/RailsMillRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.85, 0)
+mesh = SubResource("Mesh_fence_mill")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Rail3" type="MeshInstance3D" parent="Outside/Lanes/RailsMillRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 1.4, 0)
+mesh = SubResource("Mesh_fence_mill")
+surface_material_override/0 = SubResource("Mat_fence")
+
+[node name="Collision" type="CollisionShape3D" parent="Outside/Lanes/RailsMillRight"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0.8, 0)
+shape = SubResource("Shape_fence_mill")
+
+[node name="BarnRoad" type="Node3D" parent="Outside/Lanes"]
+script = ExtResource("lane_lights")
+id = &"lane_barn_lit"
+dark_message = "[test: I can't see a thing out here. There must be lights. I should turn back]"
+
+[node name="Lever" parent="Outside/Lanes/BarnRoad" instance=ExtResource("light_lever")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 75.2, 0, -19.6)
+dead_message = "[test: Nothing. The power is out]"
+
+[node name="Poles" type="Node3D" parent="Outside/Lanes/BarnRoad"]
+
+[node name="Pole01" parent="Outside/Lanes/BarnRoad/Poles" instance=ExtResource("pole_light")]
+transform = Transform3D(-0.14834, 0, -0.988936, 0, 1, 0, 0.988936, 0, -0.14834, 82.6, 0, -23.5)
+
+[node name="Pole02" parent="Outside/Lanes/BarnRoad/Poles" instance=ExtResource("pole_light")]
+transform = Transform3D(0.692532, 0, 0.721387, 0, 1, 0, -0.721387, 0, 0.692532, 76.2, 0, -34.5)
+
+[node name="Pole03" parent="Outside/Lanes/BarnRoad/Poles" instance=ExtResource("pole_light")]
+transform = Transform3D(-0.692532, 0, -0.721387, 0, 1, 0, 0.721387, 0, -0.692532, 89.5, 0, -34.5)
+
+[node name="Pole04" parent="Outside/Lanes/BarnRoad/Poles" instance=ExtResource("pole_light")]
+transform = Transform3D(0.692532, 0, 0.721387, 0, 1, 0, -0.721387, 0, 0.692532, 88.5, 0, -46.5)
+
+[node name="Pole05" parent="Outside/Lanes/BarnRoad/Poles" instance=ExtResource("pole_light")]
+transform = Transform3D(-0.692532, 0, -0.721387, 0, 1, 0, 0.721387, 0, -0.692532, 103.6, 0, -47.5)
+
+[node name="Lane" type="Area3D" parent="Outside/Lanes/BarnRoad"]
+collision_layer = 0
+monitorable = false
+
+[node name="Near" type="CollisionShape3D" parent="Outside/Lanes/BarnRoad/Lane"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 79, 3, -36)
+shape = SubResource("Shape_lane_near")
+
+[node name="Far" type="CollisionShape3D" parent="Outside/Lanes/BarnRoad/Lane"]
+transform = Transform3D(-0.721387, 0, 0.692532, 0, 1, 0, -0.692532, 0, -0.721387, 92, 3, -43)
+shape = SubResource("Shape_lane_far")
 
 [node name="Cellphone" parent="." instance=ExtResource("cellphone")]
 message = "[test: No signal. Maybe this place has a phone. I've got to get out of here.]"

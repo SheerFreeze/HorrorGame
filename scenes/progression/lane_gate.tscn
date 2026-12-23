@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/lane_gate.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.2, 0.16, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+size = Vector3(0.2, 2.0, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_rail"]
+size = Vector3(2.1, 0.12, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_stile"]
+size = Vector3(0.1, 1.5, 0.07)
+
+[sub_resource type="BoxShape3D" id="Shape_post"]
+size = Vector3(0.2, 2.0, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_leaf"]
+size = Vector3(2.12, 1.6, 0.12)
+
+[node name="LaneGate" type="Node3D"]
+script = ExtResource("script")
+
+[node name="LeftPost" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3000000000000003, 1.0, 0)
+
+[node name="Look" type="MeshInstance3D" parent="LeftPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Collision" type="CollisionShape3D" parent="LeftPost"]
+shape = SubResource("Shape_post")
+
+[node name="Left" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 0)
+collision_layer = 3
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Rail1" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 0.25, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail2" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 0.6, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail3" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 0.95, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail4" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 1.3, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail5" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 1.6, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Stile1" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.93, 0)
+mesh = SubResource("Mesh_stile")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Stile2" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 0.93, 0)
+mesh = SubResource("Mesh_stile")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Stile3" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.06, 0.93, 0)
+mesh = SubResource("Mesh_stile")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Collision" type="CollisionShape3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.08, 0.92, 0)
+shape = SubResource("Shape_leaf")
+
+[node name="RightPost" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3000000000000003, 1.0, 0)
+
+[node name="Look" type="MeshInstance3D" parent="RightPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Collision" type="CollisionShape3D" parent="RightPost"]
+shape = SubResource("Shape_post")
+
+[node name="Right" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 0)
+collision_layer = 3
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Rail1" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 0.25, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail2" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 0.6, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail3" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 0.95, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail4" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 1.3, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Rail5" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 1.6, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Stile1" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.93, 0)
+mesh = SubResource("Mesh_stile")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Stile2" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 0.93, 0)
+mesh = SubResource("Mesh_stile")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Stile3" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.06, 0.93, 0)
+mesh = SubResource("Mesh_stile")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Collision" type="CollisionShape3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 0.92, 0)
+shape = SubResource("Shape_leaf")

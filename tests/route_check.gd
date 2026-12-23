@@ -745,9 +745,15 @@ func _check_outside() -> void:
 	await _stand_at(Vector3(150.0, 0.1, 132.7))
 	await _use("Route/Outside/WellDraw", Vector3(0, 0.9, -1.3))
 	_say(Progress.has(&"well_seen") and not Progress.has(&"cellar_key_well") and not run.is_running, "the well gives nothing without a bucket")
+	await _open_the_barn_road()
 	await _stand_at(Vector3(136.2, 0.1, -55.0))
 	await _use("Route/Outside/Bucket", Vector3.ZERO)
 	_say(Progress.has(&"well_bucket"), "the bucket is in the barn")
+	var mill_gate: LaneGate = _level.get_node("Route/Outside/Lanes/GateWindmill")
+	await _stand_at(mill_gate.to_global(Vector3(0.6, 0.1, -1.6)))
+	await _use("Route/Outside/Lanes/GateWindmill/Right", Vector3(-1.4, 1.3, 0.0))
+	_say(mill_gate.is_open, "with the bucket the windmill's gate opens")
+	await _stand_at(Vector3(136.2, 0.1, -55.0))
 	await _find_the_rope()
 	await _stand_at(Vector3(150.0, 0.1, 132.7))
 	_entity.can_hunt = true
@@ -757,6 +763,12 @@ func _check_outside() -> void:
 	await _frames(260)
 	_say(Progress.has(&"cellar_key_well") and Progress.checkpoint_id() == &"well", "the bucket brings up a key, and the game is saved there")
 	_say(Progress.has(&"garage_key"), "and the key of the garage with it")
+	var road: LaneLights = _level.get_node("Route/Outside/Lanes/BarnRoad")
+	var dying: int = 0
+	while road.lamps().any(func(lamp: LightFixture) -> bool: return lamp.is_lit()) and dying < 240:
+		await _frames(1)
+		dying += 1
+	_say(dying < 240, "the power is out: the barn road is dark")
 	_say(run.is_running and not _entity.can_hunt, "something rises from the well, and the entity keeps out")
 	var caught: Array[bool] = [false]
 	run.caught_player.connect(func() -> void: caught[0] = true)
@@ -822,6 +834,56 @@ func _check_outside() -> void:
 	_look_at(Vector3(44.25, 1.2, 14.55))
 	await _frames(5)
 	_say(_player._prompt.text.contains("2 locks"), "the opened lock stays open")
+
+
+## The barn road: a gate he opens, a lane that kills in the dark, and a lever for its lights.
+func _open_the_barn_road() -> void:
+	var gate: LaneGate = _level.get_node("Route/Outside/Lanes/GateBarnRoad")
+	var road: LaneLights = _level.get_node("Route/Outside/Lanes/BarnRoad")
+	var hunts: Array[int] = [0]
+	var back: Array[int] = [0]
+	road.hunt_sent.connect(func() -> void: hunts[0] += 1)
+	road.turned_back.connect(func() -> void: back[0] += 1)
+	await _stand_at(Vector3(79.6, 0.1, -18.2))
+	_look_at(Vector3(79.6, 1.2, -30.0))
+	Input.action_press("move_forward")
+	await _frames(120)
+	Input.action_release("move_forward")
+	_say(_player.global_position.z > -20.0, "the gate across the barn road is shut")
+	await _stand_at(Vector3(79.6, 0.1, -18.2))
+	await _use("Route/Outside/Lanes/GateBarnRoad/Right", Vector3(-1.2, 1.3, 0.0))
+	await _frames(100)
+	_say(gate.is_open and Progress.has(&"gate_barn_road_open"), "he opens it himself")
+	_say(await _walk([Vector3(78.5, 0, -25.0)]), "and walks through")
+	_say(road.is_in_lane and _log.back().contains("turn back"), "in the dark lane he says that he should turn back")
+	await _frames(120)
+	_say(hunts[0] == 0, "nothing comes yet")
+	_say(await _walk([Vector3(78.5, 0, -18.0)]), "he walks back out")
+	await _frames(int(road.warning_seconds * 60.0) + 30)
+	_say(back[0] == 1 and hunts[0] == 0, "turned back in time, nothing comes")
+	await _stand_at(Vector3(79.0, 0.1, -28.0))
+	await _frames(int(road.warning_seconds * 60.0) + 20)
+	_say(hunts[0] == 1, "stayed in the dark, it is sent")
+	await _stand_at(Vector3(75.2, 0.1, -17.9))
+	_entity.fade_away()
+	_entity.can_hunt = true
+	await _use("Route/Outside/Lanes/BarnRoad/Lever", Vector3(0, 1.4, 0.2))
+	_say(road.is_lit and Progress.has(&"lane_barn_lit"), "the lever goes down")
+	_say(not road.lamps()[0].is_lit(), "it hums first")
+	await _frames(int((road.hum_seconds + road.step_seconds * 1.5) * 60.0) - 60)
+	_say(road.lamps()[0].is_lit() and not road.lamps()[-1].is_lit(), "the lights come on one after another")
+	await _frames(int(road.step_seconds * 60.0 * road.lamps().size()))
+	_say(road.lamps().all(func(lamp: LightFixture) -> bool: return lamp.is_lit()), "until the whole road is lit")
+	await _stand_at(Vector3(79.0, 0.1, -28.0))
+	await _frames(int(road.warning_seconds * 60.0) + 60)
+	_say(hunts[0] == 1 and not _entity.can_hunt, "in the lit lane nothing hunts him")
+	_say(await _walk([Vector3(81.0, 0, -31.0), Vector3(103.0, 0, -54.0)]), "he can walk the whole road to the barn")
+	var mill: LaneGate = _level.get_node("Route/Outside/Lanes/GateWindmill")
+	await _stand_at(mill.to_global(Vector3(0.6, 0.1, -1.6)))
+	await _use("Route/Outside/Lanes/GateWindmill/Right", Vector3(-1.4, 1.3, 0.0))
+	_say(not mill.is_open and _log.back().contains("barn first"), "the windmill's gate stays shut, and he says what comes first")
+	await _stand_at(Vector3(136.2, 0.1, -55.0))
+	_say(_entity.can_hunt, "out of the lane it may hunt again")
 
 
 ## The well's rope: not on its hook at the windmill, but on a tree in the orchard.
