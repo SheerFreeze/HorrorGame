@@ -17,6 +17,7 @@ TEX = os.path.join(HERE, "textures")
 import sys
 ROTTEN = "--rotten" in sys.argv
 WEAR = 1.0 if ROTTEN else 0.15
+CREAM = (0.70, 0.67, 0.59)      # the trim's paint, on the porch and round the windows
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 col = scene.collection
@@ -65,18 +66,18 @@ def paint_textures():
     cloud = fbm(s, 4, 5, rng)
     tall = fbm(s, 8, 4, rng); tall = sum(np.roll(tall, k, 0) for k in range(0, 240, 24)) / 10
     tall = (tall - tall.min()) / (tall.max() - tall.min())
-    peel = step(0.55 * fbm(s, 7, 5, rng) + 0.45 * tall, 0.70 - 0.115 * WEAR, 0.73 - 0.115 * WEAR)           # where the paint has come off
+    peel = step(0.55 * fbm(s, 7, 5, rng) + 0.45 * tall, 0.90 - 0.31 * WEAR, 0.93 - 0.31 * WEAR)           # where the paint has come off
     lines = fbm(s, 14, 4, rng) * 0.6 + streak * 0.4
     crack = (1 - step(np.abs(lines - 0.5), 0.0, 0.012)) * (1 - peel) * step(cloud, 0.35, 0.6)   # hairline cracks in the paint
     drip = step(sum(np.roll(fbm(s, 24, 2, rng), k, 0) for k in range(0, 400, 20)) / 20, 0.56, 0.68)
-    paint = np.array([0.80, 0.78, 0.71])[None, None, :] * (0.90 + 0.10 * cloud[..., None])
-    paint = paint * (1 - (0.05 + 0.11 * WEAR) * drip[..., None] * np.array([0.6, 0.8, 1.0]))    # yellow-brown runs
+    paint = np.array(CREAM)[None, None, :] * (0.97 + 0.03 * cloud + 0.05 * (streak - 0.5))[..., None]      # even: one metre repeats along every rail, so any mark in it would too
+    paint = paint * (1 - (0.16 * WEAR ** 2) * drip[..., None] * np.array([0.6, 0.8, 1.0]))    # yellow-brown runs
     wood = np.array([0.24, 0.21, 0.18])[None, None, :] * (0.55 + 0.9 * streak[..., None])
     colour = paint * (1 - peel[..., None]) + wood * peel[..., None]
-    colour = colour * (1 - (0.12 + 0.43 * WEAR) * crack[..., None])
+    colour = colour * (1 - (0.55 * WEAR ** 2) * crack[..., None])
     edge = step(peel, 0.05, 0.5) * (1 - step(peel, 0.5, 0.95))                  # the lifted lip of the paint
     colour = np.clip(colour * (1 + 0.10 * edge[..., None]), 0, 1)
-    height = (1 - peel) * 1.0 + peel * (0.25 * streak) - (0.15 + 0.35 * WEAR) * crack + 0.06 * streak + 0.25 * edge
+    height = (1 - peel) * 1.0 + peel * (0.25 * streak) - 0.5 * WEAR * crack + 0.06 * streak + 0.25 * edge
     dx = np.roll(height, -1, 1) - np.roll(height, 1, 1); dy = np.roll(height, -1, 0) - np.roll(height, 1, 0)
     nrm = np.stack([-dx * 3.0, -dy * 3.0, np.ones_like(dx)], axis=-1); nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
     rough = np.clip(0.50 + 0.10 * cloud + 0.36 * peel + 0.2 * crack, 0, 1)

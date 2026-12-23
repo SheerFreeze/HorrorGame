@@ -118,8 +118,8 @@ def bush(centre, kind):
 
     def shade(p, light=1.0):
         t = min(1.0, max(0.0, (p[1] - BOTTOM) / high))
-        k = (0.35 + 0.65 * t) * light
-        return (hue[0] * k, hue[1] * k, hue[2] * k)
+        k = (0.72 + 0.28 * t) * light
+        return tuple(min(1.0, (0.45 + 0.55 * h / max(hue)) * k) for h in hue)      # light: the leaf's own picture is dark already
 
     seg, rings = 12, 6
     for i in range(seg):
@@ -131,7 +131,7 @@ def bush(centre, kind):
             pts = [c[0] for c in corners]
             if j == rings - 1:                                       # the top ring closes to a point
                 pts = pts[:3]
-            bushes.face(pts, want, [(0.06 + 0.02 * (k % 2), 0.05 + 0.02 * (k // 2)) for k in range(len(pts))], [shade(p, 0.8) for p in pts], smooth=True)
+            bushes.face(pts, want, [(0.70 + 0.12 * (k % 2), 0.05 + 0.12 * (k // 2)) for k in range(len(pts))], [tuple(q * w for q, w in zip(shade(p, 0.8), (0.55, 1.0, 0.5))) for p in pts], smooth=True)
     for _ in range(int(420 * wide * (high + 0.4) / 1.2)):
         p, n = surface(rng.uniform(0, math.tau), rng.uniform(-0.25, 1.0))
         t = np.cross(n, (0.3, 1.0, 0.2)); t = t / (np.linalg.norm(t) or 1.0); b = np.cross(n, t)

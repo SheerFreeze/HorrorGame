@@ -2,12 +2,14 @@ extends Node
 ## Saves pictures of the outside of the house in the real level, under a plain lamp: the back wall with its beds and ivy,
 ## the back door, the front walk and door, and the mudroom walk.
 ## the roof from the ground, and the dining room.
-## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining, shelves, room, cabinets) [--scene=res://...]
+## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof,back]   (or dining, shelves, room, cabinets) [--scene=res://...] [--siding=r,g,b]
 ## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
 var _only: String = ""
 var _scene: String = "res://scenes/main.tscn"
+## Another colour for the siding, over the one it has (each part 1 leaves it as it is).
+var _siding: String = ""
 
 
 func _ready() -> void:
@@ -19,6 +21,8 @@ func _ready() -> void:
 			_only = argument.trim_prefix("--only=")
 		if argument.begins_with("--scene="):
 			_scene = argument.trim_prefix("--scene=")
+		if argument.begins_with("--siding="):
+			_siding = argument.trim_prefix("--siding=")
 	_run.call_deferred()
 
 
@@ -34,6 +38,12 @@ func _run() -> void:
 	get_tree().current_scene = null
 	get_tree().root.add_child(level)
 	get_tree().current_scene = level
+	if _siding != "":
+		var walls: MeshInstance3D = level.find_child("HouseSiding", true, false) as MeshInstance3D
+		var parts: PackedFloat64Array = _siding.split_floats(",")
+		var paint: StandardMaterial3D = walls.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+		paint.albedo_color = Color(parts[0], parts[1], parts[2])
+		walls.material_override = paint
 	await _frames(120)
 	var player: PlayerController = level.get_node("Player")
 	player.flashlight.black_out(60.0)
@@ -80,7 +90,7 @@ func _run() -> void:
 		["house_game_cabinets_bath", Vector3(14.9, 1.65, 2.6), Vector3(14.6, 1.1, 0.3), Vector3(15.0, 3.0, 2.0)],
 		["house_game_cabinets_fan", Vector3(10.4, 6.45, 23.4), Vector3(8.78, 7.7, 25.6), Vector3(10.0, 6.6, 23.8)]]
 	for shot: Array in shots:
-		if _only != "" and not (shot[0] as String).contains(_only):
+		if _only != "" and not Array(_only.split(",")).any(func(part: String) -> bool: return (shot[0] as String).contains(part)):
 			continue
 		lamp.global_position = shot[3] as Vector3
 		view.look_at_from_position(shot[1] as Vector3, shot[2] as Vector3)
