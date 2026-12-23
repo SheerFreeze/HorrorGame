@@ -81,6 +81,7 @@ var state: State = State.HIDDEN
 var _player: PlayerController
 var _flashlight: Flashlight
 var _beam: SpotLight3D
+var _look_again_at: int = 0
 var _home: Transform3D
 var _layer: int = 0
 var _mask: int = 0
@@ -412,8 +413,12 @@ func _has_room_between(from: Vector3, to: Vector3) -> bool:
 func _find_player() -> bool:
 	if is_instance_valid(_player):
 		return true
+	# The main menu shows the house without a player: looking through it all on every step took most of the frame.
+	if Time.get_ticks_msec() < _look_again_at:
+		return false
 	_player = Progress.find_player(Progress.level_of(self))
 	if _player == null:
+		_look_again_at = Time.get_ticks_msec() + 1000 + randi() % 500
 		return false
 	var found: Array[Node] = _player.find_children("*", "Flashlight", true, false)
 	_flashlight = found[0] as Flashlight if not found.is_empty() else null
