@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/attic_thing_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/attic_thing/shuffle_takes.tres" id="shuffle"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/attic_thing/joints_takes.tres" id="joints"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/attic_thing/cry_takes.tres" id="cry"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/attic_thing/rattle_takes.tres" id="rattle"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/attic_thing/death_takes.tres" id="death"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/attic_thing/sheet_takes.tres" id="sheet"]
+[ext_resource type="AudioStream" path="res://assets/audio/attic_thing/breath/breath_01.wav" id="breath"]
+
+[node name="AtticThingSounds" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Sheet" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+stream = ExtResource("sheet")
+unit_size = 4.0
+max_distance = 30.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Joints" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+stream = ExtResource("joints")
+unit_size = 4.0
+max_distance = 30.0
+max_polyphony = 3
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Shuffle" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+stream = ExtResource("shuffle")
+unit_size = 4.0
+max_distance = 30.0
+max_polyphony = 2
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Breath" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+stream = ExtResource("breath")
+unit_size = 4.0
+max_distance = 30.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Rattle" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+stream = ExtResource("rattle")
+unit_size = 4.0
+max_distance = 30.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Cry" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+stream = ExtResource("cry")
+unit_size = 4.0
+max_distance = 30.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Death" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+stream = ExtResource("death")
+unit_size = 4.0
+max_distance = 30.0
+max_polyphony = 1
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
