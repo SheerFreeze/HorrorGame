@@ -922,6 +922,7 @@ collision_layer = 1024
 collision_mask = 0
 monitoring = false
 script = ExtResource("rain_zone")
+muffle_hz = 200.0
 zone_priority = 2
 
 [node name="Shape" type="CollisionShape3D" parent="RainZones/Stairs"]
@@ -946,6 +947,7 @@ collision_layer = 1024
 collision_mask = 0
 monitoring = false
 script = ExtResource("rain_zone")
+muffle_hz = 200.0
 zone_priority = 2
 
 [node name="Shape" type="CollisionShape3D" parent="RainZones/StairsFoot"]
@@ -957,6 +959,7 @@ collision_layer = 1024
 collision_mask = 0
 monitoring = false
 script = ExtResource("rain_zone")
+muffle_hz = 200.0
 zone_priority = 3
 
 [node name="Shape" type="CollisionShape3D" parent="RainZones/Realm"]
