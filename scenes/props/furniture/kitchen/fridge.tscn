@@ -229,6 +229,7 @@ brightness = 1.6
 reach = 7.0
 color = Color(0.8, 0.92, 1, 1)
 glow = 2.0
+takes_bulb = false
 light = NodePath("Light")
 glow_meshes = [NodePath("Bulb")]
 
