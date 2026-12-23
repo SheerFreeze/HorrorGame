@@ -158,6 +158,41 @@ func _check_real_thunder() -> void:
 	for light: Node in lightning.get_node("WindowLights").get_children():
 		lit += int((light as OmniLight3D).visible)
 	_say(lightning._windows.size() >= 30 and lit == 4, "it found the house's windows (%d) and lit the 4 nearest the player" % lightning._windows.size())
+	await _watch(lightning.get_node("Flash"), lightning)
+	# Where the storm is not heard at all (far under the earth), it is not seen either.
+	var player: PlayerController = level.get_node("Player")
+	var silent: Array[String] = []
+	var flashed_in: Array[String] = []
+	for zone: Node in level.find_children("*", "RainZone", true, false):
+		if (zone as RainZone).energies() != Vector3.ZERO:
+			continue
+		var shape: CollisionShape3D = zone.find_child("*", true, false) as CollisionShape3D
+		if shape == null:
+			continue
+		silent.append(String(zone.name))
+		player.velocity = Vector3.ZERO
+		player.global_position = shape.global_position - Vector3(0, 1.0, 0)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var sound: RainSound = thunder.get_parent() as RainSound
+		if sound.current_zone() != zone:
+			silent[-1] += " (not reached)"
+			continue
+		thunder.call(&"strike", 120.0)
+		if lightning.is_flashing():
+			flashed_in.append(String(zone.name))
+		await _watch(lightning.get_node("Flash"), lightning)
+		if zone.name == &"Realm":
+			lightning.flash(player.global_position + Vector3(50, 0, 0), 50.0, true)
+			_say(lightning.is_flashing(), "flash() by hand still works there")
+			await _watch(lightning.get_node("Flash"), lightning)
+	_say(not silent.is_empty() and flashed_in.is_empty(), "no lightning where the rain is silent %s, flashed in %s" % [silent, flashed_in])
+	# Back where the rain is heard, it shows again.
+	player.global_position = Vector3(-28, 0.05, 16)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	thunder.call(&"strike", 120.0)
+	_say(lightning.is_flashing() and not lightning.is_storm_shut_out(), "out in the yard it flashes again")
 	level.queue_free()
 	await _frames(2)
 
