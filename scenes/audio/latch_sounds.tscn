@@ -5,6 +5,8 @@
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/slip_takes.tres" id="Slip"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/caught_takes.tres" id="Caught"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/dropped_takes.tres" id="Dropped"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/grab_takes.tres" id="Grab"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/latch/tug_takes.tres" id="Tug"]
 [ext_resource type="AudioStream" path="res://assets/audio/latch/yank/yank_01.wav" id="Yank"]
 [ext_resource type="AudioStream" path="res://assets/audio/latch/clack/clack_01.wav" id="Clack"]
 
@@ -39,4 +41,12 @@ bus = &"Effects"
 [node name="Clack" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("Clack")
 max_polyphony = 2
+bus = &"Effects"
+
+[node name="Grab" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Grab")
+bus = &"Effects"
+
+[node name="Tug" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Tug")
 bus = &"Effects"

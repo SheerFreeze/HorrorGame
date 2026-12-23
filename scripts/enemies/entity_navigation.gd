@@ -44,6 +44,12 @@ var is_attic_known: bool = false
 ## Milliseconds the map took for the last change between knowing and not knowing the attic.
 var attic_swap_msec: float = 0.0
 
+## How often the walkable area has been asked for again, and which of those askings the
+## map now in use answers: it is up to date once the two are the same.
+var builds_in: int = 0
+var _builds_asked: int = 0
+var _house_build: int = 0
+
 var _map: RID
 var _locked: Dictionary[Door, bool] = {}
 var _baking: bool = false
@@ -121,6 +127,7 @@ func _physics_process(_delta: float) -> void:
 ## Works the walkable area out again, in the background.
 func rebuild() -> void:
 	_baking = true
+	_builds_asked += 1
 	var hidden_hinges: Array[CollisionObject3D] = []
 	for door: Door in doors:
 		_locked[door] = door.locked
@@ -156,7 +163,18 @@ func rebuild() -> void:
 		hidden_hinges[i].collision_layer = layers[i]
 	for i: int in hatch_parts.size():
 		hatch_parts[i].collision_layer = part_layers[i]
-	NavigationServer3D.bake_from_source_geometry_data_async(fresh, source, _on_baked.bind(fresh, source))
+	NavigationServer3D.bake_from_source_geometry_data_async(fresh, source, _on_baked.bind(fresh, source, _builds_asked))
+
+
+## The number of the last time the walkable area was asked for again: what was moved
+## before that is on the map once `builds_in` has come up to it.
+func builds_asked() -> int:
+	return _builds_asked
+
+
+## True while the walkable area is being worked out again.
+func is_working() -> bool:
+	return _baking
 
 
 func path(from: Vector3, to: Vector3) -> PackedVector3Array:
@@ -196,10 +214,11 @@ static func path_length(points: PackedVector3Array) -> float:
 	return length
 
 
-func _on_baked(fresh: NavigationMesh, source: NavigationMeshSourceGeometryData3D) -> void:
+func _on_baked(fresh: NavigationMesh, source: NavigationMeshSourceGeometryData3D, build: int) -> void:
 	if not is_inside_tree() or source != _source:
 		# Not the newest: something changed again while this one was worked out.
 		return
+	_house_build = build
 	# Worked out again while the attic counts (a door was unlocked, something was moved out
 	# of a way): the map it has stays until the new one with the attic is in, so that one
 	# that is up there never stands on nothing.
@@ -223,6 +242,7 @@ func _on_baked(fresh: NavigationMesh, source: NavigationMeshSourceGeometryData3D
 		ready_to_walk.emit()
 	_bake_attic()
 	if not _has_hatch():
+		builds_in = build
 		rebuilt.emit()
 	if not was_ready:
 		_bake_outdoors()
@@ -254,6 +274,7 @@ func _bake_attic() -> void:
 		var d := Vector3(-half.x, half.y, half.z)
 		_source.add_faces(PackedVector3Array([a, b, c, a, c, d, a, c, b, a, d, c]), ladder.global_transform)
 	if not any:
+		builds_in = _house_build
 		return
 	var area: AABB = walk_area
 	area.size.y = top - area.position.y
@@ -271,6 +292,7 @@ func _on_attic_baked(whole: NavigationMesh, bake: int) -> void:
 		return
 	_drop_roof(whole)
 	_mesh_with_attic = whole
+	builds_in = _house_build
 	attic_bake_seconds = (Time.get_ticks_msec() - _attic_began) / 1000.0
 	if _attic_asked:
 		# It was in use all along: the new one takes its place.

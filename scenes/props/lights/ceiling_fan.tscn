@@ -1,52 +1,11 @@
 [gd_scene format=3 uid="uid://cf4n2ceilq7xw"]
 
+[ext_resource type="PackedScene" path="res://assets/models/furniture/ceiling_fan_canopy.glb" id="model_ceiling_fan_canopy"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/ceiling_fan_rod.glb" id="model_ceiling_fan_rod"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/ceiling_fan_motor.glb" id="model_ceiling_fan_motor"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/ceiling_fan_blades.glb" id="model_ceiling_fan_blades"]
 [ext_resource type="Script" path="res://scripts/props/ceiling_fan.gd" id="script"]
-[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
-[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
 [ext_resource type="PackedScene" path="res://scenes/audio/light_sounds.tscn" id="sounds"]
-
-[sub_resource type="CylinderMesh" id="Mesh_canopy"]
-material = ExtResource("dark")
-top_radius = 0.1
-bottom_radius = 0.07
-height = 0.07
-radial_segments = 32
-
-[sub_resource type="CylinderMesh" id="Mesh_rod"]
-material = ExtResource("dark")
-top_radius = 0.016
-bottom_radius = 0.016
-height = 1.0
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="Mesh_motor"]
-material = ExtResource("dark")
-top_radius = 0.13
-bottom_radius = 0.16
-height = 0.16
-radial_segments = 32
-
-[sub_resource type="CylinderMesh" id="Mesh_chain"]
-material = ExtResource("dark")
-top_radius = 0.004
-bottom_radius = 0.004
-height = 0.62
-radial_segments = 8
-
-[sub_resource type="CylinderMesh" id="Mesh_pull"]
-material = ExtResource("dark")
-top_radius = 0.012
-bottom_radius = 0.018
-height = 0.06
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="Mesh_arm"]
-material = ExtResource("dark")
-size = Vector3(0.18, 0.012, 0.05)
-
-[sub_resource type="BoxMesh" id="Mesh_blade"]
-material = ExtResource("wood")
-size = Vector3(0.66, 0.014, 0.16)
 
 [sub_resource type="SphereMesh" id="Mesh_bowl"]
 radius = 0.15
@@ -72,81 +31,22 @@ reach = 10.0
 light = NodePath("Hanging/Light")
 glow_meshes = [NodePath("Hanging/Bowl")]
 
-[node name="Canopy" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_canopy")
+[node name="Model" parent="." instance=ExtResource("model_ceiling_fan_canopy")]
 
-[node name="Rod" type="MeshInstance3D" parent="."]
+[node name="Rod" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, 0, 0, 1, 0, -0.625, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_rod")
+
+[node name="Model" parent="Rod" instance=ExtResource("model_ceiling_fan_rod")]
 
 [node name="Hanging" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.25, 0)
 
-[node name="Motor" type="MeshInstance3D" parent="Hanging"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_motor")
+[node name="Model" parent="Hanging" instance=ExtResource("model_ceiling_fan_motor")]
 
 [node name="Blades" type="Node3D" parent="Hanging"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
 
-[node name="Blade1" type="Node3D" parent="Hanging/Blades"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
-
-[node name="Arm" type="MeshInstance3D" parent="Hanging/Blades/Blade1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0)
-mesh = SubResource("Mesh_arm")
-
-[node name="Board" type="MeshInstance3D" parent="Hanging/Blades/Blade1"]
-transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0.55, 0, 0)
-mesh = SubResource("Mesh_blade")
-
-[node name="Blade2" type="Node3D" parent="Hanging/Blades"]
-transform = Transform3D(0.309017, 0, 0.951057, 0, 1, 0, -0.951057, 0, 0.309017, 0, 0, 0)
-
-[node name="Arm" type="MeshInstance3D" parent="Hanging/Blades/Blade2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0)
-mesh = SubResource("Mesh_arm")
-
-[node name="Board" type="MeshInstance3D" parent="Hanging/Blades/Blade2"]
-transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0.55, 0, 0)
-mesh = SubResource("Mesh_blade")
-
-[node name="Blade3" type="Node3D" parent="Hanging/Blades"]
-transform = Transform3D(-0.809017, 0, 0.587785, 0, 1, 0, -0.587785, 0, -0.809017, 0, 0, 0)
-
-[node name="Arm" type="MeshInstance3D" parent="Hanging/Blades/Blade3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0)
-mesh = SubResource("Mesh_arm")
-
-[node name="Board" type="MeshInstance3D" parent="Hanging/Blades/Blade3"]
-transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0.55, 0, 0)
-mesh = SubResource("Mesh_blade")
-
-[node name="Blade4" type="Node3D" parent="Hanging/Blades"]
-transform = Transform3D(-0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, -0.809017, 0, 0, 0)
-
-[node name="Arm" type="MeshInstance3D" parent="Hanging/Blades/Blade4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0)
-mesh = SubResource("Mesh_arm")
-
-[node name="Board" type="MeshInstance3D" parent="Hanging/Blades/Blade4"]
-transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0.55, 0, 0)
-mesh = SubResource("Mesh_blade")
-
-[node name="Blade5" type="Node3D" parent="Hanging/Blades"]
-transform = Transform3D(0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, 0.309017, 0, 0, 0)
-
-[node name="Arm" type="MeshInstance3D" parent="Hanging/Blades/Blade5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0)
-mesh = SubResource("Mesh_arm")
-
-[node name="Board" type="MeshInstance3D" parent="Hanging/Blades/Blade5"]
-transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0.55, 0, 0)
-mesh = SubResource("Mesh_blade")
+[node name="Model" parent="Hanging/Blades" instance=ExtResource("model_ceiling_fan_blades")]
 
 [node name="Bowl" type="MeshInstance3D" parent="Hanging"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
@@ -175,16 +75,6 @@ collision_mask = 0
 [node name="Collision" type="CollisionShape3D" parent="Hanging/Chain"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 shape = SubResource("Shape_chain")
-
-[node name="Links" type="MeshInstance3D" parent="Hanging/Chain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_chain")
-
-[node name="Pull" type="MeshInstance3D" parent="Hanging/Chain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_pull")
 
 [node name="LightSounds" parent="." instance=ExtResource("sounds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0)

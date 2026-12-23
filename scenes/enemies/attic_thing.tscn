@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/attic_thing.gd" id="1_thing"]
+[ext_resource type="PackedScene" path="res://scenes/audio/attic_thing_sounds.tscn" id="sounds"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.28
@@ -68,3 +69,5 @@ mesh = SubResource("Mesh_sheet")
 [node name="Fold" type="MeshInstance3D" parent="Cover"]
 transform = Transform3D(1.25, 0, -0.3, 0, 0.1, 0, 0.2, 0, 1.6, -0.1, 0.05, -0.7)
 mesh = SubResource("Mesh_sheet")
+
+[node name="AtticThingSounds" parent="." instance=ExtResource("sounds")]
