@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house_lib import *
 
 AGE = 0.5      # how far the paint has gone toward the style board's grey, flaking clapboard: 0 fresh, 1 bare
+FLAKING = (0.1, 0.25, 0.5, 0.8, 1.0, 1.3, 1.7, 2.4)   # each strip of the picture against the average
 DIRT = 0.7     # dirtier than house_lib's: the board's walls are streaked
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -39,11 +40,14 @@ def siding_textures():
     paint = paint * (1 - 0.14 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
     paint = paint * (1 - (0.04 + 0.16 * WEAR + 0.18 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
     flake = 0.45 * fbm(s, 9, 6, rng) + 0.20 * fbm(s, 40, 3, rng) + 0.35 * smear(fbm(s, 12, 3, rng), 1, 240, 10)
-    bare = 0.01 + 0.13 * AGE + 0.35 * WEAR                                      # how much of the wall has lost its paint
-    edge = np.quantile(flake, 1 - bare)
-    peel = step(flake, edge, edge + 0.012)
+    # How much has lost its paint differs down the picture: its eight strips of four boards go from hardly any to a lot,
+    # and the wall takes sheltered strips for sheltered places (boards() below).
+    order = np.empty(flake.size); order[np.argsort(flake, axis=None)] = np.arange(flake.size) / flake.size
+    order = order.reshape(flake.shape)
+    bare = (0.005 + 0.065 * AGE + 0.35 * WEAR) * np.array(FLAKING)[row // 4]
+    peel = step(order, 1 - bare, 1 - bare * 0.9)
     peel = peel * (0.75 + 0.25 * step(within, 0.0, 0.5))                        # flakes start at a board's lower edge
-    wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.33, 0.33, 0.32]) * AGE)[None, None, :]   # old bare wood goes silver * (0.55 + 0.9 * grain)[..., None]
+    wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.52, 0.52, 0.50]) * AGE)[None, None, :]   # old bare wood goes silver * (0.55 + 0.9 * grain)[..., None]
     colour = paint * (1 - peel[..., None]) + wood * peel[..., None]
     height = (1 - within) * 1.0 - 0.5 * joint + 0.04 * grain - 0.15 * peel
     rough = 0.50 + 0.14 * AGE * chalk + 0.10 * cloud + 0.36 * peel + 0.15 * shadow
@@ -119,11 +123,21 @@ def grime(side, cut):
     return at
 
 
-def boards(seed):
-    """Where each strip of four boards finds itself in the picture: any of its eight strips, slid along by any amount.
-    No strip sits over the one it sits over in the picture, so nothing lines up into a pattern. Returns f(u, y, strip)."""
+def boards(seed, side, gable=False):
+    """Where each strip of four boards finds itself in the picture: one of its eight strips, slid along by any amount.
+    The picture's strips flake more the higher their number, so a strip the rain never reaches (under the porch roof)
+    takes a low one and a strip under the eaves a high one. Returns f(u, y, strip)."""
     pick = np.random.default_rng(seed)
-    which, slide = pick.integers(0, 8, 64), pick.random(64)
+    slide = pick.random(64)
+
+    def weather(k):
+        y = (k + 0.5) * STRIP
+        if gable:
+            return 0.65
+        if side != "back" and y < 4.95:
+            return 0.08
+        return 0.9 if TOP - y < 1.4 else 0.55 if side == "back" else 0.45
+    which = [int(min(7, max(0, round(weather(k) * 7 + pick.uniform(-1.6, 1.6))))) for k in range(64)]
     return lambda u, y, k: (u / U_TILE + slide[k % 64], (y / STRIP - k + which[k % 64]) / 8.0)
 
 
@@ -140,7 +154,7 @@ def sheet(side, u0, u1, cut):
     """Siding over a whole side, with the windows and doors left open. Cut small enough to carry the dirt, and each
     band of eight boards is slid along by its own amount so the boards' joints never line up in a pattern."""
     dirt_at = grime(side, cut)
-    uv = boards(500 + list(SIDES).index(side))
+    uv = boards(500 + list(SIDES).index(side), side)
     us = split(sorted({u0, u1} | {e for o in cut for e in o[:2]}), 0.36)
     bands = [STRIP * k for k in range(0, 40) if BOTTOM < STRIP * k < TOP]
     ys = split(sorted({BOTTOM, TOP} | set(bands) | {e for o in cut for e in o[2:4]}), 0.46)
@@ -174,7 +188,7 @@ def gable(side, u0, u1, top):
     dirt_at = grime(side, []); half = (u1 - u0) / 2; rise = (top - TOP) / half
     edge = lambda u: top - rise * abs(u - mid)                # the roof's edge above a point
     us = split([u0, mid, u1], 0.36)
-    ys = sorted({TOP, top} | {STRIP * k for k in range(0, 60) if TOP < STRIP * k < top}); uv = boards(700 + list(SIDES).index(side))
+    ys = sorted({TOP, top} | {STRIP * k for k in range(0, 60) if TOP < STRIP * k < top}); uv = boards(700 + list(SIDES).index(side), side, True)
     for ua, ub in zip(us, us[1:]):
         for ya, yb in zip(ys, ys[1:]):
             poly = [(ua, ya), (ub, ya), (ub, yb), (ua, yb)]
