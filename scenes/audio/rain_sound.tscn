@@ -5,6 +5,16 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/rain/rain_outside.wav" id="3_outside"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/rain/rain_inside.wav" id="4_inside"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/rain/rain_roof.wav" id="5_roof"]
+[ext_resource type="Script" path="res://scripts/audio/thunder.gd" id="thunder"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/close_01.wav" id="t_close_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/close_02.wav" id="t_close_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/medium_01.wav" id="t_medium_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/medium_02.wav" id="t_medium_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/medium_03.wav" id="t_medium_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/medium_04.wav" id="t_medium_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/distant_01.wav" id="t_distant_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/distant_02.wav" id="t_distant_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder/distant_03.wav" id="t_distant_03"]
 
 [sub_resource type="BoxShape3D" id="Box_MainFloor"]
 size = Vector3(57.06, 4.85, 32.19)
@@ -321,3 +331,15 @@ roof_db = -4.0
 [node name="Shape" type="CollisionShape3D" parent="Zones/PorchRight"]
 shape = SubResource("Box_PorchRight")
 debug_color = Color(0.3, 0.6, 1, 0.1)
+
+[node name="Thunder" type="Node" parent="."]
+script = ExtResource("thunder")
+close_takes = Array[AudioStream]([ExtResource("t_close_01"), ExtResource("t_close_02")])
+medium_takes = Array[AudioStream]([ExtResource("t_medium_01"), ExtResource("t_medium_02"), ExtResource("t_medium_03"), ExtResource("t_medium_04")])
+distant_takes = Array[AudioStream]([ExtResource("t_distant_01"), ExtResource("t_distant_02"), ExtResource("t_distant_03")])
+
+[node name="First" type="AudioStreamPlayer" parent="Thunder"]
+bus = &"Thunder"
+
+[node name="Second" type="AudioStreamPlayer" parent="Thunder"]
+bus = &"Thunder"
