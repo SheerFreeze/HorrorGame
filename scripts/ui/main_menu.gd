@@ -12,6 +12,9 @@ extends Node3D
 @export_group("Fades")
 @export_range(0.0, 5.0, 0.1, "suffix:s") var fade_in: float = 2.0
 @export_range(0.0, 5.0, 0.1, "suffix:s") var fade_out: float = 1.2
+## The rain comes up from this far down to its own volume, evenly in dB.
+@export_range(0.0, 15.0, 0.1, "suffix:s") var sound_fade_in: float = 4.0
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var sound_starts_at_db: float = -40.0
 
 var _time: float = 0.0
 var _start_place: Vector3
@@ -54,6 +57,7 @@ func _ready() -> void:
 	# With a saved game, going on is the likely choice.
 	(_start_button if _continue_button.disabled else _continue_button).grab_focus()
 	ResourceLoader.load_threaded_request(level)
+	_fade_sound_in()
 	_black.show()
 	await _fade_black(0.0, fade_in)
 	_black.hide()
@@ -140,6 +144,15 @@ func _fade_shade(alpha: float) -> void:
 		_shade_fade.kill()
 	_shade_fade = create_tween()
 	_shade_fade.tween_property(_settings_shade, "modulate:a", alpha, 0.2)
+
+
+func _fade_sound_in() -> void:
+	var rain: Node = get_node_or_null(^"RainSound")
+	if rain == null or sound_fade_in <= 0.0:
+		return
+	var full_db: float = rain.get(&"volume_db")
+	rain.set(&"volume_db", full_db + sound_starts_at_db)
+	create_tween().tween_property(rain, "volume_db", full_db, sound_fade_in)
 
 
 func _fade_black(alpha: float, time: float) -> void:
