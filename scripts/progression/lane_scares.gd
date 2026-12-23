@@ -6,7 +6,8 @@ extends Node3D
 ## Pole: a light ahead goes dark for some seconds with a figure under it. Looking at it costs,
 ## walking into that dark costs more; waiting costs nothing.
 ## Steps: footsteps behind that keep his pace. Walking on costs nothing, standing still
-## costs, and turning round costs once and ends them.
+## costs, and turning round only ends them. That must stay free: the steps indoors have a rule
+## of their own about turning round, and nothing may hint at it.
 ## Edge: something stands just past the light (the entity's own, once it has it).
 ## And standing about in one place costs a little all the time.
 
@@ -49,7 +50,6 @@ const KINDS: Array[StringName] = [&"Pole", &"Steps", &"Edge"]
 @export var steps_surface: FootstepSurface
 ## Each second of standing still with them behind.
 @export_range(0.0, 0.5, 0.005) var steps_still_cost: float = 0.02
-@export_range(0.0, 1.0, 0.01) var steps_turn_cost: float = 0.06
 @export_range(45.0, 180.0, 5.0, "suffix:°") var steps_turn_angle: float = 110.0
 
 ## What goes on now. Empty: nothing.
@@ -233,7 +233,6 @@ func _update_steps(delta: float) -> void:
 	var moved: float = Vector2(place.x - _last_place.x, place.z - _last_place.z).length()
 	_last_place = place
 	if absf(angle_difference(_heading, _player.rotation.y)) > deg_to_rad(steps_turn_angle):
-		_entity.lose_sanity(steps_turn_cost)
 		_end()
 		return
 	if moved > 0.2 * delta:

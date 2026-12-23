@@ -951,7 +951,7 @@ func _check_lit_lane() -> void:
 	before = _entity.get_sanity()
 	_player.rotation.y += PI
 	await _frames(3)
-	_say(scares.kind == &"" and before - _entity.get_sanity() > 0.05, "turning round costs, and nobody is there")
+	_say(scares.kind == &"" and before - _entity.get_sanity() < 0.002, "turning round ends them, costs nothing, and nobody is there")
 	await _stand_at(Vector3(78.6, 0.1, -24.0))
 	before = _entity.get_sanity()
 	await _frames(int(scares.linger_after * 60.0) - 180)
@@ -1001,6 +1001,10 @@ func _check_beer() -> void:
 	_say(_player.drink.drunk > 0.9 and Inventory.bag.count_of(&"beer") == 1, "a second one so soon, and the view sways")
 	await _frames(int(_player.drink.drunk_seconds * 60.0) - 380)
 	_say(_player.drink.drunk == 0.0 and (_player.get_node("Head/Camera") as Camera3D).rotation.z == 0.0, "after a while that is over")
+	_player.drink.start(kind)
+	await _frames(40)
+	_player.get_node("Death").emit_signal(&"started")
+	_say(not _player.drink.is_drinking and not (_player.drink.get_node("Bottle") as Node3D).visible, "dying, he drops it")
 
 
 ## The well's rope: not on its hook at the windmill, but on a tree in the orchard.

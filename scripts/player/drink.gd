@@ -44,11 +44,28 @@ func _ready() -> void:
 	_rest = _look.position
 	_look.hide()
 	_blur.hide()
+	var death: Node = _player.get_node_or_null("Death")
+	if death != null:
+		death.connect(&"started", stop)
+
+
+## Drops it, and clears the view at once: the player is dying.
+func stop() -> void:
+	if is_drinking:
+		is_drinking = false
+		_look.hide()
+		_player.can_sprint = true
+		_player.pistol.can_shoot = true
+	_drunk_left = 0.0
+	drunk = 0.0
+	_roll = 0.0
+	_blur.hide()
 
 
 ## Takes it out of the bag and drinks it. False while he drinks already, or has none.
 func start(item: Item) -> bool:
-	if is_drinking or item == null or not _player.pistol.can_shoot or not Inventory.bag.take(item.id):
+	if is_drinking or item == null or not _player.pistol.can_shoot \
+			or _player.pistol.process_mode == Node.PROCESS_MODE_DISABLED or not Inventory.bag.take(item.id):
 		return false
 	is_drinking = true
 	_item = item
