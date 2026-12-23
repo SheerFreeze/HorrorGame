@@ -6,6 +6,7 @@ extends Node
 ##   --spot=<name>                only this spot
 ##   --toggles                    at each spot, also switch single things off and measure again
 ##   --only=<a,b>                 only these toggles
+##   --shadows                    at each spot, count shadow draw calls by light and by what casts them
 ##   --seconds=<n>                how long each measurement lasts (default 3)
 ## Every line it prints starts with PERF.
 
@@ -134,6 +135,8 @@ func _run() -> void:
 		_say("stood at %s (asked %s)" % [_player.global_position.snapped(Vector3.ONE * 0.01), spot[1]])
 		if _argument("same-picture", "") != "":
 			await _same_picture(spot[0])
+		if _argument("shadows", "") != "":
+			await _shadow_sources(spot[0], spot[2])
 		if _argument("spikes", "") != "":
 			await _spikes(spot[0])
 		if not with_toggles:
@@ -199,6 +202,112 @@ func _compare(spot: String, toggle: Array) -> void:
 		parts.append("%s %.2f -> %.2f" % [key.trim_suffix("_ms"), a, b] if key.ends_with("_ms") else "%s %d -> %d" % [key, a, b])
 	_rows.append(row)
 	_say("  %-28s saves %5.2f ms a frame | %s" % [toggle[0], row["median_ms_with"] - row["median_ms_without"], " | ".join(parts)])
+
+
+## Counts, so other programs on the PC do not matter: which light draws how many shadows, and of what.
+func _shadow_sources(spot: String, target: Vector3) -> void:
+	var moon: Light3D = _level.get_node("Night/Moon")
+	var beam: Light3D = _player.flashlight.get_node("Beam")
+	var lit: Array[Light3D] = []
+	for node: Node in _level.find_children("*", "Light3D", true, false):
+		var light: Light3D = node
+		if light.shadow_enabled and light.is_visible_in_tree():
+			lit.append(light)
+	var groups: Dictionary[String, Array] = {}
+	for path: String in ["Rooms", "House", "Property", "Property/Nature", "Night", "Route", "Descent"]:
+		var parent: Node = _level.get_node_or_null(path)
+		if parent == null:
+			continue
+		for child: Node in parent.get_children():
+			if path == "Property" and child.name == &"Nature":
+				continue
+			for mesh: GeometryInstance3D in _casters(child):
+				var key: String = _caster_kind(path, child, mesh)
+				if not groups.has(key):
+					groups[key] = []
+				groups[key].append(mesh)
+	var all: int = await _shadow_draws(target)
+	_say("shadows %-14s all %d draw calls, from %d lights with a shadow" % [spot, all, lit.size()])
+	for light: Light3D in lit:
+		for other: Light3D in lit:
+			other.shadow_enabled = other == light
+		var alone: int = await _shadow_draws(target)
+		var found: Dictionary[String, int] = {}
+		if light == moon or light == beam or alone > 100:
+			for key: String in groups:
+				for mesh: GeometryInstance3D in groups[key]:
+					mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var drop: int = alone - await _shadow_draws(target)
+				for mesh: GeometryInstance3D in groups[key]:
+					mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				if drop > 0:
+					found[key] = drop
+		_say("shadows %-14s   %s alone %d | %s" % [spot, _level.get_path_to(light), alone, _top(found, 16)])
+	for light: Light3D in lit:
+		light.shadow_enabled = true
+
+
+## The stairs, the attic's maze and hatch, and the story's things that stand in the house.
+func _indoor_casters() -> Array[GeometryInstance3D]:
+	var found: Array[GeometryInstance3D] = []
+	var roots: Array[Node] = [_level.get_node_or_null("House/AtticMaze"), _level.get_node_or_null("House/UpperFloor/AtticHatch")]
+	roots.append_array(_level.get_node("House").find_children("Stairs", "", true, false))
+	var route: Node = _level.get_node_or_null("Route")
+	if route != null:
+		for child: Node in route.get_children():
+			if child.name != &"Outside":
+				roots.append(child)
+	for root: Node in roots:
+		if root != null:
+			for piece: GeometryInstance3D in _casters(root):
+				if piece.layers == 1:
+					found.append(piece)
+	return found
+
+
+## Everything under a node that throws a plain shadow.
+func _casters(root: Node) -> Array[GeometryInstance3D]:
+	var found: Array[GeometryInstance3D] = []
+	var nodes: Array[Node] = root.find_children("*", "GeometryInstance3D", true, false)
+	nodes.append(root)
+	for node: Node in nodes:
+		var shape: GeometryInstance3D = node as GeometryInstance3D
+		if shape != null and shape.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			found.append(shape)
+	return found
+
+
+func _caster_kind(path: String, child: Node, mesh: Node) -> String:
+	if path != "Rooms":
+		# In the house, the kind of part (Walls, Doors, Windows) inside the floor.
+		var inside: String = str(child.get_path_to(mesh)).get_slice("/", 0) if path == "House" and mesh != child else ""
+		return "%s/%s%s" % [path, child.name, "/" + inside if inside != "" else ""]
+	var above: Node = mesh
+	while above != child:
+		if above is Drawer:
+			return "Rooms: drawers"
+		if above is CabinetDoor:
+			return "Rooms: small doors"
+		if above.is_in_group(&"light_fixtures"):
+			return "Rooms: lights and fans"
+		if above.scene_file_path.contains("clutter"):
+			return "Rooms: clutter"
+		above = above.get_parent()
+	return "Rooms: furniture"
+
+
+## The most shadow draw calls in a frame, over some frames with the view moving a little:
+## a lamp's shadow is only drawn again when something in it moves.
+func _shadow_draws(target: Vector3) -> int:
+	var most: int = 0
+	var view: Vector2 = _player.view_toward(target)
+	for frame: int in 14:
+		_player.set_view(view.x + (0.002 if frame % 2 == 0 else -0.002), view.y)
+		await get_tree().process_frame
+		if frame > 4:
+			most = maxi(most, RenderingServer.viewport_get_render_info(get_viewport().get_viewport_rid(),
+				RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
+	return most
 
 
 ## Looks for frames that take much longer than the ones around them, and what they stop with.
@@ -267,10 +376,17 @@ func _same_picture(spot: String) -> void:
 	if rain != null:
 		rain.hide()
 	var far_mode: bool = _argument("same-picture", "") == "far"
+	# --same-picture=<toggle> compares with and without that toggle.
+	var tried: Callable
+	for toggle: Array in _toggles():
+		if toggle[0] == _argument("same-picture", ""):
+			tried = toggle[1]
 	var far_pieces: Dictionary = _far_pieces()
 	var shots: Array[Image] = []
 	for hiding: bool in [true, false, true]:
-		if far_mode:
+		if tried.is_valid():
+			tried.call(hiding)
+		elif far_mode:
 			for piece: GeometryInstance3D in far_pieces:
 				piece.visibility_range_end = far_pieces[piece] if hiding else 0.0
 		else:
@@ -280,6 +396,8 @@ func _same_picture(spot: String) -> void:
 		var shot: Image = window.get_texture().get_image()
 		shot.resize(480, 270, Image.INTERPOLATE_BILINEAR)
 		shots.append(shot)
+	if tried.is_valid():
+		tried.call(false)
 	if rain != null:
 		rain.show()
 	# Two pictures taken the same way show how much the mist alone moves.
@@ -435,6 +553,20 @@ func _toggles() -> Array[Array]:
 			list.append(["undo_far_furniture", func(on: bool) -> void:
 				for piece: GeometryInstance3D in far_pieces:
 					piece.visibility_range_end = 0.0 if on else far_pieces[piece]])
+	if moon != null:
+		# Two fixes tried out here only: what stands indoors but outside Rooms, out of the moon's shadow;
+		# and no flashlight shadow from furniture further than 20 m.
+		var indoor: Array[GeometryInstance3D] = _indoor_casters()
+		list.append(["try_indoor_out_of_moon", func(on: bool) -> void:
+			for piece: GeometryInstance3D in indoor:
+				piece.layers = 1 << 10 if on else 1])
+		var far_away: Array[GeometryInstance3D] = []
+		for piece: GeometryInstance3D in _casters(_level.get_node("Rooms")):
+			if piece.layers == 1 << 10 and piece.global_position.distance_to(_player.global_position) > 20.0:
+				far_away.append(piece)
+		list.append(["try_far_no_shadow_20m", func(on: bool) -> void:
+			for piece: GeometryInstance3D in far_away:
+				piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON])
 	var skip: MoonShadowSkip = _level.get_node_or_null("MoonShadowSkip")
 	if skip != null and moon != null:
 		var bit: int = 1 << (skip.render_layer - 1)
