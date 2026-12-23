@@ -5,6 +5,7 @@ extends Node
 ## at once to 5 s). Near ones are sudden, loud and sharp; far ones are a late, low roll.
 ## Scene: inside scenes/audio/rain_sound.tscn (its parent must be the RainSound: it reads where the player's
 ## ears are from the rain's zones). Indoors it is duller, but less than the rain: walls stop a crack, not a rumble.
+## In a zone where the rain is silent altogether (far under the earth) it is not heard at all.
 ## Only the sound: the look of the flash and the bolt is made by whoever listens to the signals.
 
 ## The moment of the flash. `place` is where it strikes, on the ground. `hits_ground` is for a near one that
@@ -16,6 +17,7 @@ signal thundered(metres: float)
 const SOUND_SPEED: float = 343.0
 const CLEAR_HZ: float = 20000.0
 const BUS: StringName = &"Thunder"
+const NONE_DB: float = -80.0
 
 @export_group("How often")
 @export_range(1.0, 600.0, 1.0, "suffix:s") var shortest_wait: float = 60.0
@@ -161,7 +163,11 @@ func _follow_the_place(delta: float) -> void:
 	var rain: RainSound = get_parent() as RainSound
 	var zone: RainZone = rain.current_zone() if rain != null else null
 	_is_indoors = zone != null and zone.outside_db < -30.0
-	if _is_indoors:
+	if _is_indoors and zone.inside_db <= RainZone.SILENT_DB and zone.roof_db <= RainZone.SILENT_DB:
+		# Where no rain at all is heard, far under the earth, there is no thunder either.
+		wanted_hz = deep_hz
+		wanted_db = NONE_DB
+	elif _is_indoors:
 		if zone.muffle_hz < 500.0:
 			wanted_hz = deep_hz
 			wanted_db = deep_db

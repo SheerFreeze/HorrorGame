@@ -76,6 +76,23 @@ func _ready() -> void:
 	_say(hz["front porch"] > 15000.0, "the porch counts as outside")
 	_say(loud["cellar"] < loud["downstairs"] and loud["downstairs"] < near_out, "the cellar is quietest, then downstairs, then outside")
 	_say(loud["cellar"] > -50.0, "but it still comes through in the cellar (%.1f dBFS)" % loud["cellar"])
+	# A place where no rain is heard at all: none of the thunder either.
+	var deep := RainZone.new()
+	deep.collision_layer = 1024
+	deep.collision_mask = 0
+	deep.zone_priority = 3
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(10, 10, 10)
+	deep.add_child(shape)
+	add_child(deep)
+	deep.position = Vector3(28.5, -200.0, 16.0)
+	_camera.position = deep.position
+	_thunder._is_first_update = true
+	await get_tree().create_timer(0.3).timeout
+	# The capture sits before the bus fader, so the fader is what is read here.
+	var fader: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Thunder"))
+	_say(_thunder.get_parent().current_zone() == deep and fader < -70.0, "far under the earth, where no rain is heard, no thunder either (bus %.0f dB)" % fader)
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 
@@ -105,7 +122,9 @@ func _strike(label: String, metres: float, seconds: float) -> float:
 		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
 	var rms: float = maxf(linear_to_db(sqrt(energy / maxi(frames.size(), 1))), -99.0)
 	var good: bool = rms > -60.0
-	print("%s %-28s RMS %6.1f  peak %6.1f dBFS" % ["CHK " if good else "FAIL", label, rms, maxf(linear_to_db(peak), -99.0)])
+	# The capture sits before the bus fader: add it to get what goes on to the mix.
+	rms += AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Thunder"))
+	print("%s %-28s RMS %6.1f  peak %6.1f dBFS" % ["CHK " if good else "FAIL", label, rms, maxf(linear_to_db(peak), -99.0) + AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Thunder"))])
 	if not good:
 		_failed += 1
 	return rms
