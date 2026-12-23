@@ -88,6 +88,7 @@ func _run() -> void:
 	_entity.uses_lamp_standoff = false
 	# A bulb that bursts by itself would spoil any of them; it has its own part.
 	_entity.uses_bulb_bursts = false
+	_entity.uses_lights_out = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -216,6 +217,8 @@ func _run() -> void:
 	# Also: -- --part=bulbs, the bulbs that burst by themselves and the new ones fitted.
 	if part in ["", "bulbs"]:
 		await _check_bulbs()
+	if part in ["", "lights"]:
+		await _check_lights_out()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -636,8 +639,9 @@ func _check_presence() -> void:
 	_entity._presence.hide_in(_lamp)
 	_look_at(_player.global_position + Vector3(0, 1.6, -5))
 	await _frames(60 * 12)
-	_say(_lamp.is_lit() and _entity._presence.place == EntityPresence.Place.LAMP and _entity._presence.looked == 0.0, "the bulb is safe while nobody looks and nobody stands in its light")
+	_say(_lamp.is_lit() and _entity._presence.place == EntityPresence.Place.LAMP and absf(_entity._presence.looked - 12.0 * 9.0 / 30.0) < 0.2, "nobody looks and nobody stands in its light: after 12 s the bulb still holds, but the time goes on")
 	await _check_lamp_nearness()
+	await _check_red_lamp()
 	_lamp.repair()
 	_lamp.set_on(true)
 	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
@@ -6550,6 +6554,220 @@ func _check_lamp_nearness() -> void:
 	_entity.uses_house = uses[2]
 	_entity.uses_stalker = uses[3]
 
+
+
+## How often a lamp turns red, what saves it, and what happens to it otherwise.
+func _check_red_lamp() -> void:
+	var uses: Array[bool] = [_entity.uses_figure, _entity.uses_follower, _entity.uses_house, _entity.uses_stalker]
+	_entity.uses_figure = false
+	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
+	var presence: EntityPresence = _entity._presence
+	var least: float = INF
+	var most: float = 0.0
+	for _roll: int in 300:
+		presence._wait_for_lamp()
+		least = minf(least, presence.lamp_wait_left)
+		most = maxf(most, presence.lamp_wait_left)
+	_say(least >= 120.0 and most <= 180.0 and most - least > 40.0, "red lamp: 2 to 3 minutes from one to the next (%.0f to %.0f s)" % [least, most])
+	# Close by, in reach or not; not further off.
+	var near := Vector3(8, 0.05, 20.5)
+	_lamp.repair()
+	_lamp.set_on(true)
+	_player.global_position = near
+	_look_at(near + Vector3(0, 1.6, -5))
+	_entity._mind.sanity = 1.0
+	presence.leave()
+	presence._stay_left = 100000.0
+	var quiet: bool = true
+	presence.lamp_wait_left = 100.0
+	for _i: int in 60 * 20:
+		presence._stay_left = 100000.0
+		await get_tree().physics_frame
+		quiet = quiet and presence.place != EntityPresence.Place.LAMP
+	_say(quiet, "red lamp: none turns red before its time")
+	presence.lamp_wait_left = 0.2
+	await _frames(30)
+	_say(presence.hiding_lamp() == _lamp, "red lamp: when it is time, the lit lamp by the player turns red")
+	# Off and on again saves it, and the next is minutes off.
+	_lamp.interact(_player)
+	await _frames(3)
+	var driven_out: bool = presence.place == EntityPresence.Place.NOWHERE and not _lamp.is_lit()
+	_lamp.interact(_player)
+	await _frames(60)
+	_say(driven_out and _lamp.is_lit() and _lamp.color.g > 0.4 and presence.hiding_lamp() == null and presence.lamp_wait_left > 110.0,
+			"red lamp: switched off and on it is an ordinary lamp again, and the next is %.0f s off" % presence.lamp_wait_left)
+	# Left alone, with the player away and looking elsewhere.
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	_entity._mind.sanity = 1.0
+	presence.hide_in(_lamp)
+	var before: float = 0.0
+	var ticks: int = 0
+	while not _lamp.is_broken and ticks < 60 * 40:
+		before = _entity.get_sanity()
+		await get_tree().physics_frame
+		ticks += 1
+	_say(_lamp.is_broken and absf(ticks / 60.0 - _entity.red_lamp_seconds) < 0.5 and before - _entity.get_sanity() < 0.01,
+			"red lamp: left alone its bulb blows after %.1f s, and unseen that costs no sanity by itself" % (ticks / 60.0))
+	# None lit close by: it looks again later, and does not take one far off.
+	_lamp.repair()
+	_lamp.set_on(true)
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - 13.0)
+	presence.leave()
+	presence._stay_left = 100000.0
+	presence.lamp_wait_left = 0.1
+	await _frames(20)
+	_say(presence.hiding_lamp() == null and presence.lamp_wait_left > 15.0, "red lamp: a lamp 13 m off is not taken, and it looks again in 20 s")
+	presence.leave()
+	presence._stay_left = 100000.0
+	_entity._mind.sanity = 1.0
+	_entity.uses_figure = uses[0]
+	_entity.uses_follower = uses[1]
+	_entity.uses_house = uses[2]
+	_entity.uses_stalker = uses[3]
+
+
+## It puts lights out by itself, sooner the more reason it has.
+func _check_lights_out() -> void:
+	var out: EntityLightsOut = _entity._lights_out
+	var at := Vector3(8, 0, 20)
+	await _place(at, Vector3(20, 0, 20), Entity.State.GONE)
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._presence.lamp_wait_left = 100000.0
+	_entity._tv.wait_left = 100000.0
+	_entity.uses_house = true
+	_entity._house.wait_left = 100000.0
+	_entity._mind.sanity = 1.0
+	_look_at(at + Vector3(0, 1.6, -5))
+	_lamp.repair()
+	_lamp.set_on(true)
+	var rooms: Array[Node3D] = []
+	var lamps: Array[LightFixture] = []
+	for index: int in 3:
+		var room := Node3D.new()
+		room.name = "LightsRoom%d" % index
+		_level.add_child(room)
+		var lamp: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+		room.add_child(lamp)
+		lamp.global_position = [Vector3(40, 0.8, 8), Vector3(52, 0.8, 22), Vector3(14, 5.6, 2)][index]
+		lamp.set_on(false)
+		rooms.append(room)
+		lamps.append(lamp)
+	out.pressure = 0.0
+	out.stayed = 0.0
+	_entity.uses_lights_out = true
+	_entity.lights_out_burst_chance = 0.0
+	await _frames(40)
+	out.stayed = 0.0
+	var one: float = out.seconds_between()
+	for lamp: LightFixture in lamps:
+		lamp.set_on(true)
+	await _frames(40)
+	out.stayed = 0.0
+	var four: float = out.seconds_between()
+	out.stayed = 120.0
+	var stayed: float = out.seconds_between()
+	_entity._mind.sanity = 0.2
+	var low: float = out.seconds_between()
+	_entity._mind.sanity = 1.0
+	_say(absf(one - 180.0) < 1.0 and four < one * 0.6 and stayed < four * 0.8 and low < stayed * 0.7 and low >= 30.0 and out.lit_rooms == 4,
+			"lights out: every %.0f s with one room lit, %.0f s with four, %.0f s after staying 2 minutes in one, %.0f s at 20%% sanity too" % [one, four, stayed, low])
+	out.stayed = 0.0
+	await _frames(120)
+	_say(out.stayed > 1.5 and out.stayed < 2.6, "lights out: the time spent in the light of one room counts (%.1f s after 2 s)" % out.stayed)
+	# Which one: elsewhere at first, theirs more often once they have stayed.
+	var near: Array[int] = [0, 0]
+	for round: int in 2:
+		out.stayed = 120.0 * round
+		for _roll: int in 400:
+			if out.pick() == _lamp:
+				near[round] += 1
+	_say(near[0] == 0 and near[1] > 190 and near[1] < 290, "lights out: at first always another room's, after staying 2 minutes the player's own light in %d of 400" % near[1])
+	# It does it by itself, and the light can be switched on again.
+	var gone: Array = []
+	var note: Callable = func(lamp: LightFixture, is_near: bool) -> void: gone.append([lamp, is_near])
+	_entity.light_switched_off.connect(note)
+	out.stayed = 0.0
+	out.pressure = 0.999
+	await _frames(60)
+	var works: bool = false
+	if gone.size() == 1:
+		var lamp: LightFixture = gone[0][0]
+		works = not lamp.is_lit() and not lamp.is_broken and not lamp.is_out
+		lamp.interact(_player)
+		works = works and lamp.is_lit()
+	_say(gone.size() == 1 and works and gone[0][1] == false and out.pressure < 0.1, "lights out: it switches one off, it starts from nothing again, and the player can switch that light on")
+	# With bursting always chosen, the last bulb of a floor is switched off instead.
+	_entity.lights_out_burst_chance = 1.0
+	for lamp: LightFixture in [_lamp, lamps[0], lamps[1]]:
+		lamp.set_on(false)
+	gone.clear()
+	_entity.put_light_out()
+	await _frames(20)
+	_say(gone.size() == 1 and gone[0][0] == lamps[2] and not lamps[2].is_broken, "lights out: the last working bulb on a floor is switched off, never burst")
+	lamps[0].set_on(true)
+	gone.clear()
+	_entity.put_light_out()
+	await _frames(20)
+	_say(gone.is_empty() and lamps[0].is_broken, "lights out: another one may burst")
+	# A ceiling light goes by its wall switch, and not while it counts for a safe that is shut.
+	lamps[0].set_on(false)
+	var ceiling: LightFixture = (load("res://scenes/props/lights/ceiling_light.tscn") as PackedScene).instantiate()
+	var wall: WallSwitch = (load("res://scenes/props/lights/wall_switch.tscn") as PackedScene).instantiate()
+	rooms[1].add_child(ceiling)
+	rooms[1].add_child(wall)
+	ceiling.global_position = Vector3(50, 4.5, 20)
+	wall.global_position = Vector3(48, 1.2, 20)
+	ceiling.set_on(true)
+	var safe: SwitchSafe = (load("res://scenes/progression/switch_safe.tscn") as PackedScene).instantiate()
+	safe.room_names = [&"LightsRoom1"]
+	safe.pattern_id = &"entity_check_pattern"
+	safe.open_id = &"entity_check_safe_open"
+	safe.looks_every = 100000.0
+	safe._look_left = 100000.0
+	_level.add_child(safe)
+	_entity.lights_out_burst_chance = 0.0
+	await _frames(3)
+	var spared: bool = EntityLamps.counts_for_safe(ceiling) and out.pick() == null
+	safe.is_open = true
+	var clicks: Array[int] = [0]
+	wall.flipped.connect(func(_on: bool) -> void: clicks[0] += 1)
+	gone.clear()
+	_entity.put_light_out()
+	await _frames(20)
+	var by_wall: bool = clicks[0] == 1 and gone.size() == 1 and not ceiling.is_on and not wall.is_room_on()
+	wall.interact(_player)
+	_say(spared, "lights out: a room that counts for a safe that is still shut is left alone")
+	_say(by_wall and ceiling.is_lit(), "lights out: a ceiling light goes out by its wall switch, which clicks once and works again")
+	ceiling.set_on(false)
+	safe.queue_free()
+	# Not in a hunt, and nothing with none lit.
+	_entity.lights_out_burst_chance = 0.2
+	lamps[1].set_on(true)
+	out.pressure = 1.0
+	_entity.state = Entity.State.SEARCH
+	gone.clear()
+	await _frames(60)
+	var in_hunt: bool = gone.is_empty() and lamps[1].is_lit()
+	_entity.fade_away()
+	lamps[1].set_on(false)
+	_lamp.set_on(false)
+	out.pressure = 0.5
+	await _frames(120)
+	_say(in_hunt and is_equal_approx(out.pressure, 0.5), "lights out: nothing in a hunt, and no time goes by while the house is dark")
+	_entity.light_switched_off.disconnect(note)
+	_entity.uses_lights_out = false
+	_entity.uses_house = false
+	out.pressure = 0.0
+	for room: Node3D in rooms:
+		room.queue_free()
+	_lamp.repair()
+	await _frames(3)
+
+
 func _bulb_lamp(lamp_name: String, at: Vector3, path: String = "res://scenes/props/lights/table_lamp.tscn") -> LightFixture:
 	var lamp: LightFixture = (load(path) as PackedScene).instantiate()
 	lamp.name = lamp_name
@@ -6851,8 +7069,7 @@ func _check_eyes() -> void:
 	var lit_at: Array[Vector3] = []
 	var note: Callable = func(at: Vector3) -> void: lit_at.append(at)
 	_entity.eyes_lit.connect(note)
-	var chance: float = _entity.lamp_chance
-	_entity.lamp_chance = 0.0
+	_entity._presence.lamp_wait_left = 100000.0
 	_lamp.set_on(false)
 	_player.flashlight._set_on(false)
 	_eyes_away()
@@ -6920,7 +7137,6 @@ func _check_eyes() -> void:
 	_say(found and presence.gaze <= 0.0 and eyes.visible, "eyes: two points turn up in the dark, not where the player is looking")
 	if not found:
 		_entity.eyes_lit.disconnect(note)
-		_entity.lamp_chance = chance
 		return
 	var first_place: Vector3 = presence.global_position
 	_entity._mind.sanity = 0.9
@@ -7038,7 +7254,6 @@ func _check_eyes() -> void:
 		_say(_log.has("shuffled"), "eyes: looked at for %.1f s in the dark they dart off" % _entity.eyes_look_seconds)
 		await _frames(40)
 	_entity.eyes_lit.disconnect(note)
-	_entity.lamp_chance = chance
 	presence.leave()
 
 
@@ -7050,7 +7265,7 @@ func _check_eyes_in_placed_house() -> void:
 	var entity: Entity = get_tree().current_scene.get_node("Entity")
 	await entity.get_node("Navigation").ready_to_walk
 	await _frames(5)
-	for off: String in ["uses_figure", "uses_follower", "uses_house", "uses_stalker", "uses_bulb_bursts", "can_hunt", "copies_furniture"]:
+	for off: String in ["uses_figure", "uses_follower", "uses_house", "uses_stalker", "uses_bulb_bursts", "uses_lights_out", "can_hunt", "copies_furniture"]:
 		entity.set(off, false)
 	var player: PlayerController = get_tree().current_scene.get_node("Player")
 	player.flashlight._set_on(false)

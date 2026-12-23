@@ -133,9 +133,35 @@ static func free_switched_off(lamp: LightFixture) -> void:
 	lamp.come_back()
 
 
+## The wall switch that works this light, or null.
+static func switch_of(lamp: LightFixture) -> WallSwitch:
+	if lamp.get_parent() == null:
+		return null
+	for node: Node in lamp.get_parent().get_children():
+		var wall: WallSwitch = node as WallSwitch
+		if wall == null:
+			continue
+		if wall.lights.has(lamp) or (wall.lights.is_empty() and wall.use_room_lights \
+				and (lamp is CeilingFan or not lamp.can_switch or lamp.on_wall_switch)):
+			return wall
+	return null
+
+
+## Does this light count for a safe that opens by which rooms are switched on, and is not
+## open yet? The entity never undoes that (nor solves it).
+static func counts_for_safe(lamp: LightFixture) -> bool:
+	if switch_of(lamp) == null:
+		return false
+	for node: Node in lamp.get_tree().get_nodes_in_group(&"switch_safe"):
+		var safe: SwitchSafe = node as SwitchSafe
+		if safe != null and not safe.is_open and safe.room_names.has(lamp.get_parent().name):
+			return true
+	return false
+
+
 ## Not a fridge: its light goes by its door, and nobody could switch it on again.
 static func _switch_off(lamp: LightFixture) -> void:
-	if not lamp is Fridge:
+	if not lamp is Fridge and not counts_for_safe(lamp):
 		lamp.set_on(false)
 
 

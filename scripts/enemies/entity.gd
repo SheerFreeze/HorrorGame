@@ -89,6 +89,8 @@ signal house_clock_struck_thirteen(clock: GrandfatherClock)
 ## One of the lamps that go out one by one, and all of them working again (switched off).
 signal house_lamp_went_out(lamp: LightFixture)
 signal house_lamps_came_back
+## It switched a light off by itself. `near`: the player stood in its light.
+signal light_switched_off(lamp: LightFixture, near: bool)
 ## The player saw one of these happen. `kind` is DoorOpens, DoorFoundOpen, DoorShuts, Fan, Bulb, Fridge, Clock or Lamps.
 signal house_seen(kind: StringName, place: Vector3)
 ## A bulb burst somewhere by itself. `seen`: the player stood in its light or had it on screen.
@@ -170,15 +172,19 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export var jump_longest: float = 12.0
 ## It hides at most this far from the player.
 @export var haunt_distance: float = 18.0
-## Chance that it picks a lit lamp, when there is one near, instead of the dark.
-@export_range(0.0, 1.0) var lamp_chance: float = 0.65
+## Shortest and longest time from one lamp that turns red to the next, in seconds. The player
+## has to switch it off (and on again), or its bulb blows.
+@export var red_lamp_shortest: float = 120.0
+@export var red_lamp_longest: float = 180.0
+## Only a lit lamp this close to the player turns red, in metres.
+@export var red_lamp_distance: float = 10.0
+## Seconds until its bulb blows when the player neither looks at it nor stands in its light.
+@export var red_lamp_seconds: float = 30.0
 ## Seconds of looking straight at a lamp it hides in before the bulb blows.
 @export var lamp_look_seconds: float = 9.0
 ## Standing in that lamp's light without looking, as a part of looking straight at it: 0.5
 ## takes sanity half as fast and the bulb lasts twice as long. Doing both adds up.
 @export_range(0.0, 1.0) var lamp_stand_share: float = 0.5
-## Seconds it stays in a lamp nobody looks at.
-@export var lamp_stay_seconds: float = 25.0
 ## The colour a lamp's light turns while it hides in it.
 @export var lamp_tint: Color = Color(1.0, 0.08, 0.05)
 ## How far the light goes toward that colour: 0 not at all, 1 all the way.
@@ -395,6 +401,26 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## first is on the lowest floor (the cellar), and so on up. Each floor keeps one bulb.
 @export var bulb_floor_tops: PackedFloat32Array = [-0.05, 4.65]
 
+@export_group("Putting lights out")
+## It wants the player in the dark: it switches lights off by itself, or bursts one. Sooner
+## with more rooms lit, the longer the player stays in the light of one room, and with less
+## sanity. Off with Can Haunt, and never in a hunt.
+@export var uses_lights_out: bool = true
+## Seconds from one to the next with one room lit, just passing through, at full sanity.
+@export var lights_out_seconds: float = 180.0
+## Never sooner after the last than this, in seconds.
+@export var lights_out_fastest: float = 30.0
+## How much faster it goes for each further lit room: 0.35 is 35% each.
+@export_range(0.0, 2.0) var lights_out_per_room: float = 0.35
+## Staying this long in the light of one room makes it twice as fast, in seconds.
+@export var lights_out_stay_seconds: float = 120.0
+## How many times as fast it goes when sanity is gone.
+@export_range(1.0, 5.0) var lights_out_sanity_haste: float = 2.0
+## How often it is a light the player stands in, once they have stayed that long.
+@export_range(0.0, 1.0) var lights_out_near_chance: float = 0.6
+## How often the bulb bursts instead of being switched off.
+@export_range(0.0, 1.0) var lights_out_burst_chance: float = 0.2
+
 @export_group("Sanity (1 is steady, 0 is gone)")
 ## Lost each second while looking straight at it.
 @export var sanity_lost_looking: float = 0.045
@@ -511,6 +537,7 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 			_house.vanish()
 			_stalker.vanish()
 			_bulbs.forget()
+			_lights_out.forget()
 			_hiding.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
@@ -859,6 +886,7 @@ var _bow: float = 0.0
 @onready var _hiding: EntityHiding = $Hiding
 @onready var _standoff: EntityStandoff = $Standoff
 @onready var _bulbs: EntityBulbs = $Bulbs
+@onready var _lights_out: EntityLightsOut = $LightsOut
 @onready var _shadow: EntityShadow = $Shadow
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -916,6 +944,7 @@ func _ready() -> void:
 	_house.lamps_came_back.connect(house_lamps_came_back.emit)
 	_house.seen.connect(house_seen.emit)
 	_bulbs.burst.connect(bulb_burst.emit)
+	_lights_out.switched_off.connect(light_switched_off.emit)
 	_stalker.appeared.connect(stalker_appeared.emit)
 	_stalker.moved.connect(stalker_moved.emit)
 	_stalker.spotted.connect(stalker_spotted.emit)
@@ -962,8 +991,10 @@ func _physics_process(delta: float) -> void:
 		if can_haunt and state == State.GONE:
 			_hiding.haunt(delta)
 			# A story moment that turned the house off is not disturbed by a bulb either.
-			_bulbs.update(delta, uses_house and not _house.is_busy() and not _presence.is_grabbing() \
-					and not _tv.is_scaring() and not _follower.is_striking() and not _hiding.is_waiting_shown())
+			var is_free: bool = uses_house and not _house.is_busy() and not _presence.is_grabbing() \
+					and not _tv.is_scaring() and not _follower.is_striking() and not _hiding.is_waiting_shown()
+			_bulbs.update(delta, is_free)
+			_lights_out.update(delta, is_free)
 		# A hunt waits until the hand under the furniture has let go, and until a scare
 		# on a TV is over.
 		if state == State.GONE and not _presence.is_grabbing() and not _tv.is_scaring() and not _follower.is_striking() and (_must_form or _is_hunt_due()):
@@ -1036,6 +1067,7 @@ func _process(_delta: float) -> void:
 		parts.append(_follower.describe())
 		parts.append(_house.describe())
 		parts.append(_bulbs.describe())
+		parts.append(_lights_out.describe())
 		parts.append(_stalker.describe())
 	if uses_hiding_memory:
 		parts.append(_hiding.describe())
@@ -1162,6 +1194,14 @@ func follow_player(kills: bool = false) -> void:
 		_house.stop()
 		_stalker.vanish()
 		_follower.follow_soon(kills)
+
+
+## It switches a light off, or bursts one, as soon as it may. False when it cannot.
+func put_light_out() -> bool:
+	if _player == null or not can_haunt:
+		return false
+	_lights_out.ask()
+	return true
 
 
 ## A bulb bursts by itself as soon as it may (no hunt on, nothing else of it at work):
@@ -1456,6 +1496,7 @@ func _on_ready_to_walk() -> void:
 	_shadow.setup(self)
 	_house.setup(self, _senses, _navigation)
 	_bulbs.setup(self, _senses, _presence)
+	_lights_out.setup(self, _bulbs)
 	# Keeps which bulbs are blown through a death.
 	BulbKeeper.ensure(self)
 	_hiding.setup(self, _player, _senses, _navigation, _mover)

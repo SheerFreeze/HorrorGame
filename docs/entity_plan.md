@@ -106,6 +106,21 @@ Notes:
 - Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
   the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
 
+### Getting the player into the dark (built)
+- **Decided:** "make them turn red once every couple minutes, one close by will turn red, and you have to turn it off and
+  on or it will burst even if you aren't looking at it. trying to get you into the darkness". Every 120 to 180 s, a lit
+  light within 10 m on the player's floor that can be switched, one whose light they stand in first; none lit: it looks
+  again every 20 s. Left alone the bulb blows after 30 s. The 12% sanity for that only counts when the player looked at
+  it or stood in its light. Between red lights it only shows as eyes. A red light may be the last bulb on a floor.
+- **Decided:** "the more rooms you light, the longer you stay in one, the sooner it acts. lower sanity makes it quicker.
+  and never bursts the last working bulb on a floor except when it's a red light". `entity_lights_out.gd`: 180 s with one
+  room lit; 35% faster for each further room; up to 100% more after 2 minutes in the light of one room; up to twice as
+  fast at no sanity; never under 30 s. 4 in 5 the light is switched off, 1 in 5 its bulb bursts. At first always
+  another room's light, after 2 minutes in one the player's own 6 times in 10. No time goes by with every light off.
+- The rooms of the switch safe are left alone until it is open (only its wall switches count); a red light may still
+  come there.
+- Open: what happens only in the dark.
+
 ### Sanity and light (built)
 - **Decided:** "the flashlight should not give you sanity back"; a lit house lamp does ("Yes, lamps do").
 - Without any light the player loses 0.3% a second. With only the flashlight on (charge above Light Weakest Charge) nothing

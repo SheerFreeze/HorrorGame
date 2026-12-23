@@ -476,7 +476,7 @@ func _put_lamps_out() -> bool:
 	var lit: Array[LightFixture] = []
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
-		if lamp == null or lamp is Television or lamp is Fridge or not lamp.is_lit() or lamp.light == null or _is_left_alone(lamp):
+		if lamp == null or lamp is Television or lamp is Fridge or not lamp.is_lit() or lamp.light == null or _is_left_alone(lamp) or EntityLamps.counts_for_safe(lamp):
 			continue
 		if _distance_to(lamp.light.global_position) <= _entity.house_lamps_farthest and _is_light_on_player_floor(lamp.light.global_position):
 			lit.append(lamp)
