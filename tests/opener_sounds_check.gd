@@ -29,6 +29,11 @@ func _ready() -> void:
 	await _hear("drawer thrown open", drawer.open.bind(0.12), 0.6, ["drawer_slide", "drawer_stop"])
 	drawer.close()
 	await _wait(0.7)
+	await _hear("drawer in no time", drawer.open.bind(0.0), 0.6, [])
+	await _hear("and back in no time", drawer.close.bind(0.0), 0.6, [])
+	await _hear("a normal one after it", drawer.open, 0.8, ["drawer_slide", "drawer_stop"])
+	drawer.close()
+	await _wait(0.7)
 	drawer.key_id = &"no_such_key"
 	await _hear("locked drawer", drawer.interact.bind(null), 0.6, ["rattle"])
 	dresser.queue_free()
@@ -45,6 +50,8 @@ func _ready() -> void:
 	await _hear("small door open", door.open, 0.8, ["door_catch"])
 	await _hear("small door shut", door.close, 0.8, ["door_shut"])
 	_sounds.creaking_doors = 1.0
+	await _hear("door in no time", door.open.bind(0.0), 0.6, [])
+	await _hear("door back in no time", door.close.bind(0.0), 0.6, [])
 	await _hear("a creaking one", door.open, 0.8, ["door_catch", "door_creak"])
 	counter.queue_free()
 
@@ -105,11 +112,11 @@ func _hear(label: String, use: Callable, seconds: float, wanted: Array) -> void:
 	for frame: Vector2 in _heard.get_buffer(_heard.get_frames_available()):
 		best = maxf(best, maxf(absf(frame.x), absf(frame.y)))
 	var peak: float = linear_to_db(best)
-	if label.contains("creaking"):
+	if label == "a creaking one":
 		# These two start in the same moment, in either order.
 		_kinds.sort()
 		wanted.sort()
-	var good: bool = _kinds == wanted and peak > -36.0 and peak < -1.0
+	var good: bool = _kinds == wanted and (peak < -80.0 if wanted.is_empty() else peak > -36.0 and peak < -1.0)
 	print("%s %-20s %6.1f dBFS  %s" % ["CHK " if good else "FAIL", label, peak, ", ".join(_kinds)])
 	if not good:
 		_failed += 1

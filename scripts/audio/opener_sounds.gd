@@ -35,6 +35,9 @@ var _next: int = 0
 ## The sliding or swinging sound of each piece that moves now.
 var _moving: Dictionary[Node, AudioStreamPlayer3D] = {}
 var _takes: Dictionary[String, AudioStream] = {}
+## The drawers and small doors that started just now, each with the number of its move. Nothing is heard of them yet.
+var _starting: Dictionary[Node, int] = {}
+var _moves: int = 0
 
 
 func _ready() -> void:
@@ -75,8 +78,26 @@ func _watch(node: Node) -> void:
 			node.rattled.connect(func() -> void: _play("hatch_locked", node, hatch_db - 4.0, 5.0))
 
 
+## True once the piece is really moving. The entity rearranges rooms out of sight by opening things in no time at all
+## (`open(0.0)`): those are over before two frames have passed, and must not be heard.
+func _really_moves(piece: Node) -> bool:
+	_moves += 1
+	var move: int = _moves
+	_starting[piece] = move
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(piece):
+		return false
+	if _starting.get(piece, 0) != move:
+		return false
+	_starting.erase(piece)
+	return piece.is_inside_tree()
+
+
 func _on_drawer_started(_is_opening: bool, drawer: Drawer) -> void:
 	_stop_moving(drawer)
+	if not await _really_moves(drawer):
+		return
 	# A slower drawer slides lower. One thrown open is simply cut off when it stops.
 	var hurry: float = clampf(0.45 / maxf(drawer.slide_seconds, 0.05), 0.7, 1.5)
 	_moving[drawer] = _play("metal_slide" if _is_metal(drawer) else "drawer_slide", drawer, slide_db, 3.0, _own_pitch(drawer) * hurry)
@@ -84,6 +105,8 @@ func _on_drawer_started(_is_opening: bool, drawer: Drawer) -> void:
 
 func _on_drawer_ended(is_shut: bool, drawer: Drawer) -> void:
 	_stop_moving(drawer)
+	if _starting.erase(drawer):
+		return
 	if is_shut:
 		_play("metal_shut" if _is_metal(drawer) else "drawer_shut", drawer, shut_db, 3.0, _own_pitch(drawer))
 	else:
@@ -92,6 +115,8 @@ func _on_drawer_ended(is_shut: bool, drawer: Drawer) -> void:
 
 func _on_door_started(is_opening: bool, door: CabinetDoor) -> void:
 	_stop_moving(door)
+	if not await _really_moves(door):
+		return
 	if is_opening:
 		_play("door_catch", door, catch_db, 3.0, _own_pitch(door))
 	if _number_of(door) * 0.5 + 0.5 < creaking_doors:
@@ -100,6 +125,8 @@ func _on_door_started(is_opening: bool, door: CabinetDoor) -> void:
 
 func _on_door_ended(is_shut: bool, door: CabinetDoor) -> void:
 	_stop_moving(door)
+	if _starting.erase(door):
+		return
 	if is_shut:
 		_play("door_shut", door, shut_db, 3.0, _own_pitch(door))
 
