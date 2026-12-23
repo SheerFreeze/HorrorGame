@@ -71,6 +71,11 @@ func _build() -> void:
 		_palms[foot] = _foot_home(foot) + Vector3.UP * 0.6
 
 
+## How tall it stands right now, in metres: less than its full height under a low ceiling.
+func height_now() -> float:
+	return _height
+
+
 func _wanted_height() -> float:
 	return clampf(room_above - HEADROOM, folded_height, full_height)
 

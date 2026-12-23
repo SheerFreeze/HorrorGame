@@ -240,7 +240,67 @@ Notes:
   there (it looks for halls, doorways, stairs and windows, and the attic has none; the ladder is not one of its
   stairs). A false catch can wake the player in the attic only if they have been there and the way is open.
   Under the roof counts as indoors, so nothing watches from cover there.
+- The maze's shortcut: 1.6 s after the player pulls the blocker aside, the walking area is worked out again
+  (`rebuild()`, about 1 s in the background, one frame of 60 to 70 ms at its start). Until the new one is in, the old
+  one stays in use, attic and all, so a body up there keeps its floor. A hunt under way takes the gap as soon as it is
+  in: with the player beside the key, 20 m instead of 131 m. The same holds for a door that is unlocked.
 - Check: `-- --part=attic`.
+
+### The stand-off at a lamp (built)
+- **Decided:** reaching a lit lamp helps for a moment. The lamp starts to flicker, it waits in the dark, and the bulb
+  can break as it does when it is in a lamp. If sanity gets high enough (40%) it backs away and disappears. One fresh
+  lamp alone is never enough.
+- **Not decided:** whether it takes two lamps or three. Built so it follows from two numbers: a fresh bulb lasts
+  `Standoff Lamp Seconds` (12) and sanity comes back at `Standoff Regain` (2% a second), so one lamp gives 24% and the
+  second reaches 40% after 8 s more. For three lamps: 8 seconds (16% each), or 0.014 a second (17% each).
+- A hunt whose player stands within a lit house lamp's reach, with the light falling on them, does not come in. It
+  goes to a place in the dark from which it sees the player, 1.5 m or more outside the lamp's reach (or nearer, behind
+  a wall the light does not pass), and stays there facing them. It is still hunting (state CHASE, so its drone plays
+  on), but it cannot catch or lunge.
+- The lamp flickers, slowly at first and fast at the end. Its bulb wears at the stand-off's own rate; wear from an
+  earlier hunt counts, so a worn bulb goes sooner. When it goes, the hunt comes on at once. The fuse trick
+  (`Lamp Pop Chance`, 3 in 10) never takes the lamp of the stand-off, but other lit lamps within 9 m of where it waits
+  still flicker and can blow as in any hunt, so a second lamp close by may be gone before the player gets to it.
+- Sanity: in a hunt it stands still everywhere, as before. Only while it waits at a lamp does it come back. Looking at
+  it while it waits costs what looking at it always costs (4.5% a second straight on), so staring undoes it.
+  What came back is kept between lamps and after the hunt.
+- With 40% reached, and not before it has waited 20 s in all in this hunt (so a story hunt begun with sanity left is
+  not sent off by one lamp either; this second rule is the entity session's choice), it backs away from the player,
+  out of sight if a way leads there, never nearer, and is gone after 4 s. The hunt is over as an escape: sanity is the
+  higher of what it is and `Sanity After Hunt` (60%), so in practice 60%.
+- What ends it at once: the lamp switched off, popped or cut by anything else, or the player out of its light. Then
+  it hunts on, and the bulb is whole if it had not gone.
+- Per form: all three wait. The Still One keeps its own rules on top: watched it does not move at all, not even back
+  into the dark, and after 8 s watched it cuts the lights as it always does, which ends the stand-off. The Crawler and
+  the Tall One do not lunge or reach while they wait.
+- Bullets count while it waits; staggered it stays where it is and the bulb burns on. The lamp it hid in before the
+  hunt is a lamp like any other once it hunts. TVs and the fridge's light do not count; ceiling lights, fans with
+  light and the cellar bulb do. The house's own tricks do not happen in a hunt. The chase from the well never stands
+  off. A catch after the bulb goes can be a false catch like any other. Outdoors and in the attic there are no lamps,
+  so nothing changes there unless one is placed.
+- With `Can Haunt` off it is the same (this is its hunting body). With `Can Hunt` off there is no hunt, so none.
+  `Uses Lamp Standoff` off gives the old rule: a lamp holds it 4 s within 4 m, pops, and nothing comes back.
+- `back_away()` sends any hunting body off the same way, for story moments. Signals: `lamp_standoff_began(lamp)`,
+  `lamp_standoff_broke(lamp)`, `backed_away(place)`. Testing has the tick Back Away Now.
+- Seen on screen: from the lit spot nothing of it shows in the dark beyond the lamp; the flashlight finds it at the
+  wall with its smoke. Sounds for the wait are not made.
+- Check: `-- --part=standoff`.
+
+### Dark smoke on its bodies (built, look not approved)
+- The effects session's swirl and wisps, on the hunting body in all three forms (one of each under `Shadow`, sized by
+  the form it has) and the swirl on the figure. They gather with the body and come apart with it; hidden there is
+  nothing, and nothing is worked out.
+- Sizes: Crawler 1.0 m round, 0.9 m high, wisps 0.6 by 0.7; Tall One 0.6 round, up to 3.3 high (less when it is bent
+  under a ceiling), wisps 0.3 by 3.0; Still One 0.55 round, 1.9 high, wisps 0.3 by 1.7. Wisps are thickest at the
+  form's chase speed.
+- The Still One only moves unseen, so its wisps are seen as what still hangs in the air (2.5 s) where it just was when
+  the player looks back: kept on for that. Its swirl turns while it stands frozen.
+- Not on the furniture copy, the watcher outside, the follower, the hand or the one waiting in the wardrobe.
+- Cost: 2 draw calls and at most 88 puffs for the hunting body, 1 and 40 for the figure. On screen the frame time was
+  the same with and without (6.0 ms).
+- Seen on screen: the Crawler's smoke and trail read well in the flashlight and in a lit room. On the Tall One the
+  same 40 puffs are spread over 3.3 m and are thin above the knees.
+- Check: in `-- --part=form` and `-- --part=figure`; pictures: `tests/entity_pictures.tscn -- --smoke` and `--standoff`.
 
 ### It remembers where the player hides (built)
 - **Decided:** it searches a place harder each time it is used. Rarely it already waits inside a place used too often:

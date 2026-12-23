@@ -8,6 +8,28 @@
 
 [node name="Walls" parent="." instance=ExtResource("walls")]
 
+[node name="HouseSiding" parent="Walls" index="0"]
+cast_shadow = 0
+
+[node name="HouseTrim" parent="Walls" index="1"]
+cast_shadow = 0
+
+[node name="HouseVines" parent="Walls" index="2"]
+cast_shadow = 0
+
 [node name="Garden" parent="." instance=ExtResource("garden")]
 
+[node name="GardenCurb" parent="Garden" index="0"]
+cast_shadow = 0
+
+[node name="GardenMulch" parent="Garden" index="1"]
+cast_shadow = 0
+
 [node name="Walkways" parent="." instance=ExtResource("walkways")]
+
+[node name="Walkways" parent="Walkways" index="0"]
+cast_shadow = 0
+
+[editable path="Walls"]
+[editable path="Garden"]
+[editable path="Walkways"]

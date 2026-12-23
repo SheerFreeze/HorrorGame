@@ -127,6 +127,11 @@ func _process(delta: float) -> void:
 
 
 ## Takes a new shape and appears.
+## True while it is there or coming, false while it is gone or going.
+func is_wanted() -> bool:
+	return _wanted_solid > 0.0
+
+
 func gather() -> void:
 	_build()
 	_wanted_solid = 1.0

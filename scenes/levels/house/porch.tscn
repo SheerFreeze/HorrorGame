@@ -68,6 +68,15 @@ material = ExtResource("roof")
 
 [node name="Structure" parent="." instance=ExtResource("structure")]
 
+[node name="PorchFloor" parent="Structure" index="0"]
+cast_shadow = 0
+
+[node name="PorchBeam" parent="Structure" index="1"]
+cast_shadow = 0
+
+[node name="PorchCeiling" parent="Structure" index="2"]
+cast_shadow = 0
+
 [node name="Beams" type="Node3D" parent="."]
 visible = false
 
@@ -311,3 +320,5 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 34.201)
 
 [node name="Rail_Right9" parent="Rails" instance=ExtResource("rail")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.0738, 0, 37.5351)
+
+[editable path="Structure"]

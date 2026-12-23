@@ -29,6 +29,7 @@ var _path: PackedVector3Array = []
 var _next: int = 0
 var _destination: Vector3 = Vector3.INF
 var _repath_left: float = 0.0
+var _stale_left: float = 0.0
 var _door_left: float = 0.0
 var _swing_left: float = 0.0
 var _door_states: Dictionary[Door, bool] = {}
@@ -48,13 +49,19 @@ func stop() -> void:
 	is_at_door = false
 
 
+## Where it can walk has changed: it looks for its way again, also to the same place.
+## The map takes a change in over some frames, so it keeps looking for a moment.
+func look_again() -> void:
+	_stale_left = 1.0
+
+
 func has_arrived() -> bool:
 	return _next >= _path.size() and not is_at_door
 
 
 ## Heads for a point. Fine to call every frame with a moving target.
 func go_to(point: Vector3) -> void:
-	if _destination.distance_squared_to(point) < 0.01:
+	if _destination.distance_squared_to(point) < 0.01 and _stale_left <= 0.0:
 		return
 	if _repath_left > 0.0 and _next < _path.size():
 		return
@@ -67,6 +74,7 @@ func go_to(point: Vector3) -> void:
 ## Moves one step. Returns the direction walked, or zero when standing still.
 func advance(delta: float, speed: float) -> Vector3:
 	_repath_left -= delta
+	_stale_left -= delta
 	_swing_left -= delta
 	if _swing_left > 0.0 or _wait_at_door(delta) or _next >= _path.size():
 		return Vector3.ZERO
