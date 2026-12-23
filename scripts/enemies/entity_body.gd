@@ -54,6 +54,8 @@ var stretch: float = 0.0
 var reel: float = 0.0
 ## How hard a bullet or the stagger jerks it about just now. Set by the entity.
 var jerk: float = 0.0
+## 1 while it hangs from the ceiling, its feet up; in between as it turns over. Set by the entity.
+var hang: float = 0.0
 
 var _limbs: Array[Node3D] = []
 var _meshes: Array[GeometryInstance3D] = []
@@ -107,11 +109,11 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	if is_model_shown():
-		rotation = Vector3.ZERO
+		rotation = Vector3(0.0, 0.0, PI * hang)
 		_update_model(delta)
 		return
 	# The stand-in look: it doubles over and shakes, and straightens when it comes on.
-	rotation = Vector3(-0.55 * reel + randf_range(-jerk, jerk), 0.0, randf_range(-jerk, jerk))
+	rotation = Vector3(-0.55 * reel + randf_range(-jerk, jerk), 0.0, randf_range(-jerk, jerk) + PI * hang)
 	_update_twitch(delta)
 	_stretched = move_toward(_stretched, stretch, delta * 8.0)
 	_torso.position = Vector3(0.0, _back * (1.0 - _stretched * 0.4), 0.0) + _twitch
@@ -208,7 +210,7 @@ func _update_limbs(delta: float) -> void:
 		if _step_left[i] > 0.0:
 			_step_left[i] = maxf(_step_left[i] - delta, 0.0)
 			var done: float = 1.0 - _step_left[i] / step_seconds
-			_hands[i] = _step_from[i].lerp(_step_to[i], done) + Vector3.UP * sin(done * PI) * 0.16
+			_hands[i] = _step_from[i].lerp(_step_to[i], done) + _away() * sin(done * PI) * 0.16
 		elif _hands[i].distance_to(home) > step_length:
 			_start_step(i, lead)
 		_pose_limb(i)
@@ -225,9 +227,14 @@ func _pose_limb(limb: int) -> void:
 	var shoulder: Vector3 = _torso.global_position + side * 0.14
 	var hand: Vector3 = _hands[limb]
 	# Elbows stand up higher than its back, like a spider's.
-	var elbow: Vector3 = shoulder.lerp(hand, 0.45) + Vector3.UP * _back * _elbows[limb]
+	var elbow: Vector3 = shoulder.lerp(hand, 0.45) + _away() * _back * _elbows[limb]
 	_stretch(_limbs[limb].get_node("Upper") as Node3D, shoulder, elbow, _widths[limb] * 1.2)
 	_stretch(_limbs[limb].get_node("Lower") as Node3D, elbow, hand, _widths[limb] * 0.8)
+
+
+## Away from what it crawls on: up from the floor, down from the ceiling.
+func _away() -> Vector3:
+	return Vector3.DOWN if hang > 0.5 else Vector3.UP
 
 
 ## Lays a 1 m tall mesh between two points.

@@ -344,6 +344,11 @@ func _free_doors() -> Array[Door]:
 	return doors
 
 
+## Also for the other tricks that would do something with a door.
+func is_left_alone(door: Door) -> bool:
+	return _story_doors.has(String(door.name)) or _is_left_alone(door)
+
+
 func _is_left_alone(node: Node) -> bool:
 	return node.is_in_group(LEFT_ALONE_GROUP) or _entity.house_leaves_alone.has(String(node.name))
 
