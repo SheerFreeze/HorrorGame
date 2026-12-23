@@ -1,7 +1,8 @@
 class_name LatchSounds
 extends Node
 ## The sounds of working the closet latch with the bent hanger: the wire, the hook on the latch,
-## the latch falling back, and the hanger torn out of the hand.
+## the latch falling back, and the hand that takes the hanger and tears it away.
+## The hand coming up out of the dark makes no sound: the grab is the first there is of it.
 ## Scene: scenes/audio/latch_sounds.tscn, inside scenes/progression/latch_pick.tscn.
 ## All of it is heard at the ear: the player is bent over the crack.
 
@@ -14,6 +15,9 @@ extends Node
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var caught_db: float = -7.0
 ## The latch falling back.
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var dropped_db: float = -4.0
+## The hand closing round the wire, and its tugging.
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var grab_db: float = -4.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var tug_db: float = -5.0
 ## The hanger torn away: the scrape, then the latch slamming down.
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var pulled_db: float = 0.0
 ## How long after the scrape the latch slams down.
@@ -29,6 +33,7 @@ func _ready() -> void:
 	game.slipped.connect(_play.bind($Slip, &"slip_db"))
 	game.latch_caught.connect(_play.bind($Caught, &"caught_db"))
 	game.latch_dropped.connect(_play.bind($Dropped, &"dropped_db"))
+	game.hand_gripped.connect(_on_hand_gripped)
 	game.pulled_away.connect(_on_pulled_away)
 
 
@@ -37,7 +42,14 @@ func _play(player: AudioStreamPlayer, loudness: StringName) -> void:
 	player.play()
 
 
+func _on_hand_gripped() -> void:
+	_play($Grab, &"grab_db")
+	_play($Tug, &"tug_db")
+
+
 func _on_pulled_away() -> void:
+	# It may be torn away early, or without the hand ever having gripped it.
+	($Tug as AudioStreamPlayer).stop()
 	_play($Yank, &"pulled_db")
 	await get_tree().create_timer(slam_after, false).timeout
 	_play($Clack, &"pulled_db")

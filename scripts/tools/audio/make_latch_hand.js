@@ -1,0 +1,13 @@
+// The hand that takes the hanger: its grab and its tugging, layered from recordings already used elsewhere in the game.
+// Run: node make_latch_hand.js <folder with the downloads> <output folder, e.g. assets/audio/latch>
+const l=require('./lib.js'),fs=require('fs');const [,,d,out]=process.argv;const SR=48000;
+const lp=(x,f)=>{const w=2*Math.PI*f/SR,c=Math.cos(w),a=Math.sin(w)/1.414,a0=1+a,b=(1-c)/2/a0;let x1=0,x2=0,y1=0,y2=0;return x.map(v=>{const y=b*v+2*b*x1+b*x2+2*c/a0*y1-(1-a)/a0*y2;x2=x1;x1=v;y2=y1;y1=y;return y})};
+// one piece from a file, at 48 kHz, so many semitones lower or higher, high-passed, its peak at 1
+const piece=(id,t,len,st,f,fade)=>{const w=l.read(d+'/'+fs.readdirSync(d).find(n=>n.startsWith(id+'_')&&n.endsWith('.wav')));const q=w.sr/SR*2**(st/12),N=Math.round(len*SR),x=new Float64Array(N);for(let i=0;i<N;i++){const p=t*w.sr+i*q,k=p|0;for(const c of w.c)x[i]+=((c[k]||0)*(1-p+k)+(c[k+1]||0)*(p-k))/w.c.length}
+ const y=l.hp(l.hp(x,SR,f),SR,f),fi=96,fo=Math.round(fade*SR);for(let k=0;k<fi;k++)y[k]*=k/fi;for(let k=0;k<fo;k++)y[N-1-k]*=.5-.5*Math.cos(Math.PI*k/fo);const p=y.reduce((m,v)=>Math.max(m,Math.abs(v)),0);return y.map(v=>v/p)};
+const mix=(sec,parts)=>{const o=new Float64Array(Math.round(sec*SR));for(const[x,g,at]of parts){const s=Math.round(at*SR);x.forEach((v,i)=>{if(s+i<o.length)o[s+i]+=v*g})}return o};
+const save=(name,list,db)=>{fs.mkdirSync(out+'/'+name,{recursive:true});list.forEach((x,i)=>{const p=x.reduce((m,v)=>Math.max(m,Math.abs(v)),0),g=10**(db/20)/p,y=x.map(v=>v*g),n=Math.round(.05*SR),e=[];for(let k=0;k+n<=y.length;k+=n){let q=0;for(let j=0;j<n;j++)q+=y[k+j]**2;e.push(Math.round(10*Math.log10(q/n+1e-9)))}l.write(`${out}/${name}/${name}_0${i+1}.wav`,[y],SR);console.log(name,i+1,(x.length/SR).toFixed(2)+'s','50 ms:',e.join(' '),'bands',l.bands(Float64Array.from({length:40000},(_,k)=>y[k]||0),SR).join('/'))})};
+// a palm closing (stick on leather, dulled), and the wire jumping in it 15 ms later
+save('grab',[[7.23,18.98],[16.25,5.88],[6.11,3.26]].map(([a,b],i)=>mix(.4,[[lp(piece('569541',a,.22,-1,250,.12),3500),1,0],[piece('570188',b,.35,0,300,.2),.6,.015]])),-3);
+// the wire squealing under the pull and the hook knocking against the door, shaken about 9 times a second and growing
+save('tug',[[.57,8.83,0],[.33,.03,1]].map(([a,b,k])=>{const sec=.62,m=mix(sec,[[lp(piece('878152',a,sec,-4,500,.06),5500),.7,0],[piece('583240',b,.3,-2,200,.15),.55,.04],[piece('583240',3.69,.3,-3,200,.15),.6,.2],[piece('583240',b,.25,-1,200,.1),.8,.36]]);return m.map((v,i)=>{const t=i/SR;return v*(.3+.7*t/sec)*(.45+.55*Math.abs(Math.sin(Math.PI*9*t+k)))})}),-3);
