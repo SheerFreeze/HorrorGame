@@ -18,6 +18,13 @@ material = SubResource("Mat_skin")
 radius = 0.13
 height = 0.3
 
+[sub_resource type="StandardMaterial3D" id="Mat_sheet"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_sheet"]
+material = SubResource("Mat_sheet")
+
 [node name="AtticThing" type="CharacterBody3D"]
 collision_layer = 8
 script = ExtResource("1_thing")
@@ -47,3 +54,17 @@ mesh = SubResource("Mesh_part")
 [node name="ArmRight" type="MeshInstance3D" parent="Body"]
 transform = Transform3D(0.09, 0, 0, 0, 0.95, 0, 0, 0, 0.09, 0.28, 0.95, -0.1)
 mesh = SubResource("Mesh_part")
+
+[node name="Cover" type="Node3D" parent="."]
+
+[node name="Sheet" type="MeshInstance3D" parent="Cover"]
+transform = Transform3D(0.95, 0, 0, 0, 0.36, 0, 0, 0, 2.2, 0, 0.18, -0.9)
+mesh = SubResource("Mesh_sheet")
+
+[node name="Lump" type="MeshInstance3D" parent="Cover"]
+transform = Transform3D(0.6, 0, 0.12, 0, 0.5, 0, -0.1, 0, 0.9, 0.05, 0.25, -1.1)
+mesh = SubResource("Mesh_sheet")
+
+[node name="Fold" type="MeshInstance3D" parent="Cover"]
+transform = Transform3D(1.25, 0, -0.3, 0, 0.1, 0, 0.2, 0, 1.6, -0.1, 0.05, -0.7)
+mesh = SubResource("Mesh_sheet")
