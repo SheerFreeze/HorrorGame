@@ -43,6 +43,7 @@ var _was_on_floor: bool = true
 var _fall_speed: float = 0.0
 var _players: Array[AudioStreamPlayer] = []
 var _lowpass: AudioEffectLowPassFilter
+var _reverb: AudioEffectReverb
 var _zone_query := PhysicsPointQueryParameters3D.new()
 
 @onready var _body: PlayerController = get_parent() as PlayerController
@@ -55,6 +56,7 @@ func _ready() -> void:
 	var bus: int = AudioServer.get_bus_index(BUS)
 	if bus >= 0:
 		_lowpass = AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
+		_reverb = AudioServer.get_bus_effect(bus, 1) as AudioEffectReverb
 	_zone_query.collide_with_areas = true
 	_zone_query.collide_with_bodies = false
 	# Physics layer 12: FootstepZone boxes.
@@ -67,7 +69,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var on_floor: bool = _body.is_on_floor()
 	if on_floor and not _was_on_floor and _fall_speed > landing_speed:
-		_play(landing_db)
+		_play(landing_db, true)
 		_distance = 0.0
 	_was_on_floor = on_floor
 	_fall_speed = -_body.velocity.y if not on_floor else 0.0
@@ -104,7 +106,7 @@ func current_surface() -> FootstepSurface:
 	return default_surface
 
 
-func _play(extra_db: float) -> void:
+func _play(extra_db: float, is_landing: bool = false) -> void:
 	var surface: FootstepSurface = current_surface()
 	if surface == null or _players.is_empty():
 		return
@@ -123,8 +125,17 @@ func _play(extra_db: float) -> void:
 			cutoff = crouch_lowpass_hz
 		PlayerController.Gait.SPRINT:
 			level += sprint_db
+			if surface.run != null:
+				sounds = surface.run
 		_:
 			level += walk_db
+	if is_landing:
+		if surface.land != null:
+			sounds = surface.land
+		elif surface.run != null:
+			sounds = surface.run
+	if _reverb != null:
+		_reverb.wet = surface.echo
 	if _lowpass != null:
 		_lowpass.cutoff_hz = cutoff
 	# Take turns, so a step never cuts off the end of the one before it.

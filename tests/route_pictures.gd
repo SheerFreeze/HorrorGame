@@ -89,12 +89,16 @@ func _run() -> void:
 	for i: int in 60:
 		game.steer(Vector2(530, 187 - i * 1.5))
 		await get_tree().physics_frame
-		if game.is_pulled:
+		if game.is_grabbed():
 			break
-	await _seconds(0.12)
-	await _picture("12c_snatched")
+	await game.hand_gripped
+	await _picture("12c_hand_on_the_wire")
+	if not game.is_pulled:
+		await game.pulled_away
+	await _seconds(0.05)
+	await _picture("12d_snatched")
 	await _seconds(0.15)
-	await _picture("12d_going")
+	await _picture("12e_going")
 	game.close()
 	Progress.add(&"hanger_lost")
 	await _stand(Vector3(2.6, 4.85, 1.9), Vector3(1.3, 5.8, 0.95))

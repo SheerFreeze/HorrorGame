@@ -2,13 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/audio/follower_sounds.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/audio/footsteps/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/old_wood.tres" id="old_wood"]
 [ext_resource type="AudioStream" path="res://resources/audio/entity/follower_creak_takes.tres" id="creak"]
 [ext_resource type="Script" path="res://scripts/audio/footstep_surface.gd" id="surface"]
 
 [node name="FollowerSounds" type="Node3D"]
 script = ExtResource("1")
 default_surface = ExtResource("wood")
-creaking_surfaces = Array[ExtResource("surface")]([ExtResource("wood")])
+creaking_surfaces = Array[ExtResource("surface")]([ExtResource("wood"), ExtResource("old_wood")])
 
 [node name="Step1" type="AudioStreamPlayer3D" parent="."]
 unit_size = 4.0

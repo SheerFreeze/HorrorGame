@@ -18,6 +18,16 @@ resource_name = "Low-pass by gait"
 cutoff_hz = 20000.0
 db = 1
 
+[sub_resource type="AudioEffectReverb" id="Reverb_footsteps"]
+resource_name = "Damp room"
+predelay_msec = 15.0
+predelay_feedback = 0.0
+room_size = 0.45
+damping = 0.8
+spread = 0.7
+hipass = 0.1
+wet = 0.0
+
 [sub_resource type="AudioEffectLowPassFilter" id="LowPass_chase"]
 resource_name = "Low-pass by distance"
 cutoff_hz = 150.0
@@ -80,6 +90,8 @@ bus/5/volume_db = 0.0
 bus/5/send = &"Effects"
 bus/5/effect/0/effect = SubResource("LowPass_footsteps")
 bus/5/effect/0/enabled = true
+bus/5/effect/1/effect = SubResource("Reverb_footsteps")
+bus/5/effect/1/enabled = true
 bus/6/name = &"Chase"
 bus/6/solo = false
 bus/6/mute = false

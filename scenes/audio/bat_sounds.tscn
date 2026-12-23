@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/bat_sounds.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/grip_takes.tres" id="grip"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/swing_takes.tres" id="swing"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/body_takes.tres" id="body"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/knock_takes.tres" id="knock"]
+
+[node name="BatSounds" type="Node"]
+script = ExtResource("script")
+
+[node name="Grip" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("grip")
+bus = &"Effects"
+
+[node name="Swing" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("swing")
+bus = &"Effects"
+
+[node name="Body" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("body")
+unit_size = 6.0
+max_distance = 60.0
+max_polyphony = 2
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("knock")
+unit_size = 6.0
+max_distance = 60.0
+max_polyphony = 2
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"Effects"
