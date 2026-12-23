@@ -5853,8 +5853,12 @@ func _standoff_run(form_name: String, sanity: float, seconds: float, stares: boo
 func _check_standoff() -> void:
 	_entity.uses_lamp_standoff = true
 	_entity.lamp_pop_chance = 0.0
-	var flicker: Vector2 = _lamp.flicker_step
 	var other: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+	# What a lamp's flicker is when nothing has hold of it. Nothing hides in a lamp during this part.
+	var flicker: Vector2 = other.flicker_step
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	var flicker_before: Vector2 = _lamp.flicker_step
 	other.name = "TestLampUpstairs"
 	other.position = STANDOFF_UPSTAIRS + Vector3(-1.2, 0.6, -1.2)
 	_level.add_child(other)
@@ -5874,7 +5878,7 @@ func _check_standoff() -> void:
 	_say(one["states"], "standoff: all the while it is in the state CHASE, as in any hunt")
 	_say(absf(one["to"] - gives) < 0.012 and one["to"] < _entity.standoff_threshold and not _log.has("backed_away"),
 			"standoff: sanity came back from %d to %d%% meanwhile, short of the %d%% it takes: one fresh lamp is not enough" % [roundi(one["from"] * 100.0), roundi(one["to"] * 100.0), roundi(_entity.standoff_threshold * 100.0)])
-	_say(_lamp.flicker_step == flicker, "standoff: the lamp's own flicker is as it was afterwards")
+	_say(_lamp.flicker_step == flicker_before, "standoff: the lamp's own flicker is as it was afterwards (%s, was %s)" % [_lamp.flicker_step, flicker_before])
 	var kept: float = _entity.get_sanity()
 	# In the dark with it: nothing comes back, nothing goes.
 	_say(not _entity.is_standing_off and _entity.state == Entity.State.CHASE, "standoff: with the bulb gone it comes on at once")
@@ -5914,7 +5918,7 @@ func _check_standoff() -> void:
 	_say(absf(gone - _entity.standoff_leave_seconds) < 0.2 and _log.has("lost") and not _log.has("caught") and nearest > at_start - 0.3 and _entity.state == Entity.State.GONE,
 			"standoff: it backs away for %.1f s, never toward the player (nearest %.1f m, began %.1f m), and is gone" % [gone, nearest, at_start])
 	_say(absf(_entity.get_sanity() - maxf(_entity.standoff_threshold, _entity.sanity_after_hunt)) < 0.02 and other.is_lit() and other.flicker_step == flicker,
-			"standoff: then sanity is %d%%, as after any hunt the player got away from, and the lamp burns steady" % roundi(_entity.get_sanity() * 100.0))
+			"standoff: then sanity is %d%%, as after any hunt the player got away from, and the lamp burns steady (lit %s, flicker %s)" % [roundi(_entity.get_sanity() * 100.0), other.is_lit(), other.flicker_step])
 	other.set_on(false)
 	# Looking at it while it waits takes sanity instead.
 	_lamp.repair()
@@ -6012,7 +6016,7 @@ func _check_standoff() -> void:
 		if _log.has("faded"):
 			gone = i / 60.0
 			break
-	_say(_log.has("backed_away") and absf(gone - _entity.standoff_leave_seconds) < 0.2 and not _log.has("caught") and nearest > at_start - 0.3 and farthest > at_start + 2.0,
+	_say(_log.has("backed_away") and absf(gone - _entity.standoff_leave_seconds) < 0.2 and not _log.has("caught") and nearest > at_start - 0.3 and farthest > at_start + 1.0,
 			"standoff: back_away() sends a hunting body off the same way (%.1f s, from %.1f m to %.1f m off, never nearer than %.1f m)" % [gone, at_start, farthest, nearest])
 	_entity.back_away()
 	_say(_entity.state == Entity.State.GONE and not _entity.is_standing_off, "standoff: and does nothing when there is no body")

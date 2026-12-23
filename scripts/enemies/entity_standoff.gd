@@ -264,9 +264,12 @@ func _pick_leaving_spot() -> Vector3:
 	var player_at: Vector3 = _player.global_position
 	var best: Vector3 = Vector3.INF
 	var best_score: float = -INF
-	for _try: int in 16:
+	for _try: int in 32:
 		var spot: Vector3 = _navigation.random_point_near(at, 14.0)
 		if absf(spot.y - at.y) > 1.2 or _is_in_light(spot):
+			continue
+		if spot.distance_to(player_at) < at.distance_to(player_at) + 1.5:
+			# Only places further from the player than where it is.
 			continue
 		var way: PackedVector3Array = _navigation.path(at, spot)
 		if way.size() < 2 or way[way.size() - 1].distance_to(spot) > 0.6 or EntityNavigation.path_length(way) > LONGEST_WAY:
