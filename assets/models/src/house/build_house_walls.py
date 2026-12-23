@@ -13,6 +13,9 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house_lib import *
 
+AGE = 0.5      # how far the paint has gone toward the style board's grey, flaking clapboard: 0 fresh, 1 bare
+DIRT = 0.7     # dirtier than house_lib's: the board's walls are streaked
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ---------------------------------------------------------------- pictures
@@ -26,18 +29,20 @@ def siding_textures():
     cloud = fbm(s, 4, 4, rng)
     shadow = step(within, 0.88, 1.0)            # under the lip of the board above
     lip = 1 - step(within, 0.0, 0.05)
-    tone = (0.95 + 0.07 * rng.random(8))[row]                                   # no two boards quite alike
+    tone = (0.95 - 0.16 * AGE + (0.07 + 0.22 * AGE) * rng.random(8))[row]                                   # no two boards quite alike
     across = (np.arange(s) / s)[None, :] * np.ones((s, 1))
     joint = 1 - step(np.abs(((across - rng.random(8)[row]) + 0.5) % 1.0 - 0.5), 0.0003, 0.0011)    # a butt joint
     joint = joint * (rng.random(8) < 0.6)[row]                                  # on some boards only
     runs = step(smear(fbm(s, 32, 2, rng), 0, 420, 20), 0.55, 0.70)              # dirt carried down by rain
-    paint = np.array([0.76, 0.75, 0.70])[None, None, :] * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
-    paint = paint * (1 - (0.04 + 0.16 * WEAR) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
-    peel = step(0.55 * fbm(s, 7, 5, rng) + 0.45 * smear(fbm(s, 8, 3, rng), 1, 240, 10), 0.97 - 0.37 * WEAR, 1.0 - 0.37 * WEAR)
-    wood = np.array([0.25, 0.22, 0.19])[None, None, :] * (0.55 + 0.9 * grain)[..., None]
+    chalk = step(fbm(s, 6, 4, rng), 0.35, 0.75)                                 # paint worn thin: the grey of the wood comes through
+    paint = (np.array([0.76, 0.75, 0.70]) * (1 - 0.5 * AGE) + np.array([0.60, 0.62, 0.61]) * 0.5 * AGE)[None, None, :] * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
+    paint = paint * (1 - 0.34 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
+    paint = paint * (1 - (0.04 + 0.16 * WEAR + 0.18 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
+    peel = step(0.55 * fbm(s, 7, 5, rng) + 0.45 * smear(fbm(s, 8, 3, rng), 1, 240, 10), 0.97 - 0.37 * WEAR - 0.20 * AGE, 1.0 - 0.37 * WEAR - 0.20 * AGE)
+    wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.33, 0.33, 0.32]) * AGE)[None, None, :]   # old bare wood goes silver * (0.55 + 0.9 * grain)[..., None]
     colour = paint * (1 - peel[..., None]) + wood * peel[..., None]
     height = (1 - within) * 1.0 - 0.5 * joint + 0.04 * grain - 0.15 * peel
-    rough = 0.50 + 0.10 * cloud + 0.36 * peel + 0.15 * shadow
+    rough = 0.50 + 0.14 * AGE * chalk + 0.10 * cloud + 0.36 * peel + 0.15 * shadow
     return (make_image("house_siding_color", np.clip(colour, 0, 1)), make_image("house_siding_orm", orm_from(rough), "Non-Color"),
             make_image("house_siding_normal", normal_from(height, 1.6), "Non-Color"))
 
