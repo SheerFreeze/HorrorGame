@@ -178,8 +178,15 @@ func _wait(delta: float, may_begin: bool) -> void:
 
 
 func _stand(turning: float, delta: float, may_begin: bool) -> void:
-	if not may_begin or _is_spoilt() or _phase_time > THERE_SECONDS:
-		if not _is_in_beam(GO_MARGIN):
+	var is_spoilt: bool = _is_spoilt()
+	if is_spoilt or not may_begin or _phase_time > THERE_SECONDS:
+		var is_by_beam: bool = _is_in_beam(GO_MARGIN)
+		if is_spoilt and is_by_beam and not _is_seen():
+			# The beam is right beside it and may stay there: the light fails for a moment,
+			# so that it never stands on next to the player.
+			_entity.cut_flashlight(BLINK_SECONDS)
+			is_by_beam = false
+		if not is_by_beam:
 			_take_away()
 			phase = Phase.NONE
 			# Nobody saw it: the next one is soon.

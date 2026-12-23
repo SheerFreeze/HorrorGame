@@ -8716,7 +8716,11 @@ func _check_lies() -> void:
 			if not lies.is_on():
 				lies.vanish()
 				continue
-			if lies.points.is_empty() or lies._is_in_beam(8.0):
+			# By the beam as it was when it came: it may be swinging on already.
+			var by_beam: bool = false
+			for point: Vector3 in lies.points:
+				by_beam = by_beam or rad_to_deg(lies._beam_was.angle_to(point - player.flashlight.global_position)) <= entity.light_angle + 8.0
+			if lies.points.is_empty() or by_beam:
 				popped.append("%s came in the beam" % kind)
 			if lies._distance() < 3.9:
 				too_near += 1
