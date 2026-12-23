@@ -1,6 +1,7 @@
 """Shared by the furniture build scripts. Every piece of furniture is one mesh with one material, and all pieces use
 the same material and the same three pictures, so the game has little to switch between when it draws a room.
-The picture (2 m along, four bands up) holds: stained wood, painted wood, woven rush, dark iron. Each band repeats
+The picture (2 m along, eight bands up) holds: stained wood, painted wood, woven rush, dark iron, cloth, glazed
+(pottery, enamel, glass), tin, paper. Each band repeats
 along its length only; a part takes a slice of its band, and its colour is painted into the mesh.
 Points are written as in Godot (X, Y up, Z); pieces stand on the floor at the origin, front toward +Z."""
 import sys, os
@@ -9,10 +10,11 @@ from house_lib import *
 
 FHERE = os.path.dirname(os.path.abspath(__file__))
 FOUT = os.path.normpath(os.path.join(FHERE, "..", "..", "furniture"))
-WOOD, PAINT, RUSH, IRON = 0, 1, 2, 3
+WOOD, PAINT, RUSH, IRON, CLOTH, GLAZE, TIN, PAPER = range(8)
+BAND = 1 / 8                # a band's share of the picture's height
 ALONG = 2.0                 # metres of a band's length in the picture
 ACROSS = 0.24               # metres of a band's height; a wider part stretches over the whole band
-EDGE = 0.012                # kept clear at a band's edges, so one band never shows in its neighbour
+EDGE = 0.006                # kept clear at a band's edges, so one band never shows in its neighbour
 
 
 def atlas():
@@ -22,11 +24,11 @@ def atlas():
         return big[:h * 2:2, :]
     bands = []; heights = []; roughs = []
     # stained wood: long grain, a few darker streaks, pores
-    grain = smear(fbm(2048, 300, 2, rng), 1, 500, 40)[:h, :]; figure = smear(fbm(2048, 20, 4, rng), 1, 300, 20)[:h, :]
+    grain = smear(fbm(2048, 300, 2, rng), 1, 500, 500)[:h, :]; figure = smear(fbm(2048, 20, 4, rng), 1, 300, 300)[:h, :]   # every step, or the streaks ripple
     wood = np.array([0.62, 0.50, 0.38])[None, None, :] * (0.52 + 0.62 * grain + 0.30 * figure)[..., None]
     bands.append(wood); heights.append(0.10 * grain); roughs.append(0.46 + 0.14 * grain)
     # painted wood: milk paint, brushed along, rubbed through to the wood in soft patches
-    brush = smear(fbm(2048, 260, 2, rng), 1, 400, 30)[:h, :]
+    brush = smear(fbm(2048, 260, 2, rng), 1, 400, 400)[:h, :]
     rub = step(noise(14, 4), 0.70 - 0.3 * WEAR, 0.80 - 0.3 * WEAR)
     paint = np.array([0.80, 0.80, 0.78])[None, None, :] * (0.93 + 0.07 * brush)[..., None]
     paint = paint * (1 - rub[..., None]) + (wood * 0.8) * rub[..., None]
@@ -42,6 +44,23 @@ def atlas():
     iron = np.array([0.10, 0.10, 0.11])[None, None, :] * (0.8 + 0.4 * pit)[..., None]
     iron = iron * (1 - 0.7 * rust[..., None]) + np.array([0.30, 0.15, 0.08])[None, None, :] * 0.7 * rust[..., None]
     bands.append(iron); heights.append(0.3 * pit); roughs.append(0.42 + 0.4 * rust)
+    # cloth: a coarse plain weave, a little uneven
+    wx, wy = np.sin(x / w * 2 * math.pi * 512), np.sin(y / h * 2 * math.pi * 64)
+    weave = 0.5 + 0.25 * wx * np.sign(np.sin(y / h * math.pi * 64)) + 0.25 * wy * np.sign(np.sin(x / w * math.pi * 512))
+    bands.append(np.array([0.78, 0.76, 0.72])[None, None, :] * ((0.72 + 0.28 * weave) * (0.88 + 0.24 * noise(24, 4)))[..., None])
+    heights.append(0.35 * weave); roughs.append(np.full((h, w), 0.92))
+    # glazed: smooth, with faint pooling and a few specks
+    pool = noise(16, 3); speck = step(noise(500, 1), 0.86, 0.93)
+    bands.append(np.array([0.80, 0.80, 0.79])[None, None, :] * ((0.90 + 0.16 * pool) * (1 - 0.35 * speck))[..., None])
+    heights.append(0.03 * pool); roughs.append(0.20 + 0.10 * pool)
+    # tin: grey, brushed round, dulled in patches
+    brushed = smear(fbm(2048, 260, 2, rng), 1, 400, 400)[:h, :]; dull = noise(14, 4)
+    bands.append(np.array([0.50, 0.51, 0.52])[None, None, :] * (0.72 + 0.22 * brushed + 0.22 * dull)[..., None])
+    heights.append(0.04 * brushed); roughs.append(0.30 + 0.25 * dull)
+    # paper and card: matt, slightly foxed
+    fox = step(noise(30, 4), 0.60, 0.85); fibre = noise(300, 2)
+    bands.append(np.array([0.78, 0.74, 0.66])[None, None, :] * ((0.92 + 0.12 * fibre) * (1 - 0.22 * fox))[..., None])
+    heights.append(0.05 * fibre); roughs.append(np.full((h, w), 0.85))
     colour = np.concatenate([b for b in bands], axis=0)
     height = np.concatenate(heights, axis=0); rough = np.concatenate(roughs, axis=0)
     return (make_image("furniture_color", np.clip(colour, 0, 1)), make_image("furniture_orm", orm_from(rough), "Non-Color"),
@@ -60,9 +79,9 @@ class Piece(Part):
 
     def place_uv(self, band, along, across, width, shift):
         """Where a point of a part lies in the picture: along its length, across its width (0 to width)."""
-        span = 0.25 - 2 * EDGE
+        span = BAND - 2 * EDGE
         take = min(1.0, width / ACROSS) * span
-        return (along / ALONG + shift[0], band * 0.25 + EDGE + shift[1] * (span - take) + (across / max(width, 1e-6)) * take)
+        return (along / ALONG + shift[0], band * BAND + EDGE + shift[1] * (span - take) + (across / max(width, 1e-6)) * take)
 
     def quad(self, pts, want, band, tint, length_axis, shift=None, smooth=False):
         """A four-sided face. length_axis: 0, 1 or 2, the Godot axis its grain runs along."""
@@ -116,6 +135,32 @@ class Piece(Part):
                 cross = b if along == a else a
                 want = [0, 0, 0]; want[axis] = sign
                 self.face(pts, tuple(want), [self.place_uv(band, p[along], p[cross] - lo[cross], size[cross], shift) for p in pts], tint)
+
+
+    def lathe(self, at, profile, band, tints, seg=10, cap=True, squash=(1.0, 1.0), power=1.0):
+        """A turned shape (jar, pot, sack) standing at a point. profile: (radius, height) from the bottom up; tints: one
+        colour, or one per profile point. power under 1 squares it off; squash: its width along X and Z."""
+        tints = tints if isinstance(tints, list) else [tints] * len(profile)
+        shift = (self.rng.random(), 0.0); turn = self.rng.uniform(0, 2 * math.pi) if power == 1.0 else math.pi / seg
+        bend = lambda v: math.copysign(abs(v) ** power, v)
+        rings = []; long = max(1e-6, sum(math.dist(profile[i], profile[i + 1]) for i in range(len(profile) - 1)))
+        for r, y in profile:
+            rings.append([self.bm.verts.new(P(at[0] + bend(math.cos(turn + k * 2 * math.pi / seg)) * r * squash[0], at[1] + y,
+                          at[2] + bend(math.sin(turn + k * 2 * math.pi / seg)) * r * squash[1])) for k in range(seg)])
+        wide = max(r for r, _ in profile); run = 0.0
+        for i in range(len(profile) - 1):
+            (r0, y0), (r1, y1) = profile[i], profile[i + 1]; part = math.dist(profile[i], profile[i + 1])
+            for k in range(seg):
+                j = (k + 1) % seg; mid = turn + (k + 0.5) * 2 * math.pi / seg
+                want = (math.cos(mid) * (y1 - y0), r0 - r1, math.sin(mid) * (y1 - y0))
+                u0, u1 = k / seg * 2 * math.pi * wide, (k + 1) / seg * 2 * math.pi * wide
+                self.face([rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]], want,
+                          [self.place_uv(band, u, v, long, shift) for u, v in ((u0, run), (u1, run), (u1, run + part), (u0, run + part))],
+                          [tints[i], tints[i], tints[i + 1], tints[i + 1]], smooth=True)
+            run += part
+        if cap and profile[-1][0] > 1e-4:
+            r = profile[-1][0]
+            self.face(rings[-1], (0, 1, 0), [self.place_uv(band, r + math.cos(k * 2 * math.pi / seg) * r, r + math.sin(k * 2 * math.pi / seg) * r, 2 * r, shift) for k in range(seg)], tints[-1])
 
 
 def finish(piece, name, mat, review_only=False):

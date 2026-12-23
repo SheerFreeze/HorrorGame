@@ -11,11 +11,11 @@ c = Piece(101)
 STAIN = (0.34, 0.215, 0.14)         # the tint of the stained wood: dark walnut
 SEAT_Y, TOP_Y = 0.60, 1.32
 FX, FZ, BZ = 0.262, 0.262, -0.262   # legs: half the width, the front, the back
-tone = lambda k=0.08: tuple(v * (1 + c.rng.uniform(-k, k)) for v in STAIN)
+tone = lambda k=0.08: (lambda f: tuple(v * f for v in STAIN))(1 + c.rng.uniform(-k, k))
 
 # front legs: straight, a little thinner at the foot; back posts: one piece from the floor to the top, leaning back above the seat
 for sx in (-1, 1):
-    c.bar((sx * FX, 0.0, FZ), (sx * FX, SEAT_Y + 0.02, FZ), (0.040, 0.040), (0.052, 0.052), WOOD, tone(), feet=0.35)
+    c.bar((sx * FX, 0.0, FZ), (sx * FX, SEAT_Y, FZ), (0.040, 0.040), (0.052, 0.052), WOOD, tone(), feet=0.35)
     c.bar((sx * FX, 0.0, BZ), (sx * FX, SEAT_Y, BZ), (0.040, 0.040), (0.050, 0.050), WOOD, tone(), cap=False, feet=0.35)
     c.bar((sx * FX, SEAT_Y, BZ), (sx * FX * 1.03, TOP_Y, BZ - 0.075), (0.050, 0.050), (0.038, 0.038), WOOD, tone(), cap=True)
 # stretchers: two each side, one front, one back
@@ -33,18 +33,18 @@ for sx in (-1, 1):
 # Rush is wound round the rails from the outside in, so the strands lie along each rail and the four sides meet on the
 # diagonals; the middle sags a little.
 half = 0.288; top, under = SEAT_Y + 0.022, SEAT_Y - 0.032
-rush = (0.80, 0.72, 0.56); span = 0.25 - 2 * EDGE
+rush = (0.80, 0.72, 0.56); span = BAND - 2 * EDGE
 centre = (0.0, top - 0.016, 0.0)
 corners = [(-half, top, half), (half, top, half), (half, top, -half), (-half, top, -half)]
 for i in range(4):
     a, b = corners[i], corners[(i + 1) % 4]
     run = 0 if abs(a[0] - b[0]) > 0.1 else 2                       # the axis this side's rail runs along
-    v = lambda p, ax=2 - run: RUSH * 0.25 + EDGE + span * (1 - abs(p[ax]) / half) * 0.95
+    v = lambda p, ax=2 - run: RUSH * BAND + EDGE + span * (1 - abs(p[ax]) / half) * 0.95
     edge = tuple(c * 0.86 for c in rush)
     c.face([a, b, centre], (0, 1, 0), [(p[run] / 0.5, v(p)) for p in (a, b, centre)], [edge, edge, tuple(c * 0.7 for c in rush)], smooth=True)
     lo_a, lo_b = (a[0], under, a[2]), (b[0], under, b[2])
     want = (0, 0, a[2]) if run == 0 else (a[0], 0, 0)
-    c.face([a, b, lo_b, lo_a], want, [(p[run] / 0.5, RUSH * 0.25 + EDGE + span * (0.02 + 0.18 * (top - p[1]) / (top - under))) for p in (a, b, lo_b, lo_a)], tuple(c * 0.72 for c in rush))
+    c.face([a, b, lo_b, lo_a], want, [(p[run] / 0.5, RUSH * BAND + EDGE + span * (0.02 + 0.18 * (top - p[1]) / (top - under))) for p in (a, b, lo_b, lo_a)], tuple(c * 0.72 for c in rush))
     under_c = (0.0, under, 0.0)
     c.face([lo_a, lo_b, under_c], (0, -1, 0), [(p[run] / 0.5, v(p)) for p in (lo_a, lo_b, under_c)], tuple(c * 0.45 for c in rush))
 # the ladder back: three slats bowed backward, the top one tallest
