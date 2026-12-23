@@ -83,6 +83,18 @@
 [ext_resource type="PackedScene" uid="uid://crb6lm7ylvuhf" path="res://scenes/props/clutter/guest_book.tscn" id="f_45"]
 [ext_resource type="PackedScene" uid="uid://cbhirkvd8yftf" path="res://scenes/props/clutter/welcome_sign.tscn" id="f_46"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf.tscn" id="f_47"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_02.tscn" id="shelf_02"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_03.tscn" id="shelf_03"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_04.tscn" id="shelf_04"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_05.tscn" id="shelf_05"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_06.tscn" id="shelf_06"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_07.tscn" id="shelf_07"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_08.tscn" id="shelf_08"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_09.tscn" id="shelf_09"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_10.tscn" id="shelf_10"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_11.tscn" id="shelf_11"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_12.tscn" id="shelf_12"]
+[ext_resource type="PackedScene" path="res://scenes/props/furniture/kitchen/pantry_shelf_13.tscn" id="shelf_13"]
 [ext_resource type="PackedScene" uid="uid://btrwfmb675hvy" path="res://scenes/props/furniture/utility/chest_freezer.tscn" id="f_48"]
 [ext_resource type="PackedScene" uid="uid://bj8w78jkt3iee" path="res://scenes/props/furniture/utility/crate.tscn" id="f_49"]
 [ext_resource type="PackedScene" path="res://scenes/props/furniture/utility/broom.tscn" id="f_50"]
@@ -1220,19 +1232,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.46, 1.2, 11.78)
 [node name="Shelf" parent="Rooms/Pantry" unique_id=1892145583 instance=ExtResource("f_47")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45.644, 0, 13.7)
 
-[node name="Shelf2" parent="Rooms/Pantry" unique_id=71323346 instance=ExtResource("f_47")]
+[node name="Shelf2" parent="Rooms/Pantry" unique_id=71323346 instance=ExtResource("shelf_02")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45.644, 0, 15.6)
 
-[node name="Shelf3" parent="Rooms/Pantry" unique_id=566701552 instance=ExtResource("f_47")]
+[node name="Shelf3" parent="Rooms/Pantry" unique_id=566701552 instance=ExtResource("shelf_03")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 52.376, 0, 13.7)
 
-[node name="Shelf4" parent="Rooms/Pantry" unique_id=130083113 instance=ExtResource("f_47")]
+[node name="Shelf4" parent="Rooms/Pantry" unique_id=130083113 instance=ExtResource("shelf_04")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 52.376, 0, 15.6)
 
-[node name="Shelf5" parent="Rooms/Pantry" unique_id=1795757154 instance=ExtResource("f_47")]
+[node name="Shelf5" parent="Rooms/Pantry" unique_id=1795757154 instance=ExtResource("shelf_05")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.1, 0, 17.266)
 
-[node name="Shelf6" parent="Rooms/Pantry" unique_id=1328157121 instance=ExtResource("f_47")]
+[node name="Shelf6" parent="Rooms/Pantry" unique_id=1328157121 instance=ExtResource("shelf_06")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50, 0, 17.266)
 
 [node name="ChestFreezer" parent="Rooms/Pantry" unique_id=117240354 instance=ExtResource("f_48")]
@@ -1794,25 +1806,25 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.091, -1.5, 27.321)
 
 [node name="RootCellar" type="Node3D" parent="Rooms" unique_id=66836825]
 
-[node name="Shelf" parent="Rooms/RootCellar" unique_id=1178272407 instance=ExtResource("f_47")]
+[node name="Shelf" parent="Rooms/RootCellar" unique_id=1178272407 instance=ExtResource("shelf_07")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, -2.7, 7.604)
 
-[node name="Shelf2" parent="Rooms/RootCellar" unique_id=441780537 instance=ExtResource("f_47")]
+[node name="Shelf2" parent="Rooms/RootCellar" unique_id=441780537 instance=ExtResource("shelf_08")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, -2.7, 7.604)
 
-[node name="Shelf3" parent="Rooms/RootCellar" unique_id=792674255 instance=ExtResource("f_47")]
+[node name="Shelf3" parent="Rooms/RootCellar" unique_id=792674255 instance=ExtResource("shelf_09")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, -2.7, 7.604)
 
-[node name="Shelf4" parent="Rooms/RootCellar" unique_id=1224458710 instance=ExtResource("f_47")]
+[node name="Shelf4" parent="Rooms/RootCellar" unique_id=1224458710 instance=ExtResource("shelf_10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, -2.7, 19)
 
-[node name="Shelf5" parent="Rooms/RootCellar" unique_id=1295937600 instance=ExtResource("f_47")]
+[node name="Shelf5" parent="Rooms/RootCellar" unique_id=1295937600 instance=ExtResource("shelf_11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.3, -2.7, 19)
 
-[node name="Shelf6" parent="Rooms/RootCellar" unique_id=1137749112 instance=ExtResource("f_47")]
+[node name="Shelf6" parent="Rooms/RootCellar" unique_id=1137749112 instance=ExtResource("shelf_12")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.6, -2.7, 13)
 
-[node name="Shelf7" parent="Rooms/RootCellar" unique_id=623061708 instance=ExtResource("f_47")]
+[node name="Shelf7" parent="Rooms/RootCellar" unique_id=623061708 instance=ExtResource("shelf_13")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 33.5, -2.7, 13)
 
 [node name="WineRack" parent="Rooms/RootCellar" unique_id=695363893 instance=ExtResource("f_85")]
