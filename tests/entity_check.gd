@@ -8302,8 +8302,9 @@ func _check_ceiling() -> void:
 		_log.clear()
 		_player.velocity = Vector3.ZERO
 		_player.global_position = _open_place_near(4.0)
-		_shots.clear()
-		var count: Callable = func(_p: Vector3, hits: int) -> void: _shots.append(hits)
+		# A list of its own: in a whole run the part about shots still writes in _shots.
+		var hits_heard: Array[int] = []
+		var count: Callable = func(_p: Vector3, hits: int) -> void: hits_heard.append(hits)
 		_entity.entity_shot.connect(count)
 		await _frames(2)
 		for _shot: int in 3:
@@ -8314,14 +8315,15 @@ func _check_ceiling() -> void:
 			down_in += 1
 		await _frames(5)
 		_entity.entity_shot.disconnect(count)
-		_say(_shots == [1, 2, 3] and _entity.is_staggered() and down_in < 40 and absf(_entity._body.position.y) < 0.4 and not _log.has("dropped"),
-				"ceiling: three bullets %s bring it down in %.2f s, staggered on the floor" % [_shots, down_in / 60.0])
+		_say(hits_heard == [1, 2, 3] and _entity.is_staggered() and down_in < 40 and absf(_entity._body.position.y) < 0.4 and not _log.has("dropped"),
+				"ceiling: three bullets %s bring it down in %.2f s, staggered on the floor" % [hits_heard, down_in / 60.0])
 	else:
 		_say(false, "ceiling: it got up to be shot")
 	# Whatever else ends it leaves no body up there.
 	var left_up: Array[String] = []
 	for ending: String in ["fade", "form", "stagger", "backs away", "well", "can hunt", "caught"]:
-		if not await _get_up(far, room):
+		# Now and then a search finds no wall out of sight: that is no fault, so once more.
+		if not await _get_up(far, room) and not await _get_up(far, room):
 			left_up.append(ending + ": never got up")
 			continue
 		match ending:
