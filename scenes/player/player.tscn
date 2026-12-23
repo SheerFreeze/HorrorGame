@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/bat.tscn" id="5_bat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/note_page.tscn" id="6_note"]
 [ext_resource type="Script" path="res://scripts/player/death.gd" id="7_death"]
+[ext_resource type="Script" path="res://scripts/player/health.gd" id="12_health"]
 [ext_resource type="PackedScene" path="res://scenes/deaths/death_by_hands.tscn" id="8_hands"]
 [ext_resource type="PackedScene" path="res://scenes/deaths/death_by_crawler.tscn" id="11_crawler"]
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="9_crosshair"]
@@ -87,6 +88,9 @@ vertical_alignment = 1
 [node name="BagScreen" parent="." instance=ExtResource("4_bag")]
 
 [node name="NotePage" parent="." instance=ExtResource("6_note")]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("12_health")
 
 [node name="Death" type="Node" parent="."]
 script = ExtResource("7_death")
