@@ -60,6 +60,20 @@ ends = &"cellar_key_well"
 text = "One of the keys is outside, of all places. Where they draw the water."
 clearer_text = "Out in the tall grass. And a well is no use without something to lower into it. The barn."
 
+[node name="CutRope" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"well_bucket"
+ends = &"rope_hook_empty"
+text = "[test: a bucket with its rope cut off. The rest of it must be kept somewhere]"
+clearer_text = "[test: there was a work list on the barn wall. It says where the rope hangs]"
+
+[node name="RopeGone" type="Node" parent="Lines"]
+script = ExtResource("2_line")
+begins = &"rope_hook_empty"
+ends = &"well_rope"
+text = "[test: the hook at the windmill is empty. Somebody was there before me]"
+clearer_text = "[test: rotten apples under a windmill. They came from somewhere]"
+
 [node name="RunBack" type="Node" parent="Lines"]
 script = ExtResource("2_line")
 begins = &"cellar_key_well"

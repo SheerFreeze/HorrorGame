@@ -748,6 +748,7 @@ func _check_outside() -> void:
 	await _stand_at(Vector3(136.2, 0.1, -55.0))
 	await _use("Route/Outside/Bucket", Vector3.ZERO)
 	_say(Progress.has(&"well_bucket"), "the bucket is in the barn")
+	await _find_the_rope()
 	await _stand_at(Vector3(150.0, 0.1, 132.7))
 	_entity.can_hunt = true
 	# The stand-in first: it is the one this check can wait for.
@@ -768,6 +769,8 @@ func _check_outside() -> void:
 	await _frames(10)
 	run = _level.get_node("Route/Outside/StormRun")
 	_say(_player.global_position.distance_to(Vector3(150, 0, 135)) < 4.0 and Progress.has(&"cellar_key_well"), "he starts again at the well with the key")
+	var left: Node3D = _level.get_node("Route/Outside/HangingShape")
+	_say((left.get_node("LeftBehind") as Node3D).visible and not (left.get_node("Shape") as Node3D).visible, "in the orchard there is still only the empty sheet")
 	_say(run.is_running, "and it comes again")
 	await _frames(60)
 	_say(run.is_entity_chasing, "this time it is the entity that climbs out")
@@ -819,6 +822,66 @@ func _check_outside() -> void:
 	_look_at(Vector3(44.25, 1.2, 14.55))
 	await _frames(5)
 	_say(_player._prompt.text.contains("2 locks"), "the opened lock stays open")
+
+
+## The well's rope: not on its hook at the windmill, but on a tree in the orchard.
+func _find_the_rope() -> void:
+	_look_at((_level.get_node("Route/Outside/WorkList") as Node3D).global_position)
+	await _frames(5)
+	_say(_player._prompt.text.contains("Read the list"), "a list hangs on the wall beside it")
+	await _press("interact")
+	_say(Progress.has(&"well_rope_note"), "it can be read")
+	(_player.get_node("NotePage") as NotePage).close()
+	await _stand_at(Vector3(150.0, 0.1, 132.7))
+	await _use("Route/Outside/WellDraw", Vector3(0, 0.9, -1.3))
+	_say(not Progress.has(&"cellar_key_well") and _log.back().contains("nothing to lower it on"), "the bucket alone is not enough at the well")
+	var shape: HangingShape = _level.get_node("Route/Outside/HangingShape")
+	var tree: Vector3 = shape.global_position
+	var knot: Vector3 = tree + Vector3(0.12, 1.3, 0.1)
+	await _stand_at(tree + Vector3(0.1, 0.1, 1.5))
+	_look_at(knot)
+	await _frames(5)
+	await _press("interact")
+	_say(shape.loosened() == 0.0 and _log.back().contains("not touching"), "found first, he does not touch the knot")
+	await _stand_at(Vector3(74.0, 0.1, -100.0))
+	await _use("Route/Outside/EmptyHook", Vector3.ZERO)
+	_say(Progress.has(&"rope_hook_empty"), "the hook at the windmill is empty")
+	await _stand_at(tree + Vector3(0.1, 0.1, 1.5))
+	_look_at(knot)
+	await _frames(5)
+	_say(_player._prompt.text.contains("Hold to work"), "now the knot can be worked at")
+	await _hold_use(120)
+	var half: float = shape.loosened()
+	await _frames(60)
+	_say(half > 0.2 and half < 0.6 and shape.loosened() == half and not Progress.has(&"orchard_shape_down"), "letting go stops it and keeps what was done: %.2f" % half)
+	await _hold_use(int(shape.knot_seconds * 60.0) - 90)
+	await _frames(60)
+	_say(Progress.has(&"orchard_shape_down") and not Progress.has(&"well_rope"), "held on, it comes down")
+	_look_at(shape.to_global(Vector3(1.5, 0.15, 0.4)))
+	await _frames(5)
+	_say(_player._prompt.text.contains("Take the rope"), "the rope lies there: %s" % _player._prompt.text)
+	await _press("interact")
+	_say(Progress.has(&"well_rope"), "he has the rope")
+	_player.global_position = tree + Vector3(3.0, 0.1, 25.0)
+	_look_at(tree + Vector3(2.0, 0.2, 0.0))
+	await _frames(40)
+	_say(not Progress.has(&"orchard_shape_gone"), "it lies there as long as he looks")
+	_look_at(tree + Vector3(3.0, 1.0, 60.0))
+	await _frames(20)
+	_say(Progress.has(&"orchard_shape_gone") and not (shape.get_node("Shape") as Node3D).visible and (shape.get_node("LeftBehind") as Node3D).visible, "once he turns away it is gone, and the sheet is empty")
+
+
+func _hold_use(frames: int) -> void:
+	var event := InputEventAction.new()
+	event.action = "interact"
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(frames)
+	event = InputEventAction.new()
+	event.action = "interact"
+	event.pressed = false
+	Input.parse_input_event(event)
+	await _frames(3)
 
 
 func _stand_at(place: Vector3) -> void:

@@ -58,6 +58,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/closet/blanket/blanket_01.wav" id="snd_blanket"]
 
 [ext_resource type="PackedScene" path="res://scenes/progression/tried_thing.tscn" id="tried_thing"]
+[ext_resource type="PackedScene" path="res://scenes/progression/hanging_shape.tscn" id="hanging_shape"]
 [ext_resource type="PackedScene" path="res://scenes/progression/multi_lock.tscn" id="multi_lock"]
 [ext_resource type="PackedScene" path="res://scenes/progression/well_draw.tscn" id="well_draw"]
 [ext_resource type="PackedScene" path="res://scenes/progression/storm_run.tscn" id="storm_run"]
@@ -134,6 +135,41 @@ material = SubResource("Mat_rack_metal")
 top_radius = 0.17
 bottom_radius = 0.13
 height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_well_rope"]
+albedo_color = Color(0.36, 0.28, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_cut_rope"]
+material = SubResource("Mat_well_rope")
+size = Vector3(0.028, 0.22, 0.028)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rotten_apple"]
+albedo_color = Color(0.2, 0.08, 0.04, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="Mesh_rotten_apple"]
+material = SubResource("Mat_rotten_apple")
+radius = 0.045
+height = 0.08
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.2, 0.19, 0.18, 1)
+metallic = 0.6
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="Mesh_hook_board"]
+size = Vector3(0.05, 0.5, 0.7)
+
+[sub_resource type="BoxMesh" id="Mesh_hook"]
+material = SubResource("Mat_iron")
+size = Vector3(0.16, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_hook_end"]
+material = SubResource("Mat_iron")
+size = Vector3(0.035, 0.11, 0.035)
 
 [sub_resource type="BoxMesh" id="Mesh_tool_bench"]
 size = Vector3(2.4, 0.9, 0.7)
@@ -607,6 +643,7 @@ One is in the steel box in the big bedroom. [how it opens is to be hinted here]"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137.3, 1.1, -55)
 id = &"well_bucket"
 prompt = "Take the bucket"
+taken_message = "[test: its rope has been cut off short]"
 
 [node name="Reach" parent="Outside/Bucket" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -624,10 +661,105 @@ visible = false
 [node name="Look" type="MeshInstance3D" parent="Outside/Bucket"]
 mesh = SubResource("Mesh_barn_bucket")
 
+[node name="CutRope" type="MeshInstance3D" parent="Outside/Bucket"]
+transform = Transform3D(0.906, -0.423, 0, 0.423, 0.906, 0, 0, 0, 1, -0.04, 0.24, 0)
+mesh = SubResource("Mesh_cut_rope")
+
+[node name="WorkList" parent="Outside" instance=ExtResource("note")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 137.66, 1.5, -54.3)
+id = &"well_rope_note"
+prompt = "Read the list"
+title = "To do before winter"
+text = "[test:]
+
+Drain the pump.
+
+Mend the pasture fence.
+
+Well rope: take it in when you are done. It hangs on the hook at the windmill.
+
+Pick up the apples. They are bringing things in at night."
+
+[node name="Board" type="MeshInstance3D" parent="Outside/WorkList"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.026, 0)
+mesh = SubResource("Mesh_hook_board")
+surface_material_override/0 = SubResource("Mat_tool_bench")
+
+[node name="EmptyHook" parent="Outside" instance=ExtResource("tried_thing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.42, 1.5, -100)
+id = &"rope_hook_empty"
+prompt = "Look at the hook"
+message = "[test: the rope is gone. Bits of it lie on the ground, and somebody has dropped apples]"
+needs = &"well_bucket"
+prompt_before = "Look at the hook"
+message_before = "[test: an empty hook]"
+
+[node name="Board" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0, 0)
+mesh = SubResource("Mesh_hook_board")
+surface_material_override/0 = SubResource("Mat_tool_bench")
+
+[node name="Hook" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0, 0)
+mesh = SubResource("Mesh_hook")
+
+[node name="HookEnd" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.04, 0)
+mesh = SubResource("Mesh_hook_end")
+
+[node name="Fibers1" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(0, -1, 0, 0.8, 0, -0.6, 0.6, 0, 0.8, 0.5, -1.5, 0.2)
+mesh = SubResource("Mesh_cut_rope")
+
+[node name="Fibers2" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(0, -0.6, 0.8, 1, 0, 0, 0, 0.8, 0.6, 0.75, -1.5, 0.05)
+mesh = SubResource("Mesh_cut_rope")
+
+[node name="Apple1" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 0.86, 0, 0, 0, 1, 0.98, -1.5, 0.80)
+mesh = SubResource("Mesh_rotten_apple")
+
+[node name="Apple2" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 0.86, 0, 0, 0, 1, 0.73, -1.5, 0.45)
+mesh = SubResource("Mesh_rotten_apple")
+
+[node name="Apple3" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 0.86, 0, 0, 0, 1, 1.18, -1.5, 1.40)
+mesh = SubResource("Mesh_rotten_apple")
+
+[node name="Apple4" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 0.86, 0, 0, 0, 1, 0.28, -1.5, 3.40)
+mesh = SubResource("Mesh_rotten_apple")
+
+[node name="Apple5" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 0.86, 0, 0, 0, 1, -1.12, -1.5, 6.00)
+mesh = SubResource("Mesh_rotten_apple")
+
+[node name="Apple6" type="MeshInstance3D" parent="Outside/EmptyHook"]
+transform = Transform3D(1, 0, 0, 0, 0.86, 0, 0, 0, 1, -5.52, -1.5, 12.10)
+mesh = SubResource("Mesh_rotten_apple")
+
+[node name="Drag1" parent="Outside/EmptyHook" instance=ExtResource("mud_smear")]
+transform = Transform3D(0.97, 0, -0.25, 0, 1, 0, 0.25, 0, 0.97, 0.78, -1.52, 1.60)
+
+[node name="Drag2" parent="Outside/EmptyHook" instance=ExtResource("mud_smear")]
+transform = Transform3D(0.89, 0, -0.45, 0, 1, 0, 0.45, 0, 0.89, 0.08, -1.52, 3.80)
+
+[node name="Drag3" parent="Outside/EmptyHook" instance=ExtResource("mud_smear")]
+transform = Transform3D(0.81, 0, -0.59, 0, 1, 0, 0.59, 0, 0.81, -1.12, -1.52, 5.80)
+
+[node name="Drag4" parent="Outside/EmptyHook" instance=ExtResource("mud_smear")]
+transform = Transform3D(0.81, 0, -0.59, 0, 1, 0, 0.59, 0, 0.81, -2.52, -1.52, 7.70)
+
+[node name="HangingShape" parent="Outside" instance=ExtResource("hanging_shape")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122.96556, 0, 143.27837)
+before_message = "[test: he is not touching that]"
+
 [node name="WellDraw" parent="Outside" instance=ExtResource("well_draw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 135)
 also_gives = Array[StringName]([&"garage_key"])
-no_bucket_message = "[test: an empty hook on the rope. something glints far down]"
+no_bucket_message = "[test: nothing to lower into it. something glints far down]"
+no_rope_message = "[test: a bucket, and nothing to lower it on]"
 drawn_message = "[test: two keys in the bucket. One of the cellar keys, and one with a tag: GARAGE]"
 
 [node name="StormRun" parent="Outside" instance=ExtResource("storm_run")]
