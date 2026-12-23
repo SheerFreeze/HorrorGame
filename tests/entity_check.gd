@@ -1441,7 +1441,7 @@ func _copy_came_or_went(place: Vector3, what: String) -> void:
 		if not shown.is_empty():
 			var camera: Camera3D = get_viewport().get_camera_3d()
 			_copy_faults.append("%s %s in view at %s, turned %.2f degrees (seen from %s, looking %s): the point %s of %s, %.1f m away, in a strip %.2f pixels wide, physics frame %d" % [
-					node.scene_file_path.get_file().get_basename(), what, place, (node as Node3D).global_rotation_degrees.y, camera.global_position, -camera.global_basis.z,
+					EntitySenses.scene_name(node), what, place, (node as Node3D).global_rotation_degrees.y, camera.global_position, -camera.global_basis.z,
 					shown["local"], shown["mesh"], shown["metres"], shown["pixels"], Engine.get_physics_frames()])
 
 
@@ -1616,7 +1616,7 @@ func _check_placed_furniture() -> void:
 	var mimic: EntityMimic = _entity._presence.mimic
 	var spots: PackedVector3Array = []
 	for node: Node in _rooms.find_children("*", "Node3D", true, false):
-		if node.scene_file_path != "" and _entity.copied_pieces.has(node.scene_file_path.get_file().get_basename()):
+		if node.scene_file_path != "" and _entity.copied_pieces.has(EntitySenses.scene_name(node)):
 			for _i: int in 200:
 				var spot: Vector3 = _entity._navigation.closest((node as Node3D).global_position + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6)))
 				if spot.distance_to((node as Node3D).global_position) > 2.5 and _entity._senses.is_open_between(spot, (node as Node3D).global_position):
@@ -2700,7 +2700,7 @@ func _check_copy_places(mimic: EntityMimic) -> void:
 				continue
 			await _frames(1)
 			count += 1
-			var file: String = mimic.original.scene_file_path.get_file().get_basename()
+			var file: String = EntitySenses.scene_name(mimic.original)
 			kinds[file] = kinds.get(file, 0) + 1
 			hands += int(mimic.has_hand)
 			roaches += int(mimic.has_roaches)
@@ -7843,7 +7843,7 @@ func _check_rooms() -> void:
 		var piece: Node3D = level.get_node("Rooms").get_node(path)
 		if piece.global_transform.is_equal_approx(homes[path]):
 			continue
-		var scene: String = piece.scene_file_path.get_file().get_basename()
+		var scene: String = EntitySenses.scene_name(piece)
 		if not (entity.room_chairs.has(scene) or entity.room_movables.has(scene) or entity.room_pictures.has(scene)):
 			wrong.append(path)
 	_say(wrong.is_empty(), "rooms: only chairs, small pieces and pictures were moved: no bed, wardrobe, lamp or anything else %s" % [wrong])
@@ -7874,7 +7874,7 @@ func _check_rooms() -> void:
 	var blocks: Array[Node3D] = []
 	for room: EntityRooms.Room in rooms._rooms:
 		for piece: Node3D in rooms._pieces(room.node):
-			if piece.scene_file_path.get_file().get_basename() in ["dining_table", "sideboard", "sofa"] and blocks.size() < 2 and absf(room.floor_y) < 0.5:
+			if EntitySenses.scene_name(piece) in ["dining_table", "sideboard", "sofa"] and blocks.size() < 2 and absf(room.floor_y) < 0.5:
 				blocks.append(piece)
 	if closet != null and blocks.size() == 2:
 		_put_player(player, _far_from(entity, rooms, closet))

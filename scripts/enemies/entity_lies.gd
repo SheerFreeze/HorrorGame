@@ -447,7 +447,7 @@ func _place_furniture() -> bool:
 	if rooms == null:
 		return false
 	for node: Node in rooms.find_children("*", "Node3D", true, false):
-		if _entity.lie_pieces.has(node.scene_file_path.get_file().get_basename()) and (node as Node3D).is_visible_in_tree():
+		if _entity.lie_pieces.has(EntitySenses.scene_name(node)) and (node as Node3D).is_visible_in_tree():
 			pieces.append(node as Node3D)
 	if pieces.is_empty():
 		return false

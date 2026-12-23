@@ -360,7 +360,7 @@ func _is_left_alone(piece: Node) -> bool:
 
 
 func _kind(piece: Node3D) -> Kind:
-	var scene: String = piece.scene_file_path.get_file().get_basename()
+	var scene: String = EntitySenses.scene_name(piece)
 	if scene == "":
 		return Kind.NONE
 	if _entity.room_pictures.has(scene):

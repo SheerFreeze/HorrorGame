@@ -334,3 +334,13 @@ static func is_furniture(node: Node) -> bool:
 			return true
 		node = node.get_parent()
 	return false
+
+
+## The name of the scene a piece was made from. A piece that comes in numbered versions
+## (house_plant_02) counts as the first: house_plant.
+static func scene_name(piece: Node) -> String:
+	var scene: String = piece.scene_file_path.get_file().get_basename()
+	var end: String = scene.right(3)
+	if end.begins_with("_") and end.substr(1).is_valid_int():
+		return scene.left(-3)
+	return scene
