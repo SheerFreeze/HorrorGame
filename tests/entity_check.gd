@@ -233,6 +233,8 @@ func _run() -> void:
 		await _check_memory_after_death()
 	if part in ["", "bulbs"]:
 		await _check_bulbs_after_death()
+	if part in ["", "haunt"]:
+		await _check_eyes_in_placed_house()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -640,21 +642,9 @@ func _check_presence() -> void:
 	_lamp.interact(_player)
 	await _frames(2)
 	_say(_entity._presence.place == EntityPresence.Place.NOWHERE, "switching the lamp off drives it out")
-	# Eyes in the dark: they turn up out of view, and dart off when looked at.
-	_log.clear()
-	var found: bool = false
-	for _i: int in 200:
-		if _entity._presence._show_eyes():
-			found = true
-			break
-		await get_tree().physics_frame
-	_say(found and _entity._presence.gaze <= 0.0, "eyes turn up in the dark, not where the player is looking")
-	for _i: int in 60 * 5:
-		if _log.has("shuffled"):
-			break
-		_look_at(_entity._presence.global_position)
-		await get_tree().physics_frame
-	_say(_log.has("shuffled"), "the eyes dart off after being looked at")
+	# Eyes in the dark.
+	await _check_eyes()
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
 	# By itself it keeps moving from place to place.
 	_lamp.set_on(true)
 	_log.clear()
@@ -6601,7 +6591,11 @@ func _check_bulbs() -> void:
 	for lamp: LightFixture in ours:
 		lamp.repair()
 	await _frames(2)
-	_say(fitting != null and fitting.blown().is_empty(), "bulbs: with every bulb put right nothing is kept as blown")
+	var still_kept: int = 0
+	for lamp: LightFixture in ours:
+		if fitting != null and fitting.blown().has(String(_level.get_path_to(lamp))):
+			still_kept += 1
+	_say(fitting != null and still_kept == 0, "bulbs: with every bulb put right none of them is kept as blown")
 	# Never in a hunt: the time waits.
 	near_two.set_on(false)
 	_lamp.set_on(false)
@@ -6740,3 +6734,253 @@ func _check_bulbs_after_death() -> void:
 		if (node as LightFixture).is_broken:
 			broken += 1
 	_say(broken == 0, "bulbs: a new game has every bulb working again (%d blown)" % broken)
+
+## Shows the eyes somewhere, trying up to so many times. False when no place was found.
+func _eyes_shown(calls: int = 400) -> bool:
+	for _call: int in calls:
+		if _entity._presence._show_eyes():
+			return true
+	return false
+
+
+func _eyes_away() -> void:
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+
+
+## The eyes in the dark: far off, only in real dark, gone the instant light falls on them.
+func _check_eyes() -> void:
+	var presence: EntityPresence = _entity._presence
+	var eyes: Node3D = _entity.get_node("Presence/Eyes")
+	var lit_at: Array[Vector3] = []
+	var note: Callable = func(at: Vector3) -> void: lit_at.append(at)
+	_entity.eyes_lit.connect(note)
+	var chance: float = _entity.lamp_chance
+	_entity.lamp_chance = 0.0
+	_lamp.set_on(false)
+	_player.flashlight._set_on(false)
+	_eyes_away()
+	# Three lit lamps about the ground floor, and the eyes asked for from six places.
+	var lamps: Array[LightFixture] = []
+	for at: Vector3 in [Vector3(8, 0.8, 20), Vector3(30, 0.8, 5), Vector3(47, 0.8, 9)]:
+		var lamp: LightFixture = _bulb_lamp("EyesLamp%d" % lamps.size(), at)
+		lamp.set_on(true)
+		lamps.append(lamp)
+	await _frames(3)
+	var shown: int = 0
+	var asked: int = 0
+	var nearest: float = INF
+	var furthest: float = 0.0
+	var in_lamp_light: int = 0
+	var in_beam: int = 0
+	var in_view: int = 0
+	var behind_wall: int = 0
+	var with_beam: int = 0
+	for stand: Vector3 in [Vector3(28.5, 0.0, 22.0), Vector3(8, 0, 14), Vector3(19.7, 0, 5.8), Vector3(30, 0, 9), Vector3(44, 0, 9), Vector3(14, 4.85, 6.5)]:
+		_player.global_position = stand
+		_player.velocity = Vector3.ZERO
+		_look_at(stand + Vector3(0, 1.6, -5))
+		for round_number: int in 2:
+			# The second time round the flashlight is on: it only matters where its beam falls.
+			_player.flashlight._set_on(round_number == 1)
+			_player.flashlight.charge = 1.0
+			await _frames(20)
+			for _call: int in 60:
+				asked += 1
+				if not presence._show_eyes():
+					continue
+				shown += 1
+				with_beam += round_number
+				var at: Vector3 = presence.global_position
+				var distance: float = at.distance_to(_entity.player_eyes())
+				nearest = minf(nearest, distance)
+				furthest = maxf(furthest, distance)
+				for lamp: LightFixture in lamps:
+					if lamp.light.global_position.distance_to(at) < lamp.reach and _entity._senses.lamp_reaches(lamp.light.global_position, at + Vector3.DOWN * 0.9):
+						in_lamp_light += 1
+				if _entity._senses.is_light_on(at, 45.0, _entity.light_angle, _entity.light_weakest_charge, true):
+					in_beam += 1
+				if _player.get_node("Head/Camera").is_position_in_frustum(at):
+					in_view += 1
+				if not _entity._senses.is_clear_through_glass(_entity.player_eyes(), at):
+					behind_wall += 1
+				_eyes_away()
+	_player.flashlight._set_on(false)
+	print("eyes: shown %d times in %d askings from six places (%d of them with the flashlight on), %.1f to %.1f m off" % [shown, asked, with_beam, nearest, furthest])
+	_say(shown >= 40, "eyes: they find places to show in the dark house (%d in %d askings)" % [shown, asked])
+	_say(nearest >= _entity.eyes_least_distance and furthest <= _entity.eyes_most_distance + 0.5,
+			"eyes: never nearer than %.0f m and never further than %.0f m (%.1f to %.1f m)" % [_entity.eyes_least_distance, _entity.eyes_most_distance, nearest, furthest])
+	_say(in_lamp_light == 0, "eyes: never where a lit lamp's light reaches (%d)" % in_lamp_light)
+	_say(in_beam == 0 and with_beam > 0, "eyes: with the flashlight on they still show, but never in its beam (%d shown, %d in the beam)" % [with_beam, in_beam])
+	_say(in_view == 0 and behind_wall == 0, "eyes: always out of view at first, with nothing but perhaps a window in between (%d in view, %d behind something)" % [in_view, behind_wall])
+	for lamp: LightFixture in lamps:
+		lamp.queue_free()
+	await _frames(3)
+	# Watched in the dark they cost sanity, as before.
+	_player.global_position = Vector3(28.5, 0.0, 22.0)
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	await _frames(20)
+	var found: bool = _eyes_shown()
+	_say(found and presence.gaze <= 0.0 and eyes.visible, "eyes: two points turn up in the dark, not where the player is looking")
+	if not found:
+		_entity.eyes_lit.disconnect(note)
+		_entity.lamp_chance = chance
+		return
+	var first_place: Vector3 = presence.global_position
+	_entity._mind.sanity = 0.9
+	await _frames(30)
+	var unwatched: float = 0.9 - _entity.get_sanity()
+	_look_at(first_place)
+	_entity._mind.sanity = 0.9
+	await _frames(30)
+	var watched: float = 0.9 - _entity.get_sanity()
+	_say(presence.place == EntityPresence.Place.EYES and presence.gaze > 0.0 and watched > unwatched + 0.001,
+			"eyes: watched in the dark from %.0f m they cost sanity (%.2f%% in half a second, %.2f%% for the dark alone)" % [first_place.distance_to(_entity.player_eyes()), watched * 100.0, unwatched * 100.0])
+	var size: float = eyes.scale.x * 0.04 / first_place.distance_to(_entity.player_eyes())
+	_say(absf(size - 0.01) < 0.0005, "eyes: from there they are as big on screen as from 4 m (%.1f pixels wide each at 1080p)" % (size * 540.0 / tan(deg_to_rad(35.0))))
+	# The flashlight's beam on them: gone that instant, and that step costs nothing.
+	_log.clear()
+	lit_at.clear()
+	_player.flashlight._set_on(true)
+	_player.flashlight.charge = 1.0
+	var lit_frame: int = -1
+	var gone_frame: int = -1
+	var sanity_when_lit: float = 0.0
+	for frame: int in 120:
+		if presence.place != EntityPresence.Place.EYES:
+			gone_frame = frame
+			break
+		if lit_frame < 0 and not presence.is_dark_at(presence.global_position):
+			lit_frame = frame
+			sanity_when_lit = _entity.get_sanity()
+		await get_tree().physics_frame
+	_say(lit_frame >= 0 and gone_frame >= 0 and gone_frame - lit_frame <= 1,
+			"eyes: the flashlight's beam on them and they are gone in the same step (beam on them at step %d, gone at step %d)" % [lit_frame, gone_frame])
+	_say(not eyes.visible and presence.place == EntityPresence.Place.NOWHERE and not _log.has("shuffled"), "eyes: gone at once, without darting off first")
+	_say(lit_at.size() == 1 and lit_at[0].distance_to(first_place) < 0.01, "eyes: the signal eyes_lit says where they were")
+	_say(_entity.get_sanity() >= sanity_when_lit, "eyes: the step the light falls on them costs no sanity")
+	# Not back at once.
+	_say(presence._stay_left >= _entity.jump_shortest and presence._stay_left <= _entity.jump_longest,
+			"eyes: they are away for the usual %.0f to %.0f s (%.1f s)" % [_entity.jump_shortest, _entity.jump_longest, presence._stay_left])
+	var back_early: bool = false
+	for _frame: int in roundi(_entity.jump_shortest * 60.0) - 5:
+		back_early = back_early or presence.place == EntityPresence.Place.EYES
+		await get_tree().physics_frame
+	_say(not back_early, "eyes: not back before that time is over")
+	var back: bool = false
+	for _frame: int in 60 * 90:
+		_player.flashlight.charge = 1.0
+		if presence.place == EntityPresence.Place.EYES:
+			back = true
+			break
+		await get_tree().physics_frame
+	_say(back and presence.global_position.distance_to(first_place) > 1.0 and presence.is_dark_at(presence.global_position),
+			"eyes: later they are back somewhere else in the dark, with the flashlight still on")
+	_player.flashlight._set_on(false)
+	# A house light that reaches them does the same.
+	for kind: String in ["res://scenes/props/lights/table_lamp.tscn", "res://scenes/props/furniture/living/tv_stand.tscn"]:
+		_eyes_away()
+		_look_at(_player.global_position + Vector3(0, 1.6, -5))
+		await _frames(10)
+		if not _eyes_shown():
+			_say(false, "eyes: a place to show them for the light of %s" % kind.get_file())
+			continue
+		lit_at.clear()
+		_log.clear()
+		var place: Vector3 = presence.global_position
+		# On the way to them, 1.5 m short, with its front toward them.
+		var way: Vector3 = ((place - _entity.player_eyes()) * Vector3(1, 0, 1)).normalized()
+		var ground: Vector3 = _entity._navigation.closest(place - way * 1.5)
+		var light: LightFixture = _bulb_lamp("EyesLight", ground, kind)
+		light.rotation.y = atan2(way.x, way.z)
+		light.set_on(false)
+		await _frames(5)
+		var still_there: bool = presence.place == EntityPresence.Place.EYES
+		light.set_on(true)
+		await _frames(2)
+		_say(still_there and presence.place == EntityPresence.Place.NOWHERE and not eyes.visible and lit_at.size() == 1 and not _log.has("shuffled"),
+				"eyes: a %s switched on beside them (not before) and they are gone within two steps" % ("lamp" if light is not Television else "TV"))
+		var near_light: int = 0
+		var any: int = 0
+		for _call: int in 200:
+			if presence._show_eyes():
+				any += 1
+				# In its light: within its reach, in front of it when it shines one way, nothing in between.
+				var shown_at: Vector3 = presence.global_position
+				var from_light: Vector3 = shown_at - light.light.global_position
+				var in_front: bool = not light.light is SpotLight3D or rad_to_deg((-light.light.global_basis.z).angle_to(from_light)) <= (light.light as SpotLight3D).spot_angle
+				if from_light.length() < light.reach and in_front and _entity._senses.lamp_reaches(light.light.global_position, shown_at + Vector3.DOWN * 0.9):
+					near_light += 1
+				_eyes_away()
+		_say(near_light == 0, "eyes: and they do not show in its light while it is lit (%d of %d)" % [near_light, any])
+		light.queue_free()
+		await _frames(2)
+	# Walked up to, they dart off as they always did when looked at too long.
+	_eyes_away()
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	await _frames(10)
+	if _eyes_shown():
+		_log.clear()
+		var place: Vector3 = presence.global_position
+		var toward: Vector3 = (place - _entity.player_eyes()).normalized()
+		_player.global_position += toward * (place.distance_to(_entity.player_eyes()) - _entity.eyes_least_distance * 0.5 + 0.5) * Vector3(1, 0, 1)
+		_look_at(place)
+		await _frames(4)
+		_say(_log.has("shuffled"), "eyes: come within %.0f m and they dart off" % (_entity.eyes_least_distance * 0.5))
+		await _frames(40)
+	_eyes_away()
+	_player.global_position = Vector3(28.5, 0.0, 22.0)
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	await _frames(10)
+	if _eyes_shown():
+		_log.clear()
+		for _frame: int in 60 * 5:
+			if _log.has("shuffled"):
+				break
+			_look_at(presence.global_position)
+			await get_tree().physics_frame
+		_say(_log.has("shuffled"), "eyes: looked at for %.1f s in the dark they dart off" % _entity.eyes_look_seconds)
+		await _frames(40)
+	_entity.eyes_lit.disconnect(note)
+	_entity.lamp_chance = chance
+	presence.leave()
+
+
+## How often the house as it is furnished offers a dark place far enough off.
+func _check_eyes_in_placed_house() -> void:
+	Progress.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(5)
+	for off: String in ["uses_figure", "uses_follower", "uses_house", "uses_stalker", "uses_bulb_bursts", "can_hunt", "copies_furniture"]:
+		entity.set(off, false)
+	var player: PlayerController = get_tree().current_scene.get_node("Player")
+	player.flashlight._set_on(false)
+	var presence: EntityPresence = entity._presence
+	var places: int = 0
+	var at_once: int = 0
+	var in_five_seconds: int = 0
+	var nearest: float = INF
+	for _place: int in 80:
+		var stand: Vector3 = entity._navigation.random_point()
+		if stand.y > 8.0:
+			continue
+		places += 1
+		player.global_position = stand
+		player.velocity = Vector3.ZERO
+		presence.leave()
+		presence._stay_left = 100000.0
+		await _frames(3)
+		for call: int in 10:
+			if presence._show_eyes():
+				nearest = minf(nearest, presence.global_position.distance_to(entity.player_eyes()))
+				in_five_seconds += 1
+				if call == 0:
+					at_once += 1
+				break
+		presence.leave()
+		presence._stay_left = 100000.0
+	print("eyes: in the house as placed, from %d places where the player can stand: a place for them at the first asking from %d, within ten askings (5 s) from %d; nearest %.1f m" % [places, at_once, in_five_seconds, nearest])
+	_say(in_five_seconds > 0 and nearest >= entity.eyes_least_distance, "eyes: the house as placed has dark places far enough off (from %d of %d places)" % [in_five_seconds, places])

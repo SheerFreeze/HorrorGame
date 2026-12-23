@@ -1,11 +1,12 @@
 class_name EntityPresence
 extends Node3D
 ## The entity while it has no body. It jumps from place to place unseen, and hides
-## in a lit lamp, which flickers slowly, as a pair of eyes in the dark, or now and then
+## in a lit lamp, which flickers slowly, as a pair of eyes far off in the dark, or now and then
 ## as a copy of a piece of furniture (entity_mimic.gd). Looking
 ## at it costs sanity. A lamp flickers faster the longer it is looked at, and in the
 ## end the bulb blows for good. Standing in that lamp's light counts as looking straight
-## at it: it gives no sanity back, takes it, and blows. Numbers come from entity.gd.
+## at it: it gives no sanity back, takes it, and blows. The eyes only last in real dark:
+## any light on them and they are gone that instant. Numbers come from entity.gd.
 
 ## It is somewhere new. `in_lamp` is false when it is a pair of eyes.
 signal jumped(place: Vector3, in_lamp: bool)
@@ -14,6 +15,8 @@ signal seen(place: Vector3)
 ## The eyes darted off after being looked at.
 signal shuffled(place: Vector3)
 signal lamp_blown(lamp: LightFixture)
+## Light fell on the eyes (the flashlight's beam or a house light) and they were gone at once.
+signal eyes_lit(place: Vector3)
 
 enum Place { NOWHERE, LAMP, EYES, FURNITURE }
 
@@ -21,8 +24,13 @@ enum Place { NOWHERE, LAMP, EYES, FURNITURE }
 const SLOW_FLICKER := Vector2(0.55, 1.3)
 const FAST_FLICKER := Vector2(0.02, 0.07)
 const DART_SECONDS: float = 0.35
-## Further away than this the eyes grow, so they stay two points and not one speck.
+## Further away than this the eyes grow, so they stay two points and not one speck:
+## on screen they are always as big as real eyes seen from this far.
 const EYES_FULL_SIZE_DISTANCE: float = 4.0
+## Half the gap between the two eyes at full size, to see that both are in the open.
+const EYES_HALF_GAP: float = 0.075
+## Places tried each time it looks for somewhere dark and far to show them.
+const EYES_TRIES: int = 16
 
 var place: Place = Place.NOWHERE
 ## How squarely the player looks at it, 0 to 1.
@@ -81,6 +89,9 @@ func update(delta: float) -> void:
 	if place == Place.LAMP and (not is_instance_valid(_lamp) or not _lamp.is_lit()):
 		# Somebody switched its lamp off.
 		leave()
+	if _are_eyes_lit():
+		# Light on them: gone this instant, and this step costs nothing.
+		return
 	var before: float = gaze
 	gaze = _measure_gaze()
 	if place == Place.LAMP and _senses.player_is_in_reach_of(_lamp):
@@ -99,6 +110,21 @@ func update(delta: float) -> void:
 			_update_lamp(delta)
 		Place.EYES:
 			_update_eyes(delta)
+
+
+## Whatever else the entity is at, light on the eyes sends them away the same step.
+func _physics_process(_delta: float) -> void:
+	_are_eyes_lit()
+
+
+## Sends the eyes away when light is on them. Returns true when it did.
+func _are_eyes_lit() -> bool:
+	if place != Place.EYES or is_dark_at(global_position):
+		return false
+	var lit_at: Vector3 = global_position
+	leave()
+	eyes_lit.emit(lit_at)
+	return true
 
 
 ## The lamp it hides in now, or null.
@@ -222,16 +248,12 @@ func _update_lamp(delta: float) -> void:
 			leave()
 
 
-## Two points in the dark, in view of the player but not where they look right now.
+## Two points far off in the dark, in the open from where the player stands but not where
+## they look right now. Returns false when it found no such place this time.
 func _show_eyes() -> bool:
-	var player_at: Vector3 = _senses.player_floor()
-	for _try: int in 10:
-		var place_on_floor: Vector3 = _navigation.random_point()
-		var distance: float = place_on_floor.distance_to(player_at)
-		if distance < 4.5 or distance > _entity.haunt_distance or absf(place_on_floor.y - player_at.y) > 1.0:
-			continue
-		var at: Vector3 = place_on_floor + Vector3.UP * randf_range(0.25, 1.9)
-		if not _senses.is_clear_to_eyes(at) or _measure_gaze_at(at) > 0.0 or _is_lit_there(at):
+	for _try: int in EYES_TRIES:
+		var at: Vector3 = _far_dark_spot()
+		if at == Vector3.INF:
 			continue
 		global_position = at
 		_face_player()
@@ -243,6 +265,30 @@ func _show_eyes() -> bool:
 		jumped.emit(at, false)
 		return true
 	return false
+
+
+## One try at a place for the eyes: some way off level with the player's eyes in any
+## direction, over ground it could stand on, nothing in between but perhaps a window,
+## out of view right now and in no light. Vector3.INF when this try was no good.
+func _far_dark_spot() -> Vector3:
+	var from: Vector3 = _senses.player_eyes()
+	var least: float = maxf(_entity.eyes_least_distance, 0.5)
+	var most: float = maxf(_entity.eyes_most_distance, least)
+	var toward: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+	var distance: float = randf_range(least, most)
+	var over: Vector3 = from + toward * distance
+	var ground: Vector3 = _navigation.closest(over)
+	if Vector2(ground.x - over.x, ground.z - over.z).length() > 0.8 or ground.y > from.y or from.y - ground.y > 3.0:
+		return Vector3.INF
+	var at: Vector3 = ground + Vector3.UP * randf_range(0.4, 1.9)
+	if at.distance_to(from) < least or _measure_gaze_at(at, true) > 0.0:
+		return Vector3.INF
+	# Both eyes in the open, at the size they have from there.
+	var half_gap: Vector3 = toward.cross(Vector3.UP) * EYES_HALF_GAP * maxf(distance / EYES_FULL_SIZE_DISTANCE, 1.0)
+	for eye: Vector3 in [at, at - half_gap, at + half_gap]:
+		if not _senses.is_clear_through_glass(from, eye):
+			return Vector3.INF
+	return at if is_dark_at(at) else Vector3.INF
 
 
 func _update_eyes(delta: float) -> void:
@@ -257,12 +303,13 @@ func _update_eyes(delta: float) -> void:
 	if _blink_left <= 0.0:
 		_blink_left = randf_range(1.5, 5.0) if not _eyes.visible else randf_range(0.06, 0.2)
 		_eyes.visible = not _eyes.visible
-	var too_near: bool = global_position.distance_to(_senses.player_eyes()) < 3.0
-	if looked >= _entity.eyes_look_seconds or too_near or _is_lit_there(global_position):
-		# It shuffles off into the dark.
+	# Walked up to, they do not wait to be reached.
+	var too_near: bool = global_position.distance_to(_senses.player_eyes()) < _entity.eyes_least_distance * 0.5
+	if looked >= _entity.eyes_look_seconds or too_near:
+		# It shuffles off into the dark. From far off it has to go further to be seen going.
 		_eyes.visible = true
 		_dart_left = DART_SECONDS
-		_dart = global_basis.x * (3.5 if randf() < 0.5 else -3.5) + Vector3.DOWN * 0.6
+		_dart = (global_basis.x * (3.5 if randf() < 0.5 else -3.5) + Vector3.DOWN * 0.6) * _eyes.scale.x
 		shuffled.emit(global_position)
 	elif gaze <= 0.0 and _stay_left <= 0.0:
 		leave()
@@ -274,13 +321,26 @@ func _face_player() -> void:
 	_eyes.scale = Vector3.ONE * maxf(distance / EYES_FULL_SIZE_DISTANCE, 1.0)
 
 
-func _is_lit_there(point: Vector3) -> bool:
-	if _senses.is_light_on(point, _entity.form.light_reach, _entity.light_angle, _entity.light_weakest_charge):
-		return true
-	for lamp: LightFixture in _lamps_near_player():
-		if _light_position(lamp).distance_to(point) < lamp.reach * 0.7:
-			return true
-	return false
+## Real dark: the flashlight's beam is not on this point (a window does not stop it, a dying
+## flashlight does not count) and no lit house light reaches it with nothing in between.
+## A TV and an open fridge are house lights too, in front of them.
+func is_dark_at(point: Vector3) -> bool:
+	if _senses.is_light_on(point, _entity.eyes_beam_reach, _entity.light_angle, _entity.light_weakest_charge, true):
+		return false
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		if lamp == null or lamp.light == null or not lamp.is_lit():
+			continue
+		var lamp_at: Vector3 = lamp.light.global_position
+		if lamp_at.distance_to(point) >= lamp.reach:
+			continue
+		# A light that shines one way only (a TV, a fridge) reaches what is in front of it.
+		var spot: SpotLight3D = lamp.light as SpotLight3D
+		if spot != null and rad_to_deg((-spot.global_basis.z).angle_to(point - lamp_at)) > spot.spot_angle:
+			continue
+		if _senses.lamp_reaches(lamp_at, point + Vector3.DOWN * 0.9):
+			return false
+	return true
 
 
 func _measure_gaze() -> float:
@@ -288,13 +348,16 @@ func _measure_gaze() -> float:
 		return 0.0
 	if place == Place.EYES and not _eyes.visible:
 		return gaze
-	return _measure_gaze_at(spot())
+	return _measure_gaze_at(spot(), place == Place.EYES)
 
 
 ## 1 when it is in the middle of the screen, less toward the edges, 0 when out of view.
-func _measure_gaze_at(point: Vector3) -> float:
+## `through_glass`: a window in between does not hide it.
+func _measure_gaze_at(point: Vector3, through_glass: bool = false) -> float:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null or not camera.is_position_in_frustum(point) or not _senses.is_clear_to_eyes(point):
+	if camera == null or not camera.is_position_in_frustum(point):
+		return 0.0
+	if not (_senses.is_clear_through_glass(_senses.player_eyes(), point) if through_glass else _senses.is_clear_to_eyes(point)):
 		return 0.0
 	var angle: float = rad_to_deg((-camera.global_basis.z).angle_to(point - camera.global_position))
 	return clampf(remap(angle, 8.0, 40.0, 1.0, 0.25), 0.25, 1.0)

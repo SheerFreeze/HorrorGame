@@ -17,6 +17,8 @@ signal jumped(place: Vector3, in_lamp: bool)
 signal seen(place: Vector3)
 ## The eyes in the dark darted off.
 signal shuffled(place: Vector3)
+## Light fell on the eyes in the dark and they were gone at once. No sound of its own is meant.
+signal eyes_lit(place: Vector3)
 ## The player's sanity ran out.
 signal mind_slipped
 ## It stands somewhere as a copy of a piece of furniture.
@@ -184,6 +186,14 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Seconds of looking at the eyes before they dart off.
 @export var eyes_look_seconds: float = 2.5
 @export var eyes_stay_seconds: float = 14.0
+## The eyes show no nearer to the player than this, in metres, and no further than
+## Eyes Most Distance: down a hall, across a big room, through a doorway, outside a window.
+## Where there is no dark place that far off in the open, they do not show at all.
+@export var eyes_least_distance: float = 14.0
+@export var eyes_most_distance: float = 28.0
+## The flashlight's beam on them sends them away at once from up to this far, in metres.
+## (The beam itself shines 45 m.) A lit house light does the same within its own Reach.
+@export var eyes_beam_reach: float = 45.0
 
 @export_group("Copying furniture")
 @export var copies_furniture: bool = true
@@ -869,6 +879,7 @@ func _ready() -> void:
 	_presence.jumped.connect(jumped.emit)
 	_presence.seen.connect(seen.emit)
 	_presence.shuffled.connect(shuffled.emit)
+	_presence.eyes_lit.connect(eyes_lit.emit)
 	_mind.slipped.connect(mind_slipped.emit)
 	_presence.mimic.appeared.connect(copy_appeared.emit)
 	_presence.mimic.turned.connect(copy_turned.emit)
