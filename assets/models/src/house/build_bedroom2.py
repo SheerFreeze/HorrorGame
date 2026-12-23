@@ -41,7 +41,7 @@ def plaster_textures():
 
 
 def wallpaper_textures():
-    """Old wallpaper, one roll wide (0.53 m) twice over: small faded roses with two leaves each, in columns with a thin
+    """Old wallpaper, one roll wide (0.53 m) twice over: faded roses a hand wide with two leaves each, in columns with a thin
     line between, every other column half a step down. The print has rubbed thin in places."""
     rng = np.random.default_rng(74); s = 1024
     y, x = np.mgrid[0:s, 0:s] / s
@@ -93,10 +93,10 @@ def floor_textures():
     tone = (0.80 + 0.35 * rng.random(8))[row]
     worn = step(fbm(s, 5, 4, rng), 0.45, 0.8)                                       # varnish gone dull and pale
     wood = np.array([0.30, 0.185, 0.105])[None, None, :] * (tone * (0.70 + 0.40 * grain + 0.25 * figure))[..., None]
-    wood = wood * (1 + (0.25 + 0.3 * WEAR) * worn[..., None] * np.array([1.0, 1.05, 1.15]))
+    wood = wood * (1 + (0.04 + 0.5 * WEAR ** 2) * worn[..., None] * np.array([1.0, 1.05, 1.15]))
     colour = wood * (1 - 0.8 * np.maximum(gap, joint))[..., None]
     height = 0.10 * grain - 1.0 * np.maximum(gap, joint)
-    rough = 0.38 + 0.30 * worn + 0.10 * grain + 0.3 * np.maximum(gap, joint)
+    rough = 0.40 + (0.10 + 0.2 * WEAR) * worn + 0.10 * grain + 0.3 * np.maximum(gap, joint)
     return (make_image("room_floor_color", np.clip(colour, 0, 1)), make_image("room_floor_orm", orm_from(rough), "Non-Color"),
             make_image("room_floor_normal", normal_from(height, 1.4), "Non-Color"))
 
@@ -224,9 +224,11 @@ for run, at, a, b, facing, cuts in WALLS:
         if y0 > Y0 + 0.01:                                                  # a window: sill, apron, and the wall's depth lined
             board(run, at, facing, u0 - CASING - 0.03, u1 + CASING + 0.03, y0 - 0.035, y0, -HALF + 0.01, OFF + 0.07)
             board(run, at, facing, u0 - CASING, u1 + CASING, y0 - 0.035 - 0.10, y0 - 0.035, OFF, OFF + 0.02)
-            board(run, at, facing, u0 - 0.012, u0, y0, y1, -HALF + 0.01, OFF)
-            board(run, at, facing, u1, u1 + 0.012, y0, y1, -HALF + 0.01, OFF)
-            board(run, at, facing, u0 - 0.012, u1 + 0.012, y1, y1 + 0.012, -HALF + 0.01, OFF)
+        deep = -HALF + (0.01 if y0 > Y0 + 0.01 else 0.03)                       # the lining goes as far as the glass or the shut door
+        E = 0.004                                                           # and stands this far into the opening, off the gray-box wall
+        board(run, at, facing, u0 - 0.012, u0 + E, y0, y1, deep, OFF)
+        board(run, at, facing, u1 - E, u1 + 0.012, y0, y1, deep, OFF)
+        board(run, at, facing, u0 - 0.012, u1 + 0.012, y1 - E, y1 + 0.012, deep, OFF)
 trim_obj = trim.done("Bedroom2Trim", TRIM)
 
 save_and_export("bedroom2", "bedroom2", [paper_obj, plaster_obj, floor_obj, trim_obj], [WALLPAPER, PLASTER, FLOOR, TRIM])

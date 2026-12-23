@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/house/house_occluders.tscn" id="7_occluders"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/house/outside.tscn" id="7_outside"]
+[ext_resource type="PackedScene" path="res://scenes/levels/house/inside.tscn" id="8_inside"]
 
 [node name="House" type="Node3D" unique_id=1752254129]
 
@@ -27,5 +28,7 @@
 [node name="AtticMaze" parent="." instance=ExtResource("6_maze")]
 
 [node name="Outside" parent="." instance=ExtResource("7_outside")]
+
+[node name="Inside" parent="." instance=ExtResource("8_inside")]
 
 [node name="Occluders" parent="." instance=ExtResource("7_occluders")]

@@ -55,9 +55,17 @@ func _run() -> void:
 	level.add_child(view)
 	view.fov = 60.0
 	view.make_current()
+	# Pictures with no lamp are lit by this one, held where the player holds the flashlight.
+	var torch: SpotLight3D = SpotLight3D.new()
+	view.add_child(torch)
+	torch.position = Vector3(0.2, -0.25, 0.0)
+	torch.spot_range = 25.0
+	torch.spot_angle = 24.0
+	torch.light_energy = 5.0
+	torch.shadow_enabled = true
 	# The level comes up out of black over a few seconds: pictures taken before that are black.
 	await _frames(300)
-	# name, where the camera stands, what it looks at, where the lamp hangs
+	# name, where the camera stands, what it looks at, where the lamp hangs (left out: the flashlight)
 	var shots: Array = [
 		["house_game_back_corner", Vector3(-7.5, 1.65, -8.5), Vector3(2.0, 3.2, 0.5), Vector3(-3.0, 4.0, -6.0)],
 		["house_game_back_door", Vector3(24.5, 1.65, -8.0), Vector3(20.3, 1.6, -0.5), Vector3(22.0, 3.5, -6.0)],
@@ -76,6 +84,12 @@ func _run() -> void:
 		["house_game_shelves_pantry_left", Vector3(50.4, 1.65, 14.0), Vector3(45.7, 0.95, 14.8), Vector3(49.0, 2.8, 14.4)],
 		["house_game_shelves_cellar", Vector3(17.6, -1.05, 11.2), Vector3(16.6, -1.7, 7.6), Vector3(17.0, -0.5, 10.6)],
 		["house_game_room_wake", Vector3(13.4, 6.45, 4.4), Vector3(17.2, 5.5, 2.0), Vector3(14.4, 7.6, 3.6)],
+		["house_game_bedroom_from_door", Vector3(16.9, 6.45, 9.2), Vector3(11.0, 6.0, 1.0), Vector3(12.8, 7.6, 5.8)],
+		["house_game_bedroom_to_door", Vector3(11.2, 6.45, 1.4), Vector3(16.6, 6.1, 9.0), Vector3(12.8, 7.6, 5.8)],
+		["house_game_bedroom_window", Vector3(12.2, 6.45, 4.6), Vector3(13.9, 6.4, 0.0), Vector3(12.4, 7.6, 4.4)],
+		["house_game_bedroom_closet", Vector3(12.0, 6.45, 7.4), Vector3(8.9, 5.9, 3.7), Vector3(11.4, 7.6, 6.4)],
+		["house_game_bedroom_torch_door", Vector3(13.4, 6.0, 3.4), Vector3(17.5, 6.0, 8.4)],
+		["house_game_bedroom_torch_corner", Vector3(14.2, 6.45, 6.0), Vector3(8.2, 5.6, 9.6)],
 		["house_game_room_left_hall", Vector3(12.6, 6.45, 13.6), Vector3(9.6, 6.1, 10.3), Vector3(11.0, 7.6, 12.6)],
 		["house_game_room_study", Vector3(5.6, 1.65, 6.2), Vector3(10.0, 1.2, 3.2), Vector3(6.8, 3.2, 4.4)],
 		["house_game_room_great", Vector3(12.6, 1.65, 15.6), Vector3(9.4, 1.2, 12.0), Vector3(11.4, 3.2, 14.6)],
@@ -92,7 +106,10 @@ func _run() -> void:
 	for shot: Array in shots:
 		if _only != "" and not Array(_only.split(",")).any(func(part: String) -> bool: return (shot[0] as String).contains(part)):
 			continue
-		lamp.global_position = shot[3] as Vector3
+		lamp.visible = shot.size() > 3
+		torch.visible = not lamp.visible
+		if lamp.visible:
+			lamp.global_position = shot[3] as Vector3
 		view.look_at_from_position(shot[1] as Vector3, shot[2] as Vector3)
 		# The rain follows the player, so they stand where the picture is taken.
 		player.global_position = (shot[1] as Vector3) + Vector3(0.0, -1.0, 0.0)

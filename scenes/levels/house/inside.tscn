@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/house/bedroom2.glb" id="bedroom2"]
+
+[node name="Inside" type="Node3D"]
+
+[node name="Bedroom2" parent="." instance=ExtResource("bedroom2")]
+
+[node name="Bedroom2Ceiling" parent="Bedroom2" index="0"]
+cast_shadow = 0
+
+[node name="Bedroom2Floor" parent="Bedroom2" index="2"]
+cast_shadow = 0
+
+[node name="Bedroom2Trim" parent="Bedroom2" index="3"]
+cast_shadow = 0
+
+[node name="Bedroom2Walls" parent="Bedroom2" index="1"]
+cast_shadow = 0
+
+[editable path="Bedroom2"]
