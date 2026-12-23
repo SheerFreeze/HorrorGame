@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/phone_floor_check.gd" id="1"]
+
+[node name="PhoneFloorCheck" type="Node"]
+script = ExtResource("1")

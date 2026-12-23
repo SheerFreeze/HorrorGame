@@ -41,6 +41,11 @@ db = 1
 [sub_resource type="AudioEffectPanner" id="Panner_thunder"]
 resource_name = "Which side it struck"
 
+[sub_resource type="AudioEffectLowPassFilter" id="LowPass_phone"]
+resource_name = "Low-pass through floors"
+cutoff_hz = 20000.0
+db = 1
+
 [resource]
 bus/0/effect/0/effect = SubResource("Limiter_master")
 bus/0/effect/0/enabled = true
@@ -108,3 +113,11 @@ bus/8/effect/0/effect = SubResource("LowPass_thunder")
 bus/8/effect/0/enabled = true
 bus/8/effect/1/effect = SubResource("Panner_thunder")
 bus/8/effect/1/enabled = true
+bus/9/name = &"Phone"
+bus/9/solo = false
+bus/9/mute = false
+bus/9/bypass_fx = false
+bus/9/volume_db = 0.0
+bus/9/send = &"Effects"
+bus/9/effect/0/effect = SubResource("LowPass_phone")
+bus/9/effect/0/enabled = true

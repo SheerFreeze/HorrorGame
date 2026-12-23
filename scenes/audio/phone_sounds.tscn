@@ -17,7 +17,7 @@ stream = ExtResource("ring")
 unit_size = 8.0
 max_distance = 70.0
 attenuation_filter_cutoff_hz = 20500.0
-bus = &"Effects"
+bus = &"Phone"
 
 [node name="Handset" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("up")

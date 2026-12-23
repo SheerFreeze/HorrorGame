@@ -43,6 +43,7 @@
 [ext_resource type="PackedScene" path="res://scenes/audio/chase_drone.tscn" id="chase_drone"]
 [ext_resource type="PackedScene" path="res://scenes/audio/sanity_drone.tscn" id="sanity_drone"]
 [ext_resource type="PackedScene" path="res://scenes/audio/follower_sounds.tscn" id="follower_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/audio/monster_sounds.tscn" id="monster_sounds"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyes"]
 shading_mode = 0
@@ -528,3 +529,5 @@ color = Color(0, 0, 0, 0)
 [node name="SanityDrone" parent="." instance=ExtResource("sanity_drone")]
 
 [node name="FollowerSounds" parent="." instance=ExtResource("follower_sounds")]
+
+[node name="MonsterSounds" parent="." instance=ExtResource("monster_sounds")]
