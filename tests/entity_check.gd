@@ -8759,7 +8759,7 @@ func _check_lies() -> void:
 	# Held still on it, walked up to, a hunt, Can Haunt off.
 	for ending: String in ["held still", "walked up to", "hunt", "off"]:
 		var got: bool = false
-		for run: int in 30:
+		for run: int in 120:
 			var spot: Vector3 = entity._navigation.random_point()
 			if entity._navigation.is_on_outdoor_map(spot) or entity._navigation.is_up(spot):
 				continue
