@@ -1,4 +1,4 @@
-"""Builds the roof's skin: shingles, ridge caps, the boards along the eaves and gable ends, gutters and the chimney.
+"""Builds the roof's skin: shingles, ridge caps, the boards along the eaves and gable ends, gutters and the fieldstone chimney.
     blender --background --factory-startup --python build_house_roof.py
 Writes house_roof.blend next to this file and ../../house/house_roof.glb. It goes in the game at 0,0,0.
 Looks only: it lies just over the gray-box roof (scenes/levels/house/roof.tscn), which stays for collision, the attic
@@ -46,34 +46,41 @@ def shingle_textures():
     lip = 1 - step(in_row, 0.0, 0.10)                                         # the shadow under the row above... at the bottom edge
     grit = fbm(s, 200, 2, r); cloud = fbm(s, 4, 4, r)
     worn = step(fbm(s, 30, 3, r), 0.62 - 0.25 * WEAR, 0.75 - 0.25 * WEAR)     # patches that lost their grit
-    v = 0.115 * (0.72 + 0.4 * tone + 0.35 * grit + 0.2 * cloud) * (1 - 0.75 * slot) * (1 - 0.45 * lip)
-    colour = v[..., None] * np.array([1.0, 0.98, 0.95])[None, None, :] + worn[..., None] * np.array([0.03, 0.028, 0.025])
+    v = 0.21 * (0.55 + 0.75 * tone + 0.3 * grit + 0.25 * cloud) * (1 - 0.75 * slot) * (1 - 0.45 * lip)
+    colour = v[..., None] * np.array([0.90, 0.97, 1.08])[None, None, :] + worn[..., None] * np.array([0.05, 0.045, 0.04])       # slate grey, a little blue
     height = in_row * -1.0 + 1.0 - 1.5 * slot + 0.12 * grit
     return (make_image("roof_shingle_color", np.clip(colour, 0, 1)), make_image("roof_shingle_orm", orm_from(0.88 - 0.25 * worn + 0.06 * grit), "Non-Color"),
             make_image("roof_shingle_normal", normal_from(height, 2.2), "Non-Color"))
 
 
-def brick_textures():
-    """Red brick, 0.9 m square: 4 bricks across, 12 courses."""
-    r = np.random.default_rng(88); s = 1024; courses = 12; across = 4
+def stone_textures():
+    """Fieldstone, 1.5 m square: rounded stones of many sizes, each its own grey or tan, in sunk mortar."""
+    r = np.random.default_rng(88); s = 1024; count = 46
+    pts = r.random((count, 2)); tones = r.random(count); kinds = r.random(count)
     yy, xx = np.mgrid[0:s, 0:s] / s
-    row = np.floor(yy * courses); in_row = yy * courses - row
-    tx = xx * across + np.where(row % 2 == 0, 0.0, 0.5); brick = np.floor(tx); in_brick = tx - brick
-    joint = np.maximum(1 - step(np.minimum(in_row, 1 - in_row), 0.04, 0.10), 1 - step(np.minimum(in_brick, 1 - in_brick), 0.012, 0.035))
-    tone = r.random((courses, across + 1))[row.astype(int), brick.astype(int) % (across + 1)]
-    burnt = (tone > 0.82).astype(float)
-    grit = fbm(s, 160, 2, r); cloud = fbm(s, 5, 4, r); pits = step(fbm(s, 70, 2, r), 0.66, 0.72)
-    red = np.array([0.36, 0.14, 0.10])[None, None, :] * (0.7 + 0.45 * tone + 0.25 * grit + 0.2 * cloud - 0.25 * pits)[..., None]
-    red = red * (1 - 0.5 * burnt[..., None]) + burnt[..., None] * np.array([0.05, 0.04, 0.05])
-    mortar = np.array([0.42, 0.40, 0.37])[None, None, :] * (0.75 + 0.4 * grit)[..., None]
-    colour = red * (1 - joint[..., None]) + mortar * joint[..., None]
-    height = (1 - joint) * (0.8 + 0.15 * grit - 0.3 * pits)
-    return (make_image("roof_brick_color", np.clip(colour, 0, 1)), make_image("roof_brick_orm", orm_from(0.85 + 0.1 * grit), "Non-Color"),
-            make_image("roof_brick_normal", normal_from(height, 3.5), "Non-Color"))
+    near = np.full((s, s), 9.0); second = np.full((s, s), 9.0); who = np.zeros((s, s), dtype=int)
+    for i, (px, py) in enumerate(pts):
+        dx = np.abs(xx - px); dx = np.minimum(dx, 1 - dx); dy = np.abs(yy - py); dy = np.minimum(dy, 1 - dy)      # wraps, so it tiles
+        d = np.sqrt(dx * dx + (dy * 1.25) ** 2)                               # stones lie a little wider than tall
+        closer = d < near
+        second = np.where(closer, near, np.minimum(second, d)); who = np.where(closer, i, who); near = np.where(closer, d, near)
+    edge = second - near                                                      # 0 on the line between two stones
+    joint = 1 - step(edge, 0.012, 0.034)
+    dome = step(edge, 0.0, 0.11)                                              # each stone is rounded toward its edge
+    grit = fbm(s, 170, 2, r); cloud = fbm(s, 6, 4, r); speck = step(fbm(s, 90, 2, r), 0.62, 0.7)
+    grey = np.array([0.40, 0.40, 0.39]); tan = np.array([0.47, 0.40, 0.31]); dark = np.array([0.24, 0.25, 0.27])
+    k = kinds[who][..., None]
+    base = np.where(k < 0.45, grey, np.where(k < 0.8, tan, dark))
+    stone = base * (0.62 + 0.55 * tones[who] + 0.22 * grit + 0.2 * cloud - 0.18 * speck)[..., None] * (0.8 + 0.2 * dome)[..., None]
+    mortar = np.array([0.33, 0.31, 0.28])[None, None, :] * (0.7 + 0.4 * grit)[..., None]
+    colour = stone * (1 - joint[..., None]) + mortar * joint[..., None]
+    height = (1 - joint) * (0.5 + 0.6 * dome + 0.12 * grit)
+    return (make_image("roof_stone_color", np.clip(colour, 0, 1)), make_image("roof_stone_orm", orm_from(0.86 + 0.1 * grit), "Non-Color"),
+            make_image("roof_stone_normal", normal_from(height, 4.0), "Non-Color"))
 
 
 SHINGLE = material("roof_shingle_vcol", *shingle_textures())
-BRICK = material("roof_brick_vcol", *brick_textures())
+BRICK = material("roof_stone_vcol", *stone_textures())
 TRIM = material("house_trim_vcol", *load_images("porch_paint"))
 blotch = fbm(512, 7, 4, rng); streak = fbm(512, 90, 2, rng); moss_at = fbm(512, 14, 3, rng)
 
@@ -91,9 +98,10 @@ def roof_colour(x, z, from_eave, to_valley, back):
     moss = min(1.0, damp * (1.6 if back else 1.0)) * (0.35 + 0.65 * (sample(moss_at, x, z) > 0.5)) * (0.5 + DIRT)
     moss = min(0.8, moss)
     cx, cz = CHIMNEY[0], CHIMNEY[1]
-    soot = 0.35 * math.exp(-((x - cx) / 1.4) ** 2) * (1.0 if z > cz else 0.0) * math.exp(-max(0.0, z - cz) / 2.5)
+    soot = 0.55 * math.exp(-((x - cx) / 1.4) ** 2) * (1.0 if z > cz else 0.0) * math.exp(-max(0.0, z - cz) / 2.5)
+    shade *= 0.82
     base = (shade * (1 - soot), shade * (1 - soot), shade * (1 - soot))
-    green = (1.55 * shade, 1.9 * shade, 0.95 * shade)                         # over the dark shingle this reads as dull moss
+    green = (0.62, 0.86, 0.36)                                               # over the grey shingle this reads as dull moss
     return tuple(base[i] * (1 - moss) + green[i] * moss for i in range(3))
 
 
@@ -252,7 +260,7 @@ c_low = main_y(z_hi) - 0.3                    # it starts just under the shingle
 
 
 def brick_colour(y):
-    soot = step(np.array(y), c_top - 2.2, c_top) * 0.45                       # black toward the top
+    soot = step(np.array(y), c_top - 3.0, c_top) * 0.6                       # black toward the top
     damp = math.exp(-(y - c_low) / 0.9)                                       # green where the roof splashes it
     v = 1 - float(soot)
     return (v * (1 - 0.25 * damp), v * (1 - 0.1 * damp), v * (1 - 0.35 * damp))
@@ -263,23 +271,21 @@ def brick_box(lo, hi, parts=None, top=True):
     for ya, yb in zip(ys, ys[1:]):
         for axis, fixed, a0, a1, want in ((2, lo[2], lo[0], hi[0], (0, 0, -1)), (2, hi[2], lo[0], hi[0], (0, 0, 1)), (0, lo[0], lo[2], hi[2], (-1, 0, 0)), (0, hi[0], lo[2], hi[2], (1, 0, 0))):
             pts = [((a, y, fixed) if axis == 2 else (fixed, y, a)) for a, y in ((a0, ya), (a1, ya), (a1, yb), (a0, yb))]
-            bricks.face(pts, want, [(a / 0.9 + (0.31 if axis == 0 else 0), y / 0.9) for a, y in ((a0, ya), (a1, ya), (a1, yb), (a0, yb))],
+            bricks.face(pts, want, [(a / 1.5 + (0.31 if axis == 0 else 0), y / 1.5) for a, y in ((a0, ya), (a1, ya), (a1, yb), (a0, yb))],
                         [brick_colour(ya), brick_colour(ya), brick_colour(yb), brick_colour(yb)])
     for y, want, wanted in ((hi[1], (0, 1, 0), top), (lo[1], (0, -1, 0), True)):
         if wanted:
             pts = [(lo[0], y, lo[2]), (hi[0], y, lo[2]), (hi[0], y, hi[2]), (lo[0], y, hi[2])]
-            bricks.face(pts, want, [(p[0] / 0.9, p[2] / 0.9) for p in pts], brick_colour(y))
+            bricks.face(pts, want, [(p[0] / 1.5, p[2] / 1.5) for p in pts], brick_colour(y))
 
 
 brick_box((x_lo, c_low, z_lo), (x_hi, c_top - 0.45, z_hi), top=False)
 for k, (grow, y0, y1) in enumerate(((0.035, c_top - 0.45, c_top - 0.375), (0.07, c_top - 0.375, c_top - 0.30), (0.035, c_top - 0.30, c_top - 0.225), (0.0, c_top - 0.225, c_top))):
     brick_box((x_lo - grow, y0, z_lo - grow), (x_hi + grow, y1, z_hi + grow), parts=1)        # courses stepped out near the top
-STONE_GREY, CLAY = (0.52, 0.52, 0.50), (0.62, 0.33, 0.24)
+STONE_GREY = (0.50, 0.50, 0.48)
 trim.box((x_lo - 0.08, c_top, z_lo - 0.08), (x_hi + 0.08, c_top + 0.11, z_hi + 0.08), lambda p: STONE_GREY)               # the cap
-for px in (cx - 0.42, cx + 0.42):                                                                                         # two pots
-    trim.box((px - 0.17, c_top + 0.11, cz - 0.17), (px + 0.17, c_top + 0.50, cz + 0.17), lambda p: CLAY, skip=("y+",))
-    trim.box((px - 0.20, c_top + 0.50, cz - 0.20), (px + 0.20, c_top + 0.57, cz + 0.20), lambda p: CLAY)
-    quad([(px - 0.13, c_top + 0.572, cz - 0.13), (px + 0.13, c_top + 0.572, cz - 0.13), (px + 0.13, c_top + 0.572, cz + 0.13), (px - 0.13, c_top + 0.572, cz + 0.13)], (0, 1, 0), (0.02, 0.02, 0.02))
+quad([(cx - 0.55, c_top + 0.112, cz - 0.32), (cx + 0.55, c_top + 0.112, cz - 0.32), (cx + 0.55, c_top + 0.112, cz + 0.32), (cx - 0.55, c_top + 0.112, cz + 0.32)],
+     (0, 1, 0), (0.02, 0.02, 0.02))                                                                                       # the flue
 # the metal where it comes through the shingles
 LEAD = (0.36, 0.38, 0.38)
 for (xa, za), (xb, zb), want in (((x_lo, z_lo), (x_hi, z_lo), (0, 0, -1)), ((x_lo, z_hi), (x_hi, z_hi), (0, 0, 1)), ((x_lo, z_lo), (x_lo, z_hi), (-1, 0, 0)), ((x_hi, z_lo), (x_hi, z_hi), (1, 0, 0))):
