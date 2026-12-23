@@ -76,6 +76,8 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   In each floor: `Floors` and `Walls` (CSGCombiner3D, one named CSGBox3D per wall, slab and opening),
   `Doors` (instances of `scenes/props/door.tscn`), `Windows` (glass panes: a StaticBody3D with
   `Collision` and `Glass`), and `Stairs` (step meshes plus an invisible `Ramp` you walk on). Room names are not shown in the house; the blueprints have them.
+- `scenes/levels/house/inside.tscn` (`Inside` in `house.tscn`) holds the finished insides of rooms, one Blender model per room (so far `Bedroom2`, the room he wakes in): wallpaper, ceiling, floor and painted wood as a thin skin on the gray-box, look only.
+  The gray-box walls stay for walking into. If a wall, door or window of such a room moves, its model must be built again (`assets/models/src/house/build_bedroom2.py`).
 - `scenes/levels/house/house_occluders.tscn` (`Occluders` in `house.tscn`) is what lets the game skip drawing furniture and rooms behind walls and floors
   (occlusion culling, on in the project settings). It is made from the walls, floors and roof by `scripts/tools/bake_house_occluders.gd`:
   run that again whenever a wall, floor or the roof moves, or things vanish behind walls that are gone. Doors and windows hide nothing.
