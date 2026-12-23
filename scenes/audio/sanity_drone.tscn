@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sanity_drone.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sanity/drone.wav" id="2"]
+[ext_resource type="Script" path="res://scripts/audio/heartbeat.gd" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sanity/heartbeat.wav" id="4"]
+
+[node name="SanityDrone" type="Node"]
+script = ExtResource("1")
+stream = ExtResource("2")
+
+[node name="Drone" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+bus = &"Effects"
+script = ExtResource("3")

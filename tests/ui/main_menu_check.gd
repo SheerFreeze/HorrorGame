@@ -11,6 +11,9 @@ func _run() -> void:
 	var m: Node = current_scene
 	menu = m.get_node("Screen")
 	_check("mouse free, Start marked", Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and _btn("Start").has_focus())
+	var rain: Node = m.get_node("RainSound")
+	var quiet: float = rain.get(&"volume_db")
+	_check("the rain starts far down (%.1f dB)" % quiet, quiet < -30.0)
 	await create_timer(3.0).timeout
 	_check("faded in", not menu.get_node("Black").visible)
 	await _snap("m_menu")
@@ -19,6 +22,7 @@ func _run() -> void:
 	await create_timer(2.0).timeout
 	print("camera moved ", cam.position.distance_to(at), " m in 2 s, fps ", Performance.get_monitor(Performance.TIME_FPS))
 	_check("camera drifts", cam.position.distance_to(at) > 0.02)
+	_check("the rain is at its own volume after 5 s (%.1f dB)" % float(rain.get(&"volume_db")), is_equal_approx(rain.get(&"volume_db"), 0.0))
 	await _click(_c("Choices/Continue"))
 	_check("no saved game: Continue does nothing", current_scene == m and menu.get_node("Choices").visible)
 	await _click(_c("Choices/Settings"))
