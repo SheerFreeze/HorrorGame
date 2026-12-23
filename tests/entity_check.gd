@@ -88,6 +88,13 @@ func _run() -> void:
 	_entity.uses_lamp_standoff = false
 	# A bulb that bursts by itself would spoil any of them; it has its own part.
 	_entity.uses_bulb_bursts = false
+	_entity.uses_lights_out = false
+	# A room that changes moves what the others stand on, and the slow one stops everything.
+	_entity.uses_changed_rooms = false
+	_entity.uses_slow_one = false
+	# The Crawler stays on the floor but in its own part.
+	(_entity.get_node("Forms/Crawler") as EntityCrawler).climbs_ceiling = false
+	_entity.uses_flashlight_lies = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -136,7 +143,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory or bulbs.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory, bulbs, rooms, slow, ceiling or lies.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -198,6 +205,9 @@ func _run() -> void:
 	# Also: -- --part=shot, what bullets do to it.
 	if part in ["", "shot"]:
 		await _check_shot()
+	# Also: -- --part=ceiling, the Crawler up there.
+	if part in ["", "ceiling"]:
+		await _check_ceiling()
 	# Also: -- --part=well, the chase from the well to the house.
 	if part in ["", "well"]:
 		await _check_well()
@@ -216,6 +226,8 @@ func _run() -> void:
 	# Also: -- --part=bulbs, the bulbs that burst by themselves and the new ones fitted.
 	if part in ["", "bulbs"]:
 		await _check_bulbs()
+	if part in ["", "lights"]:
+		await _check_lights_out()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -235,6 +247,15 @@ func _run() -> void:
 		await _check_bulbs_after_death()
 	if part in ["", "haunt"]:
 		await _check_eyes_in_placed_house()
+	# Also: -- --part=rooms, the rooms that change while nobody looks.
+	if part in ["", "rooms"]:
+		await _check_rooms()
+	# Also: -- --part=slow, the slow one that comes into a changed room.
+	if part in ["", "slow"]:
+		await _check_slow()
+	# Also: -- --part=lies, what the flashlight shows that is not there.
+	if part in ["", "lies"]:
+		await _check_lies()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -509,7 +530,9 @@ func _check_lamps() -> void:
 	_entity.global_position = _entity._navigation.closest(Vector3(20, 0, 28))
 	_entity._mover.stop()
 	await _frames(20)
-	_say(_lamp.is_lit(), "the lamp comes back when it has left")
+	var is_left_off: bool = not _lamp.is_out and not _lamp.is_lit()
+	_lamp.interact(_player)
+	_say(is_left_off and _lamp.is_lit(), "the lamp stays off when it has left, until the player switches it on")
 	# The player stands by the lit lamp and it comes for them.
 	_lamp.repair()
 	await _place(Vector3(8, 0.05, 21.5), Vector3(8, 0, 30.5), Entity.State.CHASE)
@@ -543,7 +566,9 @@ func _check_lamps() -> void:
 	await _frames(10)
 	_entity.fade_away()
 	await _frames(5)
-	_say(_lamp.is_lit(), "lamps come back when it fades")
+	is_left_off = not _lamp.is_out and not _lamp.is_lit()
+	_lamp.interact(_player)
+	_say(is_left_off and _lamp.is_lit(), "lamps stay off when it fades, until the player switches them on")
 	_entity.lamp_pop_chance = 0.3
 
 
@@ -632,8 +657,9 @@ func _check_presence() -> void:
 	_entity._presence.hide_in(_lamp)
 	_look_at(_player.global_position + Vector3(0, 1.6, -5))
 	await _frames(60 * 12)
-	_say(_lamp.is_lit() and _entity._presence.place == EntityPresence.Place.LAMP and _entity._presence.looked == 0.0, "the bulb is safe while nobody looks and nobody stands in its light")
+	_say(_lamp.is_lit() and _entity._presence.place == EntityPresence.Place.LAMP and absf(_entity._presence.looked - 12.0 * 9.0 / 30.0) < 0.2, "nobody looks and nobody stands in its light: after 12 s the bulb still holds, but the time goes on")
 	await _check_lamp_nearness()
+	await _check_red_lamp()
 	_lamp.repair()
 	_lamp.set_on(true)
 	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
@@ -671,7 +697,8 @@ func _check_other_lights() -> void:
 		await _frames(10)
 		_say(light.is_out, kind + ": goes out while it is close by")
 		_entity.fade_away()
-		_say(light.is_lit(), kind + ": comes back when it is gone")
+		_say(not light.is_out and not light.is_lit(), kind + ": stays off when it is gone, and works again")
+		light.set_on(true)
 		await _place(Vector3(8, 0.05, 20.5), Vector3(8, 0, 30.5), Entity.State.GONE)
 		_say(_entity._presence.hide_in(light), kind + ": it can hide in it")
 		for _i: int in 60 * 12:
@@ -3953,9 +3980,12 @@ func _check_house_lamps(house: EntityHouse) -> void:
 	lamps[1].set_on(false)
 	var back: bool = await _wait_for("house LampsBack", 5.0) >= 0.0
 	await _frames(5)
-	_say(toward and paced and dark and back and lamps[0].is_lit() and lamps[2].is_lit() and not lamps[1].is_on and not lamps[1].is_out \
+	_say(toward and paced and dark and back and not lamps[0].is_lit() and not lamps[2].is_lit() and not lamps[0].is_out and not lamps[2].is_out and not lamps[1].is_on and not lamps[1].is_out \
 			and lamps[3].is_broken and not lamps[3].is_out and not _lamp.is_on and not _lamp.is_out and not house.is_busy() and lost < 0.03, \
-			"house: lamps go out toward the player %s apart and come back; one blown, one off and one switched off meanwhile stay so; seen once (%.1f%%) %s" % [times, lost * 100.0, [toward, paced, dark, back]])
+			"house: lamps go out toward the player %s apart, and all stay off when it is over; seen once (%.1f%%) %s" % [times, lost * 100.0, [toward, paced, dark, back]])
+	for index: int in [0, 2]:
+		lamps[index].interact(_player)
+	_say(lamps[0].is_lit() and lamps[2].is_lit(), "house: and then the player can switch them on again")
 	# Below 50% only, when nobody asks for it.
 	lamps[1].set_on(true)
 	for lamp: LightFixture in lamps:
@@ -4015,14 +4045,16 @@ func _check_house_and_others(house: EntityHouse) -> void:
 		house.update(1.0 / 60.0)
 	_entity.set_physics_process(true)
 	_say(waited and _log.has("house Clock"), "house: nothing while another scare shows, and it comes right after")
-	# Can Haunt off: the lamps it put out are back at once, and nothing more comes.
+	# Can Haunt off: the lamps it put out work again at once, and nothing more comes.
 	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
 	_entity.stir_house(&"Lamps")
 	await _wait_for("house Lamps", 3.0)
 	await _frames(100)
 	var out: bool = lamps[0].is_out and lamps[2].is_out
 	_entity.can_haunt = false
-	var back: bool = lamps[0].is_lit() and lamps[1].is_lit() and lamps[2].is_lit() and not house.is_busy()
+	var back: bool = not lamps[0].is_out and not lamps[1].is_out and not lamps[2].is_out and not lamps[0].is_lit() and not house.is_busy()
+	for index: int in 3:
+		lamps[index].set_on(true)
 	_house_kinds.clear()
 	_entity.stir_house(&"Clock")
 	_entity.house_now = true
@@ -4030,7 +4062,7 @@ func _check_house_and_others(house: EntityHouse) -> void:
 	await _frames(180)
 	var quiet: bool = _house_kinds.is_empty() and not house._must
 	_entity.can_haunt = true
-	_say(out and back and quiet and house.wait_left >= _entity.house_shortest - 1.0, "house: Can Haunt off brings the lamps back at once and keeps it quiet %s" % [[out, back, quiet]])
+	_say(out and back and quiet and house.wait_left >= _entity.house_shortest - 1.0, "house: Can Haunt off frees the lamps at once, switched off, and keeps it quiet %s" % [[out, back, quiet]])
 	# A hunt begins while the lamps are out: they are back before it has its body.
 	await _begin_house(Vector3(13, 0.05, 31), Vector3(13, 0.5, 40), 0.4)
 	_entity.stir_house(&"Lamps")
@@ -4044,7 +4076,7 @@ func _check_house_and_others(house: EntityHouse) -> void:
 	_house_kinds.clear()
 	_entity.stir_house(&"Clock")
 	await _frames(90)
-	_say(out and took and order and not house.is_busy() and _house_kinds.is_empty() and not house._must, "house: a hunt brings the lamps back first, and nothing of the house happens in one %s" % [[out, took, order]])
+	_say(out and took and order and not house.is_busy() and _house_kinds.is_empty() and not house._must, "house: a hunt frees the lamps first, and nothing of the house happens in one %s" % [[out, took, order]])
 	_entity.fade_away()
 	_entity.can_hunt = false
 	for lamp: LightFixture in lamps:
@@ -4904,6 +4936,22 @@ func _check_shot() -> void:
 	_shoot_body()
 	_say(not_yet and _log.has("staggered"), "shot: a form with Hits Needed Times 2 takes six")
 	_entity.form.hits_needed_times = 1.0
+	# Blows from a weapon in the hand count for what that weapon says.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	for _blow: int in 5:
+		hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	var five: bool = not _log.has("staggered")
+	hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	var six: bool = _log.has("staggered") and _shots == [1, 1, 1, 2, 2, 3]
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(2)
+	hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	var mixed: bool = not _log.has("staggered")
+	hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	_say(five and six and mixed and _log.has("staggered"), "shot: blows of half a bullet's worth count as such: six stagger it, or two bullets and two blows")
 	# A wall and a closed door stop the bullet first.
 	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.WANDER)
 	_entity._mover.stop()
@@ -6540,6 +6588,220 @@ func _check_lamp_nearness() -> void:
 	_entity.uses_house = uses[2]
 	_entity.uses_stalker = uses[3]
 
+
+
+## How often a lamp turns red, what saves it, and what happens to it otherwise.
+func _check_red_lamp() -> void:
+	var uses: Array[bool] = [_entity.uses_figure, _entity.uses_follower, _entity.uses_house, _entity.uses_stalker]
+	_entity.uses_figure = false
+	_entity.uses_follower = false
+	_entity.uses_house = false
+	_entity.uses_stalker = false
+	var presence: EntityPresence = _entity._presence
+	var least: float = INF
+	var most: float = 0.0
+	for _roll: int in 300:
+		presence._wait_for_lamp()
+		least = minf(least, presence.lamp_wait_left)
+		most = maxf(most, presence.lamp_wait_left)
+	_say(least >= 120.0 and most <= 180.0 and most - least > 40.0, "red lamp: 2 to 3 minutes from one to the next (%.0f to %.0f s)" % [least, most])
+	# Close by, in reach or not; not further off.
+	var near := Vector3(8, 0.05, 20.5)
+	_lamp.repair()
+	_lamp.set_on(true)
+	_player.global_position = near
+	_look_at(near + Vector3(0, 1.6, -5))
+	_entity._mind.sanity = 1.0
+	presence.leave()
+	presence._stay_left = 100000.0
+	var quiet: bool = true
+	presence.lamp_wait_left = 100.0
+	for _i: int in 60 * 20:
+		presence._stay_left = 100000.0
+		await get_tree().physics_frame
+		quiet = quiet and presence.place != EntityPresence.Place.LAMP
+	_say(quiet, "red lamp: none turns red before its time")
+	presence.lamp_wait_left = 0.2
+	await _frames(30)
+	_say(presence.hiding_lamp() == _lamp, "red lamp: when it is time, the lit lamp by the player turns red")
+	# Off and on again saves it, and the next is minutes off.
+	_lamp.interact(_player)
+	await _frames(3)
+	var driven_out: bool = presence.place == EntityPresence.Place.NOWHERE and not _lamp.is_lit()
+	_lamp.interact(_player)
+	await _frames(60)
+	_say(driven_out and _lamp.is_lit() and _lamp.color.g > 0.4 and presence.hiding_lamp() == null and presence.lamp_wait_left > 110.0,
+			"red lamp: switched off and on it is an ordinary lamp again, and the next is %.0f s off" % presence.lamp_wait_left)
+	# Left alone, with the player away and looking elsewhere.
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	_entity._mind.sanity = 1.0
+	presence.hide_in(_lamp)
+	var before: float = 0.0
+	var ticks: int = 0
+	while not _lamp.is_broken and ticks < 60 * 40:
+		before = _entity.get_sanity()
+		await get_tree().physics_frame
+		ticks += 1
+	_say(_lamp.is_broken and absf(ticks / 60.0 - _entity.red_lamp_seconds) < 0.5 and before - _entity.get_sanity() < 0.01,
+			"red lamp: left alone its bulb blows after %.1f s, and unseen that costs no sanity by itself" % (ticks / 60.0))
+	# None lit close by: it looks again later, and does not take one far off.
+	_lamp.repair()
+	_lamp.set_on(true)
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - 13.0)
+	presence.leave()
+	presence._stay_left = 100000.0
+	presence.lamp_wait_left = 0.1
+	await _frames(20)
+	_say(presence.hiding_lamp() == null and presence.lamp_wait_left > 15.0, "red lamp: a lamp 13 m off is not taken, and it looks again in 20 s")
+	presence.leave()
+	presence._stay_left = 100000.0
+	_entity._mind.sanity = 1.0
+	_entity.uses_figure = uses[0]
+	_entity.uses_follower = uses[1]
+	_entity.uses_house = uses[2]
+	_entity.uses_stalker = uses[3]
+
+
+## It puts lights out by itself, sooner the more reason it has.
+func _check_lights_out() -> void:
+	var out: EntityLightsOut = _entity._lights_out
+	var at := Vector3(8, 0, 20)
+	await _place(at, Vector3(20, 0, 20), Entity.State.GONE)
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity._presence.lamp_wait_left = 100000.0
+	_entity._tv.wait_left = 100000.0
+	_entity.uses_house = true
+	_entity._house.wait_left = 100000.0
+	_entity._mind.sanity = 1.0
+	_look_at(at + Vector3(0, 1.6, -5))
+	_lamp.repair()
+	_lamp.set_on(true)
+	var rooms: Array[Node3D] = []
+	var lamps: Array[LightFixture] = []
+	for index: int in 3:
+		var room := Node3D.new()
+		room.name = "LightsRoom%d" % index
+		_level.add_child(room)
+		var lamp: LightFixture = (load("res://scenes/props/lights/table_lamp.tscn") as PackedScene).instantiate()
+		room.add_child(lamp)
+		lamp.global_position = [Vector3(40, 0.8, 8), Vector3(52, 0.8, 22), Vector3(14, 5.6, 2)][index]
+		lamp.set_on(false)
+		rooms.append(room)
+		lamps.append(lamp)
+	out.pressure = 0.0
+	out.stayed = 0.0
+	_entity.uses_lights_out = true
+	_entity.lights_out_burst_chance = 0.0
+	await _frames(40)
+	out.stayed = 0.0
+	var one: float = out.seconds_between()
+	for lamp: LightFixture in lamps:
+		lamp.set_on(true)
+	await _frames(40)
+	out.stayed = 0.0
+	var four: float = out.seconds_between()
+	out.stayed = 120.0
+	var stayed: float = out.seconds_between()
+	_entity._mind.sanity = 0.2
+	var low: float = out.seconds_between()
+	_entity._mind.sanity = 1.0
+	_say(absf(one - 180.0) < 1.0 and four < one * 0.6 and stayed < four * 0.8 and low < stayed * 0.7 and low >= 30.0 and out.lit_rooms == 4,
+			"lights out: every %.0f s with one room lit, %.0f s with four, %.0f s after staying 2 minutes in one, %.0f s at 20%% sanity too" % [one, four, stayed, low])
+	out.stayed = 0.0
+	await _frames(120)
+	_say(out.stayed > 1.5 and out.stayed < 2.6, "lights out: the time spent in the light of one room counts (%.1f s after 2 s)" % out.stayed)
+	# Which one: elsewhere at first, theirs more often once they have stayed.
+	var near: Array[int] = [0, 0]
+	for round: int in 2:
+		out.stayed = 120.0 * round
+		for _roll: int in 400:
+			if out.pick() == _lamp:
+				near[round] += 1
+	_say(near[0] == 0 and near[1] > 190 and near[1] < 290, "lights out: at first always another room's, after staying 2 minutes the player's own light in %d of 400" % near[1])
+	# It does it by itself, and the light can be switched on again.
+	var gone: Array = []
+	var note: Callable = func(lamp: LightFixture, is_near: bool) -> void: gone.append([lamp, is_near])
+	_entity.light_switched_off.connect(note)
+	out.stayed = 0.0
+	out.pressure = 0.999
+	await _frames(60)
+	var works: bool = false
+	if gone.size() == 1:
+		var lamp: LightFixture = gone[0][0]
+		works = not lamp.is_lit() and not lamp.is_broken and not lamp.is_out
+		lamp.interact(_player)
+		works = works and lamp.is_lit()
+	_say(gone.size() == 1 and works and gone[0][1] == false and out.pressure < 0.1, "lights out: it switches one off, it starts from nothing again, and the player can switch that light on")
+	# With bursting always chosen, the last bulb of a floor is switched off instead.
+	_entity.lights_out_burst_chance = 1.0
+	for lamp: LightFixture in [_lamp, lamps[0], lamps[1]]:
+		lamp.set_on(false)
+	gone.clear()
+	_entity.put_light_out()
+	await _frames(20)
+	_say(gone.size() == 1 and gone[0][0] == lamps[2] and not lamps[2].is_broken, "lights out: the last working bulb on a floor is switched off, never burst")
+	lamps[0].set_on(true)
+	gone.clear()
+	_entity.put_light_out()
+	await _frames(20)
+	_say(gone.is_empty() and lamps[0].is_broken, "lights out: another one may burst")
+	# A ceiling light goes by its wall switch, and not while it counts for a safe that is shut.
+	lamps[0].set_on(false)
+	var ceiling: LightFixture = (load("res://scenes/props/lights/ceiling_light.tscn") as PackedScene).instantiate()
+	var wall: WallSwitch = (load("res://scenes/props/lights/wall_switch.tscn") as PackedScene).instantiate()
+	rooms[1].add_child(ceiling)
+	rooms[1].add_child(wall)
+	ceiling.global_position = Vector3(50, 4.5, 20)
+	wall.global_position = Vector3(48, 1.2, 20)
+	ceiling.set_on(true)
+	var safe: SwitchSafe = (load("res://scenes/progression/switch_safe.tscn") as PackedScene).instantiate()
+	safe.room_names = [&"LightsRoom1"]
+	safe.pattern_id = &"entity_check_pattern"
+	safe.open_id = &"entity_check_safe_open"
+	safe.looks_every = 100000.0
+	safe._look_left = 100000.0
+	_level.add_child(safe)
+	_entity.lights_out_burst_chance = 0.0
+	await _frames(3)
+	var spared: bool = EntityLamps.counts_for_safe(ceiling) and out.pick() == null
+	safe.is_open = true
+	var clicks: Array[int] = [0]
+	wall.flipped.connect(func(_on: bool) -> void: clicks[0] += 1)
+	gone.clear()
+	_entity.put_light_out()
+	await _frames(20)
+	var by_wall: bool = clicks[0] == 1 and gone.size() == 1 and not ceiling.is_on and not wall.is_room_on()
+	wall.interact(_player)
+	_say(spared, "lights out: a room that counts for a safe that is still shut is left alone")
+	_say(by_wall and ceiling.is_lit(), "lights out: a ceiling light goes out by its wall switch, which clicks once and works again")
+	ceiling.set_on(false)
+	safe.queue_free()
+	# Not in a hunt, and nothing with none lit.
+	_entity.lights_out_burst_chance = 0.2
+	lamps[1].set_on(true)
+	out.pressure = 1.0
+	_entity.state = Entity.State.SEARCH
+	gone.clear()
+	await _frames(60)
+	var in_hunt: bool = gone.is_empty() and lamps[1].is_lit()
+	_entity.fade_away()
+	lamps[1].set_on(false)
+	_lamp.set_on(false)
+	out.pressure = 0.5
+	await _frames(120)
+	_say(in_hunt and is_equal_approx(out.pressure, 0.5), "lights out: nothing in a hunt, and no time goes by while the house is dark")
+	_entity.light_switched_off.disconnect(note)
+	_entity.uses_lights_out = false
+	_entity.uses_house = false
+	out.pressure = 0.0
+	for room: Node3D in rooms:
+		room.queue_free()
+	_lamp.repair()
+	await _frames(3)
+
+
 func _bulb_lamp(lamp_name: String, at: Vector3, path: String = "res://scenes/props/lights/table_lamp.tscn") -> LightFixture:
 	var lamp: LightFixture = (load(path) as PackedScene).instantiate()
 	lamp.name = lamp_name
@@ -6773,6 +7035,14 @@ func _check_bulbs_after_death() -> void:
 	entity.bulb_burst.connect(func(lamp: LightFixture, _seen: bool) -> void: burst.append(lamp))
 	for round_number: int in 3:
 		entity._bulbs.wait_left = 0.0
+		if round_number == 2:
+			# The last one is a lamp the player can reach to put a new bulb in.
+			entity._bulbs.wait_left = 1000.0
+			for lamp: LightFixture in all:
+				if lamp.scene_file_path.contains("table_lamp") or lamp.scene_file_path.contains("floor_lamp"):
+					if not lamp.is_broken:
+						entity.burst_bulb(lamp)
+						break
 		for _frame: int in 120:
 			await get_tree().physics_frame
 			if burst.size() > round_number:
@@ -6785,8 +7055,12 @@ func _check_bulbs_after_death() -> void:
 	for lamp: LightFixture in burst:
 		paths.append(level.get_path_to(lamp))
 	var fitting: BulbKeeper = get_tree().get_first_node_in_group(BulbKeeper.GROUP) as BulbKeeper
-	burst[2].repair()
+	# With the use key, as the player does it.
+	Inventory.bag.add(load("res://resources/items/light_bulb.tres") as Item)
+	var user: PlayerController = level.get_node("Player")
+	burst[2].interact(user)
 	await _frames(10)
+	_say(not burst[2].is_broken and not fitting.blown().has(String(paths[2])), "bulbs: a spare bulb put in with the use key: the light is no longer kept as blown")
 	_say(not burst[2].is_broken and fitting.blown().size() == 2, "bulbs: one of them gets a new bulb, two stay blown")
 	entity._catch()
 	await get_tree().create_timer(3.5).timeout
@@ -6841,8 +7115,7 @@ func _check_eyes() -> void:
 	var lit_at: Array[Vector3] = []
 	var note: Callable = func(at: Vector3) -> void: lit_at.append(at)
 	_entity.eyes_lit.connect(note)
-	var chance: float = _entity.lamp_chance
-	_entity.lamp_chance = 0.0
+	_entity._presence.lamp_wait_left = 100000.0
 	_lamp.set_on(false)
 	_player.flashlight._set_on(false)
 	_eyes_away()
@@ -6910,7 +7183,6 @@ func _check_eyes() -> void:
 	_say(found and presence.gaze <= 0.0 and eyes.visible, "eyes: two points turn up in the dark, not where the player is looking")
 	if not found:
 		_entity.eyes_lit.disconnect(note)
-		_entity.lamp_chance = chance
 		return
 	var first_place: Vector3 = presence.global_position
 	_entity._mind.sanity = 0.9
@@ -6968,17 +7240,40 @@ func _check_eyes() -> void:
 		_eyes_away()
 		_look_at(_player.global_position + Vector3(0, 1.6, -5))
 		await _frames(10)
-		if not _eyes_shown():
+		var place: Vector3 = Vector3.INF
+		var light: LightFixture
+		# Not where the nearest floor is round a corner or behind a wall from them: there its
+		# light does not reach them, and they are right to stay.
+		for _try: int in 20:
+			if not _eyes_shown():
+				break
+			var at_eyes: Vector3 = presence.global_position
+			# On the way to them, 1.5 m short, with its front toward them.
+			var way: Vector3 = ((at_eyes - _entity.player_eyes()) * Vector3(1, 0, 1)).normalized()
+			light = _bulb_lamp("EyesLight", _entity._navigation.closest(at_eyes - way * 1.5), kind)
+			light.rotation.y = atan2(way.x, way.z)
+			light.set_on(false)
+			await _frames(2)
+			var ray := PhysicsRayQueryParameters3D.create(light.light.global_position, at_eyes, 1)
+			var own: Array[RID] = []
+			for body: Node in light.find_children("*", "CollisionObject3D", true, false):
+				own.append((body as CollisionObject3D).get_rid())
+			var whole: Node = light
+			if whole is CollisionObject3D:
+				own.append((whole as CollisionObject3D).get_rid())
+			ray.exclude = own
+			var is_clear: bool = _player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+			if is_clear:
+				place = at_eyes
+				break
+			light.queue_free()
+			_eyes_away()
+			await _frames(2)
+		if place == Vector3.INF:
 			_say(false, "eyes: a place to show them for the light of %s" % kind.get_file())
 			continue
 		lit_at.clear()
 		_log.clear()
-		var place: Vector3 = presence.global_position
-		# On the way to them, 1.5 m short, with its front toward them.
-		var way: Vector3 = ((place - _entity.player_eyes()) * Vector3(1, 0, 1)).normalized()
-		var ground: Vector3 = _entity._navigation.closest(place - way * 1.5)
-		var light: LightFixture = _bulb_lamp("EyesLight", ground, kind)
-		light.rotation.y = atan2(way.x, way.z)
 		light.set_on(false)
 		await _frames(5)
 		var still_there: bool = presence.place == EntityPresence.Place.EYES
@@ -7028,7 +7323,6 @@ func _check_eyes() -> void:
 		_say(_log.has("shuffled"), "eyes: looked at for %.1f s in the dark they dart off" % _entity.eyes_look_seconds)
 		await _frames(40)
 	_entity.eyes_lit.disconnect(note)
-	_entity.lamp_chance = chance
 	presence.leave()
 
 
@@ -7040,7 +7334,7 @@ func _check_eyes_in_placed_house() -> void:
 	var entity: Entity = get_tree().current_scene.get_node("Entity")
 	await entity.get_node("Navigation").ready_to_walk
 	await _frames(5)
-	for off: String in ["uses_figure", "uses_follower", "uses_house", "uses_stalker", "uses_bulb_bursts", "can_hunt", "copies_furniture"]:
+	for off: String in ["uses_figure", "uses_follower", "uses_house", "uses_stalker", "uses_bulb_bursts", "uses_lights_out", "can_hunt", "copies_furniture"]:
 		entity.set(off, false)
 	var player: PlayerController = get_tree().current_scene.get_node("Player")
 	player.flashlight._set_on(false)
@@ -7070,3 +7364,1495 @@ func _check_eyes_in_placed_house() -> void:
 		presence._stay_left = 100000.0
 	print("eyes: in the house as placed, from %d places where the player can stand: a place for them at the first asking from %d, within ten askings (5 s) from %d; nearest %.1f m" % [places, at_once, in_five_seconds, nearest])
 	_say(in_five_seconds > 0 and nearest >= entity.eyes_least_distance, "eyes: the house as placed has dark places far enough off (from %d of %d places)" % [in_five_seconds, places])
+
+
+# --- The rooms that change, and the slow one ---
+
+
+## The level as placed, started afresh, with everything of the entity quiet that has a part
+## of its own. With `clear` off what `Progress` holds stays, as on Continue.
+func _placed_level(clear: bool = true) -> Entity:
+	if clear:
+		Progress.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	if not entity._navigation.is_ready:
+		await entity._navigation.ready_to_walk
+	await _frames(5)
+	_quiet(entity)
+	return entity
+
+
+func _quiet(entity: Entity) -> void:
+	entity.restart_when_caught = false
+	entity.first_form_seconds = 100000.0
+	entity._state_time = -100000.0
+	entity.can_hunt = true
+	entity.can_haunt = true
+	entity.only_form = &"Crawler"
+	entity.uses_tv = false
+	entity.uses_figure = false
+	entity.uses_follower = false
+	entity.uses_stalker = false
+	entity.uses_false_catch = false
+	entity.uses_bulb_bursts = false
+	entity.uses_lamp_standoff = false
+	entity.uses_hiding_memory = false
+	entity.uses_house = true
+	entity.house_sanity_below = 0.0
+	entity.uses_slow_one = false
+	(entity.get_node("Forms/Crawler") as EntityCrawler).climbs_ceiling = false
+	entity.uses_flashlight_lies = false
+	entity._presence.leave()
+	entity._presence._stay_left = 100000.0
+	entity._presence._copy_left = 100000.0
+	entity._changed_rooms.wait_left = 100000.0
+
+
+func _put_player(player: PlayerController, at: Vector3) -> void:
+	player.velocity = Vector3.ZERO
+	player.global_position = at + Vector3.UP * 0.05
+
+
+func _turn_player(player: PlayerController, point: Vector3) -> void:
+	var head: Node3D = player.get_node("Head")
+	var gap: Vector3 = point - head.global_position
+	player.rotation.y = atan2(-gap.x, -gap.z)
+	head.rotation.x = atan2(gap.y, Vector2(gap.x, gap.z).length())
+
+
+## Everything that stands in a room: where each piece is, and which drawers are open.
+func _room_state(rooms: EntityRooms, room: EntityRooms.Room) -> Dictionary:
+	var state: Dictionary = {}
+	for piece: Node3D in rooms._pieces(room.node):
+		state[piece] = piece.global_transform
+	for node: Node in get_tree().get_nodes_in_group(&"openables"):
+		if room.node.is_ancestor_of(node):
+			state[node] = node.get(&"is_open")
+	return state
+
+
+func _differences(before: Dictionary, after: Dictionary) -> Array:
+	var changed: Array = []
+	for key: Variant in before:
+		var was: Variant = before[key]
+		var now: Variant = after[key]
+		if was is Transform3D:
+			if not (was as Transform3D).is_equal_approx(now as Transform3D):
+				changed.append(key)
+		elif was != now:
+			changed.append(key)
+	return changed
+
+
+## A walkable place in the room that lies furthest from this one.
+func _far_from(entity: Entity, rooms: EntityRooms, room: EntityRooms.Room) -> Vector3:
+	var best: Vector3 = Vector3.INF
+	var far: float = 0.0
+	for other: EntityRooms.Room in rooms._rooms:
+		var spot: Vector3 = entity._navigation.closest(other.centre + Vector3.UP * 0.2)
+		if spot.distance_to(other.centre) > 1.5 or rooms._room_at(spot + Vector3.UP * 0.5) != other:
+			continue
+		# On another floor if there is one: nothing of the room can be seen from there.
+		var gap: float = spot.distance_to(room.centre) + (100.0 if absf(other.floor_y - room.floor_y) > 2.0 else 0.0)
+		if gap > far:
+			far = gap
+			best = spot
+	return best
+
+
+## Asks for a change in one room and waits for it. Returns the seconds from the crash to
+## the change, or -1 when nothing changed in `seconds`.
+func _change_room(entity: Entity, room: Node3D, stage: int, seconds: float, events: Array) -> float:
+	var rooms: EntityRooms = entity._changed_rooms
+	events.clear()
+	rooms.forget()
+	rooms._queue.clear()
+	rooms._try_left = 0.0
+	entity.change_room(stage, room.name)
+	var crashed_at: int = -1
+	for frame: int in roundi(seconds * 60.0):
+		await get_tree().physics_frame
+		if crashed_at < 0 and events.has("crashed %s" % room.name):
+			crashed_at = frame
+		if events.has("changed %s %d" % [room.name, stage]):
+			while rooms.is_checking():
+				await get_tree().physics_frame
+			await _frames(3)
+			return (frame - crashed_at) / 60.0 if crashed_at >= 0 else 0.0
+	rooms.forget()
+	return -1.0
+
+
+func _room_events(entity: Entity, events: Array) -> void:
+	entity.room_crashed.connect(func(room: Node3D, _place: Vector3) -> void: events.append("crashed %s" % room.name))
+	entity.room_changed.connect(func(room: Node3D, stage: int) -> void: events.append("changed %s %d" % [room.name, stage]))
+	entity.room_entered_changed.connect(func(room: Node3D, stage: int) -> void: events.append("entered %s %d" % [room.name, stage]))
+
+
+## Every way through the house that could be walked: the two sides of each door that is
+## not locked, and a place in every room, all from the entrance hall.
+func _ways(entity: Entity, rooms: EntityRooms) -> Dictionary:
+	var navigation: EntityNavigation = entity._navigation
+	var from: Vector3 = navigation.closest(Vector3(28.5, 0.0, 22.0))
+	var ways: Dictionary = {}
+	for door: Door in navigation.doors:
+		if door.locked:
+			continue
+		var middle: Vector3 = door.global_position + door.global_basis.x.normalized() * door.width * 0.5
+		for side: float in [-0.8, 0.8]:
+			var spot: Vector3 = navigation.closest(middle + door.global_basis.z.normalized() * side)
+			var points: PackedVector3Array = navigation.path(from, spot)
+			ways["%s %+.1f" % [door.get_path(), side]] = spot.distance_to(middle) < 1.6 and not points.is_empty() and points[points.size() - 1].distance_to(spot) < 0.6
+	for room: EntityRooms.Room in rooms._rooms:
+		var spot: Vector3 = navigation.closest(room.centre + Vector3.UP * 0.2)
+		var points: PackedVector3Array = navigation.path(from, spot)
+		ways[String(room.node.name)] = spot.distance_to(room.centre) < 2.5 and not points.is_empty() and points[points.size() - 1].distance_to(spot) < 0.6
+	return ways
+
+
+func _check_rooms() -> void:
+	var entity: Entity = await _placed_level()
+	var level: Node = get_tree().current_scene
+	var player: PlayerController = level.get_node("Player")
+	var rooms: EntityRooms = entity._changed_rooms
+	var events: Array = []
+	_room_events(entity, events)
+	entity._mind.sanity = 1.0
+	await _frames(5)
+	_say(rooms._find_rooms() and rooms._rooms.size() >= 10, "rooms: the level as placed has rooms with things in them (%d)" % rooms._rooms.size())
+	if rooms._rooms.is_empty():
+		return
+	var homes: Dictionary = {}
+	for room: EntityRooms.Room in rooms._rooms:
+		print("rooms: %s is %.1f by %.1f m, %.1f high; in it %d chairs, %d other things to move, %d pictures, %d drawers and small doors" % [room.node.name, room.high.x - room.low.x, room.high.y - room.low.y, room.box.size.y - 0.1,
+				rooms._of_kind(room, EntityRooms.Kind.CHAIR).size(), rooms._of_kind(room, EntityRooms.Kind.MOVABLE).size(), rooms._of_kind(room, EntityRooms.Kind.PICTURE).size(), rooms._openables(room).size()])
+		for piece: Node3D in rooms._pieces(room.node):
+			homes[String(level.get_node("Rooms").get_path_to(piece))] = piece.global_transform
+	var ways_before: Dictionary = _ways(entity, rooms)
+	var walked_before: int = ways_before.values().count(true)
+	_say(walked_before >= ways_before.size() - 6 and walked_before > 30, "rooms: before anything changes it can walk to %d of %d doors and rooms" % [walked_before, ways_before.size()])
+	# The time from one to the next, and the stage sanity gives.
+	var least: float = INF
+	var most: float = 0.0
+	for _roll: int in 400:
+		var wait: float = rooms.next_wait()
+		least = minf(least, wait)
+		most = maxf(most, wait)
+	_say(least >= 240.0 and most <= 420.0 and most - least > 150.0, "rooms: 4 to 7 minutes from one room to the next (%.0f to %.0f s in 400 rolls)" % [least, most])
+	_say(rooms.stage_for(1.0) == 0 and rooms.stage_for(0.86) == 0 and rooms.stage_for(0.85) == 1 and rooms.stage_for(0.61) == 1 and rooms.stage_for(0.6) == 2
+			and rooms.stage_for(0.36) == 2 and rooms.stage_for(0.35) == 3 and rooms.stage_for(0.0) == 3,
+			"rooms: sanity gives the stage: none above 85%, one thing to 60%, arranged to 35%, arranged for the player below")
+	# The room looked at closely: chairs, a picture, a drawer, and the most wall to put
+	# things against (some rooms of this house are open on three sides).
+	var main_room: EntityRooms.Room = null
+	var most_wall: int = 0
+	for room: EntityRooms.Room in rooms._rooms:
+		if rooms._of_kind(room, EntityRooms.Kind.CHAIR).size() >= 3 and not rooms._of_kind(room, EntityRooms.Kind.PICTURE).is_empty() and not rooms._openables(room).is_empty():
+			var wall: int = 0
+			var all: int = 0
+			for index: int in 4:
+				for sample: float in rooms._profile(room, index):
+					all += 1
+					if not is_nan(sample):
+						wall += 1
+			var chairs_here: int = rooms._of_kind(room, EntityRooms.Kind.CHAIR).size()
+			if wall * 2 >= all and room.box.size.x < 24.0 and chairs_here > most_wall:
+				most_wall = chairs_here
+				main_room = room
+	_say(main_room != null, "rooms: one room has three chairs or more, a picture and a drawer (%s)" % (main_room.node.name if main_room != null else &"none"))
+	if main_room == null:
+		return
+	var away: Vector3 = _far_from(entity, rooms, main_room)
+	_put_player(player, away)
+	await _frames(10)
+	# The switches, and a steady player.
+	var stood_still: Array[String] = []
+	for off: String in ["uses_changed_rooms", "uses_house", "can_haunt", "steady"]:
+		entity._mind.sanity = 1.0 if off == "steady" else 0.5
+		if off != "steady":
+			entity.set(off, false)
+		rooms.wait_left = 0.5
+		events.clear()
+		await _frames(150)
+		if events.is_empty() and (is_equal_approx(rooms.wait_left, 0.5) or off == "steady"):
+			stood_still.append(off)
+		if off != "steady":
+			entity.set(off, true)
+		_quiet(entity)
+	_say(stood_still.size() == 4, "rooms: nothing changes with Uses Changed Rooms, Uses House or Can Haunt off (the time stands still), nor for a player above 85%% %s" % [stood_still])
+	# Never in a hunt: the time waits, and goes on afterwards.
+	entity._mind.sanity = 0.8
+	rooms.wait_left = 1.0
+	events.clear()
+	entity.take_form(&"Crawler")
+	var formed: bool = false
+	for _frame: int in 600:
+		await get_tree().physics_frame
+		if entity.state != Entity.State.GONE:
+			formed = true
+			break
+	await _frames(240)
+	var waited: bool = formed and rooms.wait_left > 0.9 and events.is_empty()
+	entity.fade_away()
+	entity._state_time = -100000.0
+	entity._mind.sanity = 0.8
+	_put_player(player, away)
+	var came_after: bool = false
+	for _frame: int in 60 * 40:
+		await get_tree().physics_frame
+		entity._mind.sanity = 0.8
+		if not events.is_empty():
+			came_after = true
+			break
+	_say(waited and came_after, "rooms: in a hunt the time to the next room stands still and nothing changes; afterwards it goes on (hunt %s, waited %s, changed after %s)" % [formed, waited, came_after])
+	# That was the first one, by the clock: the crash first, the change after it, one thing.
+	var first_room: Node3D = null
+	for event: String in events:
+		if event.begins_with("crashed "):
+			first_room = level.get_node("Rooms").get_node(event.trim_prefix("crashed "))
+	var first: EntityRooms.Room = null
+	for room: EntityRooms.Room in rooms._rooms:
+		if room.node == first_room:
+			first = room
+	if first != null:
+		var before: Dictionary = _room_state(rooms, first)
+		var same_until: bool = true
+		var seconds: float = -1.0
+		for frame: int in 60 * 30:
+			await get_tree().physics_frame
+			entity._mind.sanity = 0.8
+			if events.has("changed %s 1" % first.node.name):
+				seconds = frame / 60.0
+				break
+			same_until = same_until and _differences(before, _room_state(rooms, first)).is_empty()
+		while rooms.is_checking():
+			await get_tree().physics_frame
+		var differ: Array = _differences(before, _room_state(rooms, first))
+		_say(seconds > 0.0 and absf(seconds - entity.room_crash_seconds) < 0.7 and same_until and differ.size() == 1 and not rooms._is_player_near(first),
+				"rooms: by the clock: the crash in %s, nothing touched for %.1f s, then one thing is off (%d: %s), the player %.0f m away" % [first.node.name, seconds, differ.size(), differ, player.global_position.distance_to(first.centre)])
+		_say(entity.room_stage(first.node) == 1 and rooms.wait_left >= 240.0, "rooms: that room is at stage 1 and the next is 4 to 7 minutes off (%.0f s)" % rooms.wait_left)
+	else:
+		_say(false, "rooms: the first room that crashed is one of the level's %s" % [events])
+	rooms.wait_left = 100000.0
+	# Never with the player in the room, and never where they could see it.
+	entity._mind.sanity = 1.0
+	_put_player(player, entity._navigation.closest(main_room.centre))
+	await _frames(10)
+	var inside: float = await _change_room(entity, main_room.node, 2, 8.0, events)
+	_say(inside < 0.0 and entity.room_stage(main_room.node) == 0, "rooms: the room the player stands in never changes (asked for 8 s)")
+	# From a place outside it with its doors open, where a chair can be seen.
+	for door: Door in entity._navigation.doors:
+		if not door.locked and main_room.box.grow(0.6).has_point(door.global_position + Vector3.UP * 0.5):
+			door.place(door.open_angle, false)
+	await _frames(10)
+	var lookout: Vector3 = Vector3.INF
+	var chairs: Array[Node3D] = rooms._of_kind(main_room, EntityRooms.Kind.CHAIR)
+	for _try: int in 400:
+		var spot: Vector3 = entity._navigation.random_point_near(main_room.centre, 14.0)
+		if absf(spot.y - main_room.floor_y) > 0.5 or main_room.box.grow(entity.room_keep_away + 0.3).has_point(spot + Vector3.UP * 0.5):
+			continue
+		_put_player(player, spot)
+		for chair: Node3D in chairs:
+			if rooms._is_box_in_sight(rooms._bounds(chair), rooms._rids(chair)):
+				lookout = spot
+				break
+		if lookout != Vector3.INF:
+			break
+	if lookout != Vector3.INF:
+		# Looking the other way makes no difference: they could turn.
+		_turn_player(player, lookout + (lookout - main_room.centre))
+		await _frames(5)
+		var seen: float = await _change_room(entity, main_room.node, 2, 10.0, events)
+		_say(seen < 0.0 and entity.room_stage(main_room.node) == 0 and not rooms._is_player_near(main_room),
+				"rooms: a room the player could see into never changes, even with their back to it (%.1f m from its middle, asked for 10 s)" % (lookout.distance_to(main_room.centre)))
+	else:
+		print("rooms: found no place outside %s from which a chair in it can be seen" % main_room.node.name)
+	for door: Door in entity._navigation.doors:
+		if not door.locked:
+			door.place(0.0, false)
+	# Stage 2, measured.
+	_put_player(player, away)
+	await _frames(10)
+	var openables: Array[Node3D] = rooms._openables(main_room)
+	var pictures: Array[Node3D] = rooms._of_kind(main_room, EntityRooms.Kind.PICTURE)
+	var picture_homes: Dictionary = {}
+	for picture: Node3D in pictures:
+		picture_homes[picture] = picture.global_transform
+	var chair_homes: Dictionary = {}
+	for chair: Node3D in chairs:
+		chair_homes[chair] = chair.global_transform
+	var second: float = await _change_room(entity, main_room.node, 2, 30.0, events)
+	var open_now: int = 0
+	for openable: Node3D in openables:
+		if openable.get(&"is_open") == true:
+			open_now += 1
+	var tilts: PackedFloat32Array = []
+	for picture: Node3D in pictures:
+		var home: Transform3D = picture_homes[picture]
+		var now: Transform3D = picture.global_transform
+		tilts.append(rad_to_deg(home.basis.x.signed_angle_to(now.basis.x, home.basis.z)))
+	var same_tilt: bool = not tilts.is_empty()
+	for tilt: float in tilts:
+		same_tilt = same_tilt and absf(tilt - tilts[0]) < 0.1 and absf(absf(tilt) - entity.room_picture_tilt) < 0.1
+	var row: Array[Node3D] = []
+	for chair: Node3D in chairs:
+		if not chair.global_transform.is_equal_approx(chair_homes[chair]):
+			row.append(chair)
+	# A row: all on one line, all facing the same way, each with the wall at its back.
+	var in_line: bool = row.size() >= 2
+	var walled: int = 0
+	for chair: Node3D in row:
+		var back: Vector3 = -chair.global_basis.z.normalized()
+		var middle: Vector3 = chair.global_transform * rooms._local_bounds(chair).get_center()
+		in_line = in_line and chair.global_basis.z.angle_to(row[0].global_basis.z) < 0.01 \
+				and absf((middle + back * rooms._local_bounds(chair).size.z * 0.5 - row[0].global_transform * rooms._local_bounds(row[0]).get_center() - back * rooms._local_bounds(row[0]).size.z * 0.5).dot(back)) < 0.05
+		var depth: float = rooms._local_bounds(chair).size.z * 0.5
+		if not rooms._ray(Vector3(middle.x, main_room.floor_y + 0.45, middle.z), Vector3(middle.x, main_room.floor_y + 0.45, middle.z) + back * (depth + 0.3), rooms._rids(chair)).is_empty():
+			walled += 1
+	_say(second >= 0.0 and open_now >= openables.size() - 2 and open_now > 0 and same_tilt and in_line and walled == row.size(),
+			"rooms: stage 2 in %s: of %d drawers and small doors %d open (all that have room to), all %d pictures crooked the same way (%s degrees), %d of %d chairs in one row with the wall behind them (%d)" % [main_room.node.name, openables.size(), open_now, pictures.size(), tilts, row.size(), chairs.size(), walled])
+	# Stage 3, measured.
+	var way_in: Vector3 = rooms._way_in(main_room)
+	var third: float = await _change_room(entity, main_room.node, 3, 30.0, events)
+	var movable: Array[Node3D] = rooms._free_to_move(main_room, [EntityRooms.Kind.CHAIR, EntityRooms.Kind.MOVABLE])
+	var at_walls: int = 0
+	var facing: int = 0
+	var chairs_free: int = 0
+	var middle_bare: bool = true
+	for piece: Node3D in movable:
+		var middle: Vector3 = piece.global_transform * rooms._local_bounds(piece).get_center()
+		var to_wall: float = minf(minf(middle.x - main_room.low.x, main_room.high.x - middle.x), minf(middle.z - main_room.low.y, main_room.high.y - middle.z))
+		if to_wall < 1.0:
+			at_walls += 1
+		if Vector2(middle.x - main_room.centre.x, middle.z - main_room.centre.z).length() < 1.0:
+			middle_bare = false
+		if rooms._kind(piece) == EntityRooms.Kind.CHAIR:
+			chairs_free += 1
+			var toward: Vector3 = (way_in - middle) * Vector3(1, 0, 1)
+			if piece.global_basis.z.angle_to(toward) < deg_to_rad(3.0):
+				facing += 1
+	_say(third >= 0.0 and at_walls >= movable.size() * 3 / 4 and at_walls >= 6 and middle_bare and facing >= chairs_free / 2 and facing >= 2,
+			"rooms: stage 3 in %s: %d of %d things that can be moved stand along the walls, the middle is bare (%s), %d of %d chairs face the way in" % [main_room.node.name, at_walls, movable.size(), middle_bare, facing, chairs_free])
+	# The chairs turn to the player, but only the ones they are not looking at.
+	var stand: Vector3 = entity._navigation.closest(main_room.centre)
+	_put_player(player, stand)
+	# Looking a way that has some of the chairs on screen and some behind.
+	var one_wall: Vector3 = Vector3(main_room.low.x, main_room.floor_y + 1.5, stand.z)
+	for turn: int in 12:
+		one_wall = stand + Vector3.UP * 1.5 + Vector3.RIGHT.rotated(Vector3.UP, turn * TAU / 12.0) * 4.0
+		_turn_player(player, one_wall)
+		var on_screen: int = 0
+		var all_chairs: int = 0
+		for piece: Node3D in movable:
+			if rooms._kind(piece) == EntityRooms.Kind.CHAIR:
+				all_chairs += 1
+				var middle: Vector3 = piece.global_transform * rooms._local_bounds(piece).get_center()
+				if entity._senses.angle_from_view(Vector3(middle.x, main_room.floor_y, middle.z)) < entity.room_chair_turn_angle:
+					on_screen += 1
+		if on_screen >= 2 and all_chairs - on_screen >= 2:
+			break
+	# Held at once: a chair may turn the moment it is off the screen.
+	rooms._turn_left = 100.0
+	await _frames(5)
+	var before_turn: Dictionary = {}
+	for piece: Node3D in movable:
+		before_turn[piece] = piece.global_transform
+	var watched: Array[Node3D] = []
+	var unwatched: Array[Node3D] = []
+	for piece: Node3D in movable:
+		if rooms._kind(piece) != EntityRooms.Kind.CHAIR:
+			continue
+		var middle: Vector3 = piece.global_transform * rooms._local_bounds(piece).get_center()
+		if entity._senses.angle_from_view(Vector3(middle.x, main_room.floor_y, middle.z)) < entity.room_chair_turn_angle:
+			watched.append(piece)
+		else:
+			unwatched.append(piece)
+	rooms._turn_left = 0.0
+	await _frames(120)
+	var kept_still: int = 0
+	var turned: int = 0
+	for piece: Node3D in watched:
+		if piece.global_transform.is_equal_approx(before_turn[piece]):
+			kept_still += 1
+	for piece: Node3D in unwatched:
+		var middle: Vector3 = piece.global_transform * rooms._local_bounds(piece).get_center()
+		if piece.global_basis.z.angle_to((player.global_position - middle) * Vector3(1, 0, 1)) < deg_to_rad(9.0):
+			turned += 1
+	_say(events.has("entered %s 3" % main_room.node.name) and kept_still == watched.size() and not unwatched.is_empty() and turned >= unwatched.size() - 1,
+			"rooms: with the player in the middle, the %d chairs on screen stay as they are (%d) and %d of the %d behind them turn to face them" % [watched.size(), kept_still, turned, unwatched.size()])
+	_turn_player(player, stand + (stand - one_wall) * Vector3(1, 0, 1) + Vector3.UP * 1.5)
+	await _frames(120)
+	var turned_after: int = 0
+	for piece: Node3D in watched:
+		var middle: Vector3 = piece.global_transform * rooms._local_bounds(piece).get_center()
+		if piece.global_basis.z.angle_to((player.global_position - middle) * Vector3(1, 0, 1)) < deg_to_rad(9.0):
+			turned_after += 1
+	_say(turned_after >= watched.size() - 1, "rooms: when the player turns round, the ones that were on screen turn too (%d of %d)" % [turned_after, watched.size()])
+	# Worse, never better.
+	_put_player(player, away)
+	await _frames(10)
+	entity._mind.sanity = 1.0
+	var better: float = await _change_room(entity, main_room.node, 1, 6.0, events)
+	_say(better < 0.0 and entity.room_stage(main_room.node) == 3, "rooms: a room at stage 3 never goes back, whatever is asked and with sanity full")
+	# Every room of the house, as far as it goes.
+	var changes: int = 0
+	var changed_rooms: Dictionary = {String(main_room.node.name): 3}
+	var began: int = Time.get_ticks_msec()
+	entity.room_crash_seconds = 0.5
+	for stage: int in [3]:
+		for room: EntityRooms.Room in rooms._rooms:
+			if entity.room_stage(room.node) >= stage:
+				continue
+			_put_player(player, _far_from(entity, rooms, room))
+			await _frames(3)
+			if await _change_room(entity, room.node, stage, 4.0 + entity.room_crash_seconds, events) >= 0.0:
+				changes += 1
+				changed_rooms[room.node.name] = stage
+	print("rooms: %d changes took %d ms, %d rooms are changed now, %d taken back" % [changes, Time.get_ticks_msec() - began, changed_rooms.size(), rooms.times_taken_back])
+	entity.room_crash_seconds = 4.0
+	_put_player(player, away)
+	await _frames(30)
+	var ways_after: Dictionary = _ways(entity, rooms)
+	var shut: PackedStringArray = []
+	for way: String in ways_before:
+		if ways_before[way] and not ways_after[way]:
+			shut.append(way)
+	_say(changed_rooms.size() >= 28 and shut.is_empty(), "rooms: after %d more changes, with %d rooms changed, every door and room it could walk to can still be walked to (%d ways, shut: %s)" % [changes, changed_rooms.size(), walked_before, shut])
+	# Nothing stands in anything else, or in a wall.
+	var stuck: PackedStringArray = []
+	var moved_pieces: int = 0
+	for room: EntityRooms.Room in rooms._rooms:
+		for piece: Node3D in rooms._pieces(room.node):
+			var path: String = String(level.get_node("Rooms").get_path_to(piece))
+			if piece.global_transform.is_equal_approx(homes[path]) or rooms._kind(piece) == EntityRooms.Kind.PICTURE:
+				continue
+			moved_pieces += 1
+			var own: Array[RID] = rooms._rids(piece)
+			own.append(player.get_rid())
+			if not rooms._is_free(piece, piece.global_transform, own, []):
+				stuck.append("%s (in %s) at %s home %s stage %d" % [path, _in_the_way(rooms, piece, own), piece.global_transform, homes[path], entity.room_stage(room.node)])
+			# Still on its floor and inside its room.
+			elif absf(piece.global_position.y - (homes[path] as Transform3D).origin.y) > 0.01 or not room.box.grow(0.3).has_point(piece.global_transform * rooms._local_bounds(piece).get_center()):
+				stuck.append(path + " (out of its room)")
+	_say(stuck.is_empty() and moved_pieces >= 20, "rooms: none of the %d pieces that were moved stands in another piece, in a wall or outside its room %s" % [moved_pieces, stuck])
+	# Never a bed, a wardrobe or a lamp, never a piece with something on it.
+	var wrong: PackedStringArray = []
+	for path: String in homes:
+		var piece: Node3D = level.get_node("Rooms").get_node(path)
+		if piece.global_transform.is_equal_approx(homes[path]):
+			continue
+		var scene: String = piece.scene_file_path.get_file().get_basename()
+		if not (entity.room_chairs.has(scene) or entity.room_movables.has(scene) or entity.room_pictures.has(scene)):
+			wrong.append(path)
+	_say(wrong.is_empty(), "rooms: only chairs, small pieces and pictures were moved: no bed, wardrobe, lamp or anything else %s" % [wrong])
+	# A hunt still begins in the changed house.
+	var hunted: bool = false
+	entity.take_form(&"Crawler")
+	for _frame: int in 900:
+		await get_tree().physics_frame
+		if entity.state != Entity.State.GONE:
+			hunted = true
+			break
+	entity.fade_away()
+	entity._state_time = -100000.0
+	_say(hunted, "rooms: it still takes form for a hunt in the changed house")
+	# The net under all of it: a change that shuts a way off is taken back.
+	var closet: EntityRooms.Room = null
+	var closet_door: Door = null
+	for room: EntityRooms.Room in rooms._rooms:
+		if room.box.size.x > 7.0 or room.box.size.z > 7.0 or absf(room.floor_y) > 0.5:
+			continue
+		var doors_here: Array[Door] = []
+		for door: Door in entity._navigation.doors:
+			if not door.locked and room.box.grow(0.5).has_point(door.global_position + Vector3.UP * 0.5):
+				doors_here.append(door)
+		if doors_here.size() == 1 and ways_after.get(String(room.node.name), false):
+			closet = room
+			closet_door = doors_here[0]
+	var blocks: Array[Node3D] = []
+	for room: EntityRooms.Room in rooms._rooms:
+		for piece: Node3D in rooms._pieces(room.node):
+			if piece.scene_file_path.get_file().get_basename() in ["dining_table", "sideboard", "sofa"] and blocks.size() < 2 and absf(room.floor_y) < 0.5:
+				blocks.append(piece)
+	if closet != null and blocks.size() == 2:
+		_put_player(player, _far_from(entity, rooms, closet))
+		await _frames(5)
+		var leaf: Vector3 = closet_door.global_position + closet_door.global_basis.x.normalized() * closet_door.width * 0.5
+		var inward: Vector3 = closet_door.global_basis.z.normalized()
+		var were: Array[Transform3D] = [blocks[0].global_transform, blocks[1].global_transform]
+		var wall_off := EntityRooms.Plan.new()
+		for index: int in 2:
+			var side: float = 1.0 if index == 0 else -1.0
+			wall_off.moves[blocks[index]] = Transform3D(Basis(Vector3.UP, atan2(inward.x, inward.z)), Vector3(leaf.x, closet.floor_y, leaf.z) + inward * 1.1 * side)
+		var stage_was: int = entity.room_stage(closet.node)
+		var back_before: int = rooms.times_taken_back
+		rooms._apply(closet, 3, wall_off)
+		await _frames(5)
+		while rooms.is_checking():
+			await get_tree().physics_frame
+		# The ways are worked out once more with the pieces back.
+		for _frame: int in 1800:
+			await get_tree().physics_frame
+			if entity._navigation.builds_in >= entity._navigation.builds_asked():
+				break
+		await _frames(10)
+		var ways_then: Dictionary = _ways(entity, rooms)
+		shut = []
+		for way: String in ways_before:
+			if ways_before[way] and not ways_then[way]:
+				shut.append(way)
+		_say(rooms.times_taken_back == back_before + 1 and blocks[0].global_transform.is_equal_approx(were[0]) and blocks[1].global_transform.is_equal_approx(were[1]) and entity.room_stage(closet.node) == stage_was and shut.is_empty(),
+				"rooms: a change that walls off the door of %s is taken back: the pieces stand where they stood, the room's stage is as before, every way is open (taken back %d, shut: %s)" % [closet.node.name, rooms.times_taken_back - back_before, shut])
+	else:
+		print("rooms: no small room with one door and two big pieces to wall it off with")
+	# Kept through a death.
+	var kept_places: Dictionary = {}
+	var kept_open: Dictionary = {}
+	var kept_stages: Dictionary = {}
+	for room: EntityRooms.Room in rooms._rooms:
+		kept_stages[String(room.node.name)] = entity.room_stage(room.node)
+		for piece: Node3D in rooms._pieces(room.node):
+			var path: String = String(level.get_node("Rooms").get_path_to(piece))
+			if not piece.global_transform.is_equal_approx(homes[path]):
+				kept_places[path] = piece.global_transform
+	for node: Node in get_tree().get_nodes_in_group(&"openables"):
+		if level.get_node("Rooms").is_ancestor_of(node) and node.get(&"is_open") == true:
+			kept_open[String(level.get_node("Rooms").get_path_to(node))] = true
+	entity.restart_when_caught = true
+	entity._catch()
+	var again: Entity = await _level_again(entity)
+	_say(again != null, "rooms: dying starts the level again")
+	if again == null:
+		return
+	_quiet(again)
+	level = get_tree().current_scene
+	var same_places: int = 0
+	for path: String in kept_places:
+		if (level.get_node("Rooms").get_node(path) as Node3D).global_transform.is_equal_approx(kept_places[path]):
+			same_places += 1
+	var same_open: int = 0
+	for path: String in kept_open:
+		if level.get_node("Rooms").get_node(path).get(&"is_open") == true:
+			same_open += 1
+	var same_stages: bool = true
+	for name: String in kept_stages:
+		same_stages = same_stages and again.room_stage(level.get_node("Rooms").get_node(name)) == kept_stages[name]
+	_say(same_places == kept_places.size() and same_open == kept_open.size() and same_stages and kept_places.size() >= 20,
+			"rooms: after a death every changed room is as it was left: %d of %d pieces, %d of %d open drawers, the stages %s" % [same_places, kept_places.size(), same_open, kept_open.size(), same_stages])
+	# The land outside is worked out a little after the house.
+	for _frame: int in 60 * 30:
+		if again._navigation.is_outdoors_ready:
+			break
+		await get_tree().physics_frame
+	await _frames(30)
+	again._changed_rooms._find_rooms()
+	var ways_again: Dictionary = _ways(again, again._changed_rooms)
+	shut = []
+	for way: String in ways_before:
+		if ways_before[way] and not ways_again.get(way, false):
+			shut.append(way)
+	_say(shut.is_empty(), "rooms: and it has worked out where it can walk with them as they stand (shut: %s)" % [shut])
+	# A new game has none of it.
+	var fresh: Entity = await _placed_level()
+	level = get_tree().current_scene
+	var at_home: int = 0
+	for path: String in kept_places:
+		if (level.get_node("Rooms").get_node(path) as Node3D).global_transform.is_equal_approx(homes[path]):
+			at_home += 1
+	var shut_again: int = 0
+	for path: String in kept_open:
+		if level.get_node("Rooms").get_node(path).get(&"is_open") != true:
+			shut_again += 1
+	var none_changed: bool = true
+	for name: String in kept_stages:
+		none_changed = none_changed and fresh.room_stage(level.get_node("Rooms").get_node(name)) == 0
+	_say(at_home == kept_places.size() and shut_again == kept_open.size() and none_changed, "rooms: a new game has every piece where it was made (%d of %d), every drawer shut (%d of %d) and no room changed" % [at_home, kept_places.size(), shut_again, kept_open.size()])
+	# A level without rooms has none of it and nothing goes wrong.
+	level.get_node("Rooms").free()
+	fresh._mind.sanity = 0.3
+	fresh.change_room(3)
+	await _frames(120)
+	_say(not fresh._changed_rooms._find_rooms(), "rooms: in a level without Rooms nothing happens")
+
+
+## Waits for the level to have started again after a death. Null when it has not.
+func _level_again(old: Entity) -> Entity:
+	for _frame: int in 60 * 30:
+		await get_tree().physics_frame
+		if not is_instance_valid(old):
+			break
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again == null or again == old:
+		return null
+	if not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+	await _frames(5)
+	return again
+
+
+## What is solid inside the box of a piece.
+func _in_the_way(rooms: EntityRooms, piece: Node3D, own: Array[RID]) -> Array:
+	var local: AABB = rooms._local_bounds(piece)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(maxf(local.size.x - 0.06, 0.05), maxf(local.size.y - 0.14, 0.05), maxf(local.size.z - 0.06, 0.05))
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = piece.global_transform * Transform3D(Basis.IDENTITY, local.get_center() + Vector3.UP * 0.05)
+	query.collision_mask = 3
+	query.exclude = own
+	var found: Array = []
+	for hit: Dictionary in piece.get_world_3d().direct_space_state.intersect_shape(query, 4):
+		found.append(String((hit["collider"] as Node).get_path()))
+	return found
+
+
+## Where the slow one started, measured against the rules: outside the room, out of sight,
+## 8 to 15 m off by the way it has to walk.
+func _slow_start(entity: Entity, player: PlayerController, room: AABB, place: Vector3) -> Dictionary:
+	var navigation: EntityNavigation = entity._navigation
+	var length: float = EntityNavigation.path_length(navigation.path(place, navigation.closest(player.global_position)))
+	var seen: bool = false
+	for height: float in [0.2, 0.9, 1.6]:
+		seen = seen or entity._senses.is_clear_to_eyes(place + Vector3.UP * height)
+	return {"length": length, "seen": seen, "inside": room.has_volume() and room.has_point(place + Vector3.UP * 0.5),
+			"ok": length >= entity.slow_one_nearest - 0.3 and length <= entity.slow_one_farthest + 0.3 and not seen and not (room.has_volume() and room.has_point(place + Vector3.UP * 0.5))}
+
+
+## Walks the player into a changed room as far as it takes for the slow one to be rolled for.
+func _go_deep(entity: Entity, player: PlayerController, room: EntityRooms.Room, outside: Vector3) -> void:
+	var navigation: EntityNavigation = entity._navigation
+	_put_player(player, outside)
+	await _frames(5)
+	var way: PackedVector3Array = navigation.path(navigation.closest(outside), navigation.closest(room.centre))
+	# Half a metre at a time, as someone walking in would.
+	for index: int in range(1, way.size()):
+		var steps: int = maxi(ceili(way[index - 1].distance_to(way[index]) / 0.5), 1)
+		for step: int in range(1, steps + 1):
+			_put_player(player, way[index - 1].lerp(way[index], float(step) / steps))
+			await get_tree().physics_frame
+	await _frames(5)
+
+
+func _check_slow() -> void:
+	var entity: Entity = await _placed_level()
+	var level: Node = get_tree().current_scene
+	var player: PlayerController = level.get_node("Player")
+	var rooms: EntityRooms = entity._changed_rooms
+	var slow: EntitySlow = entity._slow
+	var navigation: EntityNavigation = entity._navigation
+	var events: Array = []
+	_room_events(entity, events)
+	var came: Array[Vector3] = []
+	var log: Array[String] = []
+	# Measured the moment it comes: the player walks on.
+	var starts: Array[Dictionary] = []
+	var from_room: Array[AABB] = [AABB()]
+	entity.slow_one_came.connect(func(place: Vector3) -> void:
+		came.append(place)
+		starts.append(_slow_start(entity, player, from_room[0], place)))
+	entity.slow_one_stepped.connect(func(_place: Vector3) -> void: log.append("step"))
+	entity.slow_one_hit.connect(func(_place: Vector3, left: float) -> void: log.append("hit %.1f" % left))
+	entity.slow_one_died.connect(func(_place: Vector3) -> void: log.append("died"))
+	entity.slow_one_caught.connect(func() -> void: log.append("caught"))
+	for name: String in ["took_form", "noticed", "chasing", "jumped", "bulb_burst", "room_crashed", "house_stirred"]:
+		if entity.has_signal(name):
+			entity.connect(name, func(_a: Variant = null, _b: Variant = null) -> void: log.append("other " + name))
+	entity.uses_slow_one = true
+	entity._mind.sanity = 1.0
+	rooms._find_rooms()
+	await _frames(5)
+	# The rules that are not chance.
+	entity.slow_one_chance_first = 1.0
+	slow._played = 599.0
+	slow.consider(AABB(), 1)
+	var too_soon: bool = not slow.is_wanted()
+	slow._played = 601.0
+	slow.consider(AABB(), 1)
+	var soon_enough: bool = slow.is_wanted()
+	slow._is_wanted = false
+	_say(too_soon and soon_enough, "slow: never in the first 10 minutes of play (at 599 s no, at 601 s yes)")
+	var refused: Array[String] = []
+	for off: String in ["uses_slow_one", "can_hunt"]:
+		entity.set(off, false)
+		slow.consider(AABB(), 1)
+		if not slow.is_wanted():
+			refused.append(off)
+		slow._is_wanted = false
+		entity.set(off, true)
+	_quiet(entity)
+	entity.uses_slow_one = true
+	entity.state = Entity.State.CHASE
+	slow.consider(AABB(), 1)
+	if not slow.is_wanted():
+		refused.append("hunt")
+	slow._is_wanted = false
+	entity.state = Entity.State.GONE
+	_say(refused.size() == 3, "slow: never with Uses Slow One or Can Hunt off, and never in a hunt %s" % [refused])
+	# How often, by how far the room has changed.
+	entity.slow_one_chance_first = 0.04
+	var rates: PackedFloat32Array = []
+	for stage: int in [1, 2, 3]:
+		var times: int = 0
+		for _roll: int in 8000:
+			slow.consider(AABB(), stage)
+			if slow.is_wanted():
+				times += 1
+			slow._is_wanted = false
+		rates.append(times / 8000.0)
+	_say(absf(rates[0] - 0.04) < 0.009 and absf(rates[1] - 0.1) < 0.014 and absf(rates[2] - 1.0 / 6.0) < 0.017,
+			"slow: it comes 1 time in 25, 1 in 10 and 1 in 6 by how far the room has changed (%.3f, %.3f, %.3f in 8000 visits each)" % [rates[0], rates[1], rates[2]])
+	# A room that has changed, big enough to come 3 m into.
+	entity.room_crash_seconds = 0.5
+	var room: EntityRooms.Room = null
+	for candidate: EntityRooms.Room in rooms._rooms:
+		if absf(candidate.floor_y) > 0.5 or candidate.box.size.x < 7.0 or candidate.box.size.z < 7.0 or candidate.box.size.x > 24.0:
+			continue
+		if navigation.closest(candidate.centre).distance_to(candidate.centre) > 1.5:
+			continue
+		_put_player(player, _far_from(entity, rooms, candidate))
+		await _frames(3)
+		if await _change_room(entity, candidate.node, 3, 6.0, events) >= 0.0:
+			room = candidate
+			break
+	_say(room != null, "slow: a room of the ground floor has changed (%s)" % (room.node.name if room != null else &"none"))
+	if room == null:
+		return
+	var outside: Vector3 = Vector3.INF
+	for _try: int in 300:
+		var spot: Vector3 = navigation.random_point_near(room.centre, 16.0)
+		if absf(spot.y - room.floor_y) < 0.5 and not room.box.grow(1.0).has_point(spot + Vector3.UP * 0.5) and not navigation.is_on_outdoor_map(spot):
+			outside = spot
+			break
+	# It comes: the real way, the player walking into the room.
+	entity.slow_one_chance_first = 1.0
+	entity.slow_one_chance_second = 1.0
+	entity.slow_one_chance_third = 1.0
+	slow._played = 1000.0
+	events.clear()
+	from_room[0] = room.box
+	await _go_deep(entity, player, room, outside)
+	for _frame: int in 60 * 8:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	var first: Dictionary = starts[0] if not came.is_empty() else {}
+	_say(not came.is_empty() and first["ok"] and entity.is_slow_one_about() and events.has("entered %s 3" % room.node.name),
+			"slow: with the player well inside the changed room it starts outside it, unseen, by the walked way %.1f m off (inside the room %s, in sight %s) %s" % [first.get("length", -1.0), first.get("inside", "?"), first.get("seen", "?"), [slow.describe(), outside, player.global_position, events, rooms._is_deep, entity.state, entity.is_physical] if came.is_empty() else []])
+	if came.is_empty():
+		return
+	var thing: SlowOne = slow.thing
+	_say(thing.collision_layer == 8 and is_equal_approx(thing.health, 12.0) and is_equal_approx(thing.speed, 0.6) and is_equal_approx(thing.door_seconds, 3.0) and is_equal_approx(thing.hit_stops_seconds, 0.3),
+			"slow: it is on layer 4, takes 12 bullets, walks 0.6 m/s, waits 3 s at a door and stops 0.3 s when hit")
+	# While it is about nothing else happens, whatever the light. The player keeps away.
+	var spots: PackedVector3Array = []
+	for other: EntityRooms.Room in rooms._rooms:
+		var spot: Vector3 = navigation.closest(other.centre + Vector3.UP * 0.2)
+		if spot.distance_to(other.centre) < 1.5 and absf(other.floor_y) < 0.5 and not navigation.is_on_outdoor_map(spot):
+			spots.append(spot)
+	# A small room behind one door, to see it open that door.
+	var closet: Vector3 = Vector3.INF
+	var closet_door: Door = null
+	for other: EntityRooms.Room in rooms._rooms:
+		if other.box.size.x > 7.0 or other.box.size.z > 7.0 or absf(other.floor_y) > 0.5:
+			continue
+		var doors_here: Array[Door] = []
+		for door: Door in navigation.doors:
+			if not door.locked and other.box.grow(0.5).has_point(door.global_position + Vector3.UP * 0.5):
+				doors_here.append(door)
+		var spot: Vector3 = navigation.closest(other.centre + Vector3.UP * 0.2)
+		if doors_here.size() == 1 and spot.distance_to(other.centre) < 1.5:
+			closet = spot
+			closet_door = doors_here[0]
+	entity.uses_bulb_bursts = true
+	entity._bulbs.wait_left = 5.0
+	rooms.wait_left = 5.0
+	entity._mind.sanity = 0.5
+	entity._state_time = -50.0
+	var sanity_was: float = entity.get_sanity()
+	var state_time_was: float = entity._state_time
+	player.flashlight._set_on(true)
+	log.clear()
+	var gave_up: bool = false
+	var got_nearer: int = 0
+	var legs: int = 0
+	var walked: float = 0.0
+	var walking_frames: int = 0
+	var last_at: Vector3 = thing.global_position
+	var at_door_frames: int = 0
+	var door_waits: PackedFloat32Array = []
+	var door_was_shut: bool = false
+	var seconds: float = 0.0
+	var closet_leg: int = -1
+	for leg: int in 12:
+		# Somewhere far from it, each time; once the room behind one shut door.
+		var best: Vector3 = spots[0]
+		for spot: Vector3 in spots:
+			if EntityNavigation.path_length(navigation.path(thing.global_position, spot)) > EntityNavigation.path_length(navigation.path(thing.global_position, best)):
+				best = spot
+		# Not while it stands in there itself.
+		if leg >= 2 and closet_leg < 0 and closet_door != null and thing.global_position.distance_to(closet) > 6.0:
+			closet_leg = leg
+			best = closet
+			closet_door.place(0.0, false)
+		_put_player(player, best)
+		await _frames(3)
+		var from: float = EntityNavigation.path_length(navigation.path(thing.global_position, navigation.closest(player.global_position)))
+		for _frame: int in 60 * (200 if best == closet else 25):
+			await get_tree().physics_frame
+			seconds += 1.0 / 60.0
+			_turn_player(player, thing.global_position + Vector3.UP * 1.2)
+			gave_up = gave_up or not is_instance_valid(thing) or not thing.is_coming()
+			if gave_up:
+				break
+			var moved: float = last_at.distance_to(thing.global_position)
+			last_at = thing.global_position
+			if thing.is_at_door():
+				at_door_frames += 1
+				door_was_shut = door_was_shut or (leg == closet_leg and thing._mover.door_ahead == closet_door)
+			else:
+				if at_door_frames > 0:
+					door_waits.append(at_door_frames / 60.0)
+				at_door_frames = 0
+				if moved > 0.0001:
+					walked += moved
+					walking_frames += 1
+			# In the closet it has to have opened the door first: that is what this one is for.
+			var is_near: bool = thing.global_position.distance_to(player.global_position) < (1.6 if best == closet else 4.0)
+			if is_near and (best != closet or closet_door.is_open):
+				break
+		if gave_up:
+			break
+		legs += 1
+		var to: float = EntityNavigation.path_length(navigation.path(thing.global_position, navigation.closest(player.global_position)))
+		if from - to > 6.0 or to < 5.0:
+			got_nearer += 1
+	var pace: float = walked / maxf(walking_frames / 60.0, 0.01)
+	_say(not gave_up and legs == 12 and got_nearer >= 11 and seconds >= 300.0, "slow: it never gives up: %.0f s of the player keeping away, and on each of 12 stretches it is still coming and has got nearer (%d of %d)" % [seconds, got_nearer, legs])
+	_say(absf(pace - 0.6) < 0.03, "slow: it walks at 0.6 m/s with the flashlight on it all the way (%.2f m/s over %.0f m)" % [pace, walked])
+	var three: int = 0
+	for wait: float in door_waits:
+		if wait > 2.95 and wait < 3.7:
+			three += 1
+	_say(not door_waits.is_empty() and three == door_waits.size() and door_was_shut and (closet_door == null or closet_door.is_open),
+			"slow: a shut door holds it 3 s, then it opens it and comes through as it swings (%d doors: %s s with the swing; the one shut behind the player %s, %s)" % [door_waits.size(), door_waits, door_was_shut, closet_door])
+	var others: Array[String] = []
+	for line: String in log:
+		if line.begins_with("other"):
+			others.append(line)
+	_say(others.is_empty() and is_equal_approx(entity.get_sanity(), sanity_was) and is_equal_approx(entity._state_time, state_time_was) and is_equal_approx(entity._bulbs.wait_left, 5.0)
+			and is_equal_approx(rooms.wait_left, 5.0) and entity.state == Entity.State.GONE and entity._presence.place == EntityPresence.Place.NOWHERE and log.count("step") > 100,
+			"slow: in that time nothing else of the entity happened: no hunt, no haunting, no bulb, no room, every clock stood still, and sanity is what it was (%.3f, mostly in the dark behind the flashlight) %s" % [entity.get_sanity(), others])
+	entity.uses_bulb_bursts = false
+	rooms.wait_left = 100000.0
+	# Hits: each stops it for a moment, nothing more.
+	_put_player(player, navigation.closest(thing.global_position + (thing.global_position - player.global_position).normalized() * -9.0))
+	await _frames(30)
+	var stops: PackedFloat32Array = []
+	for hit: int in 2:
+		await _frames(60)
+		var stood_at: Vector3 = thing.global_position
+		if hit == 0:
+			thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+		else:
+			thing.take_blow(thing.global_position + Vector3.UP, 2.5)
+		var frames: int = 0
+		while frames < 180 and thing.global_position.distance_to(stood_at) < 0.001:
+			await get_tree().physics_frame
+			frames += 1
+		stops.append(frames / 60.0)
+	await _frames(60)
+	var after_at: Vector3 = thing.global_position
+	await _frames(120)
+	var pace_after: float = after_at.distance_to(thing.global_position) / 2.0
+	_say(absf(stops[0] - 0.3) < 0.06 and absf(stops[1] - 2.0) < 0.06 and is_equal_approx(thing.health, 8.5) and thing.is_coming() and (pace_after < 0.63 or thing.is_at_door()),
+			"slow: a bullet takes 1 and a blow of 2.5 takes 2.5 (%.1f left), each stops it %.2f and %.2f s, and it comes on no faster (%.2f m/s)" % [thing.health, stops[0], stops[1], pace_after])
+	for _shot: int in 8:
+		thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	var alive: bool = thing.is_coming() and is_equal_approx(thing.health, 0.5)
+	thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	await _frames(60)
+	var lay_at: Vector3 = thing.global_position
+	await _frames(180)
+	_say(alive and log.has("died") and not entity.is_slow_one_about() and is_instance_valid(thing) and thing.state == SlowOne.State.DEAD and thing.collision_layer == 0
+			and thing.global_position.is_equal_approx(lay_at) and thing.get_node("Body").rotation.x < -1.5,
+			"slow: the last of its health kills it: it falls and lies there, and can no longer be hit or catch")
+	_say(entity._state_time > state_time_was + 2.0, "slow: with it dead the entity's own time goes on")
+	_put_player(player, _far_from(entity, rooms, room))
+	await _frames(120)
+	_say(not is_instance_valid(thing) and slow.thing == null, "slow: its body is gone once the player has left it far behind, out of sight")
+	# Never twice in 20 minutes of play.
+	var came_at: float = float(Progress.value_of(EntitySlow.LAST_KEY))
+	slow._played = came_at + 1199.0
+	slow.consider(AABB(), 3)
+	var too_early: bool = not slow.is_wanted()
+	slow._played = came_at + 1201.0
+	var late_enough: bool = slow.may_come()
+	_say(absf(came_at - 1000.0) < 5.0 and too_early and late_enough, "slow: never again within 20 minutes of play (1199 s after the last no, 1201 s yes)")
+	# Twelve bullets, counted, on one sent for from the Testing tick.
+	slow._played = came_at + 300.0
+	came.clear()
+	starts.clear()
+	from_room[0] = AABB()
+	log.clear()
+	_put_player(player, navigation.closest(room.centre))
+	player.flashlight._set_on(false)
+	await _frames(10)
+	entity.slow_one_now = true
+	for _frame: int in 60 * 10:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	var second: Dictionary = starts[0] if not came.is_empty() else {}
+	_say(not came.is_empty() and second["ok"], "slow: Slow One Now sends one whatever the chance and the times, and it too starts unseen, %.1f m off by the walked way" % second.get("length", -1.0))
+	if came.is_empty():
+		return
+	thing = slow.thing
+	for _shot: int in 11:
+		thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	var after_eleven: bool = thing.is_coming() and not log.has("died")
+	thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	_say(after_eleven and log.has("died") and thing.state == SlowOne.State.DEAD and log.count("died") == 1, "slow: eleven bullets leave it coming, the twelfth kills it")
+	slow.vanish()
+	# The bat: half a bullet's worth, once every 2 s, by a player who stands where they are.
+	came.clear()
+	log.clear()
+	entity.restart_when_caught = false
+	_put_player(player, navigation.closest(room.centre))
+	await _frames(10)
+	entity.slow_one_now = true
+	for _frame: int in 60 * 10:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	if not came.is_empty():
+		thing = slow.thing
+		var blows: int = 0
+		var nearest: float = INF
+		var since: int = 120
+		for _frame: int in 60 * 120:
+			await get_tree().physics_frame
+			since += 1
+			var gap: Vector3 = thing.global_position - player.global_position
+			var flat: float = Vector2(gap.x, gap.z).length()
+			nearest = minf(nearest, flat)
+			if flat <= 1.4 and since >= 120 and not thing.is_at_door():
+				thing.take_blow(thing.global_position + Vector3.UP, 0.5)
+				blows += 1
+				since = 0
+			if log.has("died") or log.has("caught"):
+				break
+		_say(blows == 24 and log.has("died") and not log.has("caught"),
+				"slow: 24 blows of 0.5, one every 2 s from 1.4 m, kill it before it gets to a player who stands still (%d blows, never nearer than %.2f m)" % [blows, nearest])
+	else:
+		_say(false, "slow: one comes to be beaten")
+	slow.vanish()
+	# It reaches a player who stands still: a real death, never a false one, and the level starts again.
+	slow._played = came_at + 2000.0
+	came.clear()
+	starts.clear()
+	from_room[0] = room.box
+	log.clear()
+	entity.restart_when_caught = true
+	entity.uses_false_catch = true
+	entity.false_catch_next = true
+	entity._mind.sanity = 0.5
+	await _go_deep(entity, player, room, outside)
+	for _frame: int in 60 * 8:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	var third: Dictionary = starts[0] if not came.is_empty() else {}
+	_say(not came.is_empty() and third["ok"], "slow: 2000 s of play later it comes again into the changed room (%.1f m off, unseen)" % third.get("length", -1.0))
+	if came.is_empty():
+		return
+	var caught_after: float = -1.0
+	for frame: int in 60 * 90:
+		await get_tree().physics_frame
+		if log.has("caught"):
+			caught_after = frame / 60.0
+			break
+	var played_then: float = slow.played_seconds()
+	_say(caught_after > 0.0 and caught_after >= float(third["length"]) / 0.6 - 3.0, "slow: it reaches a player who stands still and takes them (%.0f s for %.1f m)" % [caught_after, third.get("length", -1.0)])
+	var again: Entity = await _level_again(entity)
+	_say(again != null, "slow: that is a real death, also when the next catch was to be a false one: the level starts again")
+	if again == null:
+		return
+	var slow_again: EntitySlow = again._slow
+	again.slow_one_chance_third = 1.0
+	slow_again.consider(AABB(), 3)
+	_say(slow_again.played_seconds() >= played_then and slow_again.played_seconds() < played_then + 60.0 and slow_again.seconds_since_last() < 200.0 and not slow_again.is_wanted()
+			and slow_again.thing == null and not again.is_slow_one_about(),
+			"slow: after the death the time played goes on from where it was (%.0f s) and the 20 minutes still count (%.0f s since the last): none comes, and none is left in the level" % [slow_again.played_seconds(), slow_again.seconds_since_last()])
+
+
+## What the ceiling did, step by step, for the checks below.
+var _ceiling_drops: Array[Vector3] = []
+
+
+## The Crawler on the ceiling: it goes up out of sight, drops behind who walks beneath,
+## flees the beam, is shot down, stops at a shut door, and never leaves its body up there.
+func _check_ceiling() -> void:
+	_become("Crawler")
+	var crawler: EntityCrawler = _entity.form as EntityCrawler
+	var ceiling: EntityCeiling = _entity._ceiling
+	_entity.dropped_from_ceiling.connect(func(at: Vector3) -> void:
+		_ceiling_drops.append(at)
+		_log.append("dropped"))
+	_entity.climbed_ceiling.connect(func(_at: Vector3) -> void: _log.append("climbed"))
+	_entity.ceiling_scratched.connect(func(_at: Vector3) -> void: _log.append("ceiling_scratch"))
+	crawler.climbs_ceiling = true
+	_say(is_equal_approx(crawler.ceiling_chance, 0.25) and is_equal_approx(crawler.ceiling_gather_seconds, 1.0) and is_equal_approx(crawler.ceiling_drop_radius, 1.2) and is_equal_approx(crawler.ceiling_most_height, 5.0),
+			"ceiling: 1 time in 4, drops within 1.2 m, gathers itself for 1 s, ceilings up to 5 m")
+	var far := Vector3(24, 4.85, 9)
+	var room := Vector3(8, 0, 22)
+	# How often: each time it has lost the player and begins to search.
+	await _place(far, room, Entity.State.WANDER)
+	var ups: int = 0
+	for _roll: int in 400:
+		_entity._start_chase()
+		_entity._change_state(Entity.State.SEARCH)
+		if ceiling.phase == EntityCeiling.Phase.SEEKING:
+			ups += 1
+		ceiling.phase = EntityCeiling.Phase.NONE
+		# The same loss is not rolled for twice.
+		_entity._change_state(Entity.State.INVESTIGATE)
+		_entity._change_state(Entity.State.SEARCH)
+		if ceiling.phase == EntityCeiling.Phase.SEEKING:
+			ups += 1000
+	_say(ups > 70 and ups < 130, "ceiling: of 400 times it lost the player it goes up %d times" % ups)
+	# Off, and the other forms: never.
+	crawler.ceiling_chance = 1.0
+	crawler.climbs_ceiling = false
+	_entity._start_chase()
+	_entity._change_state(Entity.State.SEARCH)
+	var never: bool = ceiling.phase == EntityCeiling.Phase.NONE
+	crawler.climbs_ceiling = true
+	for other: String in ["TallOne", "StillOne"]:
+		_become(other)
+		_entity._start_chase()
+		_entity._change_state(Entity.State.SEARCH)
+		ceiling.ask()
+		never = never and ceiling.phase == EntityCeiling.Phase.NONE
+	_become("Crawler")
+	_say(never, "ceiling: never with Climbs Ceiling off, never the Tall One or the Still One")
+	# Up a wall, out of sight. The player is in the same house and looks about.
+	var climbs: int = 0
+	var seen_going_up: int = 0
+	var heights: PackedFloat32Array = []
+	for run: int in 6:
+		await _place([far, Vector3(8, 0.05, 30), Vector3(24, 0.05, 10)][run % 3], [room, room, Vector3(8, 0, 22)][run % 3], Entity.State.CHASE)
+		_entity._last_seen = _entity.global_position
+		_entity._change_state(Entity.State.SEARCH)
+		for _frame: int in 60 * 10:
+			await get_tree().physics_frame
+			_player.rotation.y += 0.05
+			if _log.has("climbed"):
+				break
+		if not _log.has("climbed"):
+			continue
+		climbs += 1
+		for _frame: int in 55:
+			if _ceiling_in_view():
+				seen_going_up += 1
+			await get_tree().physics_frame
+		if ceiling.is_up():
+			heights.append(_entity._body.global_position.y)
+	var at_ceiling: bool = heights.size() >= 3
+	for height: float in heights:
+		at_ceiling = at_ceiling and height > 3.0 and height < 4.7
+	_say(climbs >= 3 and seen_going_up == 0 and at_ceiling, "ceiling: it goes up in %d of 6 searches, seen doing it in %d steps, and hangs at %s m (the ceiling is at 4.5)" % [climbs, seen_going_up, heights])
+	# It moves about up there and never touches the floor or passes a shut door.
+	if await _get_up(far, room):
+		_close_doors()
+		_log.clear()
+		var start: Vector3 = _entity.global_position
+		var travelled: float = 0.0
+		var last: Vector3 = start
+		var through: int = 0
+		var off_ceiling: int = 0
+		var opened: int = _log.count("door_opened")
+		crawler.ceiling_seconds = 100.0
+		ceiling._up_left = 100.0
+		for _frame: int in 60 * 40:
+			await get_tree().physics_frame
+			var here: Vector3 = _entity.global_position
+			travelled += last.distance_to(here)
+			for door: Door in _entity._navigation.doors:
+				if not door.is_open and last.distance_to(here) > 0.0001 and EntityMover._crosses(door, last, here):
+					through += 1
+			last = here
+			if ceiling.phase == EntityCeiling.Phase.HANGING and absf(ceiling._ceiling_over(here) - _entity._body.position.y) > 0.3 and ceiling._ceiling_over(here) < _entity._body.position.y:
+				off_ceiling += 1
+		_say(travelled > 15.0 and through == 0 and _log.count("door_opened") == opened and off_ceiling == 0 and ceiling.is_up() and _log.count("ceiling_scratch") >= 4,
+				"ceiling: in 40 s it searches %.0f m of ceiling, passes no shut door (%d), opens none, is never above a lintel (%d steps) and scratches %d times" % [travelled, through, off_ceiling, _log.count("ceiling_scratch")])
+		_say(_entity._hit.global_position.y < _entity._body.global_position.y - 0.5 and _entity.get_node("Shadow").global_position.y < _entity._body.global_position.y - 0.5 and absf(absf(_entity._body.rotation.z) - PI) < 0.3,
+				"ceiling: the part a bullet can hit and its smoke hang with it, and it is upside down")
+	else:
+		_say(false, "ceiling: it got up to move about")
+	crawler.ceiling_seconds = 30.0
+	# Beneath it, without the flashlight: it lands behind, waits a second, then takes a player who stands.
+	if await _get_up(far, room):
+		_log.clear()
+		_ceiling_drops.clear()
+		_player.velocity = Vector3.ZERO
+		_player.global_position = _entity.global_position + Vector3(0.3, -0.1, 0)
+		_player.rotation.y = 0.7
+		_player.get_node("Head").rotation.x = 0.0
+		var began: float = await _wait_for("dropped", 3.0)
+		var land: Vector3 = _ceiling_drops[0] if began >= 0.0 else Vector3.INF
+		var gap: Vector3 = land - _player.global_position
+		gap.y = 0.0
+		var look: Vector3 = -_player.get_node("Head").global_basis.z
+		var on_floor: bool = absf(_entity._body.global_position.y - _player.global_position.y) < 0.12 and is_zero_approx(_entity._body.hang)
+		_say(began >= 0.4 and began < 0.7 and gap.length() > 1.4 and gap.length() < 2.4 and gap.normalized().dot(look) < 0.0 and on_floor,
+				"ceiling: the player stops beneath it in the dark: %.2f s later it is on the floor %.1f m from them, behind them" % [began, gap.length()])
+		var moved: float = 0.0
+		var early: bool = false
+		for _frame: int in 55:
+			await get_tree().physics_frame
+			moved = maxf(moved, _entity.global_position.distance_to(land))
+			early = early or _log.has("caught")
+		var caught: float = await _wait_for("caught", 5.0)
+		_say(moved < 0.05 and not early and caught >= 0.0, "ceiling: it stays there for a second (%.2f m) and catches nobody, then takes a player who still stands there (%.1f s on)" % [moved, caught])
+	else:
+		_say(false, "ceiling: it got up to drop")
+	# Lit: it does not drop, it makes off and comes down where it is not seen.
+	if await _get_up(far, room):
+		_log.clear()
+		_player.velocity = Vector3.ZERO
+		_player.global_position = _open_place_near(3.0)
+		_player.flashlight._set_on(true)
+		_look_at(_entity._body.global_position + Vector3.DOWN * 0.4)
+		await _frames(20)
+		var fled: bool = ceiling.is_fleeing()
+		var from: Vector3 = _entity.global_position
+		var lit_for: int = 0
+		var fastest: float = 0.0
+		var before: Vector3 = from
+		for _frame: int in 60 * 20:
+			await get_tree().physics_frame
+			lit_for += 1 if _entity.is_lit and ceiling.is_up() else 0
+			fastest = maxf(fastest, before.distance_to(_entity.global_position) * 60.0)
+			before = _entity.global_position
+			if not ceiling.is_on():
+				break
+		_say(fled and not _log.has("dropped") and fastest > 2.5 and lit_for < 60 * 4 and not ceiling.is_on() and from.distance_to(_entity.global_position) > 2.0,
+				"ceiling: the beam finds it: it does not drop but makes off at %.1f m/s, is out of the beam after %.1f s and comes down %.1f m away" % [fastest, lit_for / 60.0, from.distance_to(_entity.global_position)])
+		_say(_entity.is_physical and _entity.state != Entity.State.GONE and absf(_entity._body.position.y) < 0.4, "ceiling: and then it hunts on from the floor (%s)" % Entity.State.keys()[_entity.state])
+	else:
+		_say(false, "ceiling: it got up to be lit")
+	# Shot down. The bullets are the pistol's own.
+	if await _get_up(far, room):
+		_entity._forget_shots()
+		_log.clear()
+		_player.velocity = Vector3.ZERO
+		_player.global_position = _open_place_near(4.0)
+		# A list of its own: in a whole run the part about shots still writes in _shots.
+		var hits_heard: Array[int] = []
+		var count: Callable = func(_p: Vector3, hits: int) -> void: hits_heard.append(hits)
+		_entity.entity_shot.connect(count)
+		await _frames(2)
+		for _shot: int in 3:
+			_shoot_at(_entity._body.global_position + Vector3.DOWN * 0.45)
+		var down_in: int = 0
+		while _entity._body.hang > 0.0 and down_in < 120:
+			await get_tree().physics_frame
+			down_in += 1
+		await _frames(5)
+		_entity.entity_shot.disconnect(count)
+		_say(hits_heard == [1, 2, 3] and _entity.is_staggered() and down_in < 40 and absf(_entity._body.position.y) < 0.4 and not _log.has("dropped"),
+				"ceiling: three bullets %s bring it down in %.2f s, staggered on the floor" % [hits_heard, down_in / 60.0])
+	else:
+		_say(false, "ceiling: it got up to be shot")
+	# Whatever else ends it leaves no body up there.
+	var left_up: Array[String] = []
+	for ending: String in ["fade", "form", "stagger", "backs away", "well", "can hunt", "caught"]:
+		# Now and then a search finds no wall out of sight: that is no fault, so once more.
+		if not await _get_up(far, room) and not await _get_up(far, room):
+			left_up.append(ending + ": never got up")
+			continue
+		match ending:
+			"fade":
+				_entity.fade_away()
+			"form":
+				_become("TallOne")
+			"stagger":
+				_entity.stagger()
+			"backs away":
+				_entity.back_away()
+			"well":
+				_entity.chase_from_well()
+			"can hunt":
+				_entity.can_hunt = false
+			"caught":
+				_entity._catch()
+		await _frames(110)
+		var body: EntityBody = crawler.body
+		if ceiling.is_on() or not is_zero_approx(body.hang) or absf(body.position.y) > 0.4:
+			left_up.append("%s: %.1f m up, hang %.1f" % [ending, body.position.y, body.hang])
+		_entity.can_hunt = true
+		_entity._well.cancel()
+		_become("Crawler")
+	_say(left_up.is_empty(), "ceiling: no body stays up there after a fade, another form, a stagger, backing away, the well's chase, Can Hunt off or a catch %s" % [left_up])
+	# Its time up there ends too.
+	if await _get_up(far, room):
+		ceiling._up_left = 0.0
+		_log.clear()
+		var came: int = 0
+		while ceiling.is_on() and came < 60 * 12:
+			await get_tree().physics_frame
+			came += 1
+		_say(not ceiling.is_on() and absf(crawler.body.position.y) < 0.4 and not _log.has("dropped"), "ceiling: when its time is over it comes down out of sight (%.1f s) and the search goes on" % (came / 60.0))
+	# Too high, too low, no wall, outside: it stays down.
+	crawler.ceiling_most_height = 4.0
+	var too_high: bool = not await _get_up(far, room, 4.0)
+	crawler.ceiling_most_height = 5.0
+	crawler.ceiling_least_height = 4.9
+	var too_low: bool = not await _get_up(far, room, 4.0)
+	crawler.ceiling_least_height = 2.2
+	_say(too_high and too_low, "ceiling: it stays on the floor where the ceiling is higher than Ceiling Most Height or lower than Ceiling Least Height")
+	crawler.ceiling_chance = 0.25
+	crawler.climbs_ceiling = false
+	await _place(far, room, Entity.State.GONE)
+
+
+## Has it up on the ceiling near a place, by its own way of getting there.
+func _get_up(player_at: Vector3, entity_at: Vector3, seconds: float = 20.0) -> bool:
+	await _place(player_at, entity_at, Entity.State.CHASE)
+	_entity._last_seen = _entity.global_position
+	_entity._change_state(Entity.State.SEARCH)
+	_entity._ceiling.ask()
+	for _frame: int in int(seconds * 60.0):
+		await get_tree().physics_frame
+		_entity._state_time = 0.0
+		if _entity._ceiling.phase == EntityCeiling.Phase.HANGING:
+			return true
+	return false
+
+
+## On the floor so far from it, with nothing between the player there and what hangs above.
+func _open_place_near(metres: float) -> Vector3:
+	var hangs: Vector3 = _entity._body.global_position + Vector3.DOWN * 0.45
+	for turn: int in 16:
+		var spot: Vector3 = _entity.global_position + Vector3.FORWARD.rotated(Vector3.UP, TAU * turn / 16.0) * metres
+		var there: Vector3 = _entity._navigation.closest(spot)
+		if there.distance_to(spot) < 0.3 and _entity._senses.first_hit(there + Vector3.UP * 1.4, hangs, []).is_empty():
+			return there + Vector3.DOWN * 0.1
+	return _entity.global_position
+
+
+## Any part of the climbing body is on the player's screen with nothing in between.
+func _ceiling_in_view() -> bool:
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	for down: float in [0.1, 0.5, 0.9]:
+		var point: Vector3 = _entity._body.global_position + (Vector3.DOWN if _entity._body.hang > 0.5 else Vector3.UP) * down
+		if camera.is_position_in_frustum(point) and _entity._senses.is_clear_to_eyes(point):
+			return true
+	return false
+
+
+## The flashlight lies: each of the four kinds, in the level as placed. It comes and goes
+## outside the beam, is only a look, and costs a little once, when the player looks back.
+func _check_lies() -> void:
+	var entity: Entity = await _placed_level()
+	var level: Node = get_tree().current_scene
+	var player: PlayerController = level.get_node("Player")
+	var lies: EntityLies = entity._lies
+	var log: Array[String] = []
+	entity.flashlight_lied.connect(func(kind: StringName, _p: Vector3) -> void: log.append("lied " + kind))
+	entity.flashlight_lie_missed.connect(func(kind: StringName, _p: Vector3) -> void: log.append("missed " + kind))
+	entity._mind.sanity = 0.59
+	player.flashlight._set_on(true)
+	player.flashlight.charge = 1.0
+	# The switch and the sanity.
+	lies.due = 0.0
+	await _frames(60)
+	var stood_still: bool = is_zero_approx(lies.due)
+	entity.uses_flashlight_lies = true
+	entity._mind.sanity = 0.65
+	await _frames(60)
+	stood_still = stood_still and is_zero_approx(lies.due)
+	_say(stood_still and is_equal_approx(lies.wait_seconds(0.6), 300.0) and is_equal_approx(lies.wait_seconds(0.0), 180.0) and lies.wait_seconds(0.3) < 245.0,
+			"lies: every 5 minutes just below 60%% sanity, every 3 with none left (%.0f s at 30%%), never above it or switched off" % lies.wait_seconds(0.3))
+	entity._mind.sanity = 0.5
+	await _frames(120)
+	_say(absf(lies.due - 2.0 / lies.wait_seconds(0.5)) < 0.002, "lies: below it the time goes on")
+	lies.due = 0.0
+	entity.uses_flashlight_lies = false
+	var bodies: int = 0
+	var popped: Array[String] = []
+	var too_near: int = 0
+	var hidden: int = 0
+	var made: Dictionary = {}
+	var wrong: Array[String] = []
+	for kind: StringName in EntityLies.KINDS:
+		made[kind] = 0
+		for run: int in 40:
+			if made[kind] >= 3:
+				break
+			# Somewhere in the house, looking about, till there is one.
+			var spot: Vector3 = entity._navigation.random_point()
+			if kind == &"Wall":
+				spot = _hall_spot(entity)
+			if entity._navigation.is_on_outdoor_map(spot) or entity._navigation.is_up(spot):
+				continue
+			_put_player(player, spot)
+			player.get_node("Head").rotation.x = 0.0
+			player.rotation.y = randf() * TAU
+			await _frames(8)
+			log.clear()
+			lies.phase = EntityLies.Phase.NONE
+			lies.ask(kind)
+			entity._mind.sanity = 0.5
+			for frame: int in 60 * 4:
+				await get_tree().physics_frame
+				if lies.is_on():
+					break
+				if frame % 60 == 59:
+					player.rotation.y += 1.7
+			if not lies.is_on():
+				lies.vanish()
+				continue
+			# By the beam as it was when it came: it may be swinging on already.
+			var by_beam: bool = false
+			for point: Vector3 in lies.points:
+				by_beam = by_beam or rad_to_deg(lies._beam_was.angle_to(point - player.flashlight.global_position)) <= entity.light_angle + 8.0
+			if lies.points.is_empty() or by_beam:
+				popped.append("%s came in the beam" % kind)
+			if lies._distance() < 3.9:
+				too_near += 1
+			if lies._hides_something():
+				hidden += 1
+			if not lies.look.find_children("*", "CollisionObject3D", true, false).is_empty() or lies.look is CollisionObject3D:
+				bodies += 1
+			var middle: Vector3 = lies.box.get_center()
+			var door: Door = lies._door
+			var was_open: bool = door != null and door.is_open
+			var leaf: Node3D = lies._hidden[0] if door != null else null
+			# One pass of the beam, 150 degrees a second, over it and on.
+			var ended: Array = await _sweep(entity, player, lies, middle, 1.0)
+			if not log.has("lied " + kind):
+				# Something stood between this point of the pass and it.
+				lies.vanish()
+				continue
+			made[kind] += 1
+			if ended[0] != "":
+				popped.append("%s %s" % [kind, ended[0]])
+			if lies.is_on() or lies.look != null:
+				wrong.append("%s still there after the pass" % kind)
+			if door != null and (door.is_open != was_open or not leaf.visible):
+				wrong.append("the real door changed")
+			var kept: float = entity.get_sanity()
+			var lost_before: bool = log.has("missed " + kind)
+			await _sweep(entity, player, lies, middle, -1.0, 0.5)
+			await _sweep(entity, player, lies, middle, 1.0, 0.5)
+			var lost: float = kept - entity.get_sanity()
+			if log.count("missed " + kind) != 1 or log.count("lied " + kind) != 1 or (not lost_before and absf(lost - 0.05) > 0.002):
+				wrong.append("%s: looked back %d times, lost %.3f" % [kind, log.count("missed " + kind), lost])
+	_say(made[&"Corner"] >= 2 and made[&"Door"] >= 2 and made[&"Furniture"] >= 2 and made[&"Wall"] >= 1, "lies: each of the four shows on one pass of the beam %s" % [made])
+	_say(popped.is_empty(), "lies: all of them come and go outside the beam %s" % [popped])
+	_say(wrong.is_empty(), "lies: on the next pass there is nothing; that costs 5%% of sanity once, and the real doors are as they were %s" % [wrong])
+	_say(bodies == 0 and too_near == 0 and hidden == 0, "lies: nothing solid (%d), never within 3 m (%d), never before anything real (%d)" % [bodies, too_near, hidden])
+	# Held still on it, walked up to, a hunt, Can Haunt off.
+	for ending: String in ["held still", "walked up to", "hunt", "off"]:
+		var got: bool = false
+		for run: int in 120:
+			var spot: Vector3 = entity._navigation.random_point()
+			if entity._navigation.is_on_outdoor_map(spot) or entity._navigation.is_up(spot):
+				continue
+			_put_player(player, spot)
+			player.rotation.y = randf() * TAU
+			player.get_node("Head").rotation.x = 0.0
+			await _frames(8)
+			lies.phase = EntityLies.Phase.NONE
+			lies.ask(&"Door" if ending != "held still" else &"Furniture")
+			for _frame: int in 60 * 2:
+				await get_tree().physics_frame
+				if lies.is_on():
+					break
+			if lies.is_on():
+				got = true
+				break
+			lies.vanish()
+		if not got:
+			_say(false, "lies: one stands there to be %s" % ending)
+			continue
+		var leaf: Node3D = lies._hidden[0] if lies._door != null else null
+		log.clear()
+		match ending:
+			"held still":
+				var point: Vector3 = lies.box.get_center()
+				var held: int = -1
+				var dark: bool = false
+				for frame: int in 120:
+					_turn_player(player, point)
+					await get_tree().physics_frame
+					if not lies.is_on():
+						held = frame
+						dark = player.flashlight.is_blacked_out()
+						break
+				_say(held >= 0 and held < 60 and dark, "lies: a beam held still on one fails for a moment and it is gone (after %.2f s, dark %s)" % [held / 60.0, dark])
+			"walked up to":
+				_put_player(player, entity._navigation.closest(lies.box.get_center() + Vector3.DOWN) + Vector3(0.4, 0, 0.4))
+				await _frames(5)
+				_say(not lies.is_on() and leaf.visible, "lies: walked up to, it is gone and the real door shows")
+			"hunt":
+				entity._clear_tricks()
+				_say(not lies.is_on() and leaf.visible, "lies: when a hunt begins it is gone and the real door shows")
+			"off":
+				entity.can_haunt = false
+				_say(not lies.is_on() and leaf.visible, "lies: with Can Haunt off it is gone")
+				lies.ask()
+				await _frames(120)
+				_say(not lies.is_on(), "lies: and none comes")
+				entity.can_haunt = true
+	# Not with another trick on.
+	lies.phase = EntityLies.Phase.NONE
+	lies.ask()
+	var both: bool = false
+	entity._house.phase = EntityHouse.Phase.values()[1]
+	for _frame: int in 30:
+		lies.update(1.0 / 60.0, not entity._is_trick_on())
+		both = both or lies.is_on()
+	entity._house.phase = EntityHouse.Phase.IDLE
+	lies.vanish()
+	_say(not both, "lies: none comes while another trick is on")
+
+
+## A place in a hall: walls close on both sides and a long way to go.
+func _hall_spot(entity: Entity) -> Vector3:
+	var spot: Vector3 = entity._navigation.random_point()
+	for _try: int in 600:
+		var eyes: Vector3 = spot + Vector3.UP * 1.4
+		for way: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+			var side: Vector3 = way.cross(Vector3.UP)
+			if not entity._navigation.is_on_outdoor_map(spot) and not entity._navigation.is_up(spot) \
+					and not entity._lies._wall_hit(eyes, side * 4.0).is_empty() and not entity._lies._wall_hit(eyes, -side * 4.0).is_empty() \
+					and (entity._senses.first_hit(eyes, eyes + way * 9.0, []).is_empty() or entity._senses.first_hit(eyes, eyes - way * 9.0, []).is_empty()):
+				return spot
+		spot = entity._navigation.random_point()
+	return spot
+
+
+## Turns the player so that the beam passes over a point, from 60 degrees before it to 60
+## degrees past it. Says how a lie went, if it went while the beam was on it.
+func _sweep(entity: Entity, player: PlayerController, lies: EntityLies, point: Vector3, way: float, seconds: float = 0.8) -> Array:
+	var said: String = ""
+	var steps: int = roundi(seconds * 60.0)
+	_turn_player(player, point)
+	var middle: float = player.rotation.y
+	# Round to where the pass begins, without crossing the point.
+	for step: int in 50:
+		player.rotation.y = lerp_angle(player.rotation.y, middle - way * deg_to_rad(75.0), 1.0) if step == 0 else player.rotation.y
+		await get_tree().physics_frame
+	for step: int in steps + 1:
+		player.rotation.y = middle + way * deg_to_rad(lerpf(-75.0, 75.0, float(step) / steps))
+		var was_on: bool = lies.is_on()
+		await get_tree().physics_frame
+		if was_on and not lies.is_on() and lies._is_in_beam(2.0) and not player.flashlight.is_blacked_out():
+			said = "went in the beam"
+	await _frames(25)
+	return [said]

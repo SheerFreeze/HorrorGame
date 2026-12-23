@@ -45,7 +45,9 @@ Notes:
   shuts fast and is heard (the door's own `creaking` and `swing_ended`).
 - A turning fan stops when the player walks under it (2 m), then turns backwards for 20 s. The cellar bulb is pushed
   25 degrees while the player is in the cellar. A fridge out of sight opens and stays open. Below 50% only: the clock
-  strikes thirteen; up to 5 lit lamps within 25 m go out 0.9 s apart, the farthest first, and come back after 12 s.
+  strikes thirteen; up to 5 lit lamps within 25 m go out 0.9 s apart, the farthest first, and their switches do
+  nothing for 12 s. **Decided:** "the lights should stay off when it's over until you turn them back on yourself": so too for
+  the lamps that go out as it passes or takes form. Only the Still One's blink gives the light back by itself.
 - It never touches: a locked door, a door with a key or a free side, a door about to lock, any door a part of the story
   names in a `door_name` (DoorLock, StoryTrigger and the like), anything in the group `house_leaves_alone` or named in
   House Leaves Alone, a door within 3 m of the player (6 by default), a door in the player's line of sight for the silent
@@ -104,6 +106,21 @@ Notes:
 - Open: someone who spins fast without ever stopping on it does not spot it (0.4 s on it is needed). It does not use
   the porch posts or the gate as cover, and it does not go round a building it would have to pass through.
 
+### Getting the player into the dark (built)
+- **Decided:** "make them turn red once every couple minutes, one close by will turn red, and you have to turn it off and
+  on or it will burst even if you aren't looking at it. trying to get you into the darkness". Every 120 to 180 s, a lit
+  light within 10 m on the player's floor that can be switched, one whose light they stand in first; none lit: it looks
+  again every 20 s. Left alone the bulb blows after 30 s. The 12% sanity for that only counts when the player looked at
+  it or stood in its light. Between red lights it only shows as eyes. A red light may be the last bulb on a floor.
+- **Decided:** "the more rooms you light, the longer you stay in one, the sooner it acts. lower sanity makes it quicker.
+  and never bursts the last working bulb on a floor except when it's a red light". `entity_lights_out.gd`: 180 s with one
+  room lit; 35% faster for each further room; up to 100% more after 2 minutes in the light of one room; up to twice as
+  fast at no sanity; never under 30 s. 4 in 5 the light is switched off, 1 in 5 its bulb bursts. At first always
+  another room's light, after 2 minutes in one the player's own 6 times in 10. No time goes by with every light off.
+- The rooms of the switch safe are left alone until it is open (only its wall switches count); a red light may still
+  come there.
+- Open: what happens only in the dark.
+
 ### Sanity and light (built)
 - **Decided:** "the flashlight should not give you sanity back"; a lit house lamp does ("Yes, lamps do").
 - Without any light the player loses 0.3% a second. With only the flashlight on (charge above Light Weakest Charge) nothing
@@ -160,7 +177,8 @@ Notes:
   Shot Immune Seconds, Shot Flinch Seconds, Shot Flinch Slowdown, Shot Starts Chase); per form Hit Height, Hit Radius
   and Hits Needed Times. Testing: Stagger Now.
 - For sound and looks: `entity_shot(point, hits_so_far)` (0 when the hit did not count), `staggered(point)`,
-  `recovered`. `take_shot(point)` and `stagger()` do the same from outside; `is_staggered()`.
+  `recovered`. `take_shot(point)`, `take_blow(point, strength)` (a weapon in the hand: strength 1 counts as a bullet,
+  0.5 as half of one) and `stagger()` do the same from outside; `is_staggered()`.
 - Open: the pistol does not tell the entity about the shot's noise, so it does not hear a shot that misses. The
   pistol has the signal `fired`; one line on either side would do it. Earlier ideas not built: a different effect
   per form (head shots only for the Tall One, nothing for the Still One).
@@ -401,6 +419,61 @@ disappear in light."
 - The check counts a part as seen when it shows in a strip at least one pixel wide (of a screen 1080 high), and its
   failure line now names the point, the piece's turn, how far and how many pixels wide.
 
+### The Crawler on the ceiling (built, look is a stand-in)
+
+- **Decided:** 1 time in 4 ("it shouldn't be too rare an experience").
+- Each time it loses the player and begins to search it is rolled for, once. Then it looks for a wall out of the
+  player's sight, 3 m or more from them, and goes up it in 0.8 s. Finding none within 12 s it searches on the floor, so
+  in a room the player can see all of it goes up less often than 1 in 4.
+- Up there it searches as on the floor, for 30 s (`Ceiling Seconds`), and then comes down where it is not seen. Only
+  under ceilings of 2.2 to 5 m; not in the attic, not outside, not over stairs. The house's own ceilings are 4.5 m
+  downstairs and lower upstairs.
+- Doorways, the simplest honest rule: it never leaves the walls and ceiling. Before a doorway it comes down the wall to
+  the lintel, passes beneath that and goes up again. A shut door it does not pass, and it opens none from up there.
+- Beneath it (1.2 m) with nothing in between and the beam not on it: it lets go, lands 2 m behind the player in 0.5 s,
+  gathers itself for 1 s and then chases. With no floor behind them to land on it waits.
+- The beam on it: no drop. It makes off at its chase speed, out of the beam, for 3 s or more, and comes down out of
+  sight; then it comes to where the beam came from.
+- When it sees the player some other way it comes along the ceiling for up to 4 s (over them, it drops), or comes down
+  as soon as it is out of their sight. After 4 s it comes down also in sight.
+- A lit lamp holds it up there as on the floor (not while it flees the beam). The stand-off begins only on the floor.
+- Bullets find it up there; the third within 6 s brings it down, staggered.
+- Tells: `ceiling_scratched(place)` every 1.5 to 4 s as it moves, for a sound, and a little dust from that place.
+- The look is a stand-in: the model turned upside down, sliding straight up the wall. Its own animations are asked for.
+
+### The slow one (built, look is a stand-in)
+
+- **Decided:** its own thing, not one of the attic's; so rare that a game may go by without it; 12 bullets.
+- When the player is well inside a changed room (3 m past where they came in, or at the middle of a smaller one) it is
+  rolled for: 1 in 25, 1 in 10 or 1 in 6 by how far that room has changed. Never in the first 10 minutes of play and never
+  within 20 minutes of the last one. The time played and the last coming are kept in `Progress`
+  (`entity_play_seconds`, `entity_slow_one_last`), so neither a death nor Continue starts them again.
+- It starts outside the room, out of sight, 8 to 15 m off by the way it has to walk, and comes at 0.6 m/s (the player
+  walks 1.8). It never rushes, never gives up and never goes back. A shut door holds it 3 s. No lamp or flashlight does.
+- Reaching the player it kills: always a real death, never a false catch.
+- `Slow One Health` 12: a bullet takes 1, a blow what the weapon says (`take_blow(point, strength)`; the bat's 0.5
+  makes 24 blows). A bullet stops it 0.3 s, a blow holds it 2 s (`Slow One Blow Stops Seconds`): the bat swings once in
+  2 s at best, and held for only 1 s it would come 0.6 m nearer with every swing and catch a player who stands still. Dead it lies there until the player is 10 m off and cannot see it. The 20 minutes count from when it came.
+- While it is about nothing else of the entity happens: no hunt, no haunting, no bulb, no room; every clock waits.
+  Sanity stands still, in the dark and in light, and looking at it costs nothing: it is a body to run from or shoot.
+- Off with Can Hunt. Testing: Slow One Now.
+
+### The flashlight lies (built, looks are stand-ins)
+
+- **Decided:** below 60% sanity, every 3 to 5 minutes, more often as sanity drops. One pass of the beam shows something
+  that is not so, the next does not. The time from one to the next runs from 300 s just below 60% to 180 s with none left.
+- Four kinds, one at random: a figure in a corner, its face to the wall; a door that looks open when it is shut, or shut
+  when it is open; a piece of furniture on clear floor; a blank wall across a hall, at least 2 m before its real end.
+- It is put where the beam is not (10 degrees or more outside it), indoors, in the dark, on the player's floor, in reach of
+  the eyes and at least 4 m off, and is taken away once the beam has passed. Not swept over within 25 s it goes again.
+- A beam that slows down on it (under 25 degrees a second for 0.15 s) or stays on it 1.2 s fails for 0.14 s, and in that
+  blink it goes. The same when the player comes within 3 m, the real door moves, or a hunt begins.
+- When the beam comes back within 30 s and it is gone: 5% sanity, once. Never looked back: nothing lost.
+- Only a look. No collision, the real door is where it was, and it is never put before anything that can be taken, used or
+  shot. Doors named by a story node and what the house leaves alone are never lied about.
+- Never in a hunt, never with another trick on, and none begins while one stands there. Off with Can Haunt.
+  Nothing of it is kept through a death. Testing: Lie Now, with Lie Kind Now for which.
+
 ## Not built yet
 
 ### The first enemy (upstairs left hall)
@@ -422,7 +495,6 @@ disappear in light."
   knocking in the well, barn doors open, one tree too many in the orchard, three seconds without rain sound.
 
 ### Later
-- The Crawler climbs walls and ceilings, once the lunges have been tried in play.
 - The entity uses `open_wide()` on doors that are ajar, once the route branch is in main.
 - Other enemies that come when sanity drops too far.
 

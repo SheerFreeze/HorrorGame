@@ -1,12 +1,13 @@
 class_name EntityLamps
 extends Node
 ## What the entity does to the lamps in the house. They flicker when it is near,
-## go out as it passes and come back when it has left. While it hunts, a lit lamp
+## go out as it passes. When it has left they work again, but stay switched off until the
+## player switches them on. While it hunts, a lit lamp
 ## stops it for a moment, until the bulb blows. Numbers come from entity.gd.
 
 signal lamp_blown(lamp: LightFixture)
 
-## How much further than the going-out distance it must be before a lamp comes back.
+## How much further than the going-out distance it must be before a lamp works again.
 const COME_BACK_EXTRA: float = 2.0
 
 var flicker_distance: float = 9.0
@@ -65,9 +66,10 @@ func take_form() -> void:
 	for lamp: LightFixture in _lamps():
 		if lamp.is_lit() and _distance(lamp) < flicker_distance:
 			lamp.go_out(randf_range(1.5, 4.0))
+			_switch_off(lamp)
 
 
-## It is gone: every lamp it put out comes back.
+## It is gone: every lamp it put out works again, switched off.
 func let_go() -> void:
 	_forget_removed_lamps()
 	holding = null
@@ -122,7 +124,45 @@ func _on_repaired(lamp: LightFixture) -> void:
 
 func _let_back(lamp: LightFixture) -> void:
 	_put_out.erase(lamp)
+	free_switched_off(lamp)
+
+
+## A light that was put out works again, but stays dark until somebody switches it on.
+static func free_switched_off(lamp: LightFixture) -> void:
+	_switch_off(lamp)
 	lamp.come_back()
+
+
+## The wall switch that works this light, or null.
+static func switch_of(lamp: LightFixture) -> WallSwitch:
+	if lamp.get_parent() == null:
+		return null
+	for node: Node in lamp.get_parent().get_children():
+		var wall: WallSwitch = node as WallSwitch
+		if wall == null:
+			continue
+		if wall.lights.has(lamp) or (wall.lights.is_empty() and wall.use_room_lights \
+				and (lamp is CeilingFan or not lamp.can_switch or lamp.on_wall_switch)):
+			return wall
+	return null
+
+
+## Does this light count for a safe that opens by which rooms are switched on, and is not
+## open yet? The entity never undoes that (nor solves it).
+static func counts_for_safe(lamp: LightFixture) -> bool:
+	if switch_of(lamp) == null:
+		return false
+	for node: Node in lamp.get_tree().get_nodes_in_group(&"switch_safe"):
+		var safe: SwitchSafe = node as SwitchSafe
+		if safe != null and not safe.is_open and safe.room_names.has(lamp.get_parent().name):
+			return true
+	return false
+
+
+## Not a fridge: its light goes by its door, and nobody could switch it on again.
+static func _switch_off(lamp: LightFixture) -> void:
+	if not lamp is Fridge and not counts_for_safe(lamp):
+		lamp.set_on(false)
 
 
 func _lamps() -> Array[LightFixture]:

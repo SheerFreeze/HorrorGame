@@ -111,7 +111,7 @@ func vanish() -> void:
 	stop()
 
 
-## Ends what is going on: lamps come back, a fan is let go. A door keeps swinging to
+## Ends what is going on: lamps work again, a fan is let go. A door keeps swinging to
 ## where it was going. For a hunt that starts, or another scare.
 func stop() -> void:
 	if phase == Phase.LAMPS_GO or phase == Phase.LAMPS_DARK:
@@ -344,6 +344,11 @@ func _free_doors() -> Array[Door]:
 	return doors
 
 
+## Also for the other tricks that would do something with a door.
+func is_left_alone(door: Door) -> bool:
+	return _story_doors.has(String(door.name)) or _is_left_alone(door)
+
+
 func _is_left_alone(node: Node) -> bool:
 	return node.is_in_group(LEFT_ALONE_GROUP) or _entity.house_leaves_alone.has(String(node.name))
 
@@ -476,7 +481,7 @@ func _put_lamps_out() -> bool:
 	var lit: Array[LightFixture] = []
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
-		if lamp == null or lamp is Television or lamp is Fridge or not lamp.is_lit() or lamp.light == null or _is_left_alone(lamp):
+		if lamp == null or lamp is Television or lamp is Fridge or not lamp.is_lit() or lamp.light == null or _is_left_alone(lamp) or EntityLamps.counts_for_safe(lamp):
 			continue
 		if _distance_to(lamp.light.global_position) <= _entity.house_lamps_farthest and _is_light_on_player_floor(lamp.light.global_position):
 			lit.append(lamp)
@@ -511,11 +516,11 @@ func _update_lamps_going() -> void:
 	phase = Phase.LAMPS_DARK
 
 
-## Every lamp it put out works again. One that was switched off or blew stays so.
+## Every lamp it put out works again, but stays off until the player switches it on.
 func _bring_lamps_back() -> void:
 	for lamp: LightFixture in _lamps:
 		if is_instance_valid(lamp) and lamp.is_out:
-			lamp.come_back()
+			EntityLamps.free_switched_off(lamp)
 	_lamps.clear()
 	_lamps_out = 0
 	lamps_came_back.emit()
