@@ -2,7 +2,7 @@ extends Node
 ## Saves pictures of the outside of the house in the real level, under a plain lamp: the back wall with its beds and ivy,
 ## the back door, the front walk and door, and the mudroom walk.
 ## the roof from the ground, and the dining room.
-## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining, shelves) [--scene=res://...]
+## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining, shelves, room) [--scene=res://...]
 ## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
@@ -64,7 +64,13 @@ func _run() -> void:
 		["house_game_dining_chair", Vector3(33.0, 1.55, 8.5), Vector3(32.1, 0.7, 6.9), Vector3(33.4, 2.4, 8.4)],
 		["house_game_shelves_pantry", Vector3(49.0, 1.65, 12.9), Vector3(49.0, 1.0, 17.2), Vector3(49.0, 2.8, 13.6)],
 		["house_game_shelves_pantry_left", Vector3(50.4, 1.65, 14.0), Vector3(45.7, 0.95, 14.8), Vector3(49.0, 2.8, 14.4)],
-		["house_game_shelves_cellar", Vector3(17.6, -1.05, 11.2), Vector3(16.6, -1.7, 7.6), Vector3(17.0, -0.5, 10.6)]]
+		["house_game_shelves_cellar", Vector3(17.6, -1.05, 11.2), Vector3(16.6, -1.7, 7.6), Vector3(17.0, -0.5, 10.6)],
+		["house_game_room_wake", Vector3(13.4, 6.45, 4.4), Vector3(17.2, 5.5, 2.0), Vector3(14.4, 7.6, 3.6)],
+		["house_game_room_left_hall", Vector3(12.6, 6.45, 13.6), Vector3(9.6, 6.1, 10.3), Vector3(11.0, 7.6, 12.6)],
+		["house_game_room_study", Vector3(5.6, 1.65, 6.2), Vector3(10.0, 1.2, 3.2), Vector3(6.8, 3.2, 4.4)],
+		["house_game_room_great", Vector3(12.6, 1.65, 15.6), Vector3(9.4, 1.2, 12.0), Vector3(11.4, 3.2, 14.6)],
+		["house_game_room_sideboard", Vector3(28.6, 1.65, 2.9), Vector3(31.0, 1.0, 0.2), Vector3(29.6, 3.0, 2.8)],
+		["house_game_room_cellar_shelf", Vector3(22.6, -1.05, 28.6), Vector3(20.8, -1.7, 31.9), Vector3(21.6, -0.5, 29.4)]]
 	for shot: Array in shots:
 		if _only != "" and not (shot[0] as String).contains(_only):
 			continue

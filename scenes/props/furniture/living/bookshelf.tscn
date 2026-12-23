@@ -1,139 +1,69 @@
 [gd_scene format=3 uid="uid://dqlfecy7el5nu"]
 
-[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
-
-[sub_resource type="BoxMesh" id="Mesh_SideLeft"]
-material = ExtResource("wood")
-size = Vector3(0.048, 2.52, 0.408)
+[ext_resource type="PackedScene" path="res://assets/models/furniture/bookshelf.glb" id="model_bookshelf"]
 
 [sub_resource type="BoxShape3D" id="Shape_SideLeft"]
-size = Vector3(0.048, 2.52, 0.408)
-
-[sub_resource type="BoxMesh" id="Mesh_SideRight"]
-material = ExtResource("wood")
 size = Vector3(0.048, 2.52, 0.408)
 
 [sub_resource type="BoxShape3D" id="Shape_SideRight"]
 size = Vector3(0.048, 2.52, 0.408)
 
-[sub_resource type="BoxMesh" id="Mesh_Shelf1"]
-material = ExtResource("wood")
-size = Vector3(1.104, 0.048, 0.408)
-
 [sub_resource type="BoxShape3D" id="Shape_Shelf1"]
-size = Vector3(1.104, 0.048, 0.408)
-
-[sub_resource type="BoxMesh" id="Mesh_Shelf2"]
-material = ExtResource("wood")
 size = Vector3(1.104, 0.048, 0.408)
 
 [sub_resource type="BoxShape3D" id="Shape_Shelf2"]
 size = Vector3(1.104, 0.048, 0.408)
 
-[sub_resource type="BoxMesh" id="Mesh_Shelf3"]
-material = ExtResource("wood")
-size = Vector3(1.104, 0.048, 0.408)
-
 [sub_resource type="BoxShape3D" id="Shape_Shelf3"]
-size = Vector3(1.104, 0.048, 0.408)
-
-[sub_resource type="BoxMesh" id="Mesh_Shelf4"]
-material = ExtResource("wood")
 size = Vector3(1.104, 0.048, 0.408)
 
 [sub_resource type="BoxShape3D" id="Shape_Shelf4"]
 size = Vector3(1.104, 0.048, 0.408)
 
-[sub_resource type="BoxMesh" id="Mesh_Shelf5"]
-material = ExtResource("wood")
-size = Vector3(1.104, 0.048, 0.408)
-
 [sub_resource type="BoxShape3D" id="Shape_Shelf5"]
-size = Vector3(1.104, 0.048, 0.408)
-
-[sub_resource type="BoxMesh" id="Mesh_Shelf6"]
-material = ExtResource("wood")
 size = Vector3(1.104, 0.048, 0.408)
 
 [sub_resource type="BoxShape3D" id="Shape_Shelf6"]
 size = Vector3(1.104, 0.048, 0.408)
-
-[sub_resource type="BoxMesh" id="Mesh_Back"]
-material = ExtResource("wood")
-size = Vector3(1.104, 2.52, 0.024)
 
 [sub_resource type="BoxShape3D" id="Shape_Back"]
 size = Vector3(1.104, 2.52, 0.024)
 
 [node name="Bookshelf" type="StaticBody3D"]
 
-[node name="SideLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.576, 1.26, 0)
-mesh = SubResource("Mesh_SideLeft")
+[node name="Model" parent="." instance=ExtResource("model_bookshelf")]
 
 [node name="SideLeftCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.576, 1.26, 0)
 shape = SubResource("Shape_SideLeft")
 
-[node name="SideRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.576, 1.26, 0)
-mesh = SubResource("Mesh_SideRight")
-
 [node name="SideRightCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.576, 1.26, 0)
 shape = SubResource("Shape_SideRight")
-
-[node name="Shelf1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.084, 0)
-mesh = SubResource("Mesh_Shelf1")
 
 [node name="Shelf1Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.084, 0)
 shape = SubResource("Shape_Shelf1")
 
-[node name="Shelf2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5664, 0)
-mesh = SubResource("Mesh_Shelf2")
-
 [node name="Shelf2Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5664, 0)
 shape = SubResource("Shape_Shelf2")
-
-[node name="Shelf3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0488, 0)
-mesh = SubResource("Mesh_Shelf3")
 
 [node name="Shelf3Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0488, 0)
 shape = SubResource("Shape_Shelf3")
 
-[node name="Shelf4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5312, 0)
-mesh = SubResource("Mesh_Shelf4")
-
 [node name="Shelf4Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5312, 0)
 shape = SubResource("Shape_Shelf4")
-
-[node name="Shelf5" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0136, 0)
-mesh = SubResource("Mesh_Shelf5")
 
 [node name="Shelf5Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0136, 0)
 shape = SubResource("Shape_Shelf5")
 
-[node name="Shelf6" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.496, 0)
-mesh = SubResource("Mesh_Shelf6")
-
 [node name="Shelf6Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.496, 0)
 shape = SubResource("Shape_Shelf6")
-
-[node name="Back" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, -0.192)
-mesh = SubResource("Mesh_Back")
 
 [node name="BackCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, -0.192)
