@@ -7,6 +7,9 @@ extends Node
 @export var door_name: String = ""
 @export var starts_locked: bool = true
 @export var locked_message: String = "Locked"
+## On: it looks like any other door and says "Open" until the player has tried it once.
+## Each door remembers that for itself, also after dying.
+@export var says_nothing_untried: bool = false
 ## The item that unlocks it. Empty: no key fits, only the story opens it.
 @export var key_id: StringName = &""
 ## The side where the lock turns without a key.
@@ -27,6 +30,11 @@ func _ready() -> void:
 	door.free_side = free_side
 	if starts_locked and not Progress.has(_unlocked_id()):
 		door.place(0.0, true)
+	if says_nothing_untried and not Progress.has(_known_id()):
+		door.untried_prompt = "Open"
+		door.rattled.connect(func() -> void:
+			door.untried_prompt = ""
+			Progress.add(_known_id()))
 	if tried_id != &"":
 		door.rattled.connect(func() -> void: Progress.add(tried_id))
 	if key_look != null:
@@ -35,6 +43,10 @@ func _ready() -> void:
 		key.position = Vector3(door.width - 0.08, key_height, free_side * door.thickness * 0.5)
 		key.rotation.y = 0.0 if free_side > 0 else PI
 	door.unlocked.connect(func() -> void: Progress.add(_unlocked_id()))
+
+
+func _known_id() -> StringName:
+	return StringName("known locked " + door_name)
 
 
 ## An opened lock stays open, also after dying.

@@ -221,6 +221,7 @@ func open_doors_again(key_id: StringName, message: String) -> void:
 	for door: Door in _doors():
 		door.key_id = key_id
 		door.locked_message = message
+		door.untried_prompt = ""
 
 
 ## No key opens them again tonight.
@@ -229,6 +230,7 @@ func _seal_doors(at_once: bool) -> void:
 		door.key_id = &""
 		door.free_side = 0
 		door.locked_message = shut_message
+		door.untried_prompt = ""
 		if at_once:
 			door.place(0.0, true)
 		else:

@@ -41,6 +41,8 @@ signal unlocked
 ## A solid outside door: it closes with a heavier sound.
 @export var heavy: bool = false
 @export var locked_message: String = "Locked"
+## Said in place of the locked message, for a lock nobody knows of yet. The story clears it.
+var untried_prompt: String = ""
 ## The item that unlocks it, for example cellar_key. Empty: no key fits.
 @export var key_id: StringName = &""
 ## The side where the lock turns without a key, for example because the key is in it.
@@ -79,7 +81,9 @@ func _physics_process(delta: float) -> void:
 
 func get_prompt() -> String:
 	if locked:
-		return "Unlock" if _can_unlock() else locked_message
+		if _can_unlock():
+			return "Unlock"
+		return untried_prompt if untried_prompt != "" else locked_message
 	return "Close" if is_open and not is_ajar() else "Open"
 
 

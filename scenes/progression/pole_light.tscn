@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/light_fixture.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.2, 0.16, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.2, 0.21, 0.2, 1)
+metallic = 0.5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_bulb"]
+resource_local_to_scene = true
+albedo_color = Color(0.9, 0.85, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.82, 0.55, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="CylinderMesh" id="Mesh_pole"]
+top_radius = 0.09
+bottom_radius = 0.13
+height = 6.0
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="Mesh_shade"]
+top_radius = 0.07
+bottom_radius = 0.26
+height = 0.22
+radial_segments = 14
+
+[sub_resource type="SphereMesh" id="Mesh_bulb"]
+radius = 0.09
+height = 0.18
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderShape3D" id="Shape_pole"]
+radius = 0.13
+height = 6.0
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+size = Vector3(0.06, 0.06, 1.2)
+
+[node name="PoleLight" type="Node3D" node_paths=PackedStringArray("light", "glow_meshes") groups=["house_leaves_alone", "gives_no_sanity"]]
+script = ExtResource("script")
+can_switch = false
+brightness = 4.0
+reach = 11.0
+color = Color(1, 0.8, 0.52, 1)
+glow = 5.0
+takes_bulb = false
+light = NodePath("Light")
+glow_meshes = [NodePath("Bulb")]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+mesh = SubResource("Mesh_pole")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.75, 0.55)
+mesh = SubResource("Mesh_arm")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Shade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.62, 1.05)
+mesh = SubResource("Mesh_shade")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 1.05)
+cast_shadow = 0
+mesh = SubResource("Mesh_bulb")
+surface_material_override/0 = SubResource("Mat_bulb")
+
+[node name="Light" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 5.4, 1.05)
+visible = false
+light_color = Color(1, 0.8, 0.52, 1)
+light_energy = 4.0
+light_size = 0.1
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 30.0
+distance_fade_length = 20.0
+spot_range = 11.0
+spot_attenuation = 0.8
+spot_angle = 56.0
+spot_angle_attenuation = 1.1
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_pole")

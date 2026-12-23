@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/hanging_shape.gd" id="1_shape"]
+[ext_resource type="Script" path="res://scripts/progression/tried_thing.gd" id="2_tried"]
+[ext_resource type="PackedScene" path="res://scenes/props/mud/mud_smear.tscn" id="3_smear"]
+
+[sub_resource type="BoxShape3D" id="Shape_knot"]
+size = Vector3(0.55, 0.6, 0.55)
+
+[sub_resource type="CapsuleShape3D" id="Shape_solid"]
+radius = 0.26
+height = 1.75
+
+[sub_resource type="StandardMaterial3D" id="Mat_sheet"]
+albedo_color = Color(0.46, 0.43, 0.37, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_rope"]
+albedo_color = Color(0.36, 0.28, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_bark"]
+albedo_color = Color(0.16, 0.13, 0.1, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Mesh_legs"]
+material = SubResource("Mat_sheet")
+top_radius = 0.2
+bottom_radius = 0.11
+height = 0.85
+radial_segments = 14
+
+[sub_resource type="CapsuleMesh" id="Mesh_body"]
+material = SubResource("Mat_sheet")
+radius = 0.23
+height = 0.86
+radial_segments = 18
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Mat_sheet")
+radius = 0.13
+height = 0.29
+radial_segments = 16
+rings = 8
+
+[sub_resource type="TorusMesh" id="Mesh_tie"]
+material = SubResource("Mat_rope")
+inner_radius = 0.92
+outer_radius = 1.08
+rings = 20
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="Mesh_up"]
+material = SubResource("Mat_rope")
+size = Vector3(0.028, 0.55, 0.028)
+
+[sub_resource type="BoxMesh" id="Mesh_along"]
+material = SubResource("Mat_rope")
+size = Vector3(1.02, 0.028, 0.028)
+
+[sub_resource type="BoxMesh" id="Mesh_down"]
+material = SubResource("Mat_rope")
+size = Vector3(0.028, 1.12, 0.028)
+
+[sub_resource type="CylinderMesh" id="Mesh_branch"]
+material = SubResource("Mat_bark")
+top_radius = 0.045
+bottom_radius = 0.075
+height = 1.6
+radial_segments = 7
+
+[sub_resource type="SphereMesh" id="Mesh_knot"]
+material = SubResource("Mat_rope")
+radius = 0.06
+height = 0.12
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_fold"]
+material = SubResource("Mat_sheet")
+radius = 0.5
+height = 0.16
+radial_segments = 14
+rings = 5
+
+[node name="HangingShape" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_shape")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.3, 0.08)
+shape = SubResource("Shape_knot")
+
+[node name="Branch" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.75, 2.42, 0)
+mesh = SubResource("Mesh_branch")
+
+[node name="HungRope" type="Node3D" parent="."]
+
+[node name="Knot" type="MeshInstance3D" parent="HungRope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 1.3, 0)
+mesh = SubResource("Mesh_knot")
+
+[node name="AroundTrunk" type="MeshInstance3D" parent="HungRope"]
+transform = Transform3D(0.165, 0, 0, 0, 0.165, 0, 0, 0, 0.165, 0, 1.3, 0)
+mesh = SubResource("Mesh_tie")
+
+[node name="AroundTrunk2" type="MeshInstance3D" parent="HungRope"]
+transform = Transform3D(0.165, 0, 0, 0, 0.165, 0, 0, 0, 0.165, 0, 1.335, 0)
+mesh = SubResource("Mesh_tie")
+
+[node name="UpTrunk" type="MeshInstance3D" parent="HungRope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 1.9, 0)
+mesh = SubResource("Mesh_down")
+
+[node name="AlongBranch" type="MeshInstance3D" parent="HungRope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 2.47, 0)
+mesh = SubResource("Mesh_along")
+
+[node name="ToShape" type="MeshInstance3D" parent="HungRope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 2.2, 0)
+mesh = SubResource("Mesh_up")
+
+[node name="Shape" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.2, 0)
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("2_tried")
+id = &"orchard_shape_seen"
+prompt = "Look"
+message = "[test: a dust sheet, tied round something. It is heavy]"
+
+[node name="Collision" type="CollisionShape3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("Shape_solid")
+
+[node name="Legs" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0.42, 0)
+mesh = SubResource("Mesh_legs")
+
+[node name="Trunk" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 1.08, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="Head" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.98, -0.17, 0, 0.17, 0.98, 0, 0, 0, 1, -0.03, 1.58, 0.02)
+mesh = SubResource("Mesh_head")
+
+[node name="TieAnkles" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.135, 0, 0, 0, 0.135, 0, 0, 0, 0.11, 0, 0.14, 0)
+mesh = SubResource("Mesh_tie")
+
+[node name="TieKnees" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.17, 0.01, 0, -0.01, 0.17, 0, 0, 0, 0.14, 0, 0.48, 0)
+mesh = SubResource("Mesh_tie")
+
+[node name="TieArms" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.235, -0.02, 0, 0.02, 0.235, 0, 0, 0, 0.18, 0, 1.0, 0)
+mesh = SubResource("Mesh_tie")
+
+[node name="TieNeck" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(0.12, 0, 0, 0, 0.12, 0, 0, 0, 0.12, -0.01, 1.47, 0)
+mesh = SubResource("Mesh_tie")
+
+[node name="LooseRope" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.25, 0.4)
+
+[node name="Coil1" type="MeshInstance3D" parent="LooseRope"]
+transform = Transform3D(0.22, 0, 0, 0, 0.16, 0, 0, 0, 0.2, 0, -0.23, 0)
+mesh = SubResource("Mesh_tie")
+
+[node name="Coil2" type="MeshInstance3D" parent="LooseRope"]
+transform = Transform3D(0.18, 0.02, 0, -0.02, 0.16, 0, 0, 0, 0.21, 0.07, -0.2, 0.04)
+mesh = SubResource("Mesh_tie")
+
+[node name="LeftBehind" type="Node3D" parent="."]
+
+[node name="Sheet1" type="MeshInstance3D" parent="LeftBehind"]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 0.7, 1.9, 0.0, 0)
+mesh = SubResource("Mesh_fold")
+
+[node name="Sheet2" type="MeshInstance3D" parent="LeftBehind"]
+transform = Transform3D(0.7, 0, 0.4, 0, 1.3, 0, -0.4, 0, 0.7, 1.4, 0.02, 0.15)
+mesh = SubResource("Mesh_fold")
+
+[node name="Drag1" parent="LeftBehind" instance=ExtResource("3_smear")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 0, 0.1)
+
+[node name="Drag2" parent="LeftBehind" instance=ExtResource("3_smear")]
+transform = Transform3D(0.1, 0, 0.995, 0, 1, 0, -0.995, 0, 0.1, 5.6, 0, 0.3)
+
+[node name="Drag3" parent="LeftBehind" instance=ExtResource("3_smear")]
+transform = Transform3D(-0.1, 0, 0.995, 0, 1, 0, -0.995, 0, -0.1, 7.7, 0, 0.3)

@@ -29,6 +29,8 @@ enum Gait { CRAWL, CROUCH, WALK, SPRINT }
 @onready var pistol: Pistol = $Head/Camera/Pistol
 ## The same for the bat.
 @onready var bat: Bat = $Head/Camera/Bat
+## Drinks a beer from the bag.
+@onready var drink: Drink = $Head/Camera/Drink
 ## Off for a moment after a swing of the bat.
 var can_sprint: bool = true
 

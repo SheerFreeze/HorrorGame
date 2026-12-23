@@ -1,6 +1,6 @@
 class_name WellDraw
 extends StaticBody3D
-## The well: without the bucket there is only an empty hook; with it something is drawn up.
+## The well: with a bucket and a rope to lower it on, something is drawn up.
 ## Scene: scenes/progression/well_draw.tscn, placed on the well. Drawing it up saves a
 ## checkpoint at `ReturnPoint`, so whatever follows starts again from here.
 
@@ -10,6 +10,8 @@ signal lowered
 signal drawn_up
 
 @export var bucket_id: StringName = &"well_bucket"
+## What it is lowered on. Empty: the bucket is enough.
+@export var rope_id: StringName = &"well_rope"
 ## What comes up in the bucket.
 @export var gives_id: StringName = &"cellar_key_well"
 ## Whatever else comes up with it.
@@ -23,6 +25,7 @@ signal drawn_up
 @export_group("Lines")
 @export var look_prompt: String = "Look down the well"
 @export var no_bucket_message: String = ""
+@export var no_rope_message: String = ""
 @export var lower_prompt: String = "Lower the bucket"
 @export var drawn_message: String = ""
 
@@ -39,7 +42,11 @@ func _ready() -> void:
 func get_prompt() -> String:
 	if _is_busy or Progress.has(gives_id):
 		return ""
-	return lower_prompt if Progress.has(bucket_id) else look_prompt
+	return lower_prompt if Progress.has(bucket_id) and _has_rope() else look_prompt
+
+
+func _has_rope() -> bool:
+	return rope_id == &"" or Progress.has(rope_id)
 
 
 func interact(_user: Node3D) -> void:
@@ -49,6 +56,11 @@ func interact(_user: Node3D) -> void:
 		Progress.add(seen_id)
 		if no_bucket_message != "":
 			Progress.message_shown.emit(no_bucket_message)
+		return
+	if not _has_rope():
+		Progress.add(seen_id)
+		if no_rope_message != "":
+			Progress.message_shown.emit(no_rope_message)
 		return
 	_is_busy = true
 	lowered.emit()

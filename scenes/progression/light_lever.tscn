@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/light_lever.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.2, 0.16, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.24, 0.25, 0.25, 1)
+metallic = 0.6
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_grip"]
+albedo_color = Color(0.4, 0.07, 0.05, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+size = Vector3(0.14, 1.9, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_case"]
+size = Vector3(0.34, 0.5, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+size = Vector3(0.035, 0.3, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_grip"]
+size = Vector3(0.12, 0.05, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_reach"]
+size = Vector3(0.5, 0.9, 0.35)
+
+[sub_resource type="BoxShape3D" id="Shape_post"]
+size = Vector3(0.14, 1.9, 0.14)
+
+[node name="LightLever" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("script")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.12)
+shape = SubResource("Shape_reach")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.08)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Case" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.06)
+mesh = SubResource("Mesh_case")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Handle" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.16)
+
+[node name="Arm" type="MeshInstance3D" parent="Handle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.02)
+mesh = SubResource("Mesh_arm")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Grip" type="MeshInstance3D" parent="Handle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0.02)
+mesh = SubResource("Mesh_grip")
+surface_material_override/0 = SubResource("Mat_grip")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.08)
+
+[node name="Collision" type="CollisionShape3D" parent="Solid"]
+shape = SubResource("Shape_post")

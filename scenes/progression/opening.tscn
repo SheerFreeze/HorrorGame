@@ -18,7 +18,7 @@ ammo = ExtResource("5_clip")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.9, 6.05, 1.05)
 
 [node name="SitPoint" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.85, 5.9, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 6.15, 2.1)
 
 [node name="StandPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 4.82, 3.3)

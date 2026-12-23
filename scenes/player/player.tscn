@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/bag_screen.tscn" id="4_bag"]
 [ext_resource type="PackedScene" path="res://scenes/player/pistol.tscn" id="5_pistol"]
 [ext_resource type="PackedScene" path="res://scenes/player/bat.tscn" id="5_bat"]
+[ext_resource type="PackedScene" path="res://scenes/player/drink.tscn" id="5_drink"]
 [ext_resource type="PackedScene" path="res://scenes/ui/note_page.tscn" id="6_note"]
 [ext_resource type="Script" path="res://scripts/player/death.gd" id="7_death"]
 [ext_resource type="Script" path="res://scripts/player/health.gd" id="12_health"]
@@ -59,6 +60,8 @@ aim_position = Vector3(-0.0005, -0.052, -0.32)
 
 [node name="Bat" parent="Head/Camera" instance=ExtResource("5_bat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.36, -0.45)
+
+[node name="Drink" parent="Head/Camera" instance=ExtResource("5_drink")]
 
 [node name="Footsteps" parent="." instance=ExtResource("3_footsteps")]
 

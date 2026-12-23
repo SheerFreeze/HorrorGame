@@ -164,6 +164,7 @@ func _run() -> void:
 	await _stand(Vector3(134.8, 0.1, -55.0), Vector3(137.3, 1.1, -55.0))
 	await _picture("31_bucket_in_barn")
 	Progress.add(&"well_bucket")
+	Progress.add(&"well_rope")
 	await _stand(Vector3(150.0, 0.1, 131.6), Vector3(150.0, 0.9, 135.0))
 	await _picture("32_well")
 	var run: StormRun = _level.get_node("Route/Outside/StormRun")
