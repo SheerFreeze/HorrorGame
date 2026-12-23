@@ -28,15 +28,22 @@ void vertex() {
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 
+// The noise picture read back and forth, so it never shows a seam where it starts again.
+vec2 mirrored(vec2 at) {
+	return abs(fract(at * 0.5) * 2.0 - 1.0);
+}
+
 void fragment() {
 	vec2 centred = UV - 0.5;
 	float s = sin(turn);
 	float c = cos(turn);
 	vec2 turned = vec2(centred.x * c - centred.y * s, centred.x * s + centred.y * c);
 	// Two layers of the same noise sliding over each other tear the edge and keep it moving.
-	float n = texture(smoke_noise, turned * 1.3 + vec2(own * 7.3, TIME * 0.03)).r;
-	n = mix(n, texture(smoke_noise, turned * 2.7 - vec2(TIME * 0.05, own * 3.1)).r, 0.4);
+	float n = texture(smoke_noise, mirrored(turned * 0.65 + vec2(own * 7.3, TIME * 0.015))).r;
+	n = mix(n, texture(smoke_noise, mirrored(turned * 1.35 - vec2(TIME * 0.025, own * 3.1))).r, 0.4);
 	float round = 1.0 - smoothstep(0.12, 0.5, length(centred) + (n - 0.5) * 0.28);
+	// Nothing reaches the sides of the square it is drawn on, however the noise falls.
+	round *= 1.0 - smoothstep(0.34, 0.49, length(centred));
 	float alpha = round * smoothstep(0.34, 0.66, n + (round - 0.5) * 0.25) * COLOR.a * strength;
 	// Thin out against what is behind and close to the camera.
 	float depth = texture(depth_texture, SCREEN_UV).r;
