@@ -9,7 +9,12 @@ uniform float strength = 0.0;
 
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
-	vec3 world = origin + INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y;
+	// Turned to face the place the camera is at, not to lie flat to the screen: flat to the
+	// screen, a sheet this big cuts through the room when the player looks down.
+	vec3 toward = normalize(CAMERA_POSITION_WORLD - origin);
+	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toward) + vec3(0.0001, 0.0, 0.0));
+	vec3 up = cross(toward, right);
+	vec3 world = origin + right * VERTEX.x + up * VERTEX.y;
 	VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
 	NORMAL = vec3(0.0, 0.0, 1.0);
 }

@@ -59,6 +59,18 @@ func _run() -> void:
 	camera.position = Vector3(0, 1.6, 0)
 	add_child(camera)
 	camera.make_current()
+	# Two windows as the house has them: one 3 m from the player, one too far away.
+	var glasses: Array[Node3D] = []
+	for at: Vector3 in [Vector3(3, 1.5, 0), Vector3(80, 1.5, 0)]:
+		var window := StaticBody3D.new()
+		window.name = "Window_Test"
+		window.position = at
+		window.rotation.y = PI / 2.0
+		var glass := MeshInstance3D.new()
+		glass.name = "Glass"
+		window.add_child(glass)
+		add_child(window, true)
+		glasses.append(glass)
 	var lightning: Lightning = (load(LIGHTNING) as PackedScene).instantiate()
 	add_child(lightning)
 	lightning.flashed.connect(func(_place: Vector3, _metres: float) -> void: _log.append("flashed"))
@@ -73,13 +85,22 @@ func _run() -> void:
 	var thunder := FakeThunder.new()
 	add_child(thunder)
 	await get_tree().create_timer(2.3).timeout
+	# Without flickers after it, so the first flash can be timed.
+	lightning.most_flickers = 0
 	thunder.lightning_struck.emit(Vector3(-120, 0, 0), 120.0, 0.35, true)
 	_say(light.visible and light.light_energy > 0.0 and _log == ["flashed"], "a near strike flashes on the same frame (%.2f)" % light.light_energy)
 	_say(bolt.visible and bolt.global_position.is_equal_approx(Vector3(-120, 0, 0)), "its bolt stands where it hits the ground")
 	_say(glow.visible and glow.global_position.is_equal_approx(Vector3(-120, lightning.cloud_height, 0)), "the clouds glow over that place")
 	var way: Vector3 = -light.global_basis.z
-	_say(way.x > 0.5 and way.y < -0.3, "the light comes from the strike's side, downward (%.2f, %.2f, %.2f)" % [way.x, way.y, way.z])
+	_say(way.x > 0.05 and way.y < -0.9, "the light comes steeply down, from the strike's side (%.2f, %.2f, %.2f)" % [way.x, way.y, way.z])
+	var first: OmniLight3D = lightning.get_node("WindowLights/Window1")
+	var second: OmniLight3D = lightning.get_node("WindowLights/Window2")
+	_say(first.visible and first.light_energy > 0.0 and first.shadow_enabled and first.global_position.is_equal_approx(Vector3(2.7, 1.5, 0)),
+			"the nearest window lights the room from just inside the glass %s" % [first.global_position])
+	_say(not second.visible, "a window 80 m away gets no light")
+	_say((load("res://resources/effects/lightning_glow.gdshader") as Shader).code.contains("CAMERA_POSITION_WORLD - origin"), "the glow in the clouds faces the player's place, so it cannot cut through a room")
 	var near: Vector2 = await _watch(light, lightning)
+	_say(not first.visible and first.light_energy == 0.0, "the window light goes out with the flash")
 	_say(not light.visible and not bolt.visible and not glow.visible and _log == ["flashed", "ended"] and not lightning.is_processing(), "it ends by itself and leaves nothing on")
 	_log.clear()
 	thunder.lightning_struck.emit(Vector3(0, 0, 1600), 1600.0, 4.66, false)
@@ -87,6 +108,7 @@ func _run() -> void:
 	var far: Vector2 = await _watch(light, lightning)
 	_say(near.x == 0.0 and far.x > 0.05, "near is there at once, far comes up slowly (%.2f s, %.2f s)" % [near.x, far.x])
 	_say(near.y > far.y * 2.0 and far.y > 0.0, "near is much brighter than far (%.2f, %.2f)" % [near.y, far.y])
+	lightning.most_flickers = 3
 	# Two on top of each other: the second takes over, and it still ends.
 	lightning.flash(Vector3(50, 0, 50), 70.0, true)
 	await _frames(3)
@@ -131,7 +153,9 @@ func _take_pictures(out: String) -> void:
 		["7_room_near", room, Vector3(0, 1.8, 17.5), Vector3(-110, 0, 22), 116.0, true],
 		["8_room_far", room, Vector3(0, 1.8, 17.5), Vector3(-1200, 0, 200), 1200.0, false],
 		["9_room_floor_near", room + Vector3(4, 0, 2), Vector3(3, 0, 18), Vector3(-110, 0, 22), 120.0, true],
-		["10_room_strike_other_side", room + Vector3(4, 0, 2), Vector3(3, 0, 18), Vector3(200, 0, 22), 190.0, true],
+		["10_room_across_before", Vector3(12, 0.05, 27), Vector3(4, 1.2, 20), Vector3.ZERO, -1.0, false],
+		["11_room_across_near", Vector3(12, 0.05, 27), Vector3(4, 1.2, 20), Vector3(-110, 0, 22), 120.0, true],
+		["12_room_across_far", Vector3(12, 0.05, 27), Vector3(4, 1.2, 20), Vector3(-1200, 0, 200), 1200.0, false],
 	]
 	for shot: Array in shots:
 		var stand: Vector3 = shot[1]

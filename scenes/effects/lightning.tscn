@@ -27,6 +27,7 @@ visible = false
 light_color = Color(0.8, 0.86, 1, 1)
 light_energy = 0.0
 light_volumetric_fog_energy = 0.0
+light_angular_distance = 3.0
 light_specular = 0.3
 shadow_enabled = true
 directional_shadow_mode = 1
@@ -49,6 +50,44 @@ mesh = SubResource("QuadMesh_bolt")
 light_color = Color(0.8, 0.86, 1, 1)
 light_energy = 0.0
 omni_range = 70.0
+
+[node name="WindowLights" type="Node3D" parent="."]
+
+[node name="Window1" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
+
+[node name="Window2" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
+
+[node name="Window3" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
+
+[node name="Window4" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
 
 [node name="Search" type="Timer" parent="."]
 wait_time = 2.0

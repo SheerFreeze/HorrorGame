@@ -6,8 +6,11 @@ extends Node3D
 ## "thunder" (the sound session's, signal lightning_struck), which decides when and
 ## where; without one it does nothing until flash() is called.
 ## The nearer the strike, the brighter and more sudden: near is one hard flash, far is
-## fainter, slower and flickers. The light casts shadows, so indoors it only comes in
-## through the windows.
+## fainter, slower and flickers. Outdoors the light comes down from the strike's side.
+## Indoors the rooms light up softly from their windows: the lights under WindowLights
+## go to the windows nearest the player for the flash (a window is a node whose name
+## starts with Window and that has a Glass, as in the house, or anything in the group
+## "lightning_windows").
 
 ## Sent on the frame a flash begins, and when its last flicker has died away.
 signal flashed(place: Vector3, metres: float)
@@ -23,14 +26,22 @@ signal flash_ended
 ## Strikes this far away or more are the faintest and slowest.
 @export var far_metres: float = 1700.0
 ## How high above the ground the light seems to come from, in degrees, at the least.
-## Lower throws it further into the rooms.
-@export_range(5.0, 85.0, 1.0) var lowest_angle: float = 28.0
-## And at the most: a strike close by would else shine almost straight down, past the windows.
-@export_range(5.0, 85.0, 1.0) var highest_angle: float = 50.0
+## It is kept steep, so it does not throw a hard patch of light through a window:
+## the rooms are lit by the window lights instead.
+@export_range(5.0, 89.0, 1.0) var lowest_angle: float = 72.0
+## And at the most.
+@export_range(5.0, 89.0, 1.0) var highest_angle: float = 85.0
 ## Seconds a far flash takes to come up. A near one is there at once.
 @export_range(0.0, 1.0, 0.01) var far_rise_seconds: float = 0.12
 ## How many flickers follow the first flash, at the most.
 @export_range(0, 6) var most_flickers: int = 3
+@export_group("Rooms")
+## How bright a room lights up from its window at the nearest strike.
+@export_range(0.0, 20.0, 0.05) var window_light: float = 1.2
+## How far the light of one window reaches into the house, in metres.
+@export var window_light_reach: float = 14.0
+## Windows further than this from the player get no light.
+@export var window_distance: float = 30.0
 @export_group("Sky")
 ## How bright the glow in the clouds is. It fades less with distance than the light does,
 ## so a far strike is mostly this.
@@ -62,6 +73,10 @@ var _random := RandomNumberGenerator.new()
 @onready var _bolt: MeshInstance3D = $Bolt
 @onready var _ground: OmniLight3D = $Bolt/GroundGlow
 @onready var _search: Timer = $Search
+@onready var _window_lights: Node3D = $WindowLights
+
+var _windows: Array[Node3D] = []
+var _windows_found: bool = false
 
 
 func _ready() -> void:
@@ -156,6 +171,45 @@ func _place(place: Vector3) -> void:
 	look.set_shader_parameter(&"sheet_shape", bolt_width / maxf(cloud_height, 1.0))
 	_ground.position = Vector3(0, 6.0, 0)
 	_ground.omni_range = ground_glow_reach
+	_place_window_lights(viewer)
+
+
+## Puts the lights under WindowLights at the windows nearest the player, just on the
+## player's side of the glass.
+func _place_window_lights(viewer: Vector3) -> void:
+	if not _windows_found:
+		find_windows()
+	var near: Array[Node3D] = []
+	for window: Node3D in _windows:
+		if is_instance_valid(window) and window.is_visible_in_tree() and window.global_position.distance_to(viewer) <= window_distance:
+			near.append(window)
+	near.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return a.global_position.distance_squared_to(viewer) < b.global_position.distance_squared_to(viewer))
+	var index: int = 0
+	for child: Node in _window_lights.get_children():
+		var light: OmniLight3D = child as OmniLight3D
+		if light == null:
+			continue
+		light.set_meta(&"used", index < near.size())
+		if index < near.size():
+			var glass: Node3D = near[index]
+			var face: Vector3 = glass.global_basis.z.normalized()
+			var side: float = 1.0 if face.dot(viewer - glass.global_position) >= 0.0 else -1.0
+			light.global_position = glass.global_position + face * side * 0.3
+			light.omni_range = window_light_reach
+		index += 1
+
+
+## Looks for the windows again. Call it after windows were added or taken away.
+func find_windows() -> void:
+	_windows_found = true
+	_windows.clear()
+	for glass: Node in get_tree().root.find_children("Glass", "Node3D", true, false):
+		if String(glass.get_parent().name).begins_with("Window"):
+			_windows.append(glass as Node3D)
+	for other: Node in get_tree().get_nodes_in_group(&"lightning_windows"):
+		if other is Node3D and not _windows.has(other):
+			_windows.append(other as Node3D)
 
 
 func _show(level: float) -> void:
@@ -167,6 +221,11 @@ func _show(level: float) -> void:
 	_bolt.visible = on and _has_bolt
 	((_bolt.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"strength", bolt_brightness * level)
 	_ground.light_energy = ground_glow * level
+	for child: Node in _window_lights.get_children():
+		var light: OmniLight3D = child as OmniLight3D
+		if light != null:
+			light.visible = on and bool(light.get_meta(&"used", false))
+			light.light_energy = window_light * level * _strength
 
 
 func _find_thunder() -> void:
