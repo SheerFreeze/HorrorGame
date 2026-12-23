@@ -33,6 +33,14 @@ resource_name = "Small speaker, top"
 cutoff_hz = 6000.0
 db = 1
 
+[sub_resource type="AudioEffectLowPassFilter" id="LowPass_thunder"]
+resource_name = "Walls and distance"
+cutoff_hz = 20000.0
+db = 1
+
+[sub_resource type="AudioEffectPanner" id="Panner_thunder"]
+resource_name = "Which side it struck"
+
 [resource]
 bus/0/effect/0/effect = SubResource("Limiter_master")
 bus/0/effect/0/enabled = true
@@ -90,3 +98,13 @@ bus/7/effect/0/effect = SubResource("HighPass_tape")
 bus/7/effect/0/enabled = true
 bus/7/effect/1/effect = SubResource("LowPass_tape")
 bus/7/effect/1/enabled = true
+bus/8/name = &"Thunder"
+bus/8/solo = false
+bus/8/mute = false
+bus/8/bypass_fx = false
+bus/8/volume_db = 0.0
+bus/8/send = &"Ambience"
+bus/8/effect/0/effect = SubResource("LowPass_thunder")
+bus/8/effect/0/enabled = true
+bus/8/effect/1/effect = SubResource("Panner_thunder")
+bus/8/effect/1/enabled = true

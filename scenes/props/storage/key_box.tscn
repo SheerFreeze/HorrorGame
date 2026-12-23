@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/door_key.tscn" id="key_look"]
 [ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
 [ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+[ext_resource type="PackedScene" path="res://scenes/audio/key_box_sounds.tscn" id="key_box_sounds"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_paint"]
 albedo_color = Color(0.2, 0.24, 0.21, 1)
@@ -523,3 +524,5 @@ mesh = SubResource("Mesh_door")
 [node name="Knob" type="MeshInstance3D" parent="Door"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.238, 0, 0.011)
 mesh = SubResource("Mesh_knob")
+
+[node name="KeyBoxSounds" parent="." instance=ExtResource("key_box_sounds")]

@@ -1,10 +1,12 @@
 extends Node
 ## Saves pictures of the outside of the house in the real level, under a plain lamp: the back wall with its beds and ivy,
 ## the back door, the front walk and door, and the mudroom walk.
-## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder>
+## the roof from the ground.
+## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]
 ## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
+var _only: String = ""
 
 
 func _ready() -> void:
@@ -12,6 +14,8 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
+		if argument.begins_with("--only="):
+			_only = argument.trim_prefix("--only=")
 	_run.call_deferred()
 
 
@@ -38,6 +42,8 @@ func _run() -> void:
 	level.add_child(view)
 	view.fov = 60.0
 	view.make_current()
+	# The level comes up out of black over a few seconds: pictures taken before that are black.
+	await _frames(300)
 	# name, where the camera stands, what it looks at, where the lamp hangs
 	var shots: Array = [
 		["house_game_back_corner", Vector3(-7.5, 1.65, -8.5), Vector3(2.0, 3.2, 0.5), Vector3(-3.0, 4.0, -6.0)],
@@ -45,8 +51,13 @@ func _run() -> void:
 		["house_game_window", Vector3(26.0, 1.65, -3.2), Vector3(27.8, 2.1, 0.0), Vector3(26.5, 2.5, -3.0)],
 		["house_game_front_walk", Vector3(31.6, 1.65, 50.0), Vector3(30.6, 1.2, 40.0), Vector3(31.0, 4.0, 46.0)],
 		["house_game_front_door", Vector3(27.5, 1.65, 37.6), Vector3(31.2, 2.0, 32.2), Vector3(29.5, 2.8, 36.5)],
-		["house_game_mudroom_walk", Vector3(72.5, 1.65, 30.0), Vector3(64.5, 1.2, 27.4), Vector3(69.5, 4.0, 29.0)]]
+		["house_game_mudroom_walk", Vector3(72.5, 1.65, 30.0), Vector3(64.5, 1.2, 27.4), Vector3(69.5, 4.0, 29.0)],
+		["house_game_roof_back_corner", Vector3(-9.0, 1.65, -11.0), Vector3(3.0, 9.0, 2.0), Vector3(-4.0, 8.0, -6.0)],
+		["house_game_roof_front", Vector3(22.0, 1.65, 54.0), Vector3(28.0, 10.0, 32.0), Vector3(27.0, 11.0, 44.0)],
+		["house_game_roof_chimney", Vector3(4.0, 1.65, 46.0), Vector3(11.4, 13.0, 30.9), Vector3(9.0, 13.0, 38.0)]]
 	for shot: Array in shots:
+		if _only != "" and not (shot[0] as String).contains(_only):
+			continue
 		lamp.global_position = shot[3] as Vector3
 		view.look_at_from_position(shot[1] as Vector3, shot[2] as Vector3)
 		# The rain follows the player, so they stand where the picture is taken.
