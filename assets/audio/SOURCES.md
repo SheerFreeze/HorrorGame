@@ -89,6 +89,7 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `bat/body/` (12 takes) | [Wooden Stick Whacks Medicine Ball](https://freesound.org/people/bmacphail/sounds/569541/) | bmacphail | CC0 1.0 | The stick on leather, high-pass 300 Hz; layered by `make_bat.js` |
 | `bat/body/` | [Power Kick, Body Impact, 7x](https://freesound.org/people/Kinoton/sounds/586841/) | Kinoton | CC0 1.0 | Its weight below 250 Hz, 10 dB under the stick, and its smack above 300 Hz |
 | `bat/knock/` (12 takes) | [Wood Hitting wood](https://freesound.org/people/worthahep88/sounds/319213/) | worthahep88 | CC0 1.0 | Single knocks, mono, high-pass 120 Hz, 3 semitones down; also dulled under the body hits |
+| `bat/swing/` (8 takes) | [Short Swooshes2](https://freesound.org/people/CapsLok/sounds/181906/) | CapsLok | CC0 1.0 | Single swings, mono, high-pass 150 Hz, 2.5 semitones down, the loudest moment 0.14 s in (when the blow lands) |
 | `bat/grip/` (4 takes), `bat/pickup/` (6 takes) | [Wooden_Bat_Handling_SFX](https://freesound.org/people/KBro935/sounds/879841/) | KBro935 | CC0 1.0 | MP3 to WAV, single touches, mono, high-pass 100 Hz |
 | `phone/ring/` | [Rotary Phone Ring loopable](https://freesound.org/people/cookies+policy/sounds/556499/) | cookies+policy | CC0 1.0 | 96 to 48 kHz, high-pass 150 Hz, one ring and its pause, looped |
 | `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |

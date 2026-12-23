@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/audio/bat_sounds.gd" id="script"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/grip_takes.tres" id="grip"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/swing_takes.tres" id="swing"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/body_takes.tres" id="body"]
 [ext_resource type="AudioStreamRandomizer" path="res://resources/audio/bat/knock_takes.tres" id="knock"]
 
@@ -13,6 +14,7 @@ stream = ExtResource("grip")
 bus = &"Effects"
 
 [node name="Swing" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("swing")
 bus = &"Effects"
 
 [node name="Body" type="AudioStreamPlayer3D" parent="."]
