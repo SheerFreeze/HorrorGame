@@ -8,12 +8,19 @@
 [ext_resource type="PackedScene" path="res://scenes/player/bat.tscn" id="5_bat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/note_page.tscn" id="6_note"]
 [ext_resource type="Script" path="res://scripts/player/death.gd" id="7_death"]
+[ext_resource type="Script" path="res://scripts/player/health.gd" id="12_health"]
+[ext_resource type="Script" path="res://scripts/ui/hurt_edges.gd" id="13_edges"]
+[ext_resource type="Shader" path="res://resources/ui/hurt_edges.gdshader" id="14_edges"]
 [ext_resource type="PackedScene" path="res://scenes/deaths/death_by_hands.tscn" id="8_hands"]
 [ext_resource type="PackedScene" path="res://scenes/deaths/death_by_crawler.tscn" id="11_crawler"]
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="9_crosshair"]
 [ext_resource type="Shader" path="res://resources/ui/wake_blur.gdshader" id="10_blur"]
 [ext_resource type="PackedScene" path="res://scenes/audio/pickup_sounds.tscn" id="pickup_sounds"]
 [ext_resource type="PackedScene" path="res://scenes/audio/opener_sounds.tscn" id="opener_sounds"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edges"]
+resource_local_to_scene = true
+shader = ExtResource("14_edges")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("10_blur")
@@ -88,6 +95,23 @@ vertical_alignment = 1
 [node name="BagScreen" parent="." instance=ExtResource("4_bag")]
 
 [node name="NotePage" parent="." instance=ExtResource("6_note")]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("12_health")
+
+[node name="Screen" type="CanvasLayer" parent="Health"]
+layer = 0
+
+[node name="Edges" type="ColorRect" parent="Health/Screen"]
+visible = false
+material = SubResource("ShaderMaterial_edges")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_edges")
 
 [node name="Death" type="Node" parent="."]
 script = ExtResource("7_death")
