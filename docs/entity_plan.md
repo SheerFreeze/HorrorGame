@@ -348,11 +348,9 @@ not. and we can put replacement bulbs around the house too", every 6 to 10 minut
   ground floor, above that upstairs), so lights in the outbuildings count with the ground floor.
 - With `Uses House` off (a story moment) the time goes by but the bulb waits; with `Can Haunt` off nothing counts.
 - `burst_bulb(lamp)` asks for one (any when none is given); the signal is `bulb_burst(lamp, seen)`.
-- New bulbs are a prop, not the entity's: `scripts/props/bulb_fitting.gd`. The item is `light_bulb`
-  (`scenes/props/items/light_bulb.tscn`, four to a slot). With one in the bag the use key on a blown light fits it in
-  2 s; walking more than 0.6 m away breaks it off and keeps the bulb. The player is not held and can look around.
-  A ceiling light has nothing to point at, so while it is blown it can be reached from below (looking up, standing
-  under it). A new bulb is fresh: the wear from holding the entity in earlier hunts is gone.
+- New bulbs are not the entity's: the spare bulb and putting one in belong to the light itself (the PC session's
+  `light_fixture.gd`). A mended light is fresh: the wear from holding the entity in earlier hunts is gone.
+  The entity only remembers which are blown: `scripts/enemies/bulb_keeper.gd`.
 - Which bulbs are blown is kept in `Progress` (`burst_bulbs`, the lights' paths in the level): every blown bulb,
   whoever blew it, stays blown after dying and on Continue, and a fitted one stays fitted. A new game clears it.
   What the player carries goes back to the checkpoint as always, so a bulb fitted after the checkpoint is back in the

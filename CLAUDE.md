@@ -156,9 +156,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
 - `furniture/living/grandfather_clock.tscn` keeps time, strikes the hours and stops dead while the entity is near (it listens to the entity itself).
   Other things can call `stop_dead()`, `start_again()`, `chime(strokes)` and `set_time(hour, minute)`; its signals `ticked`, `struck`, `stopped` and `started` are for sounds.
   Those sounds are `scenes/audio/clock_sounds.tscn`, inside the clock; an empty slot is silent. Check: `tests/clock_sounds_check.tscn` (headless).
-- `scenes/props/items/light_bulb.tscn`: a spare light bulb (item `light_bulb`, four to a slot). With one in the bag, E on a blown light fits it in 2 s and the light is on again; walking away breaks it off.
-  `scripts/props/bulb_fitting.gd` does it: one node per level that makes itself (a bulb in the level or the entity asks for it), needs no entity, and gives a blown ceiling light something to point at from below. Not a TV or a fridge.
-  It also keeps which bulbs are blown in `Progress` (`burst_bulbs`), so a blown bulb stays blown after dying and a fitted one stays fitted. Its signals `fitting_started`, `fitting_cancelled` and `bulb_fitted` are for sounds. Check: `tests/bulb_fitting_check.tscn` (headless, `--fixed-fps 60`). Pictures of it and of the eyes: `tests/bulb_pictures.tscn` (a drawing test, stops itself).
+- `scripts/enemies/bulb_keeper.gd` (made by the entity, one per level) keeps which bulbs are blown in `Progress` (`burst_bulbs`): a blown bulb stays blown after dying and on Continue, a mended one (`repair()`, a spare bulb put in) stays mended, a new game clears it. The spare bulb and putting it in belong to the light itself.
 - `scenes/props/items/battery.tscn`: flashlight batteries, taken with E. Things to pick up sit on physics layer 2,
   so the player can use them but not trip over them.
 - `scenes/enemies/entity.tscn`: the entity, for now a tester: it hides in lamps and in the dark, wears down the player's sanity, then hunts. Drop it anywhere in a level that has a Player.
