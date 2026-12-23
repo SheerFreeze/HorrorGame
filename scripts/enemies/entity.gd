@@ -162,6 +162,12 @@ signal door_scratched(door: Door)
 signal about_to_lunge
 ## The rush itself.
 signal lunged
+## The Crawler goes up a wall here, out of sight, to search from the ceiling.
+signal climbed_ceiling(place: Vector3)
+## Its nails on the ceiling at `place`, now and then as it moves up there.
+signal ceiling_scratched(place: Vector3)
+## It let go of the ceiling and landed here, behind the player.
+signal dropped_from_ceiling(place: Vector3)
 ## A slow step of the Tall One on the floorboards.
 signal creaked(place: Vector3)
 ## The Tall One bends down to look under something, and straightens up again.
@@ -809,6 +815,12 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			take_form()
+## Tick it while the game runs and the Crawler wanders or searches: it goes up onto the
+## ceiling as soon as it finds a wall out of the player's sight, whatever the chance.
+@export var ceiling_now: bool = false:
+	set(value):
+		if value and is_searching():
+			_ceiling.ask()
 ## Tick it while the game runs to make it copy a piece of furniture near the player, as
 ## soon as they look away.
 @export var copy_furniture_now: bool = false:
@@ -966,6 +978,7 @@ var _bow: float = 0.0
 @onready var _bulbs: EntityBulbs = $Bulbs
 @onready var _changed_rooms: EntityRooms = $ChangedRooms
 @onready var _slow: EntitySlow = $SlowOne
+@onready var _ceiling: EntityCeiling = $Ceiling
 @onready var _shadow: EntityShadow = $Shadow
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -1055,6 +1068,9 @@ func _ready() -> void:
 	_slow.was_hit.connect(slow_one_hit.emit)
 	_slow.died.connect(slow_one_died.emit)
 	_slow.caught_player.connect(slow_one_caught.emit)
+	_ceiling.dropped.connect(dropped_from_ceiling.emit)
+	_ceiling.scratched.connect(ceiling_scratched.emit)
+	_ceiling.climbed.connect(climbed_ceiling.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
@@ -1102,10 +1118,18 @@ func _physics_process(delta: float) -> void:
 		return
 	_listen()
 	var sees: bool = _look(delta)
-	_feel_light(delta)
+	if not _ceiling.is_up():
+		# Up there the beam is another matter: the ceiling's own.
+		_feel_light(delta)
 	_disturb_lamps(delta)
+	if _ceiling.is_on():
+		_ceiling.update(delta, sees)
 	if _stagger_left > 0.0:
 		_stay_staggered(sees, delta)
+		return
+	if _ceiling.is_on():
+		_state_time -= delta
+		_body.frenzy = 1.0 if state == State.CHASE else 0.5
 		return
 	form.update(delta, self)
 	if form.is_busy():
@@ -1146,6 +1170,8 @@ func _process(_delta: float) -> void:
 		parts.append("sure %d%%" % roundi(_awareness * 100.0))
 		if is_lit and (form.light_drives_back or form.light_slowdown < 1.0):
 			parts.append("held by light" if form.light_drives_back else "slowed by light")
+		if _ceiling.describe() != "":
+			parts.append(_ceiling.describe())
 		if is_held_by_lamp:
 			parts.append("held by a lamp")
 		if is_standing_off:
@@ -1242,6 +1268,8 @@ func stagger(point: Vector3 = Vector3.INF) -> void:
 	_hit_strengths.clear()
 	_flinch_left = 0.0
 	_stagger_left = shot_stagger_seconds
+	# From the ceiling it falls first; it lies where it lands.
+	_ceiling.fall()
 	form.stop(self)
 	_mover.stop()
 	staggered.emit(global_position + Vector3.UP * 0.8 if point == Vector3.INF else point)
@@ -1575,6 +1603,7 @@ func back_away() -> void:
 		return
 	if state != State.CHASE:
 		_start_chase()
+	_ceiling.fall()
 	_standoff.back_away()
 	is_standing_off = true
 
@@ -1641,6 +1670,7 @@ func _on_ready_to_walk() -> void:
 	_bulbs.setup(self, _senses, _presence)
 	_changed_rooms.setup(self, _senses, _navigation, _player)
 	_slow.setup(self, _player, _senses, _navigation)
+	_ceiling.setup(self, _player, _senses, _navigation, _mover)
 	# Keeps which bulbs are blown through a death.
 	BulbKeeper.ensure(self)
 	_hiding.setup(self, _player, _senses, _navigation, _mover)
@@ -1657,6 +1687,8 @@ func _change_state(new_state: State) -> void:
 	if _player != null:
 		if new_state == State.SEARCH and is_physical:
 			_hiding.begin_search()
+			if _was_chasing:
+				_ceiling.lost_player()
 		else:
 			_hiding.drop_target()
 
@@ -1762,6 +1794,7 @@ func _pick_form(except: EntityForm = null) -> EntityForm:
 
 
 func _use_form(new_form: EntityForm) -> void:
+	_ceiling.reset()
 	# Never two bodies at once.
 	if _body != null:
 		_body.rotation = Vector3.ZERO
@@ -1954,6 +1987,7 @@ func _start_chase() -> void:
 	_unseen_time = 0.0
 	_last_seen = _player.global_position
 	_change_state(State.CHASE)
+	_ceiling.saw_player()
 	chasing.emit()
 
 
@@ -1989,12 +2023,12 @@ func _disturb_lamps(delta: float) -> void:
 	_lamps.hold_seconds = lamp_hold_seconds
 	_lamps.pop_chance = lamp_pop_chance
 	# A lamp the player stands at is the stand-off's: it draws back from that one and waits.
-	_standoff.update(delta, state == State.CHASE and _fear_left <= 0.0)
+	_standoff.update(delta, state == State.CHASE and _fear_left <= 0.0 and not _ceiling.is_on())
 	is_standing_off = _standoff.is_on()
 	_lamps.standing_off = _standoff.lamp
 	_lamps.is_calm = _standoff.is_leaving()
 	# Backing out of the flashlight beam, it may slip past a lamp.
-	_lamps.update(delta, state == State.CHASE, _fear_left <= 0.0 and lamp_hold_seconds > 0.0 and not is_standing_off)
+	_lamps.update(delta, state == State.CHASE or _ceiling.is_up(), _fear_left <= 0.0 and lamp_hold_seconds > 0.0 and not is_standing_off and not _ceiling.is_fleeing())
 	var held: bool = _lamps.holding != null
 	if held and not is_held_by_lamp:
 		held_by_lamp.emit(_lamps.holding)
@@ -2014,7 +2048,7 @@ func _wander() -> void:
 	if _state_time > wander_seconds:
 		fade_away()
 		return
-	if not _mover.has_arrived():
+	if _ceiling.drive_search(get_physics_process_delta_time()) or not _mover.has_arrived():
 		return
 	var spot: Vector3 = _navigation.random_point()
 	if _navigation.is_on_outdoor_map(_player.global_position):
@@ -2063,7 +2097,7 @@ func _search(delta: float) -> void:
 		else:
 			_change_state(State.WANDER)
 		return
-	if _hiding.drive_search(delta):
+	if _hiding.drive_search(delta) or _ceiling.drive_search(delta):
 		return
 	if not _mover.has_arrived():
 		return
@@ -2126,7 +2160,8 @@ func _update_hit(delta: float) -> void:
 		# Folded up under a low ceiling it is no taller than it looks.
 		height = minf(height, (_body as EntityTallBody)._height)
 	_hit.fit(height, form.hit_radius)
-	_hit.position = Vector3(0.0, _body.position.y, -form.hit_forward)
+	# Hanging from the ceiling it reaches down from its feet.
+	_hit.position = Vector3(0.0, _body.position.y - height * _body.hang, -form.hit_forward)
 	_flinch_left -= delta
 	if _stagger_left <= 0.0:
 		_immune_left -= delta
@@ -2165,6 +2200,63 @@ func _hits_so_far() -> float:
 
 func _hits_needed() -> int:
 	return maxi(roundi(shot_hits_needed * form.hits_needed_times), 1)
+
+
+## What the ceiling (entity_ceiling.gd) needs of the hunt it is part of.
+func is_searching() -> bool:
+	return is_physical and (state == State.SEARCH or state == State.WANDER)
+
+
+func is_on_ceiling() -> bool:
+	return _ceiling.is_up()
+
+
+func leave_ceiling() -> void:
+	_ceiling.reset()
+
+
+func body_height() -> float:
+	return _body.position.y
+
+
+func last_seen_place() -> Vector3:
+	return _last_seen
+
+
+func remember_player_place() -> void:
+	_last_seen = _player.global_position
+
+
+## The player got away: as when a search on the floor is over.
+func give_up_hunt() -> void:
+	lost.emit()
+	fade_away()
+
+
+## Found by the beam and down again: it goes to where the beam came from.
+func go_where_it_saw_them() -> void:
+	if state != State.CHASE:
+		_change_state(State.INVESTIGATE)
+
+
+func begin_chase() -> void:
+	if state != State.CHASE:
+		_start_chase()
+	_unseen_time = 0.0
+	_last_seen = _player.global_position
+
+
+func flinch_factor() -> float:
+	return shot_flinch_slowdown if _flinch_left > 0.0 else 1.0
+
+
+func turn_to(direction: Vector3, delta: float) -> void:
+	if Vector2(direction.x, direction.z).length() > 0.01:
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-9.0 * delta))
+
+
+func face_player(delta: float) -> void:
+	turn_to(_player.global_position - global_position, delta)
 
 
 func _forget_shots() -> void:
@@ -2248,6 +2340,7 @@ func _nearest_to_player(points: PackedVector3Array) -> float:
 func _catch(at_once: bool = false, by_hunt: bool = false) -> void:
 	_change_state(State.CAUGHT)
 	_mover.stop()
+	_ceiling.reset()
 	_stalker.vanish()
 	_hiding.end_hunt()
 	_hiding.vanish()

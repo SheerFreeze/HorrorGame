@@ -20,6 +20,25 @@ enum Lunge { NONE, WARNING, RUSH }
 @export var scratch_shortest: float = 0.12
 @export var scratch_longest: float = 0.45
 
+@export_group("Ceiling")
+## Now and then, once it has lost the player in a hunt and searches, it goes up a wall out
+## of their sight and searches from the ceiling. Whoever walks beneath without having
+## found it with the flashlight has it land behind them. Not in the attic or outside.
+@export var climbs_ceiling: bool = true
+## How often it goes up, each time it loses the player.
+@export_range(0.0, 1.0, 0.05) var ceiling_chance: float = 0.25
+## It only goes up where the ceiling is between these heights above the floor.
+@export_range(1.0, 20.0, 0.1, "suffix:m") var ceiling_least_height: float = 2.2
+@export_range(1.0, 20.0, 0.1, "suffix:m") var ceiling_most_height: float = 5.0
+## Seconds it searches up there, if nothing brings it down sooner.
+@export_range(1.0, 120.0, 1.0, "suffix:s") var ceiling_seconds: float = 30.0
+## It drops when the player comes this near beneath it, measured along the floor.
+@export_range(0.2, 5.0, 0.1, "suffix:m") var ceiling_drop_radius: float = 1.2
+## Seconds after landing before it moves or catches.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var ceiling_gather_seconds: float = 1.0
+## Found by the flashlight it scuttles off, and after this long comes down out of sight.
+@export_range(0.0, 20.0, 0.5, "suffix:s") var ceiling_flee_seconds: float = 3.0
+
 @export_group("Look")
 ## The real model shows. Off: the placeholder shapes, as before there was a model.
 @export var use_model: bool = true:
@@ -40,7 +59,8 @@ func _ready() -> void:
 		body.shows_model = use_model
 
 
-func begin(_entity: Entity) -> void:
+func begin(entity: Entity) -> void:
+	entity.leave_ceiling()
 	body.shows_model = use_model
 	_end_lunge()
 

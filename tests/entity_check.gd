@@ -91,6 +91,8 @@ func _run() -> void:
 	# A room that changes moves what the others stand on, and the slow one stops everything.
 	_entity.uses_changed_rooms = false
 	_entity.uses_slow_one = false
+	# The Crawler stays on the floor but in its own part.
+	(_entity.get_node("Forms/Crawler") as EntityCrawler).climbs_ceiling = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -139,7 +141,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory, bulbs, rooms or slow.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory, bulbs, rooms, slow or ceiling.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -201,6 +203,9 @@ func _run() -> void:
 	# Also: -- --part=shot, what bullets do to it.
 	if part in ["", "shot"]:
 		await _check_shot()
+	# Also: -- --part=ceiling, the Crawler up there.
+	if part in ["", "ceiling"]:
+		await _check_ceiling()
 	# Also: -- --part=well, the chase from the well to the house.
 	if part in ["", "well"]:
 		await _check_well()
@@ -7133,6 +7138,7 @@ func _quiet(entity: Entity) -> void:
 	entity.uses_house = true
 	entity.house_sanity_below = 0.0
 	entity.uses_slow_one = false
+	(entity.get_node("Forms/Crawler") as EntityCrawler).climbs_ceiling = false
 	entity._presence.leave()
 	entity._presence._stay_left = 100000.0
 	entity._presence._copy_left = 100000.0
@@ -8115,3 +8121,267 @@ func _check_slow() -> void:
 	_say(slow_again.played_seconds() >= played_then and slow_again.played_seconds() < played_then + 60.0 and slow_again.seconds_since_last() < 200.0 and not slow_again.is_wanted()
 			and slow_again.thing == null and not again.is_slow_one_about(),
 			"slow: after the death the time played goes on from where it was (%.0f s) and the 20 minutes still count (%.0f s since the last): none comes, and none is left in the level" % [slow_again.played_seconds(), slow_again.seconds_since_last()])
+
+
+## What the ceiling did, step by step, for the checks below.
+var _ceiling_drops: Array[Vector3] = []
+
+
+## The Crawler on the ceiling: it goes up out of sight, drops behind who walks beneath,
+## flees the beam, is shot down, stops at a shut door, and never leaves its body up there.
+func _check_ceiling() -> void:
+	_become("Crawler")
+	var crawler: EntityCrawler = _entity.form as EntityCrawler
+	var ceiling: EntityCeiling = _entity._ceiling
+	_entity.dropped_from_ceiling.connect(func(at: Vector3) -> void:
+		_ceiling_drops.append(at)
+		_log.append("dropped"))
+	_entity.climbed_ceiling.connect(func(_at: Vector3) -> void: _log.append("climbed"))
+	_entity.ceiling_scratched.connect(func(_at: Vector3) -> void: _log.append("ceiling_scratch"))
+	crawler.climbs_ceiling = true
+	_say(is_equal_approx(crawler.ceiling_chance, 0.25) and is_equal_approx(crawler.ceiling_gather_seconds, 1.0) and is_equal_approx(crawler.ceiling_drop_radius, 1.2) and is_equal_approx(crawler.ceiling_most_height, 5.0),
+			"ceiling: 1 time in 4, drops within 1.2 m, gathers itself for 1 s, ceilings up to 5 m")
+	var far := Vector3(24, 4.85, 9)
+	var room := Vector3(8, 0, 22)
+	# How often: each time it has lost the player and begins to search.
+	await _place(far, room, Entity.State.WANDER)
+	var ups: int = 0
+	for _roll: int in 400:
+		_entity._start_chase()
+		_entity._change_state(Entity.State.SEARCH)
+		if ceiling.phase == EntityCeiling.Phase.SEEKING:
+			ups += 1
+		ceiling.phase = EntityCeiling.Phase.NONE
+		# The same loss is not rolled for twice.
+		_entity._change_state(Entity.State.INVESTIGATE)
+		_entity._change_state(Entity.State.SEARCH)
+		if ceiling.phase == EntityCeiling.Phase.SEEKING:
+			ups += 1000
+	_say(ups > 70 and ups < 130, "ceiling: of 400 times it lost the player it goes up %d times" % ups)
+	# Off, and the other forms: never.
+	crawler.ceiling_chance = 1.0
+	crawler.climbs_ceiling = false
+	_entity._start_chase()
+	_entity._change_state(Entity.State.SEARCH)
+	var never: bool = ceiling.phase == EntityCeiling.Phase.NONE
+	crawler.climbs_ceiling = true
+	for other: String in ["TallOne", "StillOne"]:
+		_become(other)
+		_entity._start_chase()
+		_entity._change_state(Entity.State.SEARCH)
+		ceiling.ask()
+		never = never and ceiling.phase == EntityCeiling.Phase.NONE
+	_become("Crawler")
+	_say(never, "ceiling: never with Climbs Ceiling off, never the Tall One or the Still One")
+	# Up a wall, out of sight. The player is in the same house and looks about.
+	var climbs: int = 0
+	var seen_going_up: int = 0
+	var heights: PackedFloat32Array = []
+	for run: int in 6:
+		await _place([far, Vector3(8, 0.05, 30), Vector3(24, 0.05, 10)][run % 3], [room, room, Vector3(8, 0, 22)][run % 3], Entity.State.CHASE)
+		_entity._last_seen = _entity.global_position
+		_entity._change_state(Entity.State.SEARCH)
+		for _frame: int in 60 * 10:
+			await get_tree().physics_frame
+			_player.rotation.y += 0.05
+			if _log.has("climbed"):
+				break
+		if not _log.has("climbed"):
+			continue
+		climbs += 1
+		for _frame: int in 55:
+			if _ceiling_in_view():
+				seen_going_up += 1
+			await get_tree().physics_frame
+		if ceiling.is_up():
+			heights.append(_entity._body.global_position.y)
+	var at_ceiling: bool = heights.size() >= 3
+	for height: float in heights:
+		at_ceiling = at_ceiling and height > 3.0 and height < 4.7
+	_say(climbs >= 3 and seen_going_up == 0 and at_ceiling, "ceiling: it goes up in %d of 6 searches, seen doing it in %d steps, and hangs at %s m (the ceiling is at 4.5)" % [climbs, seen_going_up, heights])
+	# It moves about up there and never touches the floor or passes a shut door.
+	if await _get_up(far, room):
+		_close_doors()
+		_log.clear()
+		var start: Vector3 = _entity.global_position
+		var travelled: float = 0.0
+		var last: Vector3 = start
+		var through: int = 0
+		var off_ceiling: int = 0
+		var opened: int = _log.count("door_opened")
+		crawler.ceiling_seconds = 100.0
+		ceiling._up_left = 100.0
+		for _frame: int in 60 * 40:
+			await get_tree().physics_frame
+			var here: Vector3 = _entity.global_position
+			travelled += last.distance_to(here)
+			for door: Door in _entity._navigation.doors:
+				if not door.is_open and last.distance_to(here) > 0.0001 and EntityMover._crosses(door, last, here):
+					through += 1
+			last = here
+			if ceiling.phase == EntityCeiling.Phase.HANGING and absf(ceiling._ceiling_over(here) - _entity._body.position.y) > 0.3 and ceiling._ceiling_over(here) < _entity._body.position.y:
+				off_ceiling += 1
+		_say(travelled > 15.0 and through == 0 and _log.count("door_opened") == opened and off_ceiling == 0 and ceiling.is_up() and _log.count("ceiling_scratch") >= 4,
+				"ceiling: in 40 s it searches %.0f m of ceiling, passes no shut door (%d), opens none, is never above a lintel (%d steps) and scratches %d times" % [travelled, through, off_ceiling, _log.count("ceiling_scratch")])
+		_say(_entity._hit.global_position.y < _entity._body.global_position.y - 0.5 and _entity.get_node("Shadow").global_position.y < _entity._body.global_position.y - 0.5 and absf(absf(_entity._body.rotation.z) - PI) < 0.3,
+				"ceiling: the part a bullet can hit and its smoke hang with it, and it is upside down")
+	else:
+		_say(false, "ceiling: it got up to move about")
+	crawler.ceiling_seconds = 30.0
+	# Beneath it, without the flashlight: it lands behind, waits a second, then takes a player who stands.
+	if await _get_up(far, room):
+		_log.clear()
+		_ceiling_drops.clear()
+		_player.velocity = Vector3.ZERO
+		_player.global_position = _entity.global_position + Vector3(0.3, -0.1, 0)
+		_player.rotation.y = 0.7
+		_player.get_node("Head").rotation.x = 0.0
+		var began: float = await _wait_for("dropped", 3.0)
+		var land: Vector3 = _ceiling_drops[0] if began >= 0.0 else Vector3.INF
+		var gap: Vector3 = land - _player.global_position
+		gap.y = 0.0
+		var look: Vector3 = -_player.get_node("Head").global_basis.z
+		var on_floor: bool = absf(_entity._body.global_position.y - _player.global_position.y) < 0.12 and is_zero_approx(_entity._body.hang)
+		_say(began >= 0.4 and began < 0.7 and gap.length() > 1.4 and gap.length() < 2.4 and gap.normalized().dot(look) < 0.0 and on_floor,
+				"ceiling: the player stops beneath it in the dark: %.2f s later it is on the floor %.1f m from them, behind them" % [began, gap.length()])
+		var moved: float = 0.0
+		var early: bool = false
+		for _frame: int in 55:
+			await get_tree().physics_frame
+			moved = maxf(moved, _entity.global_position.distance_to(land))
+			early = early or _log.has("caught")
+		var caught: float = await _wait_for("caught", 5.0)
+		_say(moved < 0.05 and not early and caught >= 0.0, "ceiling: it stays there for a second (%.2f m) and catches nobody, then takes a player who still stands there (%.1f s on)" % [moved, caught])
+	else:
+		_say(false, "ceiling: it got up to drop")
+	# Lit: it does not drop, it makes off and comes down where it is not seen.
+	if await _get_up(far, room):
+		_log.clear()
+		_player.velocity = Vector3.ZERO
+		_player.global_position = _open_place_near(3.0)
+		_player.flashlight._set_on(true)
+		_look_at(_entity._body.global_position + Vector3.DOWN * 0.4)
+		await _frames(20)
+		var fled: bool = ceiling.is_fleeing()
+		var from: Vector3 = _entity.global_position
+		var lit_for: int = 0
+		var fastest: float = 0.0
+		var before: Vector3 = from
+		for _frame: int in 60 * 20:
+			await get_tree().physics_frame
+			lit_for += 1 if _entity.is_lit and ceiling.is_up() else 0
+			fastest = maxf(fastest, before.distance_to(_entity.global_position) * 60.0)
+			before = _entity.global_position
+			if not ceiling.is_on():
+				break
+		_say(fled and not _log.has("dropped") and fastest > 2.5 and lit_for < 60 * 4 and not ceiling.is_on() and from.distance_to(_entity.global_position) > 2.0,
+				"ceiling: the beam finds it: it does not drop but makes off at %.1f m/s, is out of the beam after %.1f s and comes down %.1f m away" % [fastest, lit_for / 60.0, from.distance_to(_entity.global_position)])
+		_say(_entity.is_physical and _entity.state != Entity.State.GONE and absf(_entity._body.position.y) < 0.4, "ceiling: and then it hunts on from the floor (%s)" % Entity.State.keys()[_entity.state])
+	else:
+		_say(false, "ceiling: it got up to be lit")
+	# Shot down. The bullets are the pistol's own.
+	if await _get_up(far, room):
+		_entity._forget_shots()
+		_log.clear()
+		_player.velocity = Vector3.ZERO
+		_player.global_position = _open_place_near(4.0)
+		_shots.clear()
+		var count: Callable = func(_p: Vector3, hits: int) -> void: _shots.append(hits)
+		_entity.entity_shot.connect(count)
+		await _frames(2)
+		for _shot: int in 3:
+			_shoot_at(_entity._body.global_position + Vector3.DOWN * 0.45)
+		var down_in: int = 0
+		while _entity._body.hang > 0.0 and down_in < 120:
+			await get_tree().physics_frame
+			down_in += 1
+		await _frames(5)
+		_entity.entity_shot.disconnect(count)
+		_say(_shots == [1, 2, 3] and _entity.is_staggered() and down_in < 40 and absf(_entity._body.position.y) < 0.4 and not _log.has("dropped"),
+				"ceiling: three bullets %s bring it down in %.2f s, staggered on the floor" % [_shots, down_in / 60.0])
+	else:
+		_say(false, "ceiling: it got up to be shot")
+	# Whatever else ends it leaves no body up there.
+	var left_up: Array[String] = []
+	for ending: String in ["fade", "form", "stagger", "backs away", "well", "can hunt", "caught"]:
+		if not await _get_up(far, room):
+			left_up.append(ending + ": never got up")
+			continue
+		match ending:
+			"fade":
+				_entity.fade_away()
+			"form":
+				_become("TallOne")
+			"stagger":
+				_entity.stagger()
+			"backs away":
+				_entity.back_away()
+			"well":
+				_entity.chase_from_well()
+			"can hunt":
+				_entity.can_hunt = false
+			"caught":
+				_entity._catch()
+		await _frames(110)
+		var body: EntityBody = crawler.body
+		if ceiling.is_on() or not is_zero_approx(body.hang) or absf(body.position.y) > 0.4:
+			left_up.append("%s: %.1f m up, hang %.1f" % [ending, body.position.y, body.hang])
+		_entity.can_hunt = true
+		_entity._well.cancel()
+		_become("Crawler")
+	_say(left_up.is_empty(), "ceiling: no body stays up there after a fade, another form, a stagger, backing away, the well's chase, Can Hunt off or a catch %s" % [left_up])
+	# Its time up there ends too.
+	if await _get_up(far, room):
+		ceiling._up_left = 0.0
+		_log.clear()
+		var came: int = 0
+		while ceiling.is_on() and came < 60 * 12:
+			await get_tree().physics_frame
+			came += 1
+		_say(not ceiling.is_on() and absf(crawler.body.position.y) < 0.4 and not _log.has("dropped"), "ceiling: when its time is over it comes down out of sight (%.1f s) and the search goes on" % (came / 60.0))
+	# Too high, too low, no wall, outside: it stays down.
+	crawler.ceiling_most_height = 4.0
+	var too_high: bool = not await _get_up(far, room, 4.0)
+	crawler.ceiling_most_height = 5.0
+	crawler.ceiling_least_height = 4.9
+	var too_low: bool = not await _get_up(far, room, 4.0)
+	crawler.ceiling_least_height = 2.2
+	_say(too_high and too_low, "ceiling: it stays on the floor where the ceiling is higher than Ceiling Most Height or lower than Ceiling Least Height")
+	crawler.ceiling_chance = 0.25
+	crawler.climbs_ceiling = false
+	await _place(far, room, Entity.State.GONE)
+
+
+## Has it up on the ceiling near a place, by its own way of getting there.
+func _get_up(player_at: Vector3, entity_at: Vector3, seconds: float = 20.0) -> bool:
+	await _place(player_at, entity_at, Entity.State.CHASE)
+	_entity._last_seen = _entity.global_position
+	_entity._change_state(Entity.State.SEARCH)
+	_entity._ceiling.ask()
+	for _frame: int in int(seconds * 60.0):
+		await get_tree().physics_frame
+		_entity._state_time = 0.0
+		if _entity._ceiling.phase == EntityCeiling.Phase.HANGING:
+			return true
+	return false
+
+
+## On the floor so far from it, with nothing between the player there and what hangs above.
+func _open_place_near(metres: float) -> Vector3:
+	var hangs: Vector3 = _entity._body.global_position + Vector3.DOWN * 0.45
+	for turn: int in 16:
+		var spot: Vector3 = _entity.global_position + Vector3.FORWARD.rotated(Vector3.UP, TAU * turn / 16.0) * metres
+		var there: Vector3 = _entity._navigation.closest(spot)
+		if there.distance_to(spot) < 0.3 and _entity._senses.first_hit(there + Vector3.UP * 1.4, hangs, []).is_empty():
+			return there + Vector3.DOWN * 0.1
+	return _entity.global_position
+
+
+## Any part of the climbing body is on the player's screen with nothing in between.
+func _ceiling_in_view() -> bool:
+	var camera: Camera3D = _player.get_node("Head/Camera")
+	for down: float in [0.1, 0.5, 0.9]:
+		var point: Vector3 = _entity._body.global_position + (Vector3.DOWN if _entity._body.hang > 0.5 else Vector3.UP) * down
+		if camera.is_position_in_frustum(point) and _entity._senses.is_clear_to_eyes(point):
+			return true
+	return false

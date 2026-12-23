@@ -401,6 +401,28 @@ disappear in light."
 - The check counts a part as seen when it shows in a strip at least one pixel wide (of a screen 1080 high), and its
   failure line now names the point, the piece's turn, how far and how many pixels wide.
 
+### The Crawler on the ceiling (built, look is a stand-in)
+
+- **Decided:** 1 time in 4 ("it shouldn't be too rare an experience").
+- Each time it loses the player and begins to search it is rolled for, once. Then it looks for a wall out of the
+  player's sight, 3 m or more from them, and goes up it in 0.8 s. Finding none within 12 s it searches on the floor, so
+  in a room the player can see all of it goes up less often than 1 in 4.
+- Up there it searches as on the floor, for 30 s (`Ceiling Seconds`), and then comes down where it is not seen. Only
+  under ceilings of 2.2 to 5 m; not in the attic, not outside, not over stairs. The house's own ceilings are 4.5 m
+  downstairs and lower upstairs.
+- Doorways, the simplest honest rule: it never leaves the walls and ceiling. Before a doorway it comes down the wall to
+  the lintel, passes beneath that and goes up again. A shut door it does not pass, and it opens none from up there.
+- Beneath it (1.2 m) with nothing in between and the beam not on it: it lets go, lands 2 m behind the player in 0.5 s,
+  gathers itself for 1 s and then chases. With no floor behind them to land on it waits.
+- The beam on it: no drop. It makes off at its chase speed, out of the beam, for 3 s or more, and comes down out of
+  sight; then it comes to where the beam came from.
+- When it sees the player some other way it comes along the ceiling for up to 4 s (over them, it drops), or comes down
+  as soon as it is out of their sight. After 4 s it comes down also in sight.
+- A lit lamp holds it up there as on the floor (not while it flees the beam). The stand-off begins only on the floor.
+- Bullets find it up there; the third within 6 s brings it down, staggered.
+- Tells: `ceiling_scratched(place)` every 1.5 to 4 s as it moves, for a sound, and a little dust from that place.
+- The look is a stand-in: the model turned upside down, sliding straight up the wall. Its own animations are asked for.
+
 ### The slow one (built, look is a stand-in)
 
 - **Decided:** its own thing, not one of the attic's; so rare that a game may go by without it; 12 bullets.
@@ -439,7 +461,6 @@ disappear in light."
   knocking in the well, barn doors open, one tree too many in the orchard, three seconds without rain sound.
 
 ### Later
-- The Crawler climbs walls and ceilings, once the lunges have been tried in play.
 - The entity uses `open_wide()` on doors that are ajar, once the route branch is in main.
 - Other enemies that come when sanity drops too far.
 
