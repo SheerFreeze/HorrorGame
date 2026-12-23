@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/enemies/entity_figure.gd" id="1_figure"]
 [ext_resource type="Shader" path="res://resources/enemies/entity_figure.gdshader" id="2_shader"]
+[ext_resource type="PackedScene" path="res://scenes/effects/shadow_swirl.tscn" id="3_swirl"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_figure"]
 shader = ExtResource("2_shader")
@@ -91,3 +92,8 @@ mesh = SubResource("CapsuleMesh_ArmLeft")
 [node name="ArmRight" type="MeshInstance3D" parent="Shape"]
 transform = Transform3D(0.9988, -0.05, 0, 0.05, 0.9988, 0, 0, 0, 1, 0.255, 1.05, 0)
 mesh = SubResource("CapsuleMesh_ArmRight")
+
+[node name="Swirl" parent="." instance=ExtResource("3_swirl")]
+radius = 0.5
+height = 1.9
+starts_gathered = false

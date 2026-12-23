@@ -27,6 +27,10 @@ if os.path.exists(os.path.join(HERE, "house_garden.blend")):
         col.objects.link(o)
 if os.path.exists(os.path.join(HERE, "house_walkways.blend")):
     col.objects.link(bring("house_walkways.blend", ["Walkways"])[0])
+HAS_ROOF = os.path.exists(os.path.join(HERE, "house_roof.blend"))
+if HAS_ROOF:
+    for o in bring("house_roof.blend", ["RoofShingles", "RoofTrim", "RoofChimney"]):
+        col.objects.link(o)
 post, rail = bring("porch.blend", ["PorchPost", "PorchRail"])
 text = open(os.path.join(HERE, "..", "..", "..", "..", "scenes", "levels", "house", "porch.tscn"), encoding="utf-8").read()
 for name, numbers in re.findall(r'\[node name="((?:Post|Rail)_\w+)"[^\]]*\]\s*transform = Transform3D\(([^)]*)\)', text):
@@ -68,7 +72,7 @@ plain("slab_right", (LX, -0.3, 7.3152), (64.3738, 0, LZ), (0.10, 0.10, 0.10))
 plain("ground", (-90, -0.5, -70), (150, -0.02, 130), (0.05, 0.06, 0.04))
 dark = (0.06, 0.06, 0.07)
 # the main roof and the gable over the front door, as the gray-box has them
-shape("roof", [[(-0.75, 8.4843, -0.75), (LX + 0.75, 8.4843, -0.75), (LX + 0.75, 15.2873, 16.0934), (-0.75, 15.2873, 16.0934)],
+shape("roof", [[(-0.75, 8.4843 - (0.02 if HAS_ROOF else 0), -0.75), (LX + 0.75, 8.4843, -0.75), (LX + 0.75, 15.2873, 16.0934), (-0.75, 15.2873, 16.0934)],
                [(-0.75, 8.4843, 32.9369), (LX + 0.75, 8.4843, 32.9369), (LX + 0.75, 15.2873, 16.0934), (-0.75, 15.2873, 16.0934)],
                [(21.1956, 8.371, 32.9369), (30.7238, 13.8722, 32.9369), (30.7238, 13.8722, 16.1), (21.1956, 8.371, 16.1)],
                [(40.2521, 8.371, 32.9369), (30.7238, 13.8722, 32.9369), (30.7238, 13.8722, 16.1), (40.2521, 8.371, 16.1)]], dark)
@@ -104,7 +108,14 @@ def shot(name, pos, look, lens, dark=False, sun_from=(-40, 62), w=1100, h=700):
     print("DREW", name)
 
 
-if prefix == "walks":
+if prefix == "roof":
+    shot("1_front", (-14, 1.65, 66), (27, 9.0, 30), 22)
+    shot("2_above_front", (58, 24, 62), (26, 10.5, 22), 26)
+    shot("3_back_corner", (-9, 1.65, -11), (3.0, 9.5, 2.0), 24, sun_from=(140, 62))
+    shot("4_eave_close", (4.5, 1.65, -3.2), (0.4, 8.3, -0.6), 30, sun_from=(140, 62))
+    shot("5_chimney", (4.0, 17.5, 39.5), (11.4, 14.6, 30.9), 30)
+    shot("6_flashlight_eave", (3.5, 1.65, -4.0), (0.3, 8.2, -0.5), 28, dark=True)
+elif prefix == "walks":
     shot("1_front_walk", (31.6, 1.65, 50.5), (30.6, 0.6, 41.5), 20)
     shot("2_garage_walk", (-23.0, 1.65, 52.0), (-6.0, 0.0, 45.0), 20)
     shot("3_mudroom_walk", (73.0, 1.65, 29.5), (65.0, 0.6, 27.4), 20)

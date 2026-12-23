@@ -5,6 +5,8 @@ extends NavigationRegion3D
 ## count as open ways, because the entity opens them; locked doors count as walls.
 
 signal ready_to_walk
+## Worked out again, the attic too where there is one.
+signal rebuilt
 
 ## The part of the world the entity can walk in, in world coordinates: the house
 ## with its porches, from the cellar floor to the bedroom ceilings.
@@ -130,7 +132,11 @@ func rebuild() -> void:
 		layers.append(hinge.collision_layer)
 		hinge.collision_layer = 0
 	# The border lets the edge of the area be walked on, so the land outside joins it.
-	navigation_mesh.border_size = _border(navigation_mesh.cell_size)
+	# Into a mesh of its own: touching the one in use would put that one on the map as it
+	# is, without the attic, under whoever is up there.
+	var fresh: NavigationMesh = navigation_mesh.duplicate()
+	fresh.clear()
+	fresh.border_size = _border(fresh.cell_size)
 	# The house is worked out without the hatch's ladder; the attic follows afterwards.
 	var hatch_parts: Array[CollisionObject3D] = []
 	for hatch: AtticHatch in hatches:
@@ -141,16 +147,16 @@ func rebuild() -> void:
 	for part: CollisionObject3D in hatch_parts:
 		part_layers.append(part.collision_layer)
 		part.collision_layer = 0
-	navigation_mesh.filter_baking_aabb = _with_border(walk_area, navigation_mesh.border_size)
+	fresh.filter_baking_aabb = _with_border(walk_area, fresh.border_size)
 	_bake_began = Time.get_ticks_msec()
 	var source := NavigationMeshSourceGeometryData3D.new()
 	_source = source
-	NavigationServer3D.parse_source_geometry_data(navigation_mesh, source, _level())
+	NavigationServer3D.parse_source_geometry_data(fresh, source, _level())
 	for i: int in hidden_hinges.size():
 		hidden_hinges[i].collision_layer = layers[i]
 	for i: int in hatch_parts.size():
 		hatch_parts[i].collision_layer = part_layers[i]
-	NavigationServer3D.bake_from_source_geometry_data_async(navigation_mesh, source, _on_baked)
+	NavigationServer3D.bake_from_source_geometry_data_async(fresh, source, _on_baked.bind(fresh, source))
 
 
 func path(from: Vector3, to: Vector3) -> PackedVector3Array:
@@ -190,14 +196,24 @@ static func path_length(points: PackedVector3Array) -> float:
 	return length
 
 
-func _on_baked() -> void:
-	if not is_inside_tree():
+func _on_baked(fresh: NavigationMesh, source: NavigationMeshSourceGeometryData3D) -> void:
+	if not is_inside_tree() or source != _source:
+		# Not the newest: something changed again while this one was worked out.
 		return
-	_has_attic = false
-	is_attic_known = false
-	_attic_asked = false
-	_mesh_with_attic = null
-	NavigationServer3D.region_set_navigation_mesh(get_rid(), navigation_mesh)
+	# Worked out again while the attic counts (a door was unlocked, something was moved out
+	# of a way): the map it has stays until the new one with the attic is in, so that one
+	# that is up there never stands on nothing.
+	var keeps_attic: bool = _attic_asked and _mesh_with_attic != null and _has_hatch()
+	# This puts the new house on the map, without the attic.
+	navigation_mesh = fresh
+	if not keeps_attic:
+		_has_attic = false
+		is_attic_known = false
+		_attic_asked = false
+		_mesh_with_attic = null
+		NavigationServer3D.region_set_navigation_mesh(get_rid(), navigation_mesh)
+	else:
+		NavigationServer3D.region_set_navigation_mesh(get_rid(), _mesh_with_attic)
 	NavigationServer3D.map_force_update(_map)
 	_baking = false
 	bake_seconds = (Time.get_ticks_msec() - _bake_began) / 1000.0
@@ -206,6 +222,8 @@ func _on_baked() -> void:
 		is_ready = true
 		ready_to_walk.emit()
 	_bake_attic()
+	if not _has_hatch():
+		rebuilt.emit()
 	if not was_ready:
 		_bake_outdoors()
 	_source = null
@@ -254,6 +272,19 @@ func _on_attic_baked(whole: NavigationMesh, bake: int) -> void:
 	_drop_roof(whole)
 	_mesh_with_attic = whole
 	attic_bake_seconds = (Time.get_ticks_msec() - _attic_began) / 1000.0
+	if _attic_asked:
+		# It was in use all along: the new one takes its place.
+		_swap_began = Time.get_ticks_usec()
+		NavigationServer3D.region_set_navigation_mesh(get_rid(), whole)
+		NavigationServer3D.map_force_update(_map)
+	rebuilt.emit()
+
+
+func _has_hatch() -> bool:
+	for hatch: AtticHatch in hatches:
+		if is_instance_valid(hatch):
+			return true
+	return false
 
 
 ## Is this spot on a hatch's ladder or in the attic?

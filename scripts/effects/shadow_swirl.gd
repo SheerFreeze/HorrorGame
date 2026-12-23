@@ -46,6 +46,14 @@ signal came_apart
 	set(value):
 		colour = value
 		_apply()
+## How many puffs of smoke there are around a body up to 1.6 m tall. A taller body gets
+## more by itself, so it is as thick at the top as at the knees, up to Most Puffs.
+@export_range(4, 200, 1) var puffs: int = 40:
+	set(value):
+		puffs = value
+		_apply()
+## The most puffs it ever draws, however tall. Read once, when the level starts.
+@export_range(4, 400, 1) var most_puffs: int = 110
 @export_group("Coming and going")
 ## There when the level starts. Off: nothing shows until gather() is called.
 @export var starts_gathered: bool = true
@@ -74,6 +82,7 @@ func _ready() -> void:
 	_puff = mesh.material.duplicate() as ShaderMaterial
 	mesh.material = _puff
 	_smoke.draw_pass_1 = mesh
+	_smoke.amount = maxi(most_puffs, puffs)
 	_shown = 1.0 if starts_gathered else 0.0
 	_wanted = _shown
 	_apply()
@@ -113,6 +122,13 @@ func get_shown() -> float:
 	return _shown
 
 
+## How many puffs it draws at the height it has now.
+func get_puffs_now() -> int:
+	if _smoke == null:
+		return puffs
+	return mini(roundi(puffs * maxf(height / 1.6, 1.0)), _smoke.amount)
+
+
 func _change(wanted: float, seconds: float) -> void:
 	_wanted = wanted
 	_seconds = change_seconds if seconds < 0.0 else seconds
@@ -133,6 +149,7 @@ func _apply() -> void:
 	_motion.set_shader_parameter(&"spread", lerpf(apart_width, 1.0, eased))
 	_puff.set_shader_parameter(&"smoke_color", Vector3(colour.r, colour.g, colour.b))
 	_puff.set_shader_parameter(&"strength", strength * eased)
+	_smoke.amount_ratio = clampf(get_puffs_now() / float(_smoke.amount), 0.0, 1.0)
 	# Nothing is drawn or worked out while there is nothing to see.
 	_smoke.visible = _shown > 0.0
 	var reach: float = radius * apart_width * 1.3 + puff_size
