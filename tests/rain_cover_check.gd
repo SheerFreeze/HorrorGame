@@ -51,7 +51,10 @@ func _ready() -> void:
 
 	await _stand(descent.to_global(Vector3(1.5, 0.05, 0)))
 	zone = _sound.current_zone()
-	_check("in the stairs' mouth the rain is not drawn and is not the open air's sound", not _rain.visible and zone != null and zone.name == "Stairs", zone.name if zone != null else "open air")
+	_check("in the stairs' mouth the rain is not drawn, and is heard faintly, duller than in the cellar", not _rain.visible and zone != null and zone.name == "FirstFlight" and _playing() > 0.0 and _playing() < 0.05 and zone.muffle_hz <= 200.0, "%s, %.4f" % [zone.name if zone != null else "open air", _playing()])
+	await _stand(descent.to_global(Vector3(12.6, -11.1, 6.0)))
+	zone = _sound.current_zone()
+	_check("on the second flight it is gone", not _rain.visible and zone != null and zone.name == "Stairs" and _playing() < 0.001, "%s, %.4f" % [zone.name if zone != null else "open air", _playing()])
 	await _stand(descent.to_global(Vector3(-2.0, -18.3, 12.6)))
 	zone = _sound.current_zone()
 	_check("at the foot of the stairs it is still not the open air's sound", not _rain.visible and zone != null, zone.name if zone != null else "open air")
