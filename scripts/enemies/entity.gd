@@ -1493,9 +1493,14 @@ func _haunt(delta: float) -> void:
 		_house.update(delta)
 		if _house.is_busy() and not was_busy:
 			_presence.leave()
-		# While the house is at something, it is nowhere else.
-		if not _house.is_busy():
+		# While the house is at something, it is nowhere else. And while it watches from cover
+		# outside it is not also a pair of eyes or in a lamp.
+		if _stalker.is_out():
+			if _presence.place != EntityPresence.Place.NOWHERE:
+				_presence.leave()
+		elif not _house.is_busy():
 			_presence.update(delta)
+		if not _house.is_busy():
 			_tv.update(delta)
 	var gaze: float = maxf(_presence.gaze, _figure.gaze)
 	var in_tv_light: bool = _tv.shines_on_player()

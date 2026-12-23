@@ -4710,6 +4710,8 @@ func _check_outside_off(stalker: EntityStalker) -> void:
 	looked -= _entity.get_sanity()
 	_say(is_zero_approx(hidden) and absf(aside - _entity.sanity_lost_by_stalker) < 0.001 and absf(looked - _entity.sanity_lost_by_seeing_stalker) < 0.003,
 			"outside: sanity lost in a second: %.3f hidden, %.3f where it could be seen, %.3f looked at" % [hidden, aside, looked])
+	_say(_entity._presence.place == EntityPresence.Place.NOWHERE,
+			"outside: while it watches from cover it is not also a pair of eyes in the dark or in a lamp")
 	_entity.stalk_spot_seconds = 0.4
 	stalker.vanish()
 
