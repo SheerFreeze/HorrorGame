@@ -27,6 +27,10 @@ enum Gait { CRAWL, CROUCH, WALK, SPRINT }
 @onready var flashlight: Flashlight = $Head/Camera/Flashlight
 ## The gun in the hand. It only shows and works while the Inventory's weapon is a pistol.
 @onready var pistol: Pistol = $Head/Camera/Pistol
+## The same for the bat.
+@onready var bat: Bat = $Head/Camera/Bat
+## Off for a moment after a swing of the bat.
+var can_sprint: bool = true
 
 @onready var _head: Node3D = $Head
 @onready var _collision: CollisionShape3D = $Collision
@@ -149,7 +153,7 @@ func current_gait() -> Gait:
 		return Gait.CRAWL
 	if _current_height < stand_height - 0.1:
 		return Gait.CROUCH
-	if Input.is_action_pressed("sprint"):
+	if can_sprint and Input.is_action_pressed("sprint"):
 		return Gait.SPRINT
 	return Gait.WALK
 
