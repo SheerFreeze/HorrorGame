@@ -876,7 +876,7 @@ func _open_the_barn_road() -> void:
 	_say(road.lamps().all(func(lamp: LightFixture) -> bool: return lamp.is_lit()), "until the whole road is lit")
 	await _stand_at(Vector3(79.0, 0.1, -28.0))
 	await _frames(int(road.warning_seconds * 60.0) + 60)
-	_say(hunts[0] == 1 and not _entity.can_hunt, "in the lit lane nothing hunts him")
+	_say(hunts[0] == 1 and not _entity.is_physical, "in the lit lane nothing hunts him")
 	_say(await _walk([Vector3(81.0, 0, -31.0), Vector3(103.0, 0, -54.0)]), "he can walk the whole road to the barn")
 	var mill: LaneGate = _level.get_node("Route/Outside/Lanes/GateWindmill")
 	await _stand_at(mill.to_global(Vector3(0.6, 0.1, -1.6)))

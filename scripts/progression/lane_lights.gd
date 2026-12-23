@@ -42,6 +42,7 @@ var is_hunted: bool = false
 
 var _dark_left: float = 0.0
 var _message_wait: float = 0.0
+var _is_holding: bool = false
 var _held: Array[Entity] = []
 var _player: PlayerController
 
@@ -152,17 +153,22 @@ func _send_hunt() -> void:
 	hunt_sent.emit()
 
 
-## In the light no hunt begins, and one that is on ends. Off again, each is as it was.
+## In the light no hunt begins. One that is already on goes on, so running into the light
+## shakes nothing off. An entity without keep_hunts_off() has its Can Hunt turned off instead,
+## which does end a hunt.
 func _hold_hunts(value: bool) -> void:
-	if value and _held.is_empty():
-		for entity: Entity in _entities():
-			if entity.can_hunt:
-				entity.can_hunt = false
-				_held.append(entity)
-	elif not value and not _held.is_empty():
-		for entity: Entity in _held:
-			if is_instance_valid(entity):
-				entity.can_hunt = true
+	if value == _is_holding:
+		return
+	_is_holding = value
+	for entity: Entity in _entities():
+		if entity.has_method(&"keep_hunts_off"):
+			entity.call(&"keep_hunts_off", id, value)
+		elif value and entity.can_hunt:
+			entity.can_hunt = false
+			_held.append(entity)
+		elif not value and _held.has(entity):
+			entity.can_hunt = true
+	if not value:
 		_held.clear()
 
 
