@@ -1,0 +1,16 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/openers/drawer_stop/drawer_stop_01.wav" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/openers/drawer_stop/drawer_stop_02.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/openers/drawer_stop/drawer_stop_03.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/openers/drawer_stop/drawer_stop_04.wav" id="4"]
+
+[resource]
+playback_mode = 0
+random_pitch_semitones = 0.8
+random_volume_offset_db = 1.0
+streams_count = 4
+stream_0/stream = ExtResource("1")
+stream_1/stream = ExtResource("2")
+stream_2/stream = ExtResource("3")
+stream_3/stream = ExtResource("4")
