@@ -89,6 +89,17 @@ func _run() -> void:
 	swirl.swirl_speed = -0.5
 	var motion: ShaderMaterial = smoke.process_material
 	_say(float(motion.get_shader_parameter(&"radius")) == 1.5 and float(motion.get_shader_parameter(&"swirl_speed")) == -0.5, "settings changed while running are used")
+	# A taller body gets more puffs, a short one never fewer.
+	_say(swirl.get_puffs_now() == 40 and is_equal_approx(smoke.amount_ratio, 40.0 / smoke.amount), "40 puffs at 1.6 m")
+	swirl.height = 3.2
+	_say(swirl.get_puffs_now() == 80 and is_equal_approx(smoke.amount_ratio, 80.0 / smoke.amount), "twice as tall, twice the puffs (%d)" % swirl.get_puffs_now())
+	swirl.height = 0.8
+	_say(swirl.get_puffs_now() == 40, "a low body keeps its 40")
+	swirl.height = 20.0
+	_say(swirl.get_puffs_now() == swirl.most_puffs and smoke.amount_ratio == 1.0, "never more than Most Puffs (%d)" % swirl.get_puffs_now())
+	swirl.height = 1.6
+	var edge: String = "smoothstep(0.34, 0.49, length(centred))"
+	_say(code.contains(edge), "a puff ends before the sides of its square")
 	# A second one keeps its own settings and can start out gone.
 	var other: ShadowSwirl = _make(self, false)
 	var other_smoke: GPUParticles3D = other.get_node("Smoke")

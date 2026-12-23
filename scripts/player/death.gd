@@ -176,10 +176,12 @@ func _pick(kind: StringName) -> DeathScene:
 	# Not the same one twice in a row, when there is another.
 	if order.size() > 1 and order[0] == _last:
 		order.push_back(order.pop_front())
-	for packed: PackedScene in order:
-		var scene: DeathScene = packed.instantiate()
-		if scene.fits(kind):
-			_last = packed
-			return scene
-		scene.free()
+	# A scene made for this killer comes before one that fits anyone.
+	for made_for_it: bool in [true, false]:
+		for packed: PackedScene in order:
+			var scene: DeathScene = packed.instantiate()
+			if scene.fits(kind) and scene.killers.is_empty() != made_for_it:
+				_last = packed
+				return scene
+			scene.free()
 	return null
