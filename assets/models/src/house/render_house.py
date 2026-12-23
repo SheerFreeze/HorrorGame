@@ -108,7 +108,12 @@ def shot(name, pos, look, lens, dark=False, sun_from=(-40, 62), w=1100, h=700):
     print("DREW", name)
 
 
-if prefix == "roof":
+if prefix == "porchroof":
+    shot("1_front_corner", (-16, 1.65, 50), (0.0, 3.6, 36.0), 24)
+    shot("2_above_corner", (-18, 14, 54), (2.0, 4.0, 32.0), 26)
+    shot("3_eave_close", (-10.5, 1.65, 30.0), (-7.6, 3.7, 26.0), 28)
+    shot("4_flashlight_eave", (-10.5, 1.65, 44.0), (-6.5, 3.9, 39.0), 24, dark=True)
+elif prefix == "roof":
     shot("1_front", (-14, 1.65, 66), (27, 9.0, 30), 22)
     shot("2_above_front", (58, 24, 62), (26, 10.5, 22), 26)
     shot("3_back_corner", (-9, 1.65, -11), (3.0, 9.5, 2.0), 24, sun_from=(140, 62))
