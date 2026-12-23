@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/lightning.gd" id="1_lightning"]
+[ext_resource type="Shader" path="res://resources/effects/lightning_bolt.gdshader" id="2_bolt"]
+[ext_resource type="Shader" path="res://resources/effects/lightning_glow.gdshader" id="3_glow"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+shader = ExtResource("3_glow")
+
+[sub_resource type="QuadMesh" id="QuadMesh_glow"]
+material = SubResource("ShaderMaterial_glow")
+size = Vector2(1600, 1600)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bolt"]
+shader = ExtResource("2_bolt")
+
+[sub_resource type="QuadMesh" id="QuadMesh_bolt"]
+material = SubResource("ShaderMaterial_bolt")
+size = Vector2(180, 450)
+center_offset = Vector3(0, 225, 0)
+
+[node name="Lightning" type="Node3D"]
+script = ExtResource("1_lightning")
+
+[node name="Flash" type="DirectionalLight3D" parent="."]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_volumetric_fog_energy = 0.0
+light_angular_distance = 3.0
+light_specular = 0.3
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 140.0
+sky_mode = 1
+
+[node name="SkyGlow" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+extra_cull_margin = 2000.0
+mesh = SubResource("QuadMesh_glow")
+
+[node name="Bolt" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+extra_cull_margin = 500.0
+mesh = SubResource("QuadMesh_bolt")
+
+[node name="GroundGlow" type="OmniLight3D" parent="Bolt"]
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+omni_range = 70.0
+
+[node name="WindowLights" type="Node3D" parent="."]
+
+[node name="Window1" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
+
+[node name="Window2" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
+
+[node name="Window3" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
+
+[node name="Window4" type="OmniLight3D" parent="WindowLights"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+shadow_enabled = true
+omni_range = 14.0
+omni_attenuation = 0.8
+
+[node name="Search" type="Timer" parent="."]
+wait_time = 2.0
+autostart = true

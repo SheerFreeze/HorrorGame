@@ -149,6 +149,7 @@ func _check_opening() -> void:
 	_say(not _entity.can_hunt and _entity.get("can_haunt") != true, "the entity stays away (can_haunt is %s)" % _entity.get("can_haunt"))
 	_say(Inventory.weapon == null, "no gun in bed")
 	var heard: Array[String] = []
+	opening.hand_reached_in.connect(func() -> void: heard.append("reach"))
 	opening.hand_touched_door.connect(func() -> void: heard.append("hand"))
 	opening.hand_let_go.connect(func() -> void: heard.append("let go"))
 	door.creaking.connect(func(_speed: float) -> void: heard.append("creaking"))
@@ -185,6 +186,10 @@ func _check_opening() -> void:
 	_look_at(door.to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0)))
 	await _frames(40)
 	_say(opening.is_staring and not _player.is_processing_unhandled_input(), "the moment the light finds the door, the view is taken")
+	_say((door.get_node("Hinge") as Node3D).find_children("*", "DoorHand", true, false).is_empty() and not heard.has("reach"), "and no hand is at the door yet")
+	await opening.hand_reached_in
+	var the_hand: DoorHand = (door.get_node("Hinge") as Node3D).find_children("*", "DoorHand", true, false)[0]
+	_say(opening.is_staring and door.is_open and the_hand.is_out(), "then, in his light, a hand starts to come round the door")
 	await opening.hand_touched_door
 	_say(opening.is_staring, "his light is on the door, and the view is held on the hand")
 	var hand_at: Vector3 = (door.get_node("Hinge") as Node3D).to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0))
@@ -199,7 +204,7 @@ func _check_opening() -> void:
 	await opening.finished
 	_say(not opening.is_staring and _player.is_processing_unhandled_input(), "then the player looks around freely again")
 	print("      from the look to walking: %.1f s" % ((Engine.get_physics_frames() - began) / 60.0))
-	_say(heard == ["flashlight", "hand", "creaking", "let go", "shut", "locked", "gun"], "in this order: %s" % [heard])
+	_say(heard == ["flashlight", "reach", "hand", "creaking", "let go", "shut", "locked", "gun"], "in this order: %s" % [heard])
 	_say(Inventory.weapon != null and Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == 13, "thirteen rounds and a box of thirteen more")
 	_say(absf((_player.get_node("Head/Camera") as Camera3D).fov - 70.0) < 1.5, "the view is wide again")
 	_say(Progress.checkpoint_id() == &"start", "this is the first checkpoint")

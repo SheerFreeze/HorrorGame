@@ -18,6 +18,8 @@ signal realm_ready
 signal arrived
 ## Everything in `Unload` is gone.
 signal unload_finished
+## The player has stepped into the cell at the end of the path, and the realm is being taken away.
+signal realm_left
 
 @export_group("Realm")
 ## The realm as one or more scenes. Each is loaded in the background and put in on a frame of its own,
@@ -43,7 +45,7 @@ signal unload_finished
 @export_group("Coming back after dying")
 ## Checkpoints that lie in the realm. When the level starts again at one of them, the realm is
 ## put in at once, the house is gone and nothing on the stairs happens.
-@export var realm_checkpoints: Array[StringName] = [&"realm_path_start"]
+@export var realm_checkpoints: Array[StringName] = [&"realm_path_start", &"realm_cell"]
 
 @export_group("The stairs falling")
 ## What falls when the realm says the stairs have broken off (its `Escape` gives `stairs_fell`).
@@ -55,6 +57,7 @@ var is_loading: bool = false
 var is_realm_ready: bool = false
 var is_way_back_closed: bool = false
 var has_arrived: bool = false
+var has_left_realm: bool = false
 
 var _waiting_parts: Array[String] = []
 var _part_wait: float = 0.0
@@ -151,7 +154,7 @@ func close_way_back() -> void:
 ## The player's own view gets the realm's air and sees far. It lasts until the level starts again.
 func _take_realm_air() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null:
+	if camera == null or has_left_realm:
 		return
 	camera.far = maxf(camera.far, realm_view_distance)
 	if realm_environment != null:
@@ -216,6 +219,26 @@ func _put_in(scene: PackedScene) -> void:
 	var escape: Node = part.get_node_or_null("Escape")
 	if escape != null and escape.has_signal(&"stairs_fell"):
 		escape.connect(&"stairs_fell", drop_stairs)
+	var cell: Node = part.get_node_or_null("Cell")
+	if cell != null and cell.has_signal(&"entered"):
+		cell.connect(&"entered", leave_realm.bind(cell))
+
+
+## The player has stepped into `keep` (the cell): everything else of the realm goes out of sight at once
+## and is then taken away a few pieces per frame. The cell keeps its own air.
+func leave_realm(keep: Node) -> void:
+	if has_left_realm:
+		return
+	has_left_realm = true
+	for part: Node in _realm.get_children():
+		for child: Node in part.get_children():
+			if child == keep:
+				continue
+			if child is Node3D:
+				(child as Node3D).visible = false
+			_collect_pieces(child, piece_depth - 1)
+	_is_unloading = true
+	realm_left.emit()
 
 
 func _finish_realm() -> void:

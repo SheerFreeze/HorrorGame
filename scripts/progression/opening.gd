@@ -3,7 +3,7 @@ extends Node3D
 ## How the game starts: the player lies in bed, the bedroom door is open a crack, and it
 ## is dark. A noise wakes them. He sits up, reaches into the bag beside the bed for his
 ## flashlight. Then the player has the light and looks round the room with it, still
-## sitting. Once it finds the door the view is taken and held there: a hand has hold of it,
+## sitting. Once it finds the door the view is taken and held there: a hand comes round its edge,
 ## pulls it shut, and it locks. He gets up at once and takes the gun out of the bag.
 ## Move `BedView` to where the eyes are on the pillow, `SitPoint` to where they are when he
 ## sits on the edge of the bed, and `StandPoint` to where the player ends up standing, next
@@ -16,6 +16,8 @@ extends Node3D
 ## The noise that wakes the player. The screen is still black.
 signal noise_made
 signal woke_up
+## The hand starts to come round the door, in the light.
+signal hand_reached_in
 signal hand_touched_door
 signal door_started_closing
 signal hand_let_go
@@ -55,7 +57,7 @@ signal finished
 @export_range(1.0, 120.0, 0.5, "suffix:s") var longest_wait: float = 25.0
 ## How close to the middle of the view the door has to be.
 @export_range(1.0, 60.0, 1.0, "suffix:°") var look_angle: float = 16.0
-## The light is on the hand this long before the hand moves.
+## The light is on the empty door this long before the hand comes.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var seen_seconds: float = 1.1
 @export_range(0.0, 10.0, 0.1, "suffix:s") var lock_delay: float = 1.4
 @export_range(0.0, 10.0, 0.1, "suffix:s") var get_up_delay: float = 0.2
@@ -73,7 +75,10 @@ signal finished
 @export var hand_scene: PackedScene
 ## Where on the edge of the door it takes hold.
 @export_range(0.5, 1.8, 0.05, "suffix:m") var hand_height: float = 1.3
+## How long the hand takes to come round the edge of the door.
 @export_range(0.2, 6.0, 0.1, "suffix:s") var hand_reach_seconds: float = 1.8
+## It rests on the edge this long before the fingers close.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var hand_waits_seconds: float = 0.4
 ## It lets go when the door is open less than this.
 @export_range(12.0, 45.0, 0.5, "suffix:°") var hand_lets_go_at: float = 14.0
 @export_range(0.1, 2.0, 0.05, "suffix:s") var hand_leaves_seconds: float = 0.5
@@ -158,11 +163,6 @@ func _play() -> void:
 	await _wait(wakes_seconds)
 	# From here the story has the player's head.
 	player.set_process_unhandled_input(false)
-	# It is already at the door, in the dark.
-	var hand: DoorHand = hand_scene.instantiate()
-	hand.position = Vector3(door.width - 0.01, hand_height, 0.0)
-	door.get_node("Hinge").add_child(hand)
-	hand.reach_in(minf(hand_reach_seconds, sit_seconds))
 	# He sits up and reaches down into the bag for the flashlight.
 	await _go_to(player, _sit_point.global_position - Vector3.UP * (player.get_node("Head") as Node3D).position.y,
 			_bag.to_global(Vector3(0.0, 0.15, 0.0)), sit_seconds)
@@ -177,7 +177,15 @@ func _play() -> void:
 	var fov: float = camera.fov
 	create_tween().tween_property(camera, "fov", stare_fov, 1.8).set_trans(Tween.TRANS_SINE)
 	_stare_at(player, door)
+	# Nothing is at the door yet. With the light on it, a hand comes round its edge.
 	await _wait(stare_lock_seconds + seen_seconds)
+	var hand: DoorHand = hand_scene.instantiate()
+	hand.position = Vector3(door.width - 0.01, hand_height, 0.0)
+	door.get_node("Hinge").add_child(hand)
+	hand.reach_in(hand_reach_seconds)
+	hand_reached_in.emit()
+	await hand.reached_in
+	await _wait(hand_waits_seconds)
 	hand.grip()
 	await hand.gripped
 	hand_touched_door.emit()
