@@ -1,4 +1,4 @@
-"""Builds the inside of the bedroom the player wakes in (Bedroom2, upstairs at the back): plaster on its walls and
+"""Builds the inside of the bedroom the player wakes in (Bedroom2, upstairs at the back): old wallpaper on its walls, plaster on its
 ceiling, a plank floor, and the painted wood: skirting, a rail under the ceiling, and the boards round the two doors and
 the window. A skin over the gray-box (scenes/levels/house/upper_floor.tscn), which stays for collision. Looks only.
 Run: blender --background --factory-startup --python build_bedroom2.py [-- --rotten]
@@ -21,7 +21,7 @@ HALL_DOOR = (8.41 - 0.6858, 8.41 + 0.6858, Y0, 7.3)      # in the right wall, al
 CLOSET_DOOR = (8.78 - 0.5715, 8.78 + 0.5715, Y0, 7.1)    # in the closet's front wall
 # run: the axis the wall runs along; at: where it stands; from, to along it; facing: which way the room is; openings
 WALLS = [("x", Z0, CX, X1, 1, [WINDOW]), ("z", X1, Z0, Z1, -1, [HALL_DOOR]), ("x", Z1, X0, X1, -1, []),
-         ("z", X0, CZ, Z1, 1, []), ("x", CZ, X0, CX, 1, [CLOSET_DOOR]), ("z", CX, Z0, CZ, 1, [])]
+         ("z", X0, CZ, Z1, 1, []), ("x", CZ, X0, CX + OFF, 1, [CLOSET_DOOR]), ("z", CX, Z0, CZ + OFF, 1, [])]     # these two meet at an outside corner
 
 
 # ---------------------------------------------------------------- pictures
@@ -40,6 +40,47 @@ def plaster_textures():
             make_image("room_plaster_normal", normal_from(height, 1.2), "Non-Color"))
 
 
+def wallpaper_textures():
+    """Old wallpaper, one roll wide (0.53 m) twice over: small faded roses with two leaves each, in columns with a thin
+    line between, every other column half a step down. The print has rubbed thin in places."""
+    rng = np.random.default_rng(74); s = 1024
+    y, x = np.mgrid[0:s, 0:s] / s
+    gx = x * 8; column = np.floor(gx); gy = y * 8 + 0.5 * (column % 2)
+    fx, fy = gx % 1.0 - 0.5, gy % 1.0 - 0.5
+    r, turn = np.hypot(fx, fy), np.arctan2(fy, fx)
+    rose = 1 - step(r - 0.15 * (0.72 + 0.28 * np.cos(5 * turn + 0.6)), -0.012, 0.012)
+    heart = 1 - step(r, 0.03, 0.05)
+    leaf = np.zeros_like(r)
+    for ox, oy, lean in ((-0.24, -0.20, 0.7), (0.24, -0.20, -0.7)):
+        a, b = (fx - ox) * math.cos(lean) + (fy - oy) * math.sin(lean), -(fx - ox) * math.sin(lean) + (fy - oy) * math.cos(lean)
+        leaf = np.maximum(leaf, 1 - step(np.hypot(a / 0.11, b / 0.045), 0.85, 1.0))
+    line = 1 - step(np.abs(np.abs(fx) - 0.5), 0.006, 0.014)
+    rubbed = 0.45 + 0.55 * fbm(s, 6, 4, rng)                                       # how much of the print is left
+    fibre = fbm(s, 200, 2, rng); cloud = fbm(s, 4, 3, rng)
+    ground = np.array([0.60, 0.57, 0.44])[None, None, :] * (0.95 + 0.05 * cloud + 0.03 * (fibre - 0.5))[..., None]
+    colour = ground
+    for mask, ink, much in ((leaf, (0.33, 0.38, 0.26), 0.60), (rose, (0.50, 0.27, 0.25), 0.62), (heart, (0.62, 0.50, 0.28), 0.7), (line, (0.42, 0.40, 0.30), 0.45)):
+        k = (mask * much * rubbed)[..., None]
+        colour = colour * (1 - k) + np.array(ink)[None, None, :] * k
+    seam = 1 - step(np.minimum((x * 2) % 1.0, 1 - (x * 2) % 1.0), 0.0008, 0.0025)
+    colour = colour * (1 - 0.18 * seam[..., None])
+    height = 0.05 * fibre - 0.5 * seam + 0.03 * (rose + leaf)
+    rough = 0.82 + 0.06 * cloud
+    return (make_image("room_wallpaper_color", np.clip(colour, 0, 1)), make_image("room_wallpaper_orm", orm_from(rough), "Non-Color"),
+            make_image("room_wallpaper_normal", normal_from(height, 1.0), "Non-Color"))
+
+
+def paint_textures():
+    """Indoor gloss paint on wood, 1 m a side: brush strokes along the board and the odd knock, no weather."""
+    rng = np.random.default_rng(75); s = 512
+    brush = smear(fbm(s, 160, 2, rng), 1, 200, 20); cloud = fbm(s, 4, 3, rng)
+    knock = step(fbm(s, 24, 3, rng), 0.80 - 0.25 * WEAR, 0.84 - 0.25 * WEAR)
+    colour = np.array([0.80, 0.78, 0.70])[None, None, :] * (0.95 + 0.05 * cloud + 0.03 * (brush - 0.5))[..., None]
+    colour = colour * (1 - 0.35 * knock[..., None])
+    return (make_image("room_paint_color", np.clip(colour, 0, 1)), make_image("room_paint_orm", orm_from(0.34 + 0.10 * cloud + 0.3 * knock), "Non-Color"),
+            make_image("room_paint_normal", normal_from(0.06 * brush - 0.3 * knock, 1.0), "Non-Color"))
+
+
 def floor_textures():
     """Wide dark planks, eight across the picture (1.44 m), 2.88 m along. Old varnish, worn dull in places."""
     rng = np.random.default_rng(72); s = 1024
@@ -51,7 +92,7 @@ def floor_textures():
     joint = 1 - step(np.abs(((along - rng.random(8)[row]) + 0.5) % 1.0 - 0.5), 0.0006, 0.0022)
     tone = (0.80 + 0.35 * rng.random(8))[row]
     worn = step(fbm(s, 5, 4, rng), 0.45, 0.8)                                       # varnish gone dull and pale
-    wood = np.array([0.205, 0.125, 0.07])[None, None, :] * (tone * (0.70 + 0.40 * grain + 0.25 * figure))[..., None]
+    wood = np.array([0.30, 0.185, 0.105])[None, None, :] * (tone * (0.70 + 0.40 * grain + 0.25 * figure))[..., None]
     wood = wood * (1 + (0.25 + 0.3 * WEAR) * worn[..., None] * np.array([1.0, 1.05, 1.15]))
     colour = wood * (1 - 0.8 * np.maximum(gap, joint))[..., None]
     height = 0.10 * grain - 1.0 * np.maximum(gap, joint)
@@ -62,7 +103,8 @@ def floor_textures():
 
 PLASTER = material("room_plaster_vcol", *plaster_textures())
 FLOOR = material("room_floor_vcol", *floor_textures())
-TRIM = material("house_trim_vcol", *load_images("porch_paint"))
+WALLPAPER = material("room_wallpaper_vcol", *wallpaper_textures())
+TRIM = material("room_paint_vcol", *paint_textures())
 
 
 def lattice(seed, cells):
@@ -90,8 +132,8 @@ def point(run, at, u, y, d=0.0, facing=1):
     return (u, y, at + facing * d) if run == "x" else (at + facing * d, y, u)
 
 
-# ---------------------------------------------------------------- plaster: walls and ceiling
-plaster = Part()
+# ---------------------------------------------------------------- wallpaper on the walls, plaster on the ceiling
+plaster = Part(); paper = Part()
 for n, (run, at, a, b, facing, cuts) in enumerate(WALLS):
     blotch, damp_at = lattice(900 + n, 32), lattice(950 + n, 32)
 
@@ -115,8 +157,8 @@ for n, (run, at, a, b, facing, cuts) in enumerate(WALLS):
             if any(c[0] < mu < c[1] and c[2] < my < c[3] for c in cuts):
                 continue
             corners = [(ua, ya), (ub, ya), (ub, yb), (ua, yb)]
-            plaster.face([point(run, at, u, y, OFF, facing) for u, y in corners], want,
-                         [(u / 2.4 + 0.37 * n, y / 2.4 + 0.21 * n) for u, y in corners], [shade(u, y) for u, y in corners])
+            paper.face([point(run, at, u, y, OFF, facing) for u, y in corners], want,
+                       [(u / 1.06, (y - Y0) / 1.06) for u, y in corners], [shade(u, y) for u, y in corners])
 stain = lattice(990, 32)
 for xa, xb, za, zb in ((CX, X1, Z0, CZ), (X0, X1, CZ, Z1)):                 # the ceiling, in the room's two rectangles
     xs, zs = split([xa, xb], 0.8), split([za, zb], 0.8)
@@ -130,7 +172,7 @@ for xa, xb, za, zb in ((CX, X1, Z0, CZ), (X0, X1, CZ, Z1)):                 # th
                 s = 1.04 - d
                 return (s, s * (1 - 0.2 * d), s * (1 - 0.6 * d))
             plaster.face([(x, Y1 - OFF, z) for x, z in corners], (0, -1, 0), [(x / 2.4, z / 2.4) for x, z in corners], [tint(x, z) for x, z in corners])
-plaster_obj = plaster.done("Bedroom2Plaster", PLASTER)
+plaster_obj = plaster.done("Bedroom2Ceiling", PLASTER); paper_obj = paper.done("Bedroom2Walls", WALLPAPER)
 
 # ---------------------------------------------------------------- the floor
 floor = Part()
@@ -155,7 +197,7 @@ floor_obj = floor.done("Bedroom2Floor", FLOOR)
 
 # ---------------------------------------------------------------- painted wood
 trim = Part()
-white = lambda p: (0.90, 0.89, 0.85)
+white = lambda p: (1.0, 1.0, 1.0)
 
 
 def board(run, at, facing, u0, u1, y0, y1, d0, d1):
@@ -187,4 +229,4 @@ for run, at, a, b, facing, cuts in WALLS:
             board(run, at, facing, u0 - 0.012, u1 + 0.012, y1, y1 + 0.012, -HALF + 0.01, OFF)
 trim_obj = trim.done("Bedroom2Trim", TRIM)
 
-save_and_export("bedroom2", "bedroom2", [plaster_obj, floor_obj, trim_obj], [PLASTER, FLOOR, TRIM])
+save_and_export("bedroom2", "bedroom2", [paper_obj, plaster_obj, floor_obj, trim_obj], [WALLPAPER, PLASTER, FLOOR, TRIM])
