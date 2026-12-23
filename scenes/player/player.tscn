@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="9_crosshair"]
 [ext_resource type="Shader" path="res://resources/ui/wake_blur.gdshader" id="10_blur"]
 [ext_resource type="PackedScene" path="res://scenes/audio/pickup_sounds.tscn" id="pickup_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/audio/opener_sounds.tscn" id="opener_sounds"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("10_blur")
@@ -118,3 +119,5 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="PickupSounds" parent="." instance=ExtResource("pickup_sounds")]
+
+[node name="OpenerSounds" parent="." instance=ExtResource("opener_sounds")]
