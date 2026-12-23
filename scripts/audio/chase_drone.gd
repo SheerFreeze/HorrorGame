@@ -75,6 +75,11 @@ func get_closeness() -> float:
 	return _closeness
 
 
+## How much of it is on: 0 with no hunt, 1 in one. The fades in and out are in it.
+func get_level() -> float:
+	return _level
+
+
 func get_cutoff_hz() -> float:
 	return far_hz * pow(near_hz / far_hz, pow(_closeness, opening_curve))
 

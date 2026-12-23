@@ -13,31 +13,44 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house_lib import *
 
+AGE = 0.5      # how far the paint has gone toward the style board's grey, flaking clapboard: 0 fresh, 1 bare
+FLAKING = (0.1, 0.25, 0.5, 0.8, 1.0, 1.3, 1.7, 2.4)   # each strip of the picture against the average
+DIRT = 0.7     # dirtier than house_lib's: the board's walls are streaked
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ---------------------------------------------------------------- pictures
 def siding_textures():
-    """Painted lap siding: eight boards up the picture (0.92 m), 3.68 m across. Each board leans out at its lower edge."""
-    rng = np.random.default_rng(41); s = 1024
-    course = (np.arange(s) / s)[:, None] * 8 * np.ones((1, s))
+    """Painted lap siding: 32 boards up the picture (3.68 m), 7.36 m across, so the wall can pick its boards from many. Each board leans out at its lower edge."""
+    rng = np.random.default_rng(41); s = 2048
+    course = (np.arange(s) / s)[:, None] * 32 * np.ones((1, s))
     within = course % 1.0                       # 0 at a board's lower edge, 1 where it goes under the next one up
     row = np.floor(course).astype(int)
     grain = smear(fbm(s, 256, 2, rng), 1, 300, 30)
     cloud = fbm(s, 4, 4, rng)
     shadow = step(within, 0.88, 1.0)            # under the lip of the board above
     lip = 1 - step(within, 0.0, 0.05)
-    tone = (0.95 + 0.07 * rng.random(8))[row]                                   # no two boards quite alike
+    tone = (0.95 - 0.16 * AGE + (0.07 + 0.12 * AGE) * rng.random(32))[row]                                   # no two boards quite alike
     across = (np.arange(s) / s)[None, :] * np.ones((s, 1))
-    joint = 1 - step(np.abs(((across - rng.random(8)[row]) + 0.5) % 1.0 - 0.5), 0.0003, 0.0011)    # a butt joint
-    joint = joint * (rng.random(8) < 0.6)[row]                                  # on some boards only
+    joint = 1 - step(np.abs(((across - rng.random(32)[row]) + 0.5) % 1.0 - 0.5), 0.00015, 0.00055)    # a butt joint
+    joint = joint * (rng.random(32) < 0.6)[row]                                  # on some boards only
     runs = step(smear(fbm(s, 32, 2, rng), 0, 420, 20), 0.55, 0.70)              # dirt carried down by rain
-    paint = np.array([0.76, 0.75, 0.70])[None, None, :] * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
-    paint = paint * (1 - (0.04 + 0.16 * WEAR) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
-    peel = step(0.55 * fbm(s, 7, 5, rng) + 0.45 * smear(fbm(s, 8, 3, rng), 1, 240, 10), 0.97 - 0.37 * WEAR, 1.0 - 0.37 * WEAR)
-    wood = np.array([0.25, 0.22, 0.19])[None, None, :] * (0.55 + 0.9 * grain)[..., None]
+    chalk = step(fbm(s, 6, 4, rng), 0.35, 0.75)                                 # paint worn thin: the grey of the wood comes through
+    paint = (np.array([0.76, 0.75, 0.70]) * (1 - 0.5 * AGE) + np.array([0.60, 0.62, 0.61]) * 0.5 * AGE)[None, None, :] * (1 - 0.44 * AGE)   # old paint is grey, not white: a lamp must not wash it out * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
+    paint = paint * (1 - 0.14 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
+    paint = paint * (1 - (0.04 + 0.16 * WEAR + 0.18 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
+    flake = 0.45 * fbm(s, 9, 6, rng) + 0.20 * fbm(s, 40, 3, rng) + 0.35 * smear(fbm(s, 12, 3, rng), 1, 240, 10)
+    # How much has lost its paint differs down the picture: its eight strips of four boards go from hardly any to a lot,
+    # and the wall takes sheltered strips for sheltered places (boards() below).
+    order = np.empty(flake.size); order[np.argsort(flake, axis=None)] = np.arange(flake.size) / flake.size
+    order = order.reshape(flake.shape)
+    bare = (0.005 + 0.065 * AGE + 0.35 * WEAR) * np.array(FLAKING)[row // 4]
+    peel = step(order, 1 - bare, 1 - bare * 0.9)
+    peel = peel * (0.75 + 0.25 * step(within, 0.0, 0.5))                        # flakes start at a board's lower edge
+    wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.52, 0.52, 0.50]) * AGE)[None, None, :]   # old bare wood goes silver * (0.55 + 0.9 * grain)[..., None]
     colour = paint * (1 - peel[..., None]) + wood * peel[..., None]
     height = (1 - within) * 1.0 - 0.5 * joint + 0.04 * grain - 0.15 * peel
-    rough = 0.50 + 0.10 * cloud + 0.36 * peel + 0.15 * shadow
+    rough = 0.50 + 0.14 * AGE * chalk + 0.10 * cloud + 0.36 * peel + 0.15 * shadow
     return (make_image("house_siding_color", np.clip(colour, 0, 1)), make_image("house_siding_orm", orm_from(rough), "Non-Color"),
             make_image("house_siding_normal", normal_from(height, 1.6), "Non-Color"))
 
@@ -58,7 +71,8 @@ def dirt(point):
 # ---------------------------------------------------------------- the siding
 siding = Part()
 holes = openings()
-U_TILE, V_TILE = 3.68, 0.92
+U_TILE, V_TILE = 7.36, 3.68
+STRIP = 0.46                       # four boards: each strip of wall takes its own four boards from the picture
 
 
 def lattice(seed, cells):
@@ -78,22 +92,53 @@ def grime(side, cut):
     the bottom and the damp under the eaves."""
     seed = list(SIDES).index(side)
     blotch, runs, fine = lattice(100 + seed, 64), lattice(200 + seed, 256), lattice(300 + seed, 128)
+    worn, worn_fine = lattice(400 + seed, 64), lattice(450 + seed, 128)
+    eave_deep, eave_much, drip, drip_long = lattice(500 + seed, 64), lattice(550 + seed, 64), lattice(600 + seed, 256), lattice(650 + seed, 256)
     sills = [(e, o[2]) for o in cut if not o[4] for e in (o[0] - CASING, o[1] + CASING)]
 
-    def at(u, y):
+    def at(u, y, under=None):
+        """under: how far below the roof's edge the point is (a gable's edge slopes)."""
+        under = max(0.0, TOP - y if under is None else under)
         d = 0.30 * max(0.0, blotch(u / 3.1, y / 2.3) - 0.35) / 0.65                 # big soft patches
         d += 0.30 * max(0.0, runs(u / 0.35, y / 9.0) - 0.55) / 0.45                 # runs: narrow across, long down
-        d += 0.10 * fine(u / 0.9, y / 0.5)
+        d += 0.10 * fine(u / 1.5, y / 1.1)
         for su, sy in sills:                                                        # water off the ends of a sill
             if y < sy and abs(u - su) < 0.5:
                 d += 0.55 * math.exp(-abs(u - su) / 0.10) * math.exp(-(sy - y) / 1.1)
         low = math.exp(-max(y - BOTTOM, 0.0) / 0.45)
-        d += 0.75 * low + 0.30 * min(1.0, max(0.0, (y - 7.5) / 1.0))
+        # damp under the roof: a band that is deep in one place and hardly there in the next, and dark runs that start at
+        # the roof's edge and trail down, some short and some a third of the way down the wall
+        damp = (0.25 + 0.75 * eave_much(u / 1.7, 0.0)) * math.exp(-under / (0.25 + 1.5 * eave_deep(u / 2.9, 0.0)))
+        run = max(0.0, drip(u / 0.55, 0.0) - 0.55) / 0.45
+        damp += 1.3 * run * math.exp(-under / (0.6 + 3.2 * drip_long(u / 0.55, 0.0)))
+        d += 0.75 * low + 0.70 * min(1.0, damp)
         d = min(1.0, d * (DIRT + 0.8 * WEAR))
         green = min(1.0, low * 1.2 + 0.25 * d)
         shade = 1 - 0.62 * d
+        # paint worn thin in big uneven patches, no two alike along the wall, so the picture's repeat does not show
+        thin = max(0.0, min(1.0, (0.7 * worn(u / 3.4, y / 2.2) + 0.3 * worn_fine(u / 1.7, y / 1.3) - 0.38) / 0.40))
+        thin = thin * thin * (3 - 2 * thin)
+        shade *= 1 - 0.24 * AGE * thin
         return (shade * (1 - 0.16 * green), shade * (1 - 0.10 * green), shade * (1 - 0.34 * green))
     return at
+
+
+def boards(seed, side, gable=False):
+    """Where each strip of four boards finds itself in the picture: one of its eight strips, slid along by any amount.
+    The picture's strips flake more the higher their number, so a strip the rain never reaches (under the porch roof)
+    takes a low one and a strip under the eaves a high one. Returns f(u, y, strip)."""
+    pick = np.random.default_rng(seed)
+    slide = pick.random(64)
+
+    def weather(k):
+        y = (k + 0.5) * STRIP
+        if gable:
+            return 0.65
+        if side != "back" and y < 4.95:
+            return 0.08
+        return 0.9 if TOP - y < 1.4 else 0.55 if side == "back" else 0.45
+    which = [int(min(7, max(0, round(weather(k) * 7 + pick.uniform(-1.6, 1.6))))) for k in range(64)]
+    return lambda u, y, k: (u / U_TILE + slide[k % 64], (y / STRIP - k + which[k % 64]) / 8.0)
 
 
 def split(edges, most):
@@ -109,27 +154,49 @@ def sheet(side, u0, u1, cut):
     """Siding over a whole side, with the windows and doors left open. Cut small enough to carry the dirt, and each
     band of eight boards is slid along by its own amount so the boards' joints never line up in a pattern."""
     dirt_at = grime(side, cut)
-    slide = np.random.default_rng(500 + list(SIDES).index(side)).random(64)
-    us = split(sorted({u0, u1} | {e for o in cut for e in o[:2]}), 0.6)
-    bands = [V_TILE * k for k in range(0, 10) if BOTTOM < V_TILE * k < TOP]
+    uv = boards(500 + list(SIDES).index(side), side)
+    us = split(sorted({u0, u1} | {e for o in cut for e in o[:2]}), 0.36)
+    bands = [STRIP * k for k in range(0, 40) if BOTTOM < STRIP * k < TOP]
     ys = split(sorted({BOTTOM, TOP} | set(bands) | {e for o in cut for e in o[2:4]}), 0.46)
     for ua, ub in zip(us, us[1:]):
         for ya, yb in zip(ys, ys[1:]):
             mu, my = (ua + ub) / 2, (ya + yb) / 2
             if any(o[0] < mu < o[1] and o[2] < my < o[3] for o in cut):
                 continue
-            off = slide[int(math.floor(my / V_TILE + 1))]
+            k = int(math.floor(my / STRIP)) + 1
             corners = [(ua, ya), (ub, ya), (ub, yb), (ua, yb)]
             siding.face([place(side, u, y, SKIN) for u, y in corners], outward(side),
-                        [(u / U_TILE + off, y / V_TILE) for u, y in corners], [dirt_at(u, y) for u, y in corners])
+                        [uv(u, y, k - 1) for u, y in corners], [dirt_at(u, y) for u, y in corners])
+
+
+def clip(poly, n, c):
+    """Keeps the part of a flat shape where n . p <= c."""
+    out = []
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        da, db = n[0] * a[0] + n[1] * a[1] - c, n[0] * b[0] + n[1] * b[1] - c
+        if da <= 0:
+            out.append(a)
+        if (da < 0) != (db < 0) and abs(da - db) > 1e-12:
+            t = da / (da - db); out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out
 
 
 def gable(side, u0, u1, top):
     """The triangle of wall under a roof's end."""
     mid = (u0 + u1) / 2
     pts = [place(side, u0, TOP, SKIN), place(side, u1, TOP, SKIN), place(side, mid, top, SKIN)]
-    shade = (0.90, 0.90, 0.90)
-    siding.face(pts, outward(side), [(u0 / U_TILE, TOP / V_TILE), (u1 / U_TILE, TOP / V_TILE), (mid / U_TILE, top / V_TILE)], shade)
+    dirt_at = grime(side, []); half = (u1 - u0) / 2; rise = (top - TOP) / half
+    edge = lambda u: top - rise * abs(u - mid)                # the roof's edge above a point
+    us = split([u0, mid, u1], 0.36)
+    ys = sorted({TOP, top} | {STRIP * k for k in range(0, 60) if TOP < STRIP * k < top}); uv = boards(700 + list(SIDES).index(side), side, True)
+    for ua, ub in zip(us, us[1:]):
+        for ya, yb in zip(ys, ys[1:]):
+            poly = [(ua, ya), (ub, ya), (ub, yb), (ua, yb)]
+            poly = clip(poly, (rise, 1.0), top + rise * mid)      # under the right-hand slope
+            poly = clip(poly, (-rise, 1.0), top - rise * mid)     # under the left-hand slope
+            if len(poly) >= 3:
+                siding.face([place(side, u, y, SKIN) for u, y in poly], outward(side), [uv(u, y, int(math.floor((ya + yb) / 2 / STRIP))) for u, y in poly],
+                            [dirt_at(u, y, (edge(u) - y) * 0.8) for u, y in poly])
 
 
 for side, (run, at, out, length) in SIDES.items():

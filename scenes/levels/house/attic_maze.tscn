@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scripts/props/one_side_movable.gd" id="push"]
 [ext_resource type="PackedScene" path="res://scenes/progression/key_item.tscn" id="key"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/attic_thing.tscn" id="thing"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/attic_ambush.tscn" id="ambush"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/battery.tscn" id="battery"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/ammo_box.tscn" id="ammo"]
 
 [sub_resource type="BoxMesh" id="Box_wood"]
 material = ExtResource("wood")
@@ -207,6 +210,10 @@ size = Vector3(1.2, 1.9, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_66"]
 size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_pickup_crate"]
+material = ExtResource("wood")
+size = Vector3(0.5, 0.45, 0.4)
 
 [node name="AtticMaze" type="Node3D"]
 
@@ -937,8 +944,19 @@ id = &"cellar_key_house_1"
 [node name="Monsters" type="Node3D" parent="."]
 
 [node name="AtticThing01" parent="Monsters" instance=ExtResource("thing")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.68, 8.55, 6.1)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.3, 8.55, 6.1)
 dead_id = &"attic_thing_01_dead"
+
+[node name="AtticThing02" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.66, 8.55, 6.1)
+dead_id = &"attic_thing_02_dead"
+wake_distance = 0.0
+
+[node name="Ambushes" type="Node3D" parent="."]
+
+[node name="Ambush01" parent="Ambushes" instance=ExtResource("ambush")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.58, 8.55, 6.1)
+things = Array[NodePath]([NodePath("../../Monsters/AtticThing02")])
 
 [node name="Monster01" type="Marker3D" parent="Spots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.68, 8.55, 21.6)
@@ -1002,3 +1020,90 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.08, 8.55, 6.1)
 
 [node name="Empty05" type="Marker3D" parent="Spots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.98, 8.55, 6.1)
+
+[node name="AtticThing03" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 33.18, 8.55, 14.62)
+dead_id = &"attic_thing_03_dead"
+wake_distance = 0.0
+
+[node name="AtticThing04" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.26, 8.55, 24.7)
+dead_id = &"attic_thing_04_dead"
+wake_distance = 0.0
+
+[node name="AtticThing05" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.68, 8.55, 25.48)
+dead_id = &"attic_thing_05_dead"
+wake_distance = 0.0
+
+[node name="AtticThing06" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.9, 8.55, 21.6)
+dead_id = &"attic_thing_06_dead"
+
+[node name="AtticThing07" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.0, 8.55, 18.5)
+dead_id = &"attic_thing_07_dead"
+
+[node name="AtticThing08" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.98, 8.55, 17.72)
+dead_id = &"attic_thing_08_dead"
+
+[node name="AtticThing09" parent="Monsters" instance=ExtResource("thing")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.8, 8.55, 6.1)
+dead_id = &"attic_thing_09_dead"
+
+[node name="Ambush02" parent="Ambushes" instance=ExtResource("ambush")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.08, 8.55, 15.4)
+things = Array[NodePath]([NodePath("../../Monsters/AtticThing03")])
+
+[node name="Ambush03" parent="Ambushes" instance=ExtResource("ambush")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.38, 8.55, 21.6)
+things = Array[NodePath]([NodePath("../../Monsters/AtticThing04")])
+
+[node name="Ambush04" parent="Ambushes" instance=ExtResource("ambush")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.78, 8.55, 15.4)
+things = Array[NodePath]([NodePath("../../Monsters/AtticThing05")])
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="Crate_Battery01" type="MeshInstance3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.28, 8.775, 21.6)
+mesh = SubResource("Mesh_pickup_crate")
+
+[node name="Battery01" parent="Pickups" instance=ExtResource("battery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.28, 9.0, 21.6)
+
+[node name="Crate_Battery02" type="MeshInstance3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.48, 8.775, 15.4)
+mesh = SubResource("Mesh_pickup_crate")
+
+[node name="Battery02" parent="Pickups" instance=ExtResource("battery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.48, 9.0, 15.4)
+
+[node name="Crate_Battery03" type="MeshInstance3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.58, 8.775, 24.7)
+mesh = SubResource("Mesh_pickup_crate")
+
+[node name="Battery03" parent="Pickups" instance=ExtResource("battery")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.58, 9.0, 24.7)
+
+[node name="Crate_Ammo01" type="MeshInstance3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.38, 8.775, 24.7)
+mesh = SubResource("Mesh_pickup_crate")
+
+[node name="Ammo01" parent="Pickups" instance=ExtResource("ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.38, 9.0, 24.7)
+
+[node name="Crate_Ammo02" type="MeshInstance3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.58, 8.775, 9.2)
+mesh = SubResource("Mesh_pickup_crate")
+
+[node name="Ammo02" parent="Pickups" instance=ExtResource("ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.58, 9.0, 9.2)
+
+[node name="Crate_Ammo03" type="MeshInstance3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.68, 8.775, 15.4)
+mesh = SubResource("Mesh_pickup_crate")
+
+[node name="Ammo03" parent="Pickups" instance=ExtResource("ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.68, 9.0, 15.4)

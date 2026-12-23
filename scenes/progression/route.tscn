@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://scripts/progression/storm_trip.gd" id="storm_trip"]
 [ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/progression/switch_safe.tscn" id="switch_safe"]
+[ext_resource type="PackedScene" path="res://scenes/progression/cellphone.tscn" id="cellphone"]
 [ext_resource type="PackedScene" path="res://scenes/progression/safe_picture.tscn" id="safe_picture"]
 [ext_resource type="PackedScene" path="res://scenes/progression/photo_box.tscn" id="photo_box"]
 [ext_resource type="PackedScene" path="res://scenes/progression/photos_screen.tscn" id="photos_screen"]
@@ -225,13 +226,6 @@ bag = NodePath("../Opening/Bag")
 
 [node name="Opening" parent="." instance=ExtResource("opening")]
 arrival = NodePath("../Arrival")
-
-[node name="NoSignal" parent="LockedRoom" instance=ExtResource("story_trigger")]
-id = &"no_signal"
-needs = &"bedroom_door_tried"
-anywhere = true
-stay_seconds = 1.0
-message = "No signal on my phone."
 
 [node name="Draught" parent="LockedRoom" instance=ExtResource("story_trigger")]
 id = &"draught"
@@ -458,7 +452,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 1.127, 0.9)
 id = &"note_piece_3"
 
 [node name="StudyKey" parent="WayOut" instance=ExtResource("key_item")]
-transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 33.62, 1.45, 32.09)
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, 32.39, 1.46, 32.065)
 id = &"study_key"
 prompt = "Take the key"
 taken_message = "A small key. STUDY is scratched into it."
@@ -690,6 +684,17 @@ script = ExtResource("storm_trip")
 storm_run = NodePath("../StormRun")
 begins_message = "[test: the wrench is out in the garage. He has to go out in that]"
 door_message = "[test: not in that storm]"
+
+[node name="Cellphone" parent="." instance=ExtResource("cellphone")]
+message = "[test: No signal. Maybe this place has a phone. I've got to get out of here.]"
+
+[node name="PaperByThePhone" parent="WayOut" instance=ExtResource("story_trigger")]
+id = &"paper_by_phone_seen"
+needs = &"call_heard"
+unless = &"note_piece_1"
+anywhere = true
+stay_seconds = 2.5
+message = "[test: a torn piece of paper by the phone. Part of a number, something about a key.]"
 
 [node name="PhotosScreen" parent="." instance=ExtResource("photos_screen")]
 

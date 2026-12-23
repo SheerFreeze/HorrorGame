@@ -123,6 +123,11 @@ func _run() -> void:
 func _start_at(checkpoint: StringName, place: Vector3, done: Array[StringName]) -> void:
 	for id: StringName in done:
 		Progress.add(id)
+	# Past the first kill he has already tried his own phone.
+	if done.has(&"hall_thing_dead"):
+		Progress.add(&"cellphone_tried")
+	if done.has(&"call_heard"):
+		Progress.add(&"paper_by_phone_seen")
 	Inventory.clear()
 	Inventory.pick_up(load("res://resources/items/pistol.tres"))
 	Inventory.pick_up(load("res://resources/items/ammo.tres"), 13)
@@ -149,6 +154,7 @@ func _check_opening() -> void:
 	_say(not _entity.can_hunt and _entity.get("can_haunt") != true, "the entity stays away (can_haunt is %s)" % _entity.get("can_haunt"))
 	_say(Inventory.weapon == null, "no gun in bed")
 	var heard: Array[String] = []
+	opening.hand_reached_in.connect(func() -> void: heard.append("reach"))
 	opening.hand_touched_door.connect(func() -> void: heard.append("hand"))
 	opening.hand_let_go.connect(func() -> void: heard.append("let go"))
 	door.creaking.connect(func(_speed: float) -> void: heard.append("creaking"))
@@ -185,6 +191,10 @@ func _check_opening() -> void:
 	_look_at(door.to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0)))
 	await _frames(40)
 	_say(opening.is_staring and not _player.is_processing_unhandled_input(), "the moment the light finds the door, the view is taken")
+	_say((door.get_node("Hinge") as Node3D).find_children("*", "DoorHand", true, false).is_empty() and not heard.has("reach"), "and no hand is at the door yet")
+	await opening.hand_reached_in
+	var the_hand: DoorHand = (door.get_node("Hinge") as Node3D).find_children("*", "DoorHand", true, false)[0]
+	_say(opening.is_staring and door.is_open and the_hand.is_out(), "then, in his light, a hand starts to come round the door")
 	await opening.hand_touched_door
 	_say(opening.is_staring, "his light is on the door, and the view is held on the hand")
 	var hand_at: Vector3 = (door.get_node("Hinge") as Node3D).to_global(Vector3(door.width - 0.05, opening.hand_height, 0.0))
@@ -199,7 +209,7 @@ func _check_opening() -> void:
 	await opening.finished
 	_say(not opening.is_staring and _player.is_processing_unhandled_input(), "then the player looks around freely again")
 	print("      from the look to walking: %.1f s" % ((Engine.get_physics_frames() - began) / 60.0))
-	_say(heard == ["flashlight", "hand", "creaking", "let go", "shut", "locked", "gun"], "in this order: %s" % [heard])
+	_say(heard == ["flashlight", "reach", "hand", "creaking", "let go", "shut", "locked", "gun"], "in this order: %s" % [heard])
 	_say(Inventory.weapon != null and Inventory.rounds == 13 and Inventory.bag.count_of(&"ammo") == 13, "thirteen rounds and a box of thirteen more")
 	_say(absf((_player.get_node("Head/Camera") as Camera3D).fov - 70.0) < 1.5, "the view is wide again")
 	_say(Progress.checkpoint_id() == &"start", "this is the first checkpoint")
@@ -220,7 +230,7 @@ func _check_locked_room() -> void:
 			func(node: Node) -> bool: return node.scene_file_path.contains("bullet_hole")).size()
 	_say(holes == 6 and door.locked and not door.is_open, "three holes on both sides, and it stays shut (%d)" % holes)
 	await _frames(400)
-	_say(_log.has("No signal on my phone."), "the phone has no signal")
+	_say(not Progress.has(&"cellphone_tried"), "he has not tried his own phone yet")
 	_say(Progress.find_door(_level, "Door_YourCloset_to_Bedroom2").is_ajar(), "the draught moves the closet door")
 
 
@@ -469,6 +479,15 @@ func _check_first_kill() -> void:
 	print("      killed %.1f m away" % thing.global_position.distance_to(_player.global_position))
 	_say(thing.state == HallThing.State.DEAD, "it can be killed (%d rounds left)" % Inventory.rounds)
 	_say((_level.get_node("Route/MissingBody/Pool") as Node3D).is_visible_in_tree(), "blood under it")
+	var cellphone: Cellphone = _level.get_node("Route/Cellphone")
+	var names: Array = (_level.get_node("Route/Journal") as Journal).thoughts().map(func(thought: Dictionary) -> String: return thought["name"])
+	_say(not Progress.has(&"cellphone_tried") and not names.has("GetOut"), "for a moment nothing more happens")
+	await cellphone.no_signal_seen
+	_say((cellphone.get_node("Phone") as Control).visible and Progress.has(&"cellphone_tried"), "then he takes out his own phone: no signal")
+	await cellphone.put_away
+	_say(_log[-1].contains("phone") and not (cellphone.get_node("Phone") as Control).visible, "he puts it away and says: %s" % _log[-1])
+	names = (_level.get_node("Route/Journal") as Journal).thoughts().map(func(thought: Dictionary) -> String: return thought["name"])
+	_say(names.has("GetOut") and _player.is_processing_unhandled_input(), "the journal now speaks of a way out and a phone, and he could move all the while")
 	var pistol: Pistol = _player.pistol
 	var left: int = Inventory.rounds
 	pistol.reload()
@@ -529,6 +548,8 @@ func _check_missing_body() -> void:
 	await ringing.growl_ended
 	await _frames(400)
 	_say(Progress.has(&"call_heard") and not ringing.is_up, "something growls on the line, then it is dead")
+	_say(Progress.has(&"paper_by_phone_seen") and _log[-1].contains("piece of paper"), "then he notices the torn piece of paper by that phone")
+	_say(_level.get_node("Route/WayOut/PieceByThePhone").global_position.distance_to(ringing.global_position) < 0.5, "and it does lie there")
 
 
 func _check_dying_later() -> void:
@@ -574,7 +595,10 @@ func _check_way_out() -> void:
 	table.close()
 	var study: Door = Progress.find_door(_level, "Door_Study_to_GreatRoom")
 	_say(study.locked, "the study is locked")
-	_player.global_position = Vector3(33.6, 0.05, 31.2)
+	_player.global_position = Vector3(32.4, 0.05, 31.2)
+	var study_key: Node3D = _level.get_node("Route/WayOut/StudyKey")
+	var hook: Node3D = _level.get_node("Route/CarKeys/KeyRack/Hook3")
+	_say(absf(study_key.global_position.x - hook.global_position.x) < 0.03 and study_key.global_position.y < hook.global_position.y, "the study key hangs from a hook of the key rack")
 	await _use("Route/WayOut/StudyKey", Vector3.ZERO)
 	_player.global_position = Vector3(5.1, 0.05, 12.7)
 	_look_at(study.to_global(Vector3(0.7, 1.3, 0.0)))
