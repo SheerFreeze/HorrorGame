@@ -213,10 +213,15 @@ func _fight(ambush: StairAmbush, creature: Node3D, light: Flashlight) -> void:
 	ambush.end()
 	ambush.send_creature()
 	await _wait(0.3)
+	var shots: Array[String] = []
 	for shot: int in ambush.hits_to_drive_off:
-		await _shoot_when_seen(pistol, creature)
+		var rounds: int = Inventory.rounds
+		var found: int = into.size()
+		var ready: float = pistol.get("_wait_left")
+		var was_seen: bool = await _shoot_when_seen(pistol, creature)
+		shots.append("seen %s, %d rounds, fired %s, into %s, at %.1f m, wait %.3f, coming %s, hold %s" % [was_seen, rounds, Inventory.rounds < rounds, into.back().get_path() if into.size() > found else "nothing", ambush.creature_distance(), ready, ambush.is_creature_coming, ambush.is_struggling])
 		await _wait(pistol.shot_seconds + 0.1)
-	_check("enough hits drive it off", ambush.is_driven_off and seen.has("driven_off") and ambush.hits == ambush.hits_to_drive_off, "hits %d" % ambush.hits)
+	_check("enough hits drive it off", ambush.is_driven_off and seen.has("driven_off") and ambush.hits == ambush.hits_to_drive_off, "hits %d; %s" % [ambush.hits, " | ".join(shots)])
 	_check("the flashlight is still dark right after", light.is_blacked_out())
 	await _wait(ambush.flashlight_back_seconds + 4.0)
 	_check("then it is gone and the flashlight works again", seen.has("ended") and not creature.visible and not light.is_blacked_out() and not light.flicker_always and is_equal_approx(light.flicker_rate, 1.0), str(light.flicker_rate))
