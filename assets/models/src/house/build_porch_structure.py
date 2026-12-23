@@ -96,7 +96,7 @@ def floor_textures():
     colour = np.array([0.50, 0.33, 0.20])[None, None, :] * ((0.72 + 0.30 * streak) * (1 - 0.13 * rings) * (0.90 + 0.20 * cloud))[..., None]
     worn = step(fbm(s, 6, 4, rng) * 0.7 + 0.3 * streak, 0.60 - 0.28 * WEAR, 0.72 - 0.28 * WEAR)      # the stain walked and rained off
     grey = np.array([0.40, 0.38, 0.35])[None, None, :] * (0.65 + 0.55 * streak)[..., None]
-    colour = colour * (1 - worn[..., None] * (0.45 + 0.5 * WEAR)) + grey * worn[..., None] * (0.45 + 0.5 * WEAR)
+    colour = colour * (1 - worn[..., None] * (0.05 + 0.9 * WEAR)) + grey * worn[..., None] * (0.05 + 0.9 * WEAR)
     height = 0.6 * streak - 0.4 * rings - 0.2 * worn
     rough = np.clip(0.46 + 0.10 * rings + 0.38 * worn + 0.3 * WEAR * cloud, 0, 1)
     orm = np.stack([np.ones((s, s)), rough, np.zeros((s, s))], axis=-1)
@@ -114,7 +114,7 @@ def ceiling_textures():
     brush = smear(fbm(s, 256, 2, rng), 1, 300, 30)
     cloud = fbm(s, 4, 4, rng)
     paint = np.array([0.66, 0.77, 0.76])[None, None, :] * (0.93 + 0.07 * cloud)[..., None]
-    peel = step(0.6 * fbm(s, 7, 5, rng) + 0.4 * smear(fbm(s, 8, 3, rng), 1, 200, 10), 0.97 - 0.37 * WEAR, 1.0 - 0.37 * WEAR)
+    peel = step(0.6 * fbm(s, 7, 5, rng) + 0.4 * smear(fbm(s, 8, 3, rng), 1, 200, 10), 1.03 - 0.43 * WEAR, 1.06 - 0.43 * WEAR)
     stain = step(fbm(s, 3, 4, rng), 0.62, 0.70) * WEAR
     wood = np.array([0.25, 0.21, 0.17])[None, None, :] * (0.6 + 0.8 * brush)[..., None]
     colour = paint * (1 - 0.40 * groove[..., None]) * (1 - 0.5 * stain[..., None] * np.array([0.5, 0.75, 1.0]))
@@ -186,6 +186,7 @@ class Part:
 
     def done(self, name, mat, auto_smooth=None):
         me = bpy.data.meshes.new(name); self.bm.to_mesh(me); self.bm.free()
+        me.color_attributes.active_color_index = me.color_attributes.render_color_index = 0     # or the export leaves the painted-in colours out
         o = bpy.data.objects.new(name, me); col.objects.link(o); me.materials.append(mat)
         if auto_smooth:
             me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(auto_smooth)

@@ -29,7 +29,7 @@ def stone_textures():
     grit = fbm(s, 180, 2, r); cloud = fbm(s, 3, 4, r)
     rust = step(fbm(s, 7, 4, r), 0.58, 0.75)
     lichen = step(fbm(s, 40, 3, r) * 0.6 + 0.4 * fbm(s, 6, 3, r), 0.63 - 0.1 * WEAR, 0.68 - 0.1 * WEAR)
-    colour = np.array([0.36, 0.35, 0.34])[None, None, :] * (0.72 + 0.35 * steps + 0.14 * grit + 0.12 * cloud - 0.25 * ridge)[..., None]
+    colour = np.array([0.50, 0.49, 0.47])[None, None, :] * (0.72 + 0.35 * steps + 0.14 * grit + 0.12 * cloud - 0.25 * ridge)[..., None]
     colour = colour * (1 - 0.35 * rust[..., None] * np.array([0.2, 0.55, 0.9]))
     colour = colour * (1 - lichen[..., None]) + np.array([0.33, 0.37, 0.24])[None, None, :] * (0.7 + 0.5 * grit)[..., None] * lichen[..., None]
     height = steps * 1.2 + 0.15 * grit - 0.3 * ridge
@@ -47,7 +47,7 @@ def stone(corners):
     global stones
     cx = sum(p[0] for p in corners) / len(corners); cz = sum(p[1] for p in corners) / len(corners)
     lean = (rng.uniform(-0.012, 0.012), rng.uniform(-0.012, 0.012)); lift = rng.uniform(-0.008, 0.008)      # none lies quite flat
-    tone = rng.uniform(0.74, 1.0); warm = rng.uniform(-0.05, 0.05)
+    tone = rng.uniform(0.84, 1.0); warm = rng.uniform(-0.05, 0.05)
     tint = (tone * (1 + warm), tone, tone * (1 - warm))
     turn = rng.uniform(0, math.tau); ou, ov = rng.random(), rng.random()
 
@@ -57,7 +57,7 @@ def stone(corners):
     def uv(p):
         a, b = p[0] - cx, p[1] - cz
         return (ou + a * math.cos(turn) - b * math.sin(turn), ov + a * math.sin(turn) + b * math.cos(turn))
-    edge = (tint[0] * 0.62, tint[1] * 0.66, tint[2] * 0.55)                    # damp and green at the edge
+    edge = (tint[0] * 0.78, tint[1] * 0.81, tint[2] * 0.72)                    # damp and green at the edge
     centre = (cx, top((cx, cz))[1] + 0.006, cz)
     for a, b in zip(corners, corners[1:] + corners[:1]):
         walk.face([centre, top(a), top(b)], (0, 1, 0), [uv((cx, cz)), uv(a), uv(b)], [tint, edge, edge])

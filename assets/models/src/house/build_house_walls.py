@@ -13,9 +13,10 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house_lib import *
 
-AGE = 0.5      # how far the paint has gone toward the style board's grey, flaking clapboard: 0 fresh, 1 bare
+PAINT_COLOUR = (0.43, 0.48, 0.42)      # the siding: a dusty sage green
+AGE = 0.12     # how far the paint has gone toward the style board's grey, flaking clapboard: 0 fresh, 1 bare
 FLAKING = (0.1, 0.25, 0.5, 0.8, 1.0, 1.3, 1.7, 2.4)   # each strip of the picture against the average
-DIRT = 0.7     # dirtier than house_lib's: the board's walls are streaked
+DIRT = 0.22    # cleaner than house_lib's: soft shading, not stains
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -36,18 +37,18 @@ def siding_textures():
     joint = joint * (rng.random(32) < 0.6)[row]                                  # on some boards only
     runs = step(smear(fbm(s, 32, 2, rng), 0, 420, 20), 0.55, 0.70)              # dirt carried down by rain
     chalk = step(fbm(s, 6, 4, rng), 0.35, 0.75)                                 # paint worn thin: the grey of the wood comes through
-    paint = (np.array([0.76, 0.75, 0.70]) * (1 - 0.5 * AGE) + np.array([0.60, 0.62, 0.61]) * 0.5 * AGE)[None, None, :] * (1 - 0.44 * AGE)   # old paint is grey, not white: a lamp must not wash it out * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
+    paint = np.array(PAINT_COLOUR)[None, None, :] * (tone * (0.97 + 0.03 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.4 * joint))[..., None]
     paint = paint * (1 - 0.14 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
-    paint = paint * (1 - (0.04 + 0.16 * WEAR + 0.18 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
+    paint = paint * (1 - (0.20 * WEAR ** 2 + 0.10 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
     flake = 0.45 * fbm(s, 9, 6, rng) + 0.20 * fbm(s, 40, 3, rng) + 0.35 * smear(fbm(s, 12, 3, rng), 1, 240, 10)
     # How much has lost its paint differs down the picture: its eight strips of four boards go from hardly any to a lot,
     # and the wall takes sheltered strips for sheltered places (boards() below).
     order = np.empty(flake.size); order[np.argsort(flake, axis=None)] = np.arange(flake.size) / flake.size
     order = order.reshape(flake.shape)
-    bare = (0.005 + 0.065 * AGE + 0.35 * WEAR) * np.array(FLAKING)[row // 4]
+    bare = 0.40 * max(0.0, WEAR - 0.15) * np.array(FLAKING)[row // 4]
     peel = step(order, 1 - bare, 1 - bare * 0.9)
     peel = peel * (0.75 + 0.25 * step(within, 0.0, 0.5))                        # flakes start at a board's lower edge
-    wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.52, 0.52, 0.50]) * AGE)[None, None, :]   # old bare wood goes silver * (0.55 + 0.9 * grain)[..., None]
+    wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.52, 0.52, 0.50]) * AGE)[None, None, :] * (0.55 + 0.9 * grain)[..., None]      # old bare wood goes silver
     colour = paint * (1 - peel[..., None]) + wood * peel[..., None]
     height = (1 - within) * 1.0 - 0.5 * joint + 0.04 * grain - 0.15 * peel
     rough = 0.50 + 0.14 * AGE * chalk + 0.10 * cloud + 0.36 * peel + 0.15 * shadow
@@ -64,7 +65,7 @@ def dirt(point):
     y = point[1]
     low = math.exp(-max(y - BOTTOM, 0.0) / 0.35)
     shade = (1 - (0.16 + 0.34 * WEAR) * low) * (1 - 0.10 * min(1.0, max(0.0, (y - 7.6) / 0.9)))
-    g = min(1.0, low * (0.4 + 0.8 * WEAR))
+    g = min(1.0, low * (0.05 + 0.95 * WEAR))
     return (shade * (1 - 0.20 * g), shade * (1 - 0.17 * g), shade * (1 - 0.36 * g))
 
 
@@ -113,7 +114,7 @@ def grime(side, cut):
         damp += 1.3 * run * math.exp(-under / (0.6 + 3.2 * drip_long(u / 0.55, 0.0)))
         d += 0.75 * low + 0.70 * min(1.0, damp)
         d = min(1.0, d * (DIRT + 0.8 * WEAR))
-        green = min(1.0, low * 1.2 + 0.25 * d)
+        green = min(1.0, low * 0.45 + 0.25 * d)
         shade = 1 - 0.62 * d
         # paint worn thin in big uneven patches, no two alike along the wall, so the picture's repeat does not show
         thin = max(0.0, min(1.0, (0.7 * worn(u / 3.4, y / 2.2) + 0.3 * worn_fine(u / 1.7, y / 1.3) - 0.38) / 0.40))
