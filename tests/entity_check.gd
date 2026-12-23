@@ -5631,6 +5631,7 @@ func _check_attic() -> void:
 	_say(noted, "attic: a player who has been up there may wake there after a false catch (on the floor %s, %s)" % [_player.is_on_floor(), _player.global_position])
 	_entity._false._visited.clear()
 	Progress.remember_value(EntityFalseCatch.VISITED_KEY, PackedVector3Array())
+	await _check_locked_hatch(hatch)
 	await _check_attic_shortcut(hatch)
 	# A level without a hatch: nothing of this, and nothing wrong.
 	await _set_hatch(hatch, false)
@@ -5659,6 +5660,91 @@ func _check_attic() -> void:
 		OS.delay_msec(2)
 		await get_tree().physics_frame
 	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.GONE)
+
+
+## The hatch as the story's gate: locked, it is only ever pulled down for a player who is
+## already above it.
+func _check_locked_hatch(hatch: AtticHatch) -> void:
+	var navigation: EntityNavigation = _entity._navigation
+	var key_before: StringName = hatch.key_id
+	var under: Vector3 = Vector3(hatch.global_position.x, 4.85, hatch.global_position.z + 1.0)
+	_become("Crawler")
+	_entity.only_form = &"Crawler"
+	# On its way up when the hatch is shut and locked in front of it, the player below.
+	hatch.key_id = &""
+	await _set_hatch(hatch, true)
+	await _wait_for_attic(true)
+	await _place(Vector3(8, 0.05, 20), ATTIC_HALL, Entity.State.WANDER)
+	_entity._mover.stop()
+	_entity._last_seen = navigation.closest(Vector3(ATTIC_PLAYER.x, 8.6, ATTIC_PLAYER.z))
+	_entity._change_state(Entity.State.INVESTIGATE)
+	await _frames(30)
+	var had_way_up: bool = _entity._mover._path.size() > 1 and navigation.is_up(_entity._mover._path[_entity._mover._path.size() - 1])
+	hatch.key_id = &"entity_check_no_such_key"
+	hatch.close()
+	var opened: bool = false
+	var reached: Array[bool] = [false]
+	var note: Callable = func(_hatch: AtticHatch) -> void: reached[0] = true
+	_entity.hatch_reached.connect(note)
+	for _i: int in 60 * 25:
+		await get_tree().physics_frame
+		if hatch.is_open and not hatch.is_moving:
+			opened = true
+	_entity.hatch_reached.disconnect(note)
+	_say(had_way_up and hatch.is_locked() and not opened and not hatch.is_open and not navigation.is_up(_entity.global_position),
+			"attic: a locked hatch shut in its way is never pulled down while the player is below (25 s, it came to the hatch %s, it is at %s)" % [reached[0], _entity.global_position])
+	# The player right under it, even a little off the floor: the attic stays unknown, and a
+	# hunt and its search never go up or open it.
+	await _place(under, ATTIC_HALL, Entity.State.GONE)
+	await _wait_for_attic(false)
+	var known: bool = false
+	for i: int in 60 * 3:
+		_player.global_position = under + Vector3.UP * (0.6 if i % 40 < 20 else 0.0)
+		_player.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		known = known or navigation.is_attic_known
+	_player.global_position = Vector3(8, 0.05, 20)
+	_entity.global_position = navigation.closest(under)
+	_entity._last_seen = navigation.closest(under)
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+	opened = false
+	var went_up: bool = false
+	for _i: int in 60 * 30:
+		await get_tree().physics_frame
+		opened = opened or hatch.is_open or hatch.is_moving
+		went_up = went_up or navigation.is_up(_entity.global_position)
+		known = known or navigation.is_attic_known
+	_say(not known and not opened and not went_up,
+			"attic: under a shut, locked hatch the player does not make it know the attic, and a search there never opens it (known %s, opened %s, went up %s)" % [known, opened, went_up])
+	# And asked outright: a way that leads up the ladder, the hatch shut and locked, nobody above.
+	_entity._change_state(Entity.State.GONE)
+	_entity._mover.stop()
+	var mover: EntityMover = _entity._mover
+	var on_ladder: Vector3 = Vector3.INF
+	for step: int in 30:
+		var probe: Vector3 = hatch.global_position + Vector3(0.0, -3.4 + step * 0.1, 0.0) + hatch.global_basis.z * (2.4 - step * 0.08)
+		if navigation.hatch_at(probe) == hatch:
+			on_ladder = probe
+			break
+	_entity.global_position = on_ladder + hatch.global_basis.z * 0.4 - Vector3.UP * 0.1
+	var waited: bool = false
+	opened = false
+	for _i: int in 60 * 12:
+		mover._path = PackedVector3Array([_entity.global_position, _entity.global_position.lerp(on_ladder, 0.5), on_ladder])
+		mover._next = 1
+		waited = mover._wait_at_hatch(1.0 / 60.0) or waited
+		opened = opened or hatch.is_open or hatch.is_moving
+	mover.stop()
+	_say(on_ladder != Vector3.INF and waited and not opened,
+			"attic: even with a way up the ladder in hand it stands at a locked hatch and never pulls it (found the ladder %s, stood there %s, opened %s)" % [on_ladder != Vector3.INF, waited, opened])
+	# A player who is above it (the story let them up) is followed as before.
+	var above: Dictionary = await _hunt_into_attic("Crawler", hatch, true)
+	_say(above["pulled"] and above["seconds"] >= 0.0 and hatch.is_locked(),
+			"attic: with the player above it, it pulls a locked hatch down and comes as before (%.1f s)" % above["seconds"])
+	hatch.key_id = key_before
+	await _set_hatch(hatch, true)
+	await _wait_for_attic(true)
 
 
 ## Waits for the walkable area to be worked out again, attic and all. Returns the seconds
