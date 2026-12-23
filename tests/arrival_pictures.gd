@@ -43,6 +43,10 @@ func _run() -> void:
 	await _picture("looking_round_with_the_light")
 	var view: Vector2 = player.view_toward(door.to_global(Vector3(door.width - 0.05, 1.3, 0.0)))
 	player.set_view(view.x, view.y)
+	await opening.hand_reached_in
+	await _picture("door_before_the_hand")
+	await get_tree().create_timer(opening.hand_reach_seconds * 0.6).timeout
+	await _picture("hand_coming_round")
 	await opening.hand_touched_door
 	await _picture("held_on_the_hand")
 	opening.look_aside(Vector2(4000.0, 0.0))
