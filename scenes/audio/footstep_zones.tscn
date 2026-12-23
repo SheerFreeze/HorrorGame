@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/audio/footstep_zone.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/audio/footsteps/stone.tres" id="stone"]
 [ext_resource type="Resource" path="res://resources/audio/footsteps/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/old_wood.tres" id="old_wood"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/damp.tres" id="damp"]
 
 [sub_resource type="BoxShape3D" id="Box_Cellar"]
 size = Vector3(57.06, 2.75, 32.19)
@@ -19,6 +21,18 @@ size = Vector3(16, 5.3, 13)
 [sub_resource type="BoxShape3D" id="Box_Barn"]
 size = Vector3(32, 8.3, 20)
 
+[sub_resource type="BoxShape3D" id="Box_Upstairs"]
+size = Vector3(57.06, 10.4, 32.19)
+
+[sub_resource type="BoxShape3D" id="Box_DescentStairs"]
+size = Vector3(15.6, 23.7, 17.4)
+
+[sub_resource type="BoxShape3D" id="Box_DescentFoot"]
+size = Vector3(7.6, 16, 17.4)
+
+[sub_resource type="BoxShape3D" id="Box_Realm"]
+size = Vector3(400000, 10010, 400000)
+
 [node name="FootstepZones" type="Node3D"]
 
 [node name="Cellar" type="Area3D" parent="."]
@@ -27,7 +41,7 @@ collision_layer = 2048
 collision_mask = 0
 monitoring = false
 script = ExtResource("1")
-surface = ExtResource("stone")
+surface = ExtResource("damp")
 
 [node name="Shape" type="CollisionShape3D" parent="Cellar"]
 shape = SubResource("Box_Cellar")
@@ -52,7 +66,7 @@ collision_layer = 2048
 collision_mask = 0
 monitoring = false
 script = ExtResource("1")
-surface = ExtResource("stone")
+surface = ExtResource("damp")
 
 [node name="Shape" type="CollisionShape3D" parent="HiddenPassage"]
 shape = SubResource("Box_HiddenPassage")
@@ -80,4 +94,55 @@ surface = ExtResource("stone")
 
 [node name="Shape" type="CollisionShape3D" parent="Barn"]
 shape = SubResource("Box_Barn")
+debug_color = Color(1, 0.7, 0.3, 0.1)
+
+[node name="Upstairs" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.53, 9.8, 16.095)
+collision_layer = 2048
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+surface = ExtResource("old_wood")
+
+[node name="Shape" type="CollisionShape3D" parent="Upstairs"]
+shape = SubResource("Box_Upstairs")
+debug_color = Color(1, 0.7, 0.3, 0.1)
+
+[node name="DescentStairs" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.3422, -12.85, 28.61136)
+collision_layer = 2048
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+surface = ExtResource("damp")
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="DescentStairs"]
+shape = SubResource("Box_DescentStairs")
+debug_color = Color(1, 0.7, 0.3, 0.1)
+
+[node name="DescentFoot" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.7422, -16.7, 28.61136)
+collision_layer = 2048
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+surface = ExtResource("damp")
+zone_priority = 2
+
+[node name="Shape" type="CollisionShape3D" parent="DescentFoot"]
+shape = SubResource("Box_DescentFoot")
+debug_color = Color(1, 0.7, 0.3, 0.1)
+
+[node name="Realm" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.9422, -5023.06, 34.91136)
+collision_layer = 2048
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+surface = ExtResource("stone")
+zone_priority = 3
+
+[node name="Shape" type="CollisionShape3D" parent="Realm"]
+shape = SubResource("Box_Realm")
 debug_color = Color(1, 0.7, 0.3, 0.1)

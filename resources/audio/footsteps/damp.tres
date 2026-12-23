@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FootstepSurface" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/footstep_surface.gd" id="script"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/damp_takes.tres" id="steps"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/damp_run_takes.tres" id="run"]
+[ext_resource type="AudioStreamRandomizer" path="res://resources/audio/footsteps/crawl_takes.tres" id="crawl"]
+
+[resource]
+script = ExtResource("script")
+steps = ExtResource("steps")
+run = ExtResource("run")
+crawl = ExtResource("crawl")
+echo = 0.16
