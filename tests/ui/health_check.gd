@@ -17,6 +17,9 @@ func _run() -> void:
 	health.connect(&"was_hurt", func(_amount: float, _by: Node3D, left: float) -> void: hits.append(left))
 	_check("whole at the start", health.get(&"left") == 100.0)
 	_check("a hit counts", health.call(&"hurt", 20.0, biter) == true and health.get(&"left") == 80.0)
+	var edges: Control = health.get_node("Screen/Edges")
+	await _wait(3)
+	_check("the edges of the view show it", edges.visible)
 	_check("a second one at once does nothing", health.call(&"hurt", 20.0, biter) == false and health.get(&"left") == 80.0)
 	await create_timer(1.2).timeout
 	_check("nor after 1.2 s", health.call(&"hurt", 20.0, biter) == false)
@@ -30,6 +33,8 @@ func _run() -> void:
 	health.call(&"hurt", 20.0, biter)
 	_check("the fifth kills, by the one that did it", death.get(&"is_dying") == true and not biter.visible)
 	_check("dying: hits do nothing", health.call(&"hurt", 20.0, biter) == false)
+	await _wait(3)
+	_check("they leave the death scene alone", not edges.visible)
 	_check("each hit was told once: %s" % [hits], hits == [80.0, 60.0, 40.0, 20.0, 0.0])
 	await create_timer(9.5).timeout
 	var again: Node = current_scene.get_node_or_null("Player") if current_scene != null else null
@@ -37,6 +42,7 @@ func _run() -> void:
 	if again != null:
 		health = again.get_node("Health")
 		death = again.get_node("Death")
+		_check("and clear edges", not (health.get_node("Screen/Edges") as Control).visible)
 		death.set(&"restart", false)
 		health.set(&"safe_seconds", 0.0)
 		health.call(&"hurt", 35.0, null)
