@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/note_page.tscn" id="6_note"]
 [ext_resource type="Script" path="res://scripts/player/death.gd" id="7_death"]
 [ext_resource type="PackedScene" path="res://scenes/deaths/death_by_hands.tscn" id="8_hands"]
+[ext_resource type="PackedScene" path="res://scenes/deaths/death_by_crawler.tscn" id="11_crawler"]
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="9_crosshair"]
 [ext_resource type="Shader" path="res://resources/ui/wake_blur.gdshader" id="10_blur"]
 [ext_resource type="PackedScene" path="res://scenes/audio/pickup_sounds.tscn" id="pickup_sounds"]
@@ -85,7 +86,7 @@ vertical_alignment = 1
 
 [node name="Death" type="Node" parent="."]
 script = ExtResource("7_death")
-scenes = Array[PackedScene]([ExtResource("8_hands")])
+scenes = Array[PackedScene]([ExtResource("8_hands"), ExtResource("11_crawler")])
 
 [node name="Screen" type="CanvasLayer" parent="Death"]
 layer = 7
