@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/monster_sounds.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/crash_takes.tres" id="crash"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/slow_come_takes.tres" id="slow_come"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/slow_die_takes.tres" id="slow_die"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/slow_catch_takes.tres" id="slow_catch"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/slow_step_takes.tres" id="slow_step"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/slow_breath_takes.tres" id="slow_breath"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/slow_hit_takes.tres" id="slow_hit"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/climb_takes.tres" id="climb"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/scratch_takes.tres" id="scratch"]
+[ext_resource type="AudioStream" path="res://resources/audio/monsters/land_takes.tres" id="land"]
+
+[node name="MonsterSounds" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Crash" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("crash")
+unit_size = 16.0
+max_db = 0.0
+max_distance = 120.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="SlowVoice" type="AudioStreamPlayer3D" parent="."]
+unit_size = 8.0
+max_db = 0.0
+max_distance = 60.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+metadata/SlowCome = ExtResource("slow_come")
+metadata/SlowDie = ExtResource("slow_die")
+metadata/SlowCatch = ExtResource("slow_catch")
+
+[node name="SlowStep1" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("slow_step")
+unit_size = 5.0
+max_db = 0.0
+max_distance = 45.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="SlowStep2" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("slow_step")
+unit_size = 5.0
+max_db = 0.0
+max_distance = 45.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="SlowBreath" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("slow_breath")
+unit_size = 4.0
+max_db = 0.0
+max_distance = 30.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="SlowHit" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("slow_hit")
+unit_size = 5.0
+max_db = 0.0
+max_distance = 45.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Climb" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("climb")
+unit_size = 5.0
+max_db = 0.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Scratch" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("scratch")
+unit_size = 4.0
+max_db = 0.0
+max_distance = 30.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"
+
+[node name="Land" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("land")
+unit_size = 5.0
+max_db = 0.0
+max_distance = 50.0
+attenuation_filter_cutoff_hz = 9000.0
+bus = &"Effects"

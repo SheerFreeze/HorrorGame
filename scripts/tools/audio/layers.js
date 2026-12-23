@@ -1,0 +1,13 @@
+// Layers pieces of recordings into new sounds: cut, pitch, filter, shape, add up, a room's tail. Used by make_monsters.js.
+const l=require('./lib.js'),fs=require('fs');const SR=48000;
+exports.SR=SR;
+exports.source=d=>{const files={};return id=>files[id]??=(()=>{const n=fs.readdirSync(d).find(n=>n.startsWith(id+'_')&&n.endsWith('.wav'));if(!n)throw Error('missing '+id);const w=l.read(d+'/'+n);return{sr:w.sr,m:w.c.length>1?w.c[0].map((v,i)=>(v+w.c[1][i])/2):w.c[0]}})()};
+const lp=exports.lp=(x,f)=>{const w=2*Math.PI*f/SR,c=Math.cos(w),a=Math.sin(w)/1.414,a0=1+a;let x1=0,x2=0,y1=0,y2=0;return x.map(v=>{const y=((1-c)/2*v+(1-c)*x1+(1-c)/2*x2+2*c*y1-(1-a)*y2)/a0;x2=x1;x1=v;y2=y1;y1=y;return y})};
+const norm=exports.norm=x=>{const p=x.reduce((m,v)=>Math.max(m,Math.abs(v)),1e-9);return x.map(v=>v/p)};
+// seconds it begins, seconds long in the result, semitones, high-pass, low-pass, share of it that fades out, seconds it fades in
+exports.piece=open=>(id,t,len,st,hi,top,fade=.5,rise=.003)=>{const{sr,m}=open(id),q=sr/SR*2**(st/12),N=Math.round(len*SR),x=new Float64Array(N);for(let i=0;i<N;i++){const p=t*sr+i*q,k=p|0;x[i]=(m[k]||0)*(1-p+k)+(m[k+1]||0)*(p-k)}const y=lp(l.hp(l.hp(x,SR,hi),SR,hi),top),fi=Math.round(rise*SR),fo=Math.round(N*fade);for(let k=0;k<fi;k++)y[k]*=k/fi;for(let k=0;k<fo;k++)y[N-1-k]*=.5-.5*Math.cos(Math.PI*k/fo);return norm(y)};
+// [sound, level, second it starts]
+exports.mix=(sec,...parts)=>{const o=new Float64Array(Math.round(sec*SR));for(const[x,g,at=0]of parts){const s=Math.round(at*SR);x.forEach((v,i)=>{if(s+i<o.length)o[s+i]+=v*g})}const n=Math.round(.02*SR);for(let k=0;k<n;k++)o[o.length-1-k]*=k/n;return o};
+// a room's tail: four combs and two all-passes, darker as it dies
+exports.room=(x,seconds,wet,hz)=>{const s=new Float64Array(x.length);for(const d of[1687,1601,2053,2251]){const g=10**(-3*d/SR/seconds),b=new Float64Array(d);let k=0,f=0;for(let i=0;i<x.length;i++){const y=b[k];f+=(y-f)*.35;b[k]=x[i]+f*g;k=(k+1)%d;s[i]+=y/4}}for(const d of[347,113]){const b=new Float64Array(d);let k=0;for(let i=0;i<s.length;i++){const y=b[k]-.6*s[i];b[k]=s[i]+.6*y;s[i]=y;k=(k+1)%d}}const t=lp(s,hz);return x.map((v,i)=>v+wet*t[i])};
+exports.save=(out,name,db,list)=>{fs.mkdirSync(out+'/'+name,{recursive:true});list.forEach((x,i)=>l.write(`${out}/${name}/${name}_0${i+1}.wav`,[norm(x).map(v=>v*10**(db/20))],SR));const e=list.map(x=>{const y=norm(x);return(10*Math.log10(y.reduce((s,v)=>s+v*v,0)/y.length)+db).toFixed(0)});console.log(name.padEnd(12),list.length+'x',(list[0].length/SR).toFixed(2)+'s','rms',e.join(','),'bands',l.bands(Float64Array.from({length:65000},(_,k)=>list[0][k]||0),SR).join('/'))};
