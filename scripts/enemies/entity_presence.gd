@@ -325,7 +325,7 @@ func _face_player() -> void:
 ## flashlight does not count) and no lit house light reaches it with nothing in between.
 ## A TV and an open fridge are house lights too, in front of them.
 func is_dark_at(point: Vector3) -> bool:
-	if _senses.is_light_on(point, _entity.eyes_beam_reach, _entity.light_angle, _entity.light_weakest_charge, true):
+	if _senses.is_light_on_as_seen(point, _entity.eyes_beam_reach, _entity.light_angle, _entity.light_weakest_charge, true):
 		return false
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
