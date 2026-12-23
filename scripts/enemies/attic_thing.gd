@@ -49,6 +49,8 @@ enum State { HIDDEN, CRAWLING_OUT, SNEAKING, RUSHING, RETURNING, DEAD, DONE }
 @export_range(0.3, 2.0, 0.05, "suffix:m") var catch_distance: float = 0.85
 ## A hit stops it for this long.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var hit_stops_seconds: float = 0.12
+## A blow by hand stops it for this long: time to step back before the next swing.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var blow_stops_seconds: float = 1.0
 ## Out of its sight for this long, it sneaks again.
 @export_range(0.5, 60.0, 0.5, "suffix:s") var lose_seconds: float = 4.0
 @export_group("Giving up")
@@ -78,6 +80,8 @@ var _mask: int = 0
 var _lit: float = 0.0
 var _crawl: float = 0.0
 var _stopped: float = 0.0
+## Part of a hit that does not make a whole one yet.
+var _hurt: float = 0.0
 var _unseen: float = 0.0
 var _gone: float = 0.0
 var _plan_in: float = 0.0
@@ -108,10 +112,22 @@ func _ready() -> void:
 
 
 func take_shot(_point: Vector3, _direction: Vector3) -> void:
+	_take_hit(1.0, hit_stops_seconds)
+
+
+## Something swung at it by hand landed. A strength of 1 is as much as one bullet; smaller ones add up.
+func take_blow(_point: Vector3, strength: float) -> void:
+	_take_hit(strength, blow_stops_seconds)
+
+
+func _take_hit(strength: float, stops: float) -> void:
 	if state == State.DEAD or state == State.DONE or state == State.HIDDEN:
 		return
-	health -= 1
-	_stopped = hit_stops_seconds
+	_hurt += strength
+	while _hurt >= 0.999:
+		_hurt -= 1.0
+		health -= 1
+	_stopped = maxf(_stopped, stops)
 	was_hit.emit(health)
 	if health <= 0:
 		_die()

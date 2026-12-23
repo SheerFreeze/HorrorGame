@@ -147,6 +147,24 @@ func _part_sprint() -> void:
 
 
 func _part_shots() -> void:
+	# Blows by hand, half a bullet each.
+	await _fresh()
+	_put_player(_cell(11, 0))
+	_first.come_out()
+	await _wait(_first.crawl_seconds + 0.2)
+	_first.take_blow(_first.global_position, 0.5)
+	var hit_at: Vector3 = _first.global_position
+	_check("half a hit takes nothing off yet but rouses it", _first.health == 10 and _first.state == AtticThing.State.RUSHING)
+	await _wait(0.8)
+	_check("a blow stops it where it stands", _first.global_position.distance_to(hit_at) < 0.05, str(_first.global_position.distance_to(hit_at)))
+	await _wait(0.7)
+	_check("then it comes on", _first.global_position.distance_to(hit_at) > 0.3, str(_first.global_position.distance_to(hit_at)))
+	for i: int in 18:
+		_first.take_blow(_first.global_position, 0.5)
+	_check("nineteen blows leave it up", _first.health == 1 and _first.state == AtticThing.State.RUSHING, str(_first.health))
+	_first.take_blow(_first.global_position, 0.5)
+	_check("the twentieth drops it", _first.state == AtticThing.State.DEAD)
+
 	# Shots.
 	await _fresh()
 	_put_player(_cell(11, 0))
