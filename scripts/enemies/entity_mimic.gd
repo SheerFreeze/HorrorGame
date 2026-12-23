@@ -262,13 +262,13 @@ func _note_piece(node: Node) -> void:
 	if node is Node3D and node.scene_file_path.contains("/props/") \
 			and not node.scene_file_path.contains("/nature/") and not is_ancestor_of(node):
 		_pieces[node] = true
-		if _entity.copied_pieces.has(node.scene_file_path.get_file().get_basename()):
+		if _entity.copied_pieces.has(EntitySenses.scene_name(node)):
 			_scene_of(node.scene_file_path)
 
 
 func _is_near_player(piece: Node3D) -> bool:
 	if not piece.is_inside_tree() or not piece.is_visible_in_tree() \
-			or not _entity.copied_pieces.has(piece.scene_file_path.get_file().get_basename()):
+			or not _entity.copied_pieces.has(EntitySenses.scene_name(piece)):
 		return false
 	var gap: Vector3 = piece.global_position - _senses.player_floor()
 	return absf(gap.y) < 1.2 and gap.length() < _entity.haunt_distance

@@ -1,98 +1,42 @@
 [gd_scene format=3 uid="uid://dklnrwtdf8mx3"]
 
-[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
-[ext_resource type="Material" path="res://resources/materials/graybox_stone.tres" id="stone"]
-[ext_resource type="Material" path="res://resources/materials/graybox_metal.tres" id="metal"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/counter_sink.glb" id="model_counter_sink"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/counter_sink_door_left.glb" id="model_counter_sink_door_left"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/counter_sink_door_right.glb" id="model_counter_sink_door_right"]
 [ext_resource type="Script" path="res://scripts/props/drawer.gd" id="drawer"]
 [ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="door"]
-
-[sub_resource type="BoxMesh" id="Mesh_Cabinet"]
-material = ExtResource("wood")
-size = Vector3(1.5, 0.875, 0.75)
 
 [sub_resource type="BoxShape3D" id="Shape_Cabinet"]
 size = Vector3(1.5, 0.875, 0.75)
 
-[sub_resource type="BoxMesh" id="Mesh_TopLeft"]
-material = ExtResource("stone")
-size = Vector3(0.375, 0.275, 0.825)
-
 [sub_resource type="BoxShape3D" id="Shape_TopLeft"]
-size = Vector3(0.375, 0.275, 0.825)
-
-[sub_resource type="BoxMesh" id="Mesh_TopRight"]
-material = ExtResource("stone")
 size = Vector3(0.375, 0.275, 0.825)
 
 [sub_resource type="BoxShape3D" id="Shape_TopRight"]
 size = Vector3(0.375, 0.275, 0.825)
 
-[sub_resource type="BoxMesh" id="Mesh_Basin"]
-material = ExtResource("metal")
-size = Vector3(0.75, 0.05, 0.825)
-
 [sub_resource type="BoxShape3D" id="Shape_Basin"]
 size = Vector3(0.75, 0.05, 0.825)
-
-[sub_resource type="BoxMesh" id="Mesh_RimFront"]
-material = ExtResource("stone")
-size = Vector3(0.75, 0.225, 0.1)
 
 [sub_resource type="BoxShape3D" id="Shape_RimFront"]
 size = Vector3(0.75, 0.225, 0.1)
 
-[sub_resource type="BoxMesh" id="Mesh_RimBack"]
-material = ExtResource("stone")
-size = Vector3(0.75, 0.225, 0.15)
-
 [sub_resource type="BoxShape3D" id="Shape_RimBack"]
 size = Vector3(0.75, 0.225, 0.15)
-
-[sub_resource type="BoxMesh" id="Mesh_Tap"]
-material = ExtResource("metal")
-size = Vector3(0.05, 0.35, 0.05)
 
 [sub_resource type="BoxShape3D" id="Shape_Tap"]
 size = Vector3(0.05, 0.35, 0.05)
 
-[sub_resource type="StandardMaterial3D" id="Mat_front"]
-albedo_color = Color(0.4, 0.32, 0.23, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="Mat_inside"]
-albedo_color = Color(0.24, 0.19, 0.14, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="Open_BoxMesh_1"]
-material = ExtResource("wood")
-size = Vector3(1.5, 0.03, 0.728)
-
 [sub_resource type="BoxShape3D" id="Open_BoxShape3D_2"]
-size = Vector3(1.5, 0.03, 0.728)
-
-[sub_resource type="BoxMesh" id="Open_BoxMesh_3"]
-material = ExtResource("wood")
 size = Vector3(1.5, 0.03, 0.728)
 
 [sub_resource type="BoxShape3D" id="Open_BoxShape3D_4"]
 size = Vector3(1.5, 0.03, 0.728)
 
-[sub_resource type="BoxMesh" id="Open_BoxMesh_5"]
-material = ExtResource("wood")
-size = Vector3(1.5, 0.875, 0.03)
-
 [sub_resource type="BoxShape3D" id="Open_BoxShape3D_6"]
 size = Vector3(1.5, 0.875, 0.03)
 
-[sub_resource type="BoxMesh" id="Open_BoxMesh_7"]
-material = ExtResource("wood")
-size = Vector3(0.03, 0.875, 0.728)
-
 [sub_resource type="BoxShape3D" id="Open_BoxShape3D_8"]
-size = Vector3(0.03, 0.875, 0.728)
-
-[sub_resource type="BoxMesh" id="Open_BoxMesh_9"]
-material = ExtResource("wood")
 size = Vector3(0.03, 0.875, 0.728)
 
 [sub_resource type="BoxShape3D" id="Open_BoxShape3D_10"]
@@ -101,110 +45,52 @@ size = Vector3(0.03, 0.875, 0.728)
 [sub_resource type="BoxShape3D" id="Open_BoxShape3D_11"]
 size = Vector3(0.714, 0.803, 0.022)
 
-[sub_resource type="BoxMesh" id="Open_BoxMesh_12"]
-material = SubResource("Mat_front")
-size = Vector3(0.714, 0.803, 0.022)
-
-[sub_resource type="BoxMesh" id="Open_BoxMesh_13"]
-material = ExtResource("metal")
-size = Vector3(0.022, 0.14, 0.024)
-
 [sub_resource type="BoxShape3D" id="Open_BoxShape3D_14"]
 size = Vector3(0.714, 0.803, 0.022)
 
-[sub_resource type="BoxMesh" id="Open_BoxMesh_15"]
-material = SubResource("Mat_front")
-size = Vector3(0.714, 0.803, 0.022)
-
-[sub_resource type="BoxMesh" id="Open_BoxMesh_16"]
-material = ExtResource("metal")
-size = Vector3(0.022, 0.14, 0.024)
-
 [node name="CounterSink" type="StaticBody3D"]
 
-[node name="TopLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5625, 1.0125, 0)
-mesh = SubResource("Mesh_TopLeft")
+[node name="Model" parent="." instance=ExtResource("model_counter_sink")]
 
 [node name="TopLeftCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5625, 1.0125, 0)
 shape = SubResource("Shape_TopLeft")
 
-[node name="TopRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5625, 1.0125, 0)
-mesh = SubResource("Mesh_TopRight")
-
 [node name="TopRightCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5625, 1.0125, 0)
 shape = SubResource("Shape_TopRight")
-
-[node name="Basin" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("Mesh_Basin")
 
 [node name="BasinCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("Shape_Basin")
 
-[node name="RimFront" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0375, 0.3625)
-mesh = SubResource("Mesh_RimFront")
-
 [node name="RimFrontCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0375, 0.3625)
 shape = SubResource("Shape_RimFront")
-
-[node name="RimBack" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0375, -0.3375)
-mesh = SubResource("Mesh_RimBack")
 
 [node name="RimBackCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0375, -0.3375)
 shape = SubResource("Shape_RimBack")
 
-[node name="Tap" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.325, -0.3375)
-mesh = SubResource("Mesh_Tap")
-
 [node name="TapCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.325, -0.3375)
 shape = SubResource("Shape_Tap")
-
-[node name="Top" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.036)
-mesh = SubResource("Open_BoxMesh_1")
 
 [node name="TopCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.036)
 shape = SubResource("Open_BoxShape3D_2")
 
-[node name="Bottom" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -0.036)
-mesh = SubResource("Open_BoxMesh_3")
-
 [node name="BottomCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -0.036)
 shape = SubResource("Open_BoxShape3D_4")
-
-[node name="Back" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4375, -0.385)
-mesh = SubResource("Open_BoxMesh_5")
 
 [node name="BackCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4375, -0.385)
 shape = SubResource("Open_BoxShape3D_6")
 
-[node name="Left" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.735, 0.4375, -0.036)
-mesh = SubResource("Open_BoxMesh_7")
-
 [node name="LeftCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.735, 0.4375, -0.036)
 shape = SubResource("Open_BoxShape3D_8")
-
-[node name="Right" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.735, 0.4375, -0.036)
-mesh = SubResource("Open_BoxMesh_9")
 
 [node name="RightCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.735, 0.4375, -0.036)
@@ -217,17 +103,14 @@ collision_mask = 0
 script = ExtResource("door")
 open_angle = 110
 
+[node name="Model" parent="Door1" instance=ExtResource("model_counter_sink_door_left")]
+
 [node name="Collision" type="CollisionShape3D" parent="Door1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.357, 0, -0.011)
 shape = SubResource("Open_BoxShape3D_11")
 
-[node name="Panel" type="MeshInstance3D" parent="Door1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.357, 0, -0.011)
-mesh = SubResource("Open_BoxMesh_12")
-
-[node name="Handle" type="MeshInstance3D" parent="Door1"]
+[node name="Handle" type="Marker3D" parent="Door1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.664, 0, 0.012)
-mesh = SubResource("Open_BoxMesh_13")
 
 [node name="Door2" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.4375, 0.35)
@@ -236,14 +119,11 @@ collision_mask = 0
 script = ExtResource("door")
 open_angle = -110
 
+[node name="Model" parent="Door2" instance=ExtResource("model_counter_sink_door_right")]
+
 [node name="Collision" type="CollisionShape3D" parent="Door2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.357, 0, -0.011)
 shape = SubResource("Open_BoxShape3D_14")
 
-[node name="Panel" type="MeshInstance3D" parent="Door2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.357, 0, -0.011)
-mesh = SubResource("Open_BoxMesh_15")
-
-[node name="Handle" type="MeshInstance3D" parent="Door2"]
+[node name="Handle" type="Marker3D" parent="Door2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.664, 0, 0.012)
-mesh = SubResource("Open_BoxMesh_16")

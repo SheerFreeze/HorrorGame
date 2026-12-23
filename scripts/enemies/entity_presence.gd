@@ -31,12 +31,16 @@ const EYES_FULL_SIZE_DISTANCE: float = 4.0
 const EYES_HALF_GAP: float = 0.075
 ## Places tried each time it looks for somewhere dark and far to show them.
 const EYES_TRIES: int = 16
+## Seconds until it looks again for a lamp to turn red, when none was lit close by.
+const LAMP_RETRY_SECONDS: float = 20.0
 
 var place: Place = Place.NOWHERE
 ## How squarely the player looks at it, 0 to 1.
 var gaze: float = 0.0
 ## Seconds it has been looked at in this place.
 var looked: float = 0.0
+## Seconds until the next lamp turns red.
+var lamp_wait_left: float = 0.0
 
 var _entity: Entity
 var _senses: EntitySenses
@@ -67,10 +71,12 @@ func setup(entity: Entity, senses: EntitySenses, navigation: EntityNavigation) -
 	_navigation = navigation
 	mimic.setup(entity, senses, navigation)
 	_wait_to_copy()
+	_wait_for_lamp()
 
 
 func update(delta: float) -> void:
 	_copy_left -= delta
+	lamp_wait_left = maxf(lamp_wait_left - delta, 0.0)
 	if place == Place.FURNITURE:
 		mimic.update(delta)
 		gaze = mimic.gaze
@@ -102,6 +108,8 @@ func update(delta: float) -> void:
 		if before <= 0.0:
 			seen.emit(spot())
 	_stay_left -= delta
+	if lamp_wait_left <= 0.0 and (place == Place.NOWHERE or place == Place.EYES) and _turn_lamp_red():
+		return
 	match place:
 		Place.NOWHERE:
 			if _stay_left <= 0.0:
@@ -141,9 +149,11 @@ func spot() -> Vector3:
 
 ## Slips away. It turns up somewhere else after a while.
 func leave() -> void:
-	if place == Place.LAMP and is_instance_valid(_lamp):
-		_lamp.flicker_step = _lamp_flicker
-		_lamp.color = _lamp_color
+	if place == Place.LAMP:
+		_wait_for_lamp()
+		if is_instance_valid(_lamp):
+			_lamp.flicker_step = _lamp_flicker
+			_lamp.color = _lamp_color
 	_lamp = null
 	mimic.let_be()
 	place = Place.NOWHERE
@@ -164,6 +174,7 @@ func vanish() -> void:
 ## All the waits begin again.
 func start_afresh() -> void:
 	_stay_left = randf_range(_entity.jump_shortest, _entity.jump_longest)
+	_wait_for_lamp()
 	_wait_to_copy()
 
 
@@ -186,6 +197,10 @@ func _wants_to_copy() -> bool:
 	return _must_copy or (_entity.copies_furniture and _entity.get_sanity() < _entity.copy_sanity_below)
 
 
+func _wait_for_lamp() -> void:
+	lamp_wait_left = randf_range(_entity.red_lamp_shortest, maxf(_entity.red_lamp_longest, _entity.red_lamp_shortest))
+
+
 func _wait_to_copy() -> void:
 	_copy_left = randf_range(_entity.copy_shortest, _entity.copy_longest)
 
@@ -202,32 +217,46 @@ func hide_in(lamp: LightFixture) -> bool:
 	_tint = 0.0
 	place = Place.LAMP
 	looked = 0.0
-	_stay_left = _entity.lamp_stay_seconds
 	jumped.emit(spot(), true)
 	return true
 
 
 func _jump() -> void:
-	var lamps: Array[LightFixture] = _lamps_near_player()
-	if not lamps.is_empty() and randf() < _entity.lamp_chance:
-		hide_in(lamps.pick_random())
-	elif not _show_eyes():
+	if not _show_eyes():
 		# No good place yet; look again soon.
 		_stay_left = 0.5
 
 
+## A lit lamp close by turns red: one whose light the player stands in, if there is one.
+## False when none is lit close by; then it looks again soon.
+func _turn_lamp_red() -> bool:
+	var lamps: Array[LightFixture] = _lamps_near_player()
+	var theirs: Array[LightFixture] = lamps.filter(func(lamp: LightFixture) -> bool: return _senses.player_is_in_reach_of(lamp))
+	if not theirs.is_empty():
+		lamps = theirs
+	if lamps.is_empty():
+		lamp_wait_left = LAMP_RETRY_SECONDS
+		return false
+	return hide_in(lamps.pick_random())
+
+
+## Only lights the player can switch off and on again, or there would be no saving them.
 func _lamps_near_player() -> Array[LightFixture]:
 	var lamps: Array[LightFixture] = []
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
-		if lamp != null and lamp.is_lit() and not lamp is Television \
-				and _light_position(lamp).distance_to(_senses.player_eyes()) < _entity.haunt_distance \
+		if lamp != null and lamp.is_lit() and not lamp is Television and not lamp is Fridge \
+				and (lamp.can_switch or EntityLamps.switch_of(lamp) != null) \
+				and _light_position(lamp).distance_to(_senses.player_eyes()) < _entity.red_lamp_distance \
 				and _senses.is_on_floor_with(_light_position(lamp), _senses.player_floor().y):
 			lamps.append(lamp)
 	return lamps
 
 
 func _update_lamp(delta: float) -> void:
+	# It goes on by itself, looked at or not: only switching the lamp off drives it out.
+	var alone: float = _entity.lamp_look_seconds / maxf(_entity.red_lamp_seconds, _entity.lamp_look_seconds)
+	looked += delta * maxf(alone - gaze, 0.0)
 	var tension: float = clampf(looked / maxf(_entity.lamp_look_seconds, 0.1), 0.0, 1.0)
 	_lamp.flicker_step = SLOW_FLICKER.lerp(FAST_FLICKER, sqrt(tension))
 	# Its light turns the entity's colour while it is in there.
@@ -236,16 +265,13 @@ func _update_lamp(delta: float) -> void:
 	_lamp.flicker(0.2)
 	if tension >= 1.0:
 		var lamp: LightFixture = _lamp
+		# Far from it and with their back to it, the player only loses the light.
+		var was_noticed: bool = gaze > 0.0
 		leave()
 		lamp.pop()
 		lamp_blown.emit(lamp)
-		_entity.lose_sanity(_entity.sanity_lost_when_lamp_blows)
-		return
-	if gaze <= 0.0:
-		# Out of sight it calms down again, and moves on when it is bored.
-		looked = maxf(looked - delta * 0.3, 0.0)
-		if _stay_left <= 0.0:
-			leave()
+		if was_noticed:
+			_entity.lose_sanity(_entity.sanity_lost_when_lamp_blows)
 
 
 ## Two points far off in the dark, in the open from where the player stands but not where

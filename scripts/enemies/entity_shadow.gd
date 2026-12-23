@@ -27,7 +27,8 @@ func _process(_delta: float) -> void:
 	var wanted: bool = _entity.uses_shadow and form.shadow and body != null and body.is_wanted()
 	if body != null:
 		# The body rests on the floor itself, a little under the entity's own place.
-		position.y = body.position.y
+		# Hanging from the ceiling, the smoke hangs with it.
+		position.y = body.position.y - form.shadow_height * body.hang
 	if wanted and form != _form:
 		_fit(form)
 	if wanted and body is EntityTallBody:

@@ -21,6 +21,16 @@ func _ready() -> void:
 	await _hear("the latch falls back", game.latch_dropped.emit, 0.6, true)
 	var slip: float = await _hear("the wire slips back, again", game.slipped.emit, 0.6, true)
 	var pulled: float = await _hear("the hanger is torn away", game.pulled_away.emit, 0.8, true)
+	await _hear("the hand comes up", game.hand_came.emit, 0.35, false)
+	await _hear("the hand takes it and tugs", game.hand_gripped.emit, 0.45, true)
+	var tug: AudioStreamPlayer = latch.find_child("Tug", true, false)
+	game.hand_gripped.emit()
+	await get_tree().create_timer(0.1).timeout
+	game.pulled_away.emit()
+	if tug.playing:
+		_failed += 1
+		print("FAIL the tugging must stop when it is torn away")
+	await get_tree().create_timer(0.8).timeout
 	if pulled < slip + 3.0:
 		_failed += 1
 		print("FAIL the hanger torn away must be the loudest of them")
