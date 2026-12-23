@@ -30,7 +30,7 @@ func _ready() -> void:
 	_tilt_lever()
 	# Lights that start on need the lever up. They are ready one frame from now.
 	await get_tree().process_frame
-	_is_up = _is_any_lit()
+	_is_up = is_room_on()
 	_tilt_lever()
 
 
@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 func get_prompt() -> String:
 	if _message_left > 0.0:
 		return dead_message
-	return "Turn off" if _is_any_lit() else "Turn on"
+	return "Turn off" if is_room_on() else "Turn on"
 
 
 func interact(_user: Node3D) -> void:
@@ -52,7 +52,8 @@ func interact(_user: Node3D) -> void:
 		_message_left = MESSAGE_TIME
 		flipped.emit(false)
 		return
-	var turn_on: bool = not _is_any_lit()
+	# By what is switched on, not by what gives light: blown bulbs can still be switched off.
+	var turn_on: bool = not is_room_on()
 	for light: LightFixture in _worked_lights():
 		light.switch_used.emit()
 		if light is CeilingFan:
@@ -62,6 +63,16 @@ func interact(_user: Node3D) -> void:
 	if turn_on and not came_on:
 		_message_left = MESSAGE_TIME
 	flipped.emit(came_on)
+
+
+## True while what this works is switched on, whether or not a bulb still gives light.
+func is_room_on() -> bool:
+	return _worked_lights().any(func(light: LightFixture) -> bool: return light.is_on)
+
+
+## True while at least one of the lights this works really gives light.
+func is_room_lit() -> bool:
+	return _is_any_lit()
 
 
 func _worked_lights() -> Array[LightFixture]:
