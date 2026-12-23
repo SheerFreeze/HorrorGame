@@ -203,7 +203,7 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   Check it with `tests/entity_check.tscn` (headless) after any change to it, the player, the doors or the house.
 - `scenes/effects/shadow_swirl.tscn` (`scripts/effects/shadow_swirl.gd`): dark smoke that swirls around a body. Put it under any monster node with its origin on the floor at the feet;
   it needs nothing from that node's script. It gives off no light: unseen in the dark, a darker torn shape in the flashlight. Strength, Radius, Height, Puff Size, Swirl Speed, Rise and Colour are on its root
-  (read when the game runs); the number of puffs is `Amount` on `Smoke`. `gather(seconds)` and `come_apart(seconds)` bring it and send it away, with the signals `gathered` and `came_apart`.
+  (read when the game runs). `Puffs` is how many there are for a body up to 1.6 m; a taller one gets more by itself, up to `Most Puffs`. `gather(seconds)` and `come_apart(seconds)` bring it and send it away, with the signals `gathered` and `came_apart`.
   Its shaders are in `resources/effects/`. Check: `tests/shadow_swirl_check.tscn` (headless); with a window and `-- --out=<folder>` it draws pictures.
 - `scenes/effects/shadow_wisps.tscn` (`scripts/effects/shadow_wisps.gd`): dark wisps left behind a monster as it moves, made of the same smoke as the swirl. Put it under any monster node, origin on the floor at the feet;
   it watches how fast that node moves by itself. Still leaves nothing, faster leaves more (Still Speed, Full Speed), and a jump to another place leaves none. Strength, Width, Height, Puff Size, Growth, Rise, Drift and Colour are on its root;
