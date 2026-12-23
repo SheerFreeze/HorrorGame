@@ -70,6 +70,13 @@ func _run() -> void:
 	await _stand(Vector3(102.0, 0.1, -53.0), Vector3(80.0, 1.6, -30.0))
 	await _picture("back_from_the_barn")
 	var fridge: Fridge = _level.find_children("*", "Fridge", true, false)[0] as Fridge
+	await _stand(fridge.to_global(Vector3(-0.3, 0.05, 2.2)), fridge.to_global(Vector3(-0.1, 1.6, 0.4)))
+	await _picture("piece_on_the_freezer")
+	await _stand(fridge.to_global(Vector3(-0.15, 0.05, 1.3)), fridge.to_global(Vector3(-0.26, 1.82, 0.48)))
+	await _picture("piece_close")
+	var in_study: Node3D = _level.get_node("Route/WayOut/PieceInTheStudy")
+	await _stand(in_study.global_position * Vector3(1, 0, 1) + Vector3(0.0, 0.05, 1.3), in_study.global_position)
+	await _picture("piece_in_the_study")
 	fridge.open_door()
 	await _stand(fridge.to_global(Vector3(-0.1, 0.05, 1.4)), fridge.to_global(Vector3(-0.2, 0.7, 0.1)))
 	await get_tree().create_timer(1.0).timeout

@@ -225,6 +225,17 @@ size = Vector3(2.6, 1.6, 0.1)
 [sub_resource type="BoxMesh" id="Mesh_fence_mill"]
 size = Vector3(2.6, 0.14, 0.05)
 
+[sub_resource type="StandardMaterial3D" id="Mat_magnet"]
+albedo_color = Color(0.85, 0.05, 0.04, 1)
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="Mesh_magnet"]
+material = SubResource("Mat_magnet")
+top_radius = 0.022
+bottom_radius = 0.025
+height = 0.012
+radial_segments = 20
+
 [sub_resource type="BoxShape3D" id="Shape_lane_near"]
 size = Vector3(14, 6, 27)
 
@@ -523,9 +534,16 @@ key_box = NodePath("../WayOut/KeyBox")
 [node name="PieceByThePhone" parent="WayOut" instance=ExtResource("note_piece")]
 transform = Transform3D(0.94, 0, 0.34, 0, 1, 0, -0.34, 0, 0.94, 11.46, 5.7, 16.62)
 
-[node name="PieceInTheFridge" parent="WayOut" instance=ExtResource("note_piece")]
-transform = Transform3D(0.87, 0, -0.5, 0, 1, 0, 0.5, 0, 0.87, 50.17, 0.91, 11.2)
+[node name="OnTheFridge" type="Node3D" parent="WayOut"]
+script = ExtResource("stands_in")
+
+[node name="PieceOnTheFreezer" parent="WayOut/OnTheFridge" instance=ExtResource("note_piece")]
+transform = Transform3D(0.990268, 0, 0.139173, 0.139173, 0, -0.990268, 0, 1, 0, -0.12, 1.72, 0.481)
 id = &"note_piece_2"
+
+[node name="Magnet" type="MeshInstance3D" parent="WayOut/OnTheFridge/PieceOnTheFreezer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.008, -0.03)
+mesh = SubResource("Mesh_magnet")
 
 [node name="PieceInTheStudy" parent="WayOut" instance=ExtResource("note_piece")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 1.127, 0.9)

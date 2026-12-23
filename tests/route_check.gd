@@ -625,12 +625,13 @@ func _check_way_out() -> void:
 	# Without a window the mouse cannot be caught, so that half is not checked here.
 	_say(not table.visible and not table.is_in_group(&"open_screen"), "E puts it away")
 	var fridge: Node3D = _level.find_child("Fridge", true, false)
-	fridge.call("open_door")
-	await _frames(90)
-	# Beside the open door, where it cannot push him.
 	await _stand_at(fridge.to_global(Vector3(-0.15, 0.05, 1.6)))
-	await _use("Route/WayOut/PieceInTheFridge", Vector3(0, 0.02, 0))
-	_say(Progress.has(&"note_piece_2"), "a piece lies in the fridge")
+	var stuck: Node3D = _level.get_node("Route/WayOut/OnTheFridge/PieceOnTheFreezer")
+	var front: MeshInstance3D = fridge.get_node("Freezer")
+	var gap: float = fridge.to_local(stuck.global_position).z - (front.position.z + front.get_aabb().end.z)
+	_say(gap >= 0.0 and gap < 0.01, "a piece is stuck to the outside of the freezer door")
+	await _use("Route/WayOut/OnTheFridge/PieceOnTheFreezer", Vector3(0, 0.02, 0))
+	_say(Progress.has(&"note_piece_2"), "with the fridge shut it can be taken")
 	table.close()
 	var study: Door = Progress.find_door(_level, "Door_Study_to_GreatRoom")
 	_say(study.locked, "the study is locked")
