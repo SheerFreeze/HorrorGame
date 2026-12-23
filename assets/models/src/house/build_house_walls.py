@@ -36,7 +36,7 @@ def siding_textures():
     joint = joint * (rng.random(32) < 0.6)[row]                                  # on some boards only
     runs = step(smear(fbm(s, 32, 2, rng), 0, 420, 20), 0.55, 0.70)              # dirt carried down by rain
     chalk = step(fbm(s, 6, 4, rng), 0.35, 0.75)                                 # paint worn thin: the grey of the wood comes through
-    paint = (np.array([0.76, 0.75, 0.70]) * (1 - 0.5 * AGE) + np.array([0.60, 0.62, 0.61]) * 0.5 * AGE)[None, None, :] * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
+    paint = (np.array([0.76, 0.75, 0.70]) * (1 - 0.5 * AGE) + np.array([0.60, 0.62, 0.61]) * 0.5 * AGE)[None, None, :] * (1 - 0.44 * AGE)   # old paint is grey, not white: a lamp must not wash it out * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
     paint = paint * (1 - 0.14 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
     paint = paint * (1 - (0.04 + 0.16 * WEAR + 0.18 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
     flake = 0.45 * fbm(s, 9, 6, rng) + 0.20 * fbm(s, 40, 3, rng) + 0.35 * smear(fbm(s, 12, 3, rng), 1, 240, 10)
