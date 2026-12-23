@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/attic_thing.tscn" id="1_thing"]
+[ext_resource type="Script" path="res://scripts/enemies/slow_one.gd" id="2_slow"]
+
+[node name="SlowOne" instance=ExtResource("1_thing")]
+script = ExtResource("2_slow")
+wake_distance = 0.5
+light_wake_distance = 0.5
+speed = 0.6
+give_up_seconds = 60.0
+reach = 200.0
+restart_when_caught = false

@@ -125,6 +125,22 @@ signal hiding_place_searched(place: Node3D, step: int)
 signal waited_inside(place: Node3D)
 ## The doors of that wardrobe slam shut. Opened again, it is empty.
 signal hiding_door_slammed(place: Node3D)
+## Something crashed in a room the player cannot see: in a few seconds what stands in it
+## will stand differently. `place` is the middle of that room. For a sound far off.
+signal room_crashed(room: Node3D, place: Vector3)
+## The room has changed: 1 one thing is off, 2 it is arranged, 3 it is arranged for them.
+signal room_changed(room: Node3D, stage: int)
+## The player has come into a room that has changed.
+signal room_entered_changed(room: Node3D, stage: int)
+## The slow one has started toward the player, out of sight, from `place`.
+signal slow_one_came(place: Vector3)
+## One of its footsteps.
+signal slow_one_stepped(place: Vector3)
+## A bullet hit it: it stops for a moment. `hits_left` 0 means that one killed it.
+signal slow_one_hit(place: Vector3, hits_left: int)
+signal slow_one_died(place: Vector3)
+## It reached the player: they die.
+signal slow_one_caught
 signal noticed
 signal chasing
 ## It gave up after a chase.
@@ -393,6 +409,76 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## first is on the lowest floor (the cellar), and so on up. Each floor keeps one bulb.
 @export var bulb_floor_tops: PackedFloat32Array = [-0.05, 4.65]
 
+@export_group("Changed rooms")
+## Every few minutes something crashes in a room the player is not in and cannot see into,
+## and a few seconds later, still unseen, what stands in that room stands differently:
+## neat, nothing broken, but changed. A room is a child of the level's node Rooms. It stays
+## changed, through a death too, and can only get worse. Never in a hunt; off with Can
+## Haunt and with Uses House, like everything the house does.
+@export var uses_changed_rooms: bool = true
+## Shortest and longest time from one room to the next, in seconds. The time does not go
+## by during a hunt.
+@export var room_change_least_seconds: float = 240.0
+@export var room_change_most_seconds: float = 420.0
+## Seconds from the crash (the signal room_crashed) to the change.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var room_crash_seconds: float = 4.0
+## Sanity at or below which a room changes at all: one thing is off (a picture hangs
+## crooked, a drawer stands open or a chair is turned round).
+@export_range(0.0, 1.0, 0.05) var room_first_sanity: float = 0.85
+## At or below this the room is arranged: every drawer and small door open, the chairs in
+## a row against a wall, every picture crooked the same way.
+@export_range(0.0, 1.0, 0.05) var room_second_sanity: float = 0.6
+## At or below this it is arranged for the player: everything that can be moved stands
+## along the walls, and the chairs face the way they come in, and turn to them unseen.
+@export_range(0.0, 1.0, 0.05) var room_third_sanity: float = 0.35
+## The scenes that count as chairs, by file name.
+@export var room_chairs: PackedStringArray = ["dining_chair", "armchair", "kids_chair", "office_chair", "bar_stool", "piano_stool", "covered_chair"]
+## The other scenes that may be moved to a wall. Never one with something standing on it.
+@export var room_movables: PackedStringArray = ["side_table", "coffee_table", "round_table", "kids_table", "house_plant", "trash_can", "laundry_basket", "hall_bench", "bed_bench", "toy_chest", "cardboard_box", "crate"]
+## The scenes that hang on a wall and can hang crooked.
+@export var room_pictures: PackedStringArray = ["picture_landscape", "picture_portrait", "wall_mirror"]
+## How crooked a picture hangs.
+@export_range(1.0, 30.0, 0.5, "degrees") var room_picture_tilt: float = 6.0
+## Space between two pieces put side by side against a wall.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var room_chair_gap: float = 0.12
+## Nothing is put nearer than this to the middle of a door.
+@export_range(0.5, 4.0, 0.1, "suffix:m") var room_door_clearance: float = 1.4
+## The player has to be this far outside the room's walls for it to change.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var room_keep_away: float = 1.5
+## In a room arranged for them, a chair turns to the player once it is this far from the
+## middle of their view (off the screen), and no oftener than every so many seconds.
+@export_range(40.0, 180.0, 1.0, "degrees") var room_chair_turn_angle: float = 80.0
+@export_range(0.1, 10.0, 0.1, "suffix:s") var room_chair_turn_seconds: float = 0.8
+## How far into a changed room the player has to come for the slow one to be rolled for:
+## this far past where they came in, or to the middle of a smaller room.
+@export_range(0.5, 10.0, 0.1, "suffix:m") var room_deep_distance: float = 3.0
+
+@export_group("The slow one")
+## Now and then, when the player has come well into a changed room, something starts
+## toward them from outside that room, out of sight, and walks. It opens doors, no light
+## holds it, it never gives up, and reaching the player it kills them (always a real
+## death). The pistol kills it. While it is about nothing else of the entity happens, and
+## the dark costs no sanity. Off with Can Hunt: it is a body.
+@export var uses_slow_one: bool = true
+## How often it comes, by how far the room has changed: 1 in 25, 1 in 10, 1 in 6.
+@export_range(0.0, 1.0, 0.001) var slow_one_chance_first: float = 0.04
+@export_range(0.0, 1.0, 0.001) var slow_one_chance_second: float = 0.1
+@export_range(0.0, 1.0, 0.001) var slow_one_chance_third: float = 0.167
+## Never in the first so many seconds of the game (time played, over every death).
+@export var slow_one_first_seconds: float = 600.0
+## Never again within so many seconds of play after one has come.
+@export var slow_one_wait_seconds: float = 1200.0
+## It starts this far off, by the way it has to walk.
+@export_range(1.0, 60.0, 0.5, "suffix:m") var slow_one_nearest: float = 8.0
+@export_range(1.0, 60.0, 0.5, "suffix:m") var slow_one_farthest: float = 15.0
+@export_range(0.2, 10.0, 0.05, "suffix:m/s") var slow_one_speed: float = 0.6
+## Seconds a closed door holds it before it opens it.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var slow_one_door_seconds: float = 3.0
+## Shots that kill it, and how long each one stops it.
+@export_range(1, 20) var slow_one_health: int = 3
+@export_range(0.0, 3.0, 0.05, "suffix:s") var slow_one_hit_stops_seconds: float = 0.45
+@export_range(0.3, 2.0, 0.05, "suffix:m") var slow_one_catch_distance: float = 0.85
+
 @export_group("Sanity (1 is steady, 0 is gone)")
 ## Lost each second while looking straight at it.
 @export var sanity_lost_looking: float = 0.045
@@ -509,6 +595,7 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 			_house.vanish()
 			_stalker.vanish()
 			_bulbs.forget()
+			_changed_rooms.forget()
 			_hiding.vanish()
 ## Seconds after the level starts before it can take form, even if sanity is gone.
 @export var first_form_seconds: float = 15.0
@@ -775,6 +862,20 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 	set(value):
 		if value:
 			burst_bulb()
+## Tick it while the game runs: a room you cannot see into changes as soon as one can.
+## Change Room Stage Now says how far (1, 2 or 3); 0 takes what your sanity gives, at
+## least 1.
+@export var change_room_now: bool = false:
+	set(value):
+		if value:
+			change_room(change_room_stage_now)
+@export_range(0, 3) var change_room_stage_now: int = 0
+## Tick it while the game runs: the slow one comes as soon as it can start out of sight,
+## whatever the chance and the times.
+@export var slow_one_now: bool = false:
+	set(value):
+		if value:
+			send_slow_one()
 ## Tick it while the game runs to make its hunting body back away and go, as when you
 ## have won at the lamps.
 @export var back_away_now: bool = false:
@@ -856,6 +957,8 @@ var _bow: float = 0.0
 @onready var _hiding: EntityHiding = $Hiding
 @onready var _standoff: EntityStandoff = $Standoff
 @onready var _bulbs: EntityBulbs = $Bulbs
+@onready var _changed_rooms: EntityRooms = $ChangedRooms
+@onready var _slow: EntitySlow = $SlowOne
 @onready var _shadow: EntityShadow = $Shadow
 @onready var _state_label: Label = $Screen/State
 @onready var _black: ColorRect = $Screen/Black
@@ -935,18 +1038,32 @@ func _ready() -> void:
 	_hiding.searched.connect(hiding_place_searched.emit)
 	_hiding.waited_inside.connect(waited_inside.emit)
 	_hiding.door_slammed.connect(hiding_door_slammed.emit)
+	_changed_rooms.crashed.connect(room_crashed.emit)
+	_changed_rooms.changed.connect(room_changed.emit)
+	_changed_rooms.entered_changed.connect(room_entered_changed.emit)
+	_changed_rooms.went_deep.connect(_on_went_deep)
+	_slow.came.connect(_on_slow_one_came)
+	_slow.stepped.connect(slow_one_stepped.emit)
+	_slow.was_hit.connect(slow_one_hit.emit)
+	_slow.died.connect(slow_one_died.emit)
+	_slow.caught_player.connect(slow_one_caught.emit)
 	_navigation.ready_to_walk.connect(_on_ready_to_walk)
 
 
 func _physics_process(delta: float) -> void:
 	_update_hit(delta)
-	_navigation.is_walker_up = is_physical and _navigation.is_up(global_position)
+	_navigation.is_walker_up = (is_physical and _navigation.is_up(global_position)) or (_player != null and _slow.is_up())
 	if _player == null or state == State.WAITING or state == State.CAUGHT:
 		return
 	_false.update(delta)
+	_slow.count(delta)
 	if _well.is_on():
 		# The chase from the well is a story of its own: nothing else of it goes on.
 		_well.update(delta)
+		return
+	if _slow.is_busy():
+		# While the slow one is about it is all there is: no hunt, no haunting, no time
+		# goes by for any of them, and the dark costs nothing.
 		return
 	_hiding.update(delta)
 	_state_time += delta
@@ -956,8 +1073,17 @@ func _physics_process(delta: float) -> void:
 			# Just woken somewhere else: nothing of it shows for a while.
 			return
 		_haunt(delta)
+		if state == State.GONE:
+			_slow.update(delta)
+			if _slow.is_busy():
+				return
 		if can_haunt and state == State.GONE:
 			_hiding.haunt(delta)
+			# A room changes only while nothing else of it is going on, and like the house
+			# it leaves a story moment alone.
+			_changed_rooms.update(delta, uses_house and not _house.is_busy() and not _presence.is_grabbing() \
+					and not _tv.is_scaring() and not _follower.is_striking() and not _hiding.is_waiting_shown() \
+					and _presence.place != EntityPresence.Place.FURNITURE and not _is_hunt_due() and not _must_form)
 			# A story moment that turned the house off is not disturbed by a bulb either.
 			_bulbs.update(delta, uses_house and not _house.is_busy() and not _presence.is_grabbing() \
 					and not _tv.is_scaring() and not _follower.is_striking() and not _hiding.is_waiting_shown())
@@ -1033,6 +1159,8 @@ func _process(_delta: float) -> void:
 		parts.append(_follower.describe())
 		parts.append(_house.describe())
 		parts.append(_bulbs.describe())
+		parts.append(_changed_rooms.describe())
+		parts.append(_slow.describe())
 		parts.append(_stalker.describe())
 	if uses_hiding_memory:
 		parts.append(_hiding.describe())
@@ -1202,7 +1330,32 @@ func chase_from_well(well: Node3D = null, door: Door = null) -> bool:
 	if is_physical:
 		fade_away()
 	_clear_tricks()
+	_slow.vanish()
 	return _well.begin(well, door)
+
+
+## A room the player cannot see into changes as soon as one can, whatever the time and
+## their sanity. `stage` 1, 2 or 3 says how far; 0 takes what their sanity gives, at least
+## 1. `room_name` is a child of the level's Rooms; empty takes any.
+func change_room(stage: int = 0, room_name: StringName = &"") -> void:
+	if can_haunt:
+		_changed_rooms.ask(stage, room_name)
+
+
+## How far a room of the level has changed: 0 not at all, up to 3.
+func room_stage(room: Node3D) -> int:
+	return _changed_rooms.stage_of(room)
+
+
+## The slow one comes as soon as it can start out of sight, whatever the chance and times.
+func send_slow_one() -> void:
+	if _player != null:
+		_slow.ask()
+
+
+## True while the slow one is on its way.
+func is_slow_one_about() -> bool:
+	return _slow.is_busy()
 
 
 ## The player dies here and now, the same way as when a hunt catches them.
@@ -1434,6 +1587,17 @@ func _leave() -> void:
 	faded.emit()
 
 
+func _on_went_deep(room: Node3D, stage: int) -> void:
+	_slow.consider(_changed_rooms.box_of(room), stage)
+
+
+func _on_slow_one_came(place: Vector3) -> void:
+	# It is all there is now: whatever else showed is gone.
+	_clear_tricks()
+	_presence.vanish()
+	slow_one_came.emit(place)
+
+
 func _on_ready_to_walk() -> void:
 	var players: Array[Node] = get_tree().root.find_children("*", "PlayerController", true, false)
 	if players.is_empty():
@@ -1453,6 +1617,8 @@ func _on_ready_to_walk() -> void:
 	_shadow.setup(self)
 	_house.setup(self, _senses, _navigation)
 	_bulbs.setup(self, _senses, _presence)
+	_changed_rooms.setup(self, _senses, _navigation, _player)
+	_slow.setup(self, _player, _senses, _navigation)
 	# Keeps which bulbs are blown through a death, and fits new ones.
 	BulbFitting.ensure(self)
 	_hiding.setup(self, _player, _senses, _navigation, _mover)

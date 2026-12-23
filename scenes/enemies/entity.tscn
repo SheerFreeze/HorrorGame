@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/entity_standoff.gd" id="27_standoff"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_shadow.gd" id="28_shadow"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_bulbs.gd" id="31_bulbs"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_rooms.gd" id="32_rooms"]
+[ext_resource type="Script" path="res://scripts/enemies/entity_slow.gd" id="33_slow"]
 [ext_resource type="PackedScene" path="res://scenes/effects/shadow_swirl.tscn" id="29_swirl"]
 [ext_resource type="PackedScene" path="res://scenes/effects/shadow_wisps.tscn" id="30_wisps"]
 [ext_resource type="Script" path="res://scripts/enemies/entity_presence.gd" id="9_presence"]
@@ -192,6 +194,12 @@ script = ExtResource("27_standoff")
 
 [node name="Bulbs" type="Node" parent="."]
 script = ExtResource("31_bulbs")
+
+[node name="ChangedRooms" type="Node" parent="."]
+script = ExtResource("32_rooms")
+
+[node name="SlowOne" type="Node" parent="."]
+script = ExtResource("33_slow")
 
 [node name="Shadow" type="Node3D" parent="."]
 script = ExtResource("28_shadow")
