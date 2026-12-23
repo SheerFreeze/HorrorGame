@@ -86,6 +86,11 @@ CC0 means anyone may use, change and share it, with no credit needed.
 | `pickup/paper/` (2 takes), `pickup/paper_b/`, `pickup/paper_c/` | [pickup_paper](https://freesound.org/people/slamaxu/sounds/509878/), [Grab_Paper](https://freesound.org/people/Harrisando/sounds/496460/), [Paper_Grab_2](https://freesound.org/people/Harrisando/sounds/496468/) | slamaxu, Harrisando | CC0 1.0 | Single grabs; Harrisando's raised 39 and 49 dB |
 | `pickup/bag/` (2 takes) | [Grab_From_Bag](https://freesound.org/people/Harrisando/sounds/496461/) | Harrisando | CC0 1.0 | Two moves, raised 41 and 51 dB |
 | `pickup/gun/` (4 takes) | [Foley pick up gun on wood 02](https://freesound.org/people/martian/sounds/19289/) | martian | CC0 1.0 | Four pickups, the clipped one left out |
+| `bat/body/` (12 takes) | [Wooden Stick Whacks Medicine Ball](https://freesound.org/people/bmacphail/sounds/569541/) | bmacphail | CC0 1.0 | The stick on leather, high-pass 300 Hz; layered by `make_bat.js` |
+| `bat/body/` | [Power Kick, Body Impact, 7x](https://freesound.org/people/Kinoton/sounds/586841/) | Kinoton | CC0 1.0 | Its weight below 250 Hz, 10 dB under the stick, and its smack above 300 Hz |
+| `bat/knock/` (12 takes) | [Wood Hitting wood](https://freesound.org/people/worthahep88/sounds/319213/) | worthahep88 | CC0 1.0 | Single knocks, mono, high-pass 120 Hz, 3 semitones down; also dulled under the body hits |
+| `bat/swing/` (8 takes) | [Short Swooshes2](https://freesound.org/people/CapsLok/sounds/181906/) | CapsLok | CC0 1.0 | Single swings, mono, high-pass 150 Hz, 2.5 semitones down, the loudest moment 0.14 s in (when the blow lands) |
+| `bat/grip/` (4 takes), `bat/pickup/` (6 takes) | [Wooden_Bat_Handling_SFX](https://freesound.org/people/KBro935/sounds/879841/) | KBro935 | CC0 1.0 | MP3 to WAV, single touches, mono, high-pass 100 Hz |
 | `phone/ring/` | [Rotary Phone Ring loopable](https://freesound.org/people/cookies+policy/sounds/556499/) | cookies+policy | CC0 1.0 | 96 to 48 kHz, high-pass 150 Hz, one ring and its pause, looped |
 | `phone/pick_up/`, `phone/hang_up/` (4 takes each) | [Foley Phone Old PickUp HangUp](https://freesound.org/people/Nox_Sound/sounds/559475/) | Nox_Sound | CC0 1.0 | Cut to single moves, high-pass 100 Hz |
 | `phone/line_dead.wav` | Made for this game from generated noise and tones (`make_phone_line.js`) | - | Ours | None |

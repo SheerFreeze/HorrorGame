@@ -1,6 +1,6 @@
 class_name PickupSounds
 extends Node
-## The sound of taking something: keys, paper, the gun, the wire hanger, or anything else going into the bag.
+## The sound of taking something: keys, paper, the gun, the bat, the wire hanger, or anything else going into the bag.
 ## Scene: scenes/audio/pickup_sounds.tscn, inside the player. Heard at the hand, not in the room.
 ## It listens to the bag (`Inventory.picked_up`) and to every key item, note and note piece in the level.
 
@@ -10,6 +10,7 @@ extends Node
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var bag_db: float = -4.0
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var gun_db: float = -6.0
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var wire_db: float = -6.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var bat_db: float = -6.0
 
 var _gun_frame: int = -1
 
@@ -34,7 +35,9 @@ func _watch(node: Node) -> void:
 
 
 func _on_picked_up(item: Item, _count: int) -> void:
-	if item.is_weapon:
+	if item.id == &"bat":
+		_play(&"Bat")
+	elif item.is_weapon:
 		_gun_frame = Engine.get_process_frames()
 		_play(&"Gun")
 	elif _gun_frame != Engine.get_process_frames():
