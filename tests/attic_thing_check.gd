@@ -1,9 +1,10 @@
 extends Node3D
 ## Checks the attic's things where they lie in the maze: hidden under their sheets, out when the player
-## walks up or an ambush calls them, sneaking round the walls after a walking player and catching them,
-## rushing once the flashlight finds them, losing a sprint, back under the sheet when the player is gone,
-## and down for good after enough shots.
+## walks up or an ambush calls them, coming round the walls slower than a walk and catching a player who
+## stops, roused by the flashlight, back under the sheet when the player is gone, down for good after
+## enough shots.
 ## Run headless: godot --headless --path . --fixed-fps 60 res://tests/attic_thing_check.tscn
+## One part only, so parts can run side by side: -- --part=hidden, ambush, sprint or shots
 
 const FLOOR: float = 8.55
 
@@ -29,6 +30,20 @@ func _ready() -> void:
 	_player.set_physics_process(false)
 	_flashlight = _player.find_children("*", "Flashlight", true, false)[0]
 
+	if _wants("hidden"):
+		await _part_hidden()
+	if _wants("ambush"):
+		await _part_ambush()
+	if _wants("sprint"):
+		await _part_sprint()
+	if _wants("shots"):
+		await _part_shots()
+	Progress.clear()
+	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+	get_tree().quit(1 if _failed > 0 else 0)
+
+
+func _part_hidden() -> void:
 	# Hidden.
 	await _fresh()
 	_put_player(_path[1])
@@ -36,7 +51,7 @@ func _ready() -> void:
 	var body: Node3D = _first.get_node("Body")
 	_check("both lie hidden under their sheets, out of reach", _first.state == AtticThing.State.HIDDEN and _second.state == AtticThing.State.HIDDEN and not body.visible and _first.collision_layer == 0 and _first.get_node_or_null("Cover") != null)
 	_first.take_shot(_first.global_position, Vector3.FORWARD)
-	_check("a hidden one cannot be shot", _first.health == 6 and _first.state == AtticThing.State.HIDDEN)
+	_check("a hidden one cannot be shot", _first.health == 10 and _first.state == AtticThing.State.HIDDEN)
 
 	# Every one that is placed.
 	var things: Array[Node] = _house.get_node("AtticMaze/Monsters").get_children()
@@ -88,6 +103,8 @@ func _ready() -> void:
 	_check("the flashlight on it makes it rush", _first.state == AtticThing.State.RUSHING, str(_first.state))
 	_flashlight.call("_set_on", false)
 
+
+func _part_ambush() -> void:
 	# The ambush: one comes out behind and follows round the walls.
 	await _fresh()
 	var caught: Array[int] = [0]
@@ -97,16 +114,23 @@ func _ready() -> void:
 	await _wait(0.3)
 	_check("walking through the ambush calls out the one behind", _ambush.is_sprung and _second.state == AtticThing.State.CRAWLING_OUT, str(_second.state))
 	var gap_at_start: float = _second.global_position.distance_to(_player.global_position)
-	var walked: float = await _walk_on(6, 1.8, 90.0, caught)
-	_check("it finds its way round the walls and catches a walking player from behind", caught[0] == 1 and walked > 8.0, "caught %d after %.1f m, began %.1f m behind, now %.1f m" % [caught[0], walked, gap_at_start, _second.global_position.distance_to(_player.global_position)])
+	var walked: float = await _walk_on(6, 1.8, 14.0, caught)
+	_check("a walking player keeps ahead of it", caught[0] == 0 and walked > 20.0, "caught %d after %.1f m" % [caught[0], walked])
+	for i: int in 60 * 60:
+		if caught[0] > 0:
+			break
+		await get_tree().physics_frame
+	_check("it finds its way round the walls to a player who stops, and catches them", caught[0] == 1, "caught %d after %.1f m, began %.1f m behind, now %.1f m" % [caught[0], walked, gap_at_start, _second.global_position.distance_to(_player.global_position)])
 
+
+func _part_sprint() -> void:
 	await _fresh()
-	caught[0] = 0
+	var caught: Array[int] = [0]
 	_second.caught_player.connect(func() -> void: caught[0] += 1)
 	_first.wake_distance = 0.0
 	_put_player(_ambush.global_position)
 	await _wait(0.3)
-	walked = await _walk_on(6, 3.2, 20.0, caught)
+	await _walk_on(6, 3.2, 20.0, caught)
 	_check("a sprinting player keeps ahead of it", caught[0] == 0 and _second.global_position.distance_to(_player.global_position) > 4.0, "caught %d, gap %.1f" % [caught[0], _second.global_position.distance_to(_player.global_position)])
 
 	# Gone down the hatch.
@@ -121,16 +145,18 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	_check("with the player gone it goes back under its sheet", hid[0] == 1 and _second.state == AtticThing.State.HIDDEN and _second.global_position.distance_to(nest) < 0.1 and not (_second.get_node("Body") as Node3D).visible, "%s %s" % [_second.global_position, nest])
 
+
+func _part_shots() -> void:
 	# Shots.
 	await _fresh()
 	_put_player(_cell(11, 0))
 	_first.come_out()
 	await _wait(_first.crawl_seconds + 0.2)
-	for i: int in 5:
+	for i: int in 9:
 		_first.take_shot(_first.global_position, Vector3.FORWARD)
-	_check("a shot makes it rush, and five leave it up", _first.state == AtticThing.State.RUSHING and _first.health == 1 and _first.collision_layer == 8, str(_first.state))
+	_check("a shot makes it rush, and nine leave it up", _first.state == AtticThing.State.RUSHING and _first.health == 1 and _first.collision_layer == 8, str(_first.state))
 	_first.take_shot(_first.global_position, Vector3.FORWARD)
-	_check("the sixth drops it", _first.state == AtticThing.State.DEAD and _first.collision_layer == 0 and Progress.has(&"attic_thing_01_dead"))
+	_check("the tenth drops it", _first.state == AtticThing.State.DEAD and _first.collision_layer == 0 and Progress.has(&"attic_thing_01_dead"))
 	_house.queue_free()
 	await get_tree().process_frame
 	_load_house()
@@ -138,9 +164,13 @@ func _ready() -> void:
 	_put_player(_cell(10, 0))
 	await _wait(1.0)
 	_check("it stays down when the level starts again", _first.state == AtticThing.State.DEAD and (_first.get_node("Body") as Node3D).visible)
-	Progress.clear()
-	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
-	get_tree().quit(1 if _failed > 0 else 0)
+
+
+func _wants(part: String) -> bool:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--part="):
+			return argument == "--part=" + part
+	return true
 
 
 func _fresh() -> void:
