@@ -202,6 +202,7 @@ class Part:
 
     def done(self, name, mat, auto_smooth=None):
         me = bpy.data.meshes.new(name); self.bm.to_mesh(me); self.bm.free()
+        me.color_attributes.active_color_index = me.color_attributes.render_color_index = 0     # or the export leaves the painted-in colours out
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat)
         if auto_smooth:
             me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(auto_smooth)
