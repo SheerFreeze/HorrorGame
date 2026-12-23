@@ -1399,6 +1399,10 @@ func _check_bat() -> void:
 	await _frames(130)
 	_say(other.blows.size() == 1 and ended == ["miss"], "past its reach it meets nothing")
 	other.queue_free()
+	await _fight_attic_thing(bat, 0, 3.0, true, "clicking at once")
+	await _fight_attic_thing(bat, 15, 3.0, true, "clicking a quarter of a second late each time")
+	await _fight_attic_thing(bat, 0, 1.5, false, "starting the first swing too late")
+	_player.global_position = Vector3(51.0, 0.05, 28.0)
 	# Changing in the middle of a swing.
 	bat.swing()
 	await _frames(20)
@@ -1412,6 +1416,49 @@ func _check_bat() -> void:
 	await _new_level()
 	await _frames(20)
 	_say(Inventory.bag.count_of(&"bat") == 1 and not _level.has_node("Route/Bat"), "after dying he still has it, and no second one stands there")
+
+
+## A real attic thing against the real bat. The player stands still, keeps their eyes on it
+## and begins the first swing once it is `starts_at` metres away.
+func _fight_attic_thing(bat: Bat, late_frames: int, starts_at: float, should_win: bool, how: String) -> void:
+	var thing: AtticThing = (load("res://scenes/enemies/attic_thing.tscn") as PackedScene).instantiate()
+	thing.wake_distance = 0.0
+	# Being caught is only counted here, it does not start the level again.
+	thing.restart_when_caught = false
+	thing.position = Vector3(47.5, 0.05, 27.8)
+	thing.rotation.y = -PI / 2.0
+	_level.add_child(thing)
+	await _stand_at(Vector3(54.0, 0.05, 27.8))
+	var count: Dictionary[String, int] = {"blows": 0, "swings": 0, "caught": 0}
+	var on_landed: Callable = func(_point: Vector3, _into: Node, was_target: bool) -> void: count["blows"] += int(was_target)
+	var on_swing: Callable = func() -> void: count["swings"] += 1
+	bat.landed.connect(on_landed)
+	bat.swing_started.connect(on_swing)
+	thing.caught_player.connect(func() -> void: count["caught"] += 1)
+	thing.come_out()
+	var waited: int = 0
+	var frames: int = 0
+	var gap: float = 99.0
+	while frames < 2400 and thing.state != AtticThing.State.DEAD and count["caught"] == 0:
+		await get_tree().physics_frame
+		frames += 1
+		_look_at(thing.global_position + Vector3(0.0, 1.2, 0.0))
+		gap = Vector2(thing.global_position.x - _player.global_position.x, thing.global_position.z - _player.global_position.z).length()
+		if bat.phase != Bat.Phase.IDLE or (count["swings"] == 0 and gap > starts_at):
+			waited = 0
+			continue
+		waited += 1
+		if waited > late_frames:
+			bat.swing()
+	var told: String = "%d blows of %d swings in %.0f s, caught %d" % [count["blows"], count["swings"], frames / 60.0, count["caught"]]
+	if should_win:
+		_say(thing.state == AtticThing.State.DEAD and count["blows"] == 6 and count["swings"] == 6 and count["caught"] == 0, "%s, the sixth blow drops an attic thing: %s" % [how, told])
+	else:
+		_say(count["caught"] == 1 and thing.state != AtticThing.State.DEAD, "%s, it gets the player: %s" % [how, told])
+	bat.landed.disconnect(on_landed)
+	bat.swing_started.disconnect(on_swing)
+	thing.queue_free()
+	await _frames(130)
 
 
 func _put_target(target: StaticBody3D, away: float) -> StaticBody3D:
