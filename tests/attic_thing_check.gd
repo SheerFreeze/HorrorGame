@@ -38,6 +38,34 @@ func _ready() -> void:
 	_first.take_shot(_first.global_position, Vector3.FORWARD)
 	_check("a hidden one cannot be shot", _first.health == 6 and _first.state == AtticThing.State.HIDDEN)
 
+	# Every one that is placed.
+	var things: Array[Node] = _house.get_node("AtticMaze/Monsters").get_children()
+	var ids: Dictionary[StringName, bool] = {}
+	var bad: String = ""
+	for node: Node in things:
+		var thing: AtticThing = node as AtticThing
+		ids[thing.dead_id] = true
+		var from: Vector3 = thing.global_position + Vector3(0.0, 0.9, 0.0)
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from - thing.global_basis.z * 2.4, 1))
+		if thing.state != AtticThing.State.HIDDEN or not hit.is_empty() or thing.dead_id == &"":
+			bad += " " + thing.name
+	_check("all %d lie hidden with open floor to crawl out onto, each with its own name" % things.size(), bad == "" and ids.size() == things.size() and things.size() >= 9, bad)
+	bad = ""
+	var called: int = 0
+	for node: Node in _house.get_node("AtticMaze/Ambushes").get_children():
+		var ambush: AtticAmbush = node as AtticAmbush
+		for path: NodePath in ambush.things:
+			var thing: AtticThing = ambush.get_node_or_null(path) as AtticThing
+			called += 1
+			if thing == null or thing.wake_distance > 0.0 or (thing.call("_find_path", thing.global_position, ambush.global_position) as PackedVector3Array).is_empty():
+				bad += " " + ambush.name
+	_check("every ambush calls a thing that can walk to it", bad == "" and called >= 4, bad)
+	var pickups: int = 0
+	for node: Node in _house.get_node("AtticMaze/Pickups").get_children():
+		if node is ItemPickup and (node as ItemPickup).item != null:
+			pickups += 1
+	_check("three batteries and three boxes of rounds lie in their dead ends", pickups == 6, str(pickups))
+
 	# Walking up to the one in the dead end.
 	var home: Vector3 = _first.global_position
 	var into: Vector3 = _cell(10, 0)
