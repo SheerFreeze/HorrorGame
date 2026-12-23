@@ -8369,13 +8369,15 @@ func _check_slow() -> void:
 	if came.is_empty():
 		return
 	var caught_after: float = -1.0
+	# The player walked on after it came: its way counts from where both are now.
+	var to_go: float = EntityNavigation.path_length(entity._navigation.path(entity._navigation.closest(slow.thing.global_position), entity._navigation.closest(player.global_position)))
 	for frame: int in 60 * 90:
 		await get_tree().physics_frame
 		if log.has("caught"):
 			caught_after = frame / 60.0
 			break
 	var played_then: float = slow.played_seconds()
-	_say(caught_after > 0.0 and caught_after >= float(third["length"]) / 0.6 - 3.0, "slow: it reaches a player who stands still and takes them (%.0f s for %.1f m)" % [caught_after, third.get("length", -1.0)])
+	_say(caught_after > 0.0 and caught_after >= to_go / 0.6 - 3.0, "slow: it reaches a player who stands still and takes them (%.0f s for %.1f m)" % [caught_after, to_go])
 	var again: Entity = await _level_again(entity)
 	_say(again != null, "slow: that is a real death, also when the next catch was to be a false one: the level starts again")
 	if again == null:
