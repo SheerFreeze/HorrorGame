@@ -72,6 +72,9 @@ func _run() -> void:
 	setter.close()
 	await _stand(box.to_global(Vector3(0.3, 0.05, 0.9)), box.to_global(Vector3(0.0, 0.1, 0.18)))
 	await _picture("strongbox_open")
+	# The key rack by the front door, with the study key on its hook.
+	await _stand(Vector3(32.45, 0.05, 31.3), _level.get_node("Route/CarKeys/KeyRack").global_position)
+	await _picture("key_rack")
 	# His own phone, as after the first kill.
 	(_level.get_node("Route/Cellphone") as Cellphone)._try()
 	await get_tree().create_timer(1.5).timeout
