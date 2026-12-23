@@ -4,7 +4,7 @@ extends Node
 ## whatever their sanity. Mostly where they cannot see it; now and then in the light they
 ## stand in. Never during a hunt, never the last working bulb on a floor of the house,
 ## never the lamp it hides in, never a TV or a fridge. The bulb is blown for good until
-## the player fits a new one (scripts/props/bulb_fitting.gd). Numbers come from entity.gd.
+## the player fits a new one (the light's own doing; scripts/enemies/bulb_keeper.gd remembers it). Numbers come from entity.gd.
 
 ## A bulb burst by itself. `seen`: the player stood in its light or had it on screen.
 signal burst(lamp: LightFixture, seen: bool)
@@ -96,7 +96,7 @@ func free_bulbs() -> Array[LightFixture]:
 	var all: Array[LightFixture] = []
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
-		if lamp == null or lamp.is_broken or not BulbFitting.takes_bulb(lamp):
+		if lamp == null or lamp.is_broken or not BulbKeeper.takes_bulb(lamp):
 			continue
 		working[floor_of(lamp)] = working.get(floor_of(lamp), 0) + 1
 		all.append(lamp)

@@ -394,8 +394,8 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 
 @export_group("Bulbs burst")
 ## Every now and then a working bulb bursts somewhere in the house by itself, whatever
-## the player does and whatever their sanity. It is blown for good, until the player fits
-## a new bulb (the item light_bulb). Never in a hunt, never the lamp it hides in, never a
+## the player does and whatever their sanity. It is blown for good, until the player puts
+## a new bulb in (the light's own doing). Never in a hunt, never the lamp it hides in, never a
 ## TV or a fridge, never what the house leaves alone, and never the last working bulb on
 ## a floor. Off with Can Haunt, like everything without a body.
 @export var uses_bulb_bursts: bool = true
@@ -1641,8 +1641,8 @@ func _on_ready_to_walk() -> void:
 	_bulbs.setup(self, _senses, _presence)
 	_changed_rooms.setup(self, _senses, _navigation, _player)
 	_slow.setup(self, _player, _senses, _navigation)
-	# Keeps which bulbs are blown through a death, and fits new ones.
-	BulbFitting.ensure(self)
+	# Keeps which bulbs are blown through a death.
+	BulbKeeper.ensure(self)
 	_hiding.setup(self, _player, _senses, _navigation, _mover)
 	_stalker.setup(self, _player, _senses, _navigation)
 	_mover.doors_moved_by_others()

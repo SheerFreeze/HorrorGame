@@ -6684,7 +6684,7 @@ func _check_bulbs() -> void:
 	_say(first != null and first.is_broken and ours.has(first) and first != cellar, "bulbs: then one bursts by itself, with the player's sanity at 100%%: %s" % (String(first.name) if first != null else "none"))
 	_say(bulbs.wait_left >= 360.0 and bulbs.wait_left <= 600.0, "bulbs: and the next is 6 to 10 minutes off again (%.0f s)" % bulbs.wait_left)
 	_say(seen_flags.size() == 1 and first != null and seen_flags[0] == (first == _lamp or first == near_two), "bulbs: the signal says whether the player stood in its light")
-	var fitting: BulbFitting = get_tree().get_first_node_in_group(BulbFitting.GROUP) as BulbFitting
+	var fitting: BulbKeeper = get_tree().get_first_node_in_group(BulbKeeper.GROUP) as BulbKeeper
 	_say(fitting != null and first != null and fitting.blown().has(String(_level.get_path_to(first))), "bulbs: which bulb is blown is kept for when the level starts again")
 	# Asked for by name.
 	if first == up_two:
@@ -6755,11 +6755,10 @@ func _check_bulbs() -> void:
 	_say(none == null and not _lamp.is_broken and not up_two.is_broken and not cellar.is_broken and bulbs.wait_left > 0.0, "bulbs: and it is tried again a little later")
 	# A new bulb.
 	_entity._lamps.add_wear(near_two, 0.6)
-	Inventory.clear()
-	Inventory.pick_up(load("res://resources/items/light_bulb.tres") as Item, 1)
-	_say(fitting != null and fitting.try_fit(near_two, _player), "bulbs: a spare bulb can be fitted in one that burst")
-	await _frames(roundi(fitting.fit_seconds * 60.0) + 10)
-	_say(not near_two.is_broken and near_two.is_lit() and fitting.bulbs_carried() == 0, "bulbs: after 2 s it works and is on, and the spare is used up")
+	near_two.repair()
+	near_two.set_on(true)
+	await _frames(10)
+	_say(not near_two.is_broken and near_two.is_lit() and not fitting.blown().has(String(_level.get_path_to(near_two))), "bulbs: a mended light works again and is no longer kept as blown")
 	_say(_entity._lamps.wear_of(near_two) == 0.0, "bulbs: the new bulb is fresh: nothing of the old one's wear from holding it is left")
 	_say(bulbs.free_bulbs().has(near_two) and bulbs.free_bulbs().has(_lamp), "bulbs: with two working on that floor again, either may burst")
 	_say(_entity._presence.hide_in(near_two), "bulbs: it can hide in a lamp with a new bulb")
@@ -6787,7 +6786,7 @@ func _check_bulbs_after_death() -> void:
 	var all: Array[LightFixture] = []
 	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
 		var lamp: LightFixture = node as LightFixture
-		if lamp != null and BulbFitting.takes_bulb(lamp) and not lamp.is_broken:
+		if lamp != null and BulbKeeper.takes_bulb(lamp) and not lamp.is_broken:
 			per_floor[entity._bulbs.floor_of(lamp)] = per_floor.get(entity._bulbs.floor_of(lamp), 0) + 1
 			all.append(lamp)
 	print("bulbs: lights that take a bulb in the level: cellar %d, ground floor %d, upstairs %d" % [per_floor.get(0, 0), per_floor.get(1, 0), per_floor.get(2, 0)])
@@ -6810,10 +6809,9 @@ func _check_bulbs_after_death() -> void:
 	var paths: Array[NodePath] = []
 	for lamp: LightFixture in burst:
 		paths.append(level.get_path_to(lamp))
-	var fitting: BulbFitting = get_tree().get_first_node_in_group(BulbFitting.GROUP) as BulbFitting
-	Inventory.pick_up(load("res://resources/items/light_bulb.tres") as Item, 1)
-	fitting.try_fit(burst[2], level.get_node("Player"))
-	await _frames(roundi(fitting.fit_seconds * 60.0) + 10)
+	var fitting: BulbKeeper = get_tree().get_first_node_in_group(BulbKeeper.GROUP) as BulbKeeper
+	burst[2].repair()
+	await _frames(10)
 	_say(not burst[2].is_broken and fitting.blown().size() == 2, "bulbs: one of them gets a new bulb, two stay blown")
 	entity._catch()
 	await get_tree().create_timer(3.5).timeout
