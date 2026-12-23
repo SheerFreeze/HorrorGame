@@ -71,6 +71,16 @@ func _run() -> void:
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 		get_tree().quit(_failed)
 		return
+	if _part == "bat":
+		get_tree().current_scene = null
+		get_tree().change_scene_to_file(LEVEL)
+		await _new_level()
+		Progress.remember_place(&"hall_thing_dead", Transform3D(Basis.IDENTITY, Vector3(8.0, 4.8, 13.0)))
+		await _start_at(&"landing", Vector3(19.0, 4.85, 12.57), OUTSIDE_DONE)
+		await _check_bat()
+		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
+		get_tree().quit(_failed)
+		return
 	if _part == "arrival":
 		await _check_arrival()
 		print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
@@ -1308,3 +1318,118 @@ func _count_of(item_name: String) -> int:
 		if Inventory.bag.items[slot] != null and Inventory.bag.items[slot].resource_path.get_file().get_basename() == item_name:
 			total += Inventory.bag.counts[slot]
 	return total
+
+
+## Stands in for a monster that only knows bullets.
+class ShotTarget extends StaticBody3D:
+	var shots: int = 0
+
+	func take_shot(_point: Vector3, _direction: Vector3) -> void:
+		shots += 1
+
+
+## Stands in for a monster that knows blows.
+class BlowTarget extends StaticBody3D:
+	var blows: Array[float] = []
+
+	func take_blow(_point: Vector3, strength: float) -> void:
+		blows.append(strength)
+
+	func take_shot(_point: Vector3, _direction: Vector3) -> void:
+		blows.append(-1.0)
+
+
+## The bat in the mudroom: finding it, changing weapons, and the slow swing.
+func _check_bat() -> void:
+	_entity.set_physics_process(false)
+	var bat: Bat = _player.bat
+	var lying: ItemPickup = _level.get_node("Route/Bat")
+	# From beside the coat rack: its pole hides the bat from the middle of the room.
+	await _stand_at(Vector3(45.8, 0.05, 24.9))
+	_say(lying.global_position.y > 0.7 and lying.to_global(Vector3(0.0, 0.82, 0.0)).y < 0.05, "the bat stands on its barrel, handle up")
+	_look_at(lying.to_global(Vector3(0.0, 0.5, 0.0)))
+	await _frames(5)
+	_say(_player._prompt.text.contains("bat"), "the bat can be reached behind the coat rack: %s" % _player._prompt.text)
+	await _press("interact")
+	await _frames(60)
+	_say(not is_instance_valid(lying) and Inventory.bag.count_of(&"bat") == 1 and Inventory.weapon.id == &"pistol", "it goes into the bag, the pistol stays in the hand")
+	_say(not bat.visible, "and it is not seen")
+	Inventory.hold(_slot_of(&"bat"))
+	await _frames(5)
+	bat.swing()
+	_say(bat.phase == Bat.Phase.IDLE, "taken in the hand, it has to come up first")
+	await _frames(45)
+	_say(bat.visible and not _player.pistol.visible and Inventory.bag.count_of(&"pistol") == 1, "then he holds the bat, and the pistol is in the bag")
+	# The first target knows bullets only.
+	await _stand_at(Vector3(51.0, 0.05, 28.0))
+	_player.rotation.y = 0.0
+	(_player.get_node("Head") as Node3D).rotation.x = 0.0
+	var target: ShotTarget = _put_target(ShotTarget.new(), 1.2)
+	await _frames(3)
+	var ended: Array[String] = []
+	bat.landed.connect(func(_point: Vector3, _into: Node, was_target: bool) -> void: ended.append("hit" if was_target else "wall"))
+	bat.missed.connect(func() -> void: ended.append("miss"))
+	bat.swing()
+	await _frames(54)
+	_say(ended.is_empty(), "nine tenths of a second after the click nothing has landed yet")
+	await _frames(9)
+	_say(ended == ["hit"] and target.shots == 0, "after a second the first blow lands: half a bullet")
+	Input.action_press("sprint")
+	_say(_player.current_gait() == PlayerController.Gait.WALK, "he cannot sprint now")
+	bat.swing()
+	_say(bat.phase == Bat.Phase.RECOVERING, "nor swing again")
+	await _frames(63)
+	_say(_player.current_gait() == PlayerController.Gait.SPRINT and bat.phase == Bat.Phase.IDLE, "a second later he can do both")
+	Input.action_release("sprint")
+	bat.swing()
+	await _frames(130)
+	_say(target.shots == 1, "two blows are one bullet's worth")
+	target.queue_free()
+	# One that knows blows, off to the side, and then too far.
+	var other: BlowTarget = _put_target(BlowTarget.new(), 1.3)
+	other.position.x += 0.4
+	await _frames(3)
+	bat.swing()
+	await _frames(130)
+	_say(other.blows == [0.5], "something that takes blows gets take_blow with 0.5, also a little to the side: %s" % [other.blows])
+	other.position.z -= 0.6
+	await _frames(3)
+	ended.clear()
+	bat.swing()
+	await _frames(130)
+	_say(other.blows.size() == 1 and ended == ["miss"], "past its reach it meets nothing")
+	other.queue_free()
+	# Changing in the middle of a swing.
+	bat.swing()
+	await _frames(20)
+	ended.clear()
+	Inventory.hold(_slot_of(&"pistol"))
+	await _frames(90)
+	_say(ended.is_empty() and not bat.visible and _player.can_sprint and _player.pistol.visible, "changing to the pistol breaks off a swing")
+	# Dying: carried at the checkpoint it stays his, taken since then it lies there again.
+	Progress.save_checkpoint(&"landing", Transform3D(Basis.IDENTITY, Vector3(19.0, 4.85, 12.57)), _level)
+	get_tree().reload_current_scene()
+	await _new_level()
+	await _frames(20)
+	_say(Inventory.bag.count_of(&"bat") == 1 and not _level.has_node("Route/Bat"), "after dying he still has it, and no second one stands there")
+
+
+func _put_target(target: StaticBody3D, away: float) -> StaticBody3D:
+	target.collision_layer = 8
+	target.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.2
+	capsule.height = 1.8
+	shape.shape = capsule
+	target.add_child(shape)
+	_level.add_child(target)
+	target.global_position = _player.global_position + Vector3(0.0, 0.9, -away)
+	return target
+
+
+func _slot_of(id: StringName) -> int:
+	for slot: int in Inventory.bag.items.size():
+		if Inventory.bag.items[slot] != null and Inventory.bag.items[slot].id == id:
+			return slot
+	return -1

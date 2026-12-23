@@ -255,6 +255,9 @@ rebuilds any of it. Only gameplay needs code: `scripts/player/player_controller.
   can run side by side, `--tape-first` tries the other order. `tests/route_pictures.tscn` draws it.
 - `scenes/player/pistol.tscn` (`scripts/player/pistol.gd`): the pistol in the player's hand. It shoots on layers 1 and 4; anything with `take_shot(point, direction)` can be hit.
   Enemies that can be shot go on layer 4. Rounds are in `Inventory.rounds`; R takes the clip out and loads loose rounds from the box of ammo (`ammo.tres`) one by one; the trigger breaks it off. Times are on its root. Bullets leave holes, also on the far side of a door.
+- `scenes/player/bat.tscn` (`scripts/player/bat.gd`, `player.bat`): the bat in the player's hand while the Inventory's weapon is `bat`. The blow lands 1 s after the click, reaches 1.5 m, and for 1 s after it the player can neither swing nor sprint (`can_sprint` on the player). Its numbers are on its root.
+  What it meets gets `take_blow(point, strength)`, where 1 is one bullet's worth (the bat gives 0.5); something that only has `take_shot` gets one for every two blows. Signals `swing_started`, `swung`, `landed`, `missed`, `recovered` are for sounds. It is a stand-in shape.
+  It is found by looking (`scenes/props/items/bat.tscn`, `Bat` in the route: the mudroom corner behind the coat rack); nothing in the game mentions it (the user's choice). Changing between bat and pistol goes through the bag. Check: `-- --part=bat`; `tests/bat_pictures.tscn` draws it.
 - `scenes/ui/` holds the menus (`main_menu.tscn`, `pause_menu.tscn`, `settings_menu.tscn`); their shared look is `resources/ui/menu_theme.tres`.
   The main menu shows the real house: move its `Camera` to change the view; the drift is on its root. F5 still starts in `main.tscn`; F6 plays the menu.
   The autoload `Settings` (`scripts/autoload/settings.gd`) keeps the player's settings per PC. Menus are quiet and dark, no boxes.
