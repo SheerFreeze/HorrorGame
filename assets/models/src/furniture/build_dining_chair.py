@@ -8,7 +8,7 @@ from furniture_lib import *
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MAT = furniture_material()
 c = Piece(101)
-STAIN = (0.52, 0.36, 0.24)          # the tint of the stained wood: a worn mid brown
+STAIN = (0.34, 0.215, 0.14)         # the tint of the stained wood: dark walnut
 SEAT_Y, TOP_Y = 0.60, 1.32
 FX, FZ, BZ = 0.262, 0.262, -0.262   # legs: half the width, the front, the back
 tone = lambda k=0.08: tuple(v * (1 + c.rng.uniform(-k, k)) for v in STAIN)
@@ -30,22 +30,23 @@ for z in (FZ, BZ):
     c.bar((-FX, SEAT_Y - 0.01, z), (FX, SEAT_Y - 0.01, z), (0.034, 0.034), (0.034, 0.034), WOOD, tone(), cap=False)
 for sx in (-1, 1):
     c.bar((sx * FX, SEAT_Y - 0.01, BZ), (sx * FX, SEAT_Y - 0.01, FZ), (0.034, 0.034), (0.034, 0.034), WOOD, tone(), cap=False)
-half, lip, n = 0.292, 0.012, 6
-rush = (0.95, 0.90, 0.78); worn = (0.70, 0.64, 0.52)
-grid = [[(-half + 2 * half * i / n, SEAT_Y + 0.028 - 0.016 * math.sin(math.pi * i / n) * math.sin(math.pi * j / n), -half + 2 * half * j / n)
-         for i in range(n + 1)] for j in range(n + 1)]
-for j in range(n):
-    for i in range(n):
-        pts = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
-        mid = lambda p: 1 - max(abs(p[0]), abs(p[2])) / half
-        c.face(pts, (0, 1, 0), [(p[0] / 0.5, RUSH * 0.25 + EDGE + (0.25 - 2 * EDGE) * (p[2] + half) / (2 * half)) for p in pts],
-               [tuple(r * (1 - 0.5 * mid(p)) + w * 0.5 * mid(p) for r, w in zip(rush, worn)) for p in pts], smooth=True)
-for a, b, want in (((-half, -half), (half, -half), (0, 0, -1)), ((half, half), (-half, half), (0, 0, 1)), ((-half, half), (-half, -half), (-1, 0, 0)), ((half, -half), (half, half), (1, 0, 0))):
-    pts = [(a[0], SEAT_Y - 0.03, a[1]), (b[0], SEAT_Y - 0.03, b[1]), (b[0], SEAT_Y + 0.028, b[1]), (a[0], SEAT_Y + 0.028, a[1])]
-    c.face(pts, want, [((p[0] + p[2]) / 0.5, RUSH * 0.25 + EDGE + (0.25 - 2 * EDGE) * (0.2 + 0.25 * (p[1] - SEAT_Y + 0.03) / 0.058)) for p in pts], tuple(v * 0.8 for v in rush))
-c.face([(-half, SEAT_Y - 0.03, -half), (half, SEAT_Y - 0.03, -half), (half, SEAT_Y - 0.03, half), (-half, SEAT_Y - 0.03, half)], (0, -1, 0),
-       [(p[0] / 0.5, RUSH * 0.25 + EDGE + (0.25 - 2 * EDGE) * (p[2] + half) / (2 * half)) for p in
-        [(-half, 0, -half), (half, 0, -half), (half, 0, half), (-half, 0, half)]], tuple(v * 0.55 for v in rush))
+# Rush is wound round the rails from the outside in, so the strands lie along each rail and the four sides meet on the
+# diagonals; the middle sags a little.
+half = 0.288; top, under = SEAT_Y + 0.022, SEAT_Y - 0.032
+rush = (0.80, 0.72, 0.56); span = 0.25 - 2 * EDGE
+centre = (0.0, top - 0.016, 0.0)
+corners = [(-half, top, half), (half, top, half), (half, top, -half), (-half, top, -half)]
+for i in range(4):
+    a, b = corners[i], corners[(i + 1) % 4]
+    run = 0 if abs(a[0] - b[0]) > 0.1 else 2                       # the axis this side's rail runs along
+    v = lambda p, ax=2 - run: RUSH * 0.25 + EDGE + span * (1 - abs(p[ax]) / half) * 0.95
+    edge = tuple(c * 0.86 for c in rush)
+    c.face([a, b, centre], (0, 1, 0), [(p[run] / 0.5, v(p)) for p in (a, b, centre)], [edge, edge, tuple(c * 0.7 for c in rush)], smooth=True)
+    lo_a, lo_b = (a[0], under, a[2]), (b[0], under, b[2])
+    want = (0, 0, a[2]) if run == 0 else (a[0], 0, 0)
+    c.face([a, b, lo_b, lo_a], want, [(p[run] / 0.5, RUSH * 0.25 + EDGE + span * (0.02 + 0.18 * (top - p[1]) / (top - under))) for p in (a, b, lo_b, lo_a)], tuple(c * 0.72 for c in rush))
+    under_c = (0.0, under, 0.0)
+    c.face([lo_a, lo_b, under_c], (0, -1, 0), [(p[run] / 0.5, v(p)) for p in (lo_a, lo_b, under_c)], tuple(c * 0.45 for c in rush))
 # the ladder back: three slats bowed backward, the top one tallest
 for y, tall in ((0.80, 0.060), (0.98, 0.065), (1.18, 0.085)):
     lean = (y - SEAT_Y) / (TOP_Y - SEAT_Y) * 0.075

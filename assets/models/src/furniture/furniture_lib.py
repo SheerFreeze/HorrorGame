@@ -23,7 +23,7 @@ def atlas():
     bands = []; heights = []; roughs = []
     # stained wood: long grain, a few darker streaks, pores
     grain = smear(fbm(2048, 300, 2, rng), 1, 500, 40)[:h, :]; figure = smear(fbm(2048, 20, 4, rng), 1, 300, 20)[:h, :]
-    wood = np.array([0.62, 0.50, 0.38])[None, None, :] * (0.72 + 0.36 * grain + 0.22 * figure)[..., None]
+    wood = np.array([0.62, 0.50, 0.38])[None, None, :] * (0.52 + 0.62 * grain + 0.30 * figure)[..., None]
     bands.append(wood); heights.append(0.10 * grain); roughs.append(0.46 + 0.14 * grain)
     # painted wood: milk paint, brushed along, rubbed through to the wood in soft patches
     brush = smear(fbm(2048, 260, 2, rng), 1, 400, 30)[:h, :]
@@ -31,11 +31,10 @@ def atlas():
     paint = np.array([0.80, 0.80, 0.78])[None, None, :] * (0.93 + 0.07 * brush)[..., None]
     paint = paint * (1 - rub[..., None]) + (wood * 0.8) * rub[..., None]
     bands.append(paint); heights.append(0.05 * brush - 0.12 * rub); roughs.append(0.50 + 0.25 * rub)
-    # woven rush: twisted strands over and under, 16 rows up the band
+    # woven rush: twisted strands side by side, 16 up the band (a seat lays them in four triangles)
     y, x = np.mgrid[0:h, 0:w]; ry = y / h * 16; rx = x / w * 160
-    over = (np.floor(ry) + np.floor(rx / 2)) % 2
-    strand = np.where(over > 0.5, np.sin((ry % 1.0) * math.pi), np.sin((rx / 2 % 1.0) * math.pi))
-    twist = 0.85 + 0.15 * np.sin((rx + ry) * 9.0)
+    strand = np.sin((ry % 1.0) * math.pi) ** 0.7                 # strands lie side by side along the band
+    twist = 0.80 + 0.20 * np.sin(rx * 2.2 + np.floor(ry) * 1.7)
     rush = np.array([0.66, 0.56, 0.36])[None, None, :] * ((0.45 + 0.55 * strand) * twist * (0.9 + 0.2 * noise(40, 2)))[..., None]
     bands.append(rush); heights.append(0.9 * strand); roughs.append(0.75 + 0.0 * strand)
     # dark iron: forged, pitted, a little rust
