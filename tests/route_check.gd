@@ -1251,7 +1251,7 @@ func _check_switch_safe() -> void:
 	for light: LightFixture in _room_switch(last)._worked_lights():
 		light.pop()
 	await _frames(10)
-	_say(SwitchSafe.is_room_on(_level, last) and not _room_switch(last)._is_any_lit(), "a bulb blows in a room that is on: its switch still counts")
+	_say(SwitchSafe.is_room_on(_level, last) and not _room_switch(last).is_room_lit(), "a bulb blows in a room that is on: its switch still counts")
 	_room_switch(safe.room_names[wanted.find(true)]).interact(_player)
 	await _frames(120)
 	_say(safe.is_open and Progress.has(&"switch_safe_open") and (safe.get_node("Door") as Node3D).rotation_degrees.y < -90.0, "with the last switch the safe stands open")

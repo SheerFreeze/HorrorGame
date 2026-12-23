@@ -66,17 +66,15 @@ static func pattern_for(id: StringName, rooms: Array[StringName], on_count: int)
 	return pattern
 
 
-## Whether the wall switch of that room stands at on: any light it works is switched on,
+## Whether the wall switch of that room stands at on: something it works is switched on,
 ## lit or not.
 static func is_room_on(level: Node, room_name: StringName) -> bool:
 	var room: Node = level.get_node_or_null("Rooms/%s" % room_name)
 	if room == null:
 		return false
 	for node: Node in room.get_children():
-		var light: LightFixture = node as LightFixture
-		# The same lights a wall switch works by itself.
-		if light != null and (light is CeilingFan or not light.can_switch or light.on_wall_switch) and light.is_on:
-			return true
+		if node is WallSwitch:
+			return (node as WallSwitch).is_room_on()
 	return false
 
 
