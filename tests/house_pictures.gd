@@ -2,7 +2,7 @@ extends Node
 ## Saves pictures of the outside of the house in the real level, under a plain lamp: the back wall with its beds and ivy,
 ## the back door, the front walk and door, and the mudroom walk.
 ## the roof from the ground, and the dining room.
-## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining, shelves, room) [--scene=res://...]
+## Run with a window: godot --max-fps 60 --path . res://tests/house_pictures.tscn -- --out=<folder> [--only=roof]   (or dining, shelves, room, cabinets) [--scene=res://...]
 ## It always stops by itself after 90 seconds, so a fault never leaves it drawing.
 
 var _out: String = "user://"
@@ -70,7 +70,15 @@ func _run() -> void:
 		["house_game_room_study", Vector3(5.6, 1.65, 6.2), Vector3(10.0, 1.2, 3.2), Vector3(6.8, 3.2, 4.4)],
 		["house_game_room_great", Vector3(12.6, 1.65, 15.6), Vector3(9.4, 1.2, 12.0), Vector3(11.4, 3.2, 14.6)],
 		["house_game_room_sideboard", Vector3(28.6, 1.65, 2.9), Vector3(31.0, 1.0, 0.2), Vector3(29.6, 3.0, 2.8)],
-		["house_game_room_cellar_shelf", Vector3(22.6, -1.05, 28.6), Vector3(20.8, -1.7, 31.9), Vector3(21.6, -0.5, 29.4)]]
+		["house_game_room_cellar_shelf", Vector3(22.6, -1.05, 28.6), Vector3(20.8, -1.7, 31.9), Vector3(21.6, -0.5, 29.4)],
+		["house_game_cabinets_kitchen", Vector3(53.0, 1.65, 9.6), Vector3(56.4, 1.2, 5.2), Vector3(54.0, 3.2, 8.0)],
+		["house_game_cabinets_island", Vector3(48.6, 1.65, 9.8), Vector3(51.0, 0.8, 6.6), Vector3(49.8, 3.2, 9.4)],
+		["house_game_cabinets_china", Vector3(26.4, 1.65, 3.6), Vector3(24.7, 1.3, 0.3), Vector3(25.8, 3.0, 2.8)],
+		["house_game_cabinets_study", Vector3(3.4, 1.65, 3.6), Vector3(1.2, 1.0, 0.8), Vector3(3.0, 3.0, 2.8)],
+		["house_game_cabinets_linen", Vector3(41.2, 6.45, 3.4), Vector3(42.0, 6.0, 0.3), Vector3(41.4, 7.6, 2.6)],
+		["house_game_cabinets_vanity", Vector3(10.6, 6.45, 28.6), Vector3(8.8, 6.0, 31.8), Vector3(9.8, 7.6, 29.4)],
+		["house_game_cabinets_bath", Vector3(14.9, 1.65, 2.6), Vector3(14.6, 1.1, 0.3), Vector3(15.0, 3.0, 2.0)],
+		["house_game_cabinets_fan", Vector3(10.4, 6.45, 23.4), Vector3(8.78, 7.7, 25.6), Vector3(10.0, 6.6, 23.8)]]
 	for shot: Array in shots:
 		if _only != "" and not (shot[0] as String).contains(_only):
 			continue

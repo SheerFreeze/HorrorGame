@@ -1,164 +1,56 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://resources/materials/graybox_fabric.tres" id="fabric"]
-[ext_resource type="Material" path="res://resources/materials/graybox_linen.tres" id="linen"]
-[ext_resource type="Material" path="res://resources/materials/graybox_wood.tres" id="wood"]
-
-[sub_resource type="BoxMesh" id="Mesh_SideLeft"]
-material = ExtResource("wood")
-size = Vector3(0.05, 2.3, 0.46)
+[ext_resource type="PackedScene" path="res://assets/models/furniture/linen_shelf.glb" id="model_linen_shelf"]
 
 [sub_resource type="BoxShape3D" id="Shape_SideLeft"]
-size = Vector3(0.05, 2.3, 0.46)
-
-[sub_resource type="BoxMesh" id="Mesh_SideRight"]
-material = ExtResource("wood")
 size = Vector3(0.05, 2.3, 0.46)
 
 [sub_resource type="BoxShape3D" id="Shape_SideRight"]
 size = Vector3(0.05, 2.3, 0.46)
 
-[sub_resource type="BoxMesh" id="Mesh_Shelf1"]
-material = ExtResource("wood")
-size = Vector3(1.65, 0.04, 0.46)
-
 [sub_resource type="BoxShape3D" id="Shape_Shelf1"]
-size = Vector3(1.65, 0.04, 0.46)
-
-[sub_resource type="BoxMesh" id="Mesh_Shelf2"]
-material = ExtResource("wood")
 size = Vector3(1.65, 0.04, 0.46)
 
 [sub_resource type="BoxShape3D" id="Shape_Shelf2"]
 size = Vector3(1.65, 0.04, 0.46)
 
-[sub_resource type="BoxMesh" id="Mesh_Shelf3"]
-material = ExtResource("wood")
-size = Vector3(1.65, 0.04, 0.46)
-
 [sub_resource type="BoxShape3D" id="Shape_Shelf3"]
-size = Vector3(1.65, 0.04, 0.46)
-
-[sub_resource type="BoxMesh" id="Mesh_Shelf4"]
-material = ExtResource("wood")
 size = Vector3(1.65, 0.04, 0.46)
 
 [sub_resource type="BoxShape3D" id="Shape_Shelf4"]
 size = Vector3(1.65, 0.04, 0.46)
 
-[sub_resource type="BoxMesh" id="Mesh_Top"]
-material = ExtResource("wood")
-size = Vector3(1.75, 0.04, 0.46)
-
 [sub_resource type="BoxShape3D" id="Shape_Top"]
 size = Vector3(1.75, 0.04, 0.46)
 
-[sub_resource type="BoxMesh" id="Mesh_Sheets1"]
-material = ExtResource("linen")
-size = Vector3(0.5, 0.26, 0.36)
-
-[sub_resource type="BoxMesh" id="Mesh_Sheets2"]
-material = ExtResource("linen")
-size = Vector3(0.5, 0.2, 0.36)
-
-[sub_resource type="BoxMesh" id="Mesh_Towels1"]
-material = ExtResource("fabric")
-size = Vector3(0.5, 0.24, 0.34)
-
-[sub_resource type="BoxMesh" id="Mesh_Towels2"]
-material = ExtResource("linen")
-size = Vector3(0.5, 0.3, 0.34)
-
-[sub_resource type="BoxMesh" id="Mesh_Blanket"]
-material = ExtResource("fabric")
-size = Vector3(0.6, 0.24, 0.38)
-
-[sub_resource type="StandardMaterial3D" id="Mat_1"]
-albedo_color = Color(0.4275, 0.3569, 0.251, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Mesh_Basket"]
-material = SubResource("Mat_1")
-size = Vector3(0.6, 0.28, 0.36)
-
 [node name="LinenShelf" type="StaticBody3D"]
 
-[node name="SideLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 1.15, 0)
-mesh = SubResource("Mesh_SideLeft")
+[node name="Model" parent="." instance=ExtResource("model_linen_shelf")]
 
 [node name="SideLeftCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 1.15, 0)
 shape = SubResource("Shape_SideLeft")
 
-[node name="SideRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 1.15, 0)
-mesh = SubResource("Mesh_SideRight")
-
 [node name="SideRightCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 1.15, 0)
 shape = SubResource("Shape_SideRight")
-
-[node name="Shelf1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
-mesh = SubResource("Mesh_Shelf1")
 
 [node name="Shelf1Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("Shape_Shelf1")
 
-[node name="Shelf2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-mesh = SubResource("Mesh_Shelf2")
-
 [node name="Shelf2Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("Shape_Shelf2")
-
-[node name="Shelf3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-mesh = SubResource("Mesh_Shelf3")
 
 [node name="Shelf3Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 shape = SubResource("Shape_Shelf3")
 
-[node name="Shelf4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-mesh = SubResource("Mesh_Shelf4")
-
 [node name="Shelf4Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 shape = SubResource("Shape_Shelf4")
 
-[node name="Top" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.28, 0)
-mesh = SubResource("Mesh_Top")
-
 [node name="TopCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.28, 0)
 shape = SubResource("Shape_Top")
-
-[node name="Sheets1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.9, 0)
-mesh = SubResource("Mesh_Sheets1")
-
-[node name="Sheets2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.87, 0)
-mesh = SubResource("Mesh_Sheets2")
-
-[node name="Towels1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.44, 0)
-mesh = SubResource("Mesh_Towels1")
-
-[node name="Towels2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.47, 0)
-mesh = SubResource("Mesh_Towels2")
-
-[node name="Blanket" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.94, 0)
-mesh = SubResource("Mesh_Blanket")
-
-[node name="Basket" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.36, 0)
-mesh = SubResource("Mesh_Basket")

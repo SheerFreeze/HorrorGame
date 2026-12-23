@@ -1,32 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://resources/materials/graybox_porcelain.tres" id="plate"]
-[ext_resource type="Material" path="res://resources/materials/graybox_dark.tres" id="dark"]
-
-[sub_resource type="BoxMesh" id="Mesh_plate"]
-material = ExtResource("plate")
-size = Vector3(0.075, 0.12, 0.008)
-
-[sub_resource type="BoxMesh" id="Mesh_plug"]
-material = ExtResource("dark")
-size = Vector3(0.032, 0.036, 0.022)
-
-[sub_resource type="CylinderMesh" id="Mesh_cord"]
-material = ExtResource("dark")
-top_radius = 0.004
-bottom_radius = 0.004
-height = 0.26
+[ext_resource type="PackedScene" path="res://assets/models/furniture/outlet.glb" id="model_outlet"]
 
 [node name="Outlet" type="Node3D"]
 
-[node name="Plate" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
-mesh = SubResource("Mesh_plate")
-
-[node name="Plug" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0.019)
-mesh = SubResource("Mesh_plug")
-
-[node name="Cord" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0.024)
-mesh = SubResource("Mesh_cord")
+[node name="Model" parent="." instance=ExtResource("model_outlet")]

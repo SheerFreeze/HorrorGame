@@ -29,7 +29,7 @@ def atlas():
     bands.append(wood); heights.append(0.10 * grain); roughs.append(0.46 + 0.14 * grain)
     # painted wood: milk paint, brushed along, rubbed through to the wood in soft patches
     brush = smear(fbm(2048, 260, 2, rng), 1, 400, 400)[:h, :]
-    rub = step(noise(14, 4), 0.70 - 0.3 * WEAR, 0.80 - 0.3 * WEAR)
+    rub = step(noise(14, 4), 0.77 - 0.3 * WEAR, 0.88 - 0.3 * WEAR)
     paint = np.array([0.80, 0.80, 0.78])[None, None, :] * (0.93 + 0.07 * brush)[..., None]
     paint = paint * (1 - rub[..., None]) + (wood * 0.8) * rub[..., None]
     bands.append(paint); heights.append(0.05 * brush - 0.12 * rub); roughs.append(0.50 + 0.25 * rub)
@@ -172,8 +172,11 @@ shade = lambda col, k: tuple(v * k for v in col)
 class Cabinet(Piece):
     """Boxes with drawers and doors. A front (drawer or door) is a piece of its own, its face at z = 0, so the game can move it."""
 
-    def tone(self, col=STAIN, k=0.08):
-        return shade(col, self.rng.uniform(1 - k, 1 + k))
+    def __init__(self, seed, band=WOOD, stain=STAIN):
+        super().__init__(seed); self.band = band; self.stain = stain
+
+    def tone(self, col=None, k=0.08):
+        return shade(col or self.stain, self.rng.uniform(1 - k, 1 + k))
 
     def knob(self, x, y, z=0.0, r=0.017):
         self.lathe((x, y, z), [(r * 0.75, 0.0), (r * 0.45, r * 0.5), (r, r * 1.35), (r * 0.85, r * 1.9), (r * 0.3, r * 2.1)], WOOD, [shade(STAIN, k) for k in (0.5, 0.6, 1.0, 1.3, 1.3)], seg=10, forward=True)
@@ -185,28 +188,28 @@ class Cabinet(Piece):
         d = [(x0 + r2, y0 + r2), (x1 - r2, y0 + r2), (x1 - r2, y1 - r2), (x0 + r2, y1 - r2)]
         for i in range(4):
             j = (i + 1) % 4; along = 0 if i % 2 == 0 else 1
-            self.quad([(*a[i], z), (*a[j], z), (*b[j], z), (*b[i], z)], (0, 0, 1), WOOD, tint, along)
+            self.quad([(*a[i], z), (*a[j], z), (*b[j], z), (*b[i], z)], (0, 0, 1), self.band, tint, along)
             out = ((0, -1), (1, 0), (0, 1), (-1, 0))[i]
-            self.quad([(*b[i], z), (*b[j], z), (*d[j], z + lift), (*d[i], z + lift)], (out[0], out[1], 0.6), WOOD, [shade(tint, 0.45)] * 2 + [shade(tint, 1.15)] * 2, along)
-        self.quad([(*q, z + lift) for q in d], (0, 0, 1), WOOD, shade(tint, 1.06), grain)
+            self.quad([(*b[i], z), (*b[j], z), (*d[j], z + lift), (*d[i], z + lift)], (out[0], out[1], 0.6), self.band, [shade(tint, 0.45)] * 2 + [shade(tint, 1.15)] * 2, along)
+        self.quad([(*q, z + lift) for q in d], (0, 0, 1), self.band, shade(tint, 1.06), grain)
 
     def drawer(self, w, h, deep, knobs=2, inner_h=None, inner_drop=0.025):
         """A drawer: its front w by h with the face at z = 0, the tray behind it."""
         t = self.tone(); x, y = w / 2, h / 2
-        self.slab((-x, -y, -0.022), (x, y, 0.0), WOOD, t, grain=0, skip=("z+",))
+        self.slab((-x, -y, -0.022), (x, y, 0.0), self.band, t, grain=0, skip=("z+",))
         self.raised(-x, -y, x, y, 0.0, t, 0, rim=min(0.035, h * 0.16))
         for k in range(knobs):
             self.knob(((k + 0.5) / knobs - 0.5) * w * 1.04, 0.0, 0.008)
-        raw = (0.40, 0.33, 0.25); ix = x - 0.025; lo, hi = -y + inner_drop, y - inner_drop; back = -0.022 - deep; b = 0.012
-        self.slab((-ix, lo, back), (ix, lo + b, -0.022), WOOD, shade(raw, 0.62), grain=2, skip=("z+",))
+        raw = (0.40, 0.33, 0.25); front, self.band = self.band, WOOD; ix = x - 0.025; lo, hi = -y + inner_drop, y - inner_drop; back = -0.022 - deep; b = 0.012
+        self.slab((-ix, lo, back), (ix, lo + b, -0.022), self.band, shade(raw, 0.62), grain=2, skip=("z+",))
         for sx in (-1, 1):
-            self.slab((sx * ix, lo, back), (sx * (ix - b), hi, -0.022), WOOD, self.tone(raw), grain=2, skip=("z+",))
-        self.slab((-ix + b, lo, back), (ix - b, hi, back + b), WOOD, self.tone(raw), grain=0, skip=("x-", "x+"))
+            self.slab((sx * ix, lo, back), (sx * (ix - b), hi, -0.022), self.band, self.tone(raw), grain=2, skip=("z+",))
+        self.slab((-ix + b, lo, back), (ix - b, hi, back + b), WOOD, self.tone(raw), grain=0, skip=("x-", "x+")); self.band = front
 
     def door(self, w, h, hinge_right=False):
         """A cupboard door, hinged at x = 0, reaching toward +X (or -X), its face at z = 0."""
         s = -1 if hinge_right else 1; t = self.tone(); x0, x1 = sorted((0.0, s * w)); y = h / 2
-        self.slab((x0, -y, -0.022), (x1, y, 0.0), WOOD, t, grain=1, skip=("z+",))
+        self.slab((x0, -y, -0.022), (x1, y, 0.0), self.band, t, grain=1, skip=("z+",))
         self.raised(x0, -y, x1, y, 0.0, t, 1, rim=0.065)
         self.knob(s * (w - 0.034), 0.0, 0.0)
         for hy in (-y * 0.72, y * 0.72):                        # strap hinges of dark iron
@@ -217,10 +220,10 @@ class Cabinet(Piece):
         rim = 0.07; dip = 0.010; a = [(y0, z0), (y1, z0), (y1, z1), (y0, z1)]; b = [(y0 + rim, z0 + rim), (y1 - rim, z0 + rim), (y1 - rim, z1 - rim), (y0 + rim, z1 - rim)]
         for i in range(4):
             j = (i + 1) % 4; along = 1 if i % 2 == 0 else 2
-            self.quad([(x, *a[i]), (x, *a[j]), (x, *b[j]), (x, *b[i])], (out, 0, 0), WOOD, tint, along)
+            self.quad([(x, *a[i]), (x, *a[j]), (x, *b[j]), (x, *b[i])], (out, 0, 0), self.band, tint, along)
             inward = ((0, 1), (-1, 0), (0, -1), (1, 0))[i]
-            self.quad([(x, *b[i]), (x, *b[j]), (x - out * dip, *b[j]), (x - out * dip, *b[i])], (0, *inward), WOOD, shade(tint, 0.5), along)
-        self.quad([(x - out * dip, *q) for q in b], (out, 0, 0), WOOD, shade(tint, 0.9), 1)
+            self.quad([(x, *b[i]), (x, *b[j]), (x - out * dip, *b[j]), (x - out * dip, *b[i])], (0, *inward), self.band, shade(tint, 0.5), along)
+        self.quad([(x - out * dip, *q) for q in b], (out, 0, 0), self.band, shade(tint, 0.9), 1)
 
     def case(self, hw, y0, y1, back, front, feet=0.12, top_over=0.0, thick=0.03):
         """A cabinet's box from -hw to hw: panelled sides, back, bottom, a moulded top, turned feet. Open in front."""
@@ -229,19 +232,42 @@ class Cabinet(Piece):
             x = s * (hw - inset)
             self.side_panel(x, y0, body, back, front, s, t)
             inner = s * (hw - inset - th)
-            self.quad([(inner, y0, back), (inner, body, back), (inner, body, front), (inner, y0, front)], (-s, 0, 0), WOOD, shade(t, 0.35), 1)
-            self.quad([(x, y0, front), (x, body, front), (inner, body, front), (inner, y0, front)], (0, 0, 1), WOOD, t, 1)
+            self.quad([(inner, y0, back), (inner, body, back), (inner, body, front), (inner, y0, front)], (-s, 0, 0), self.band, shade(t, 0.35), 1)
+            self.quad([(x, y0, front), (x, body, front), (inner, body, front), (inner, y0, front)], (0, 0, 1), self.band, t, 1)
         w = hw - inset
-        self.slab((-w + th, y0, back + 0.001), (w - th, y0 + th, front - 0.001), WOOD, shade(t, 0.8), grain=0, skip=("x-", "x+"))
-        self.quad([(-w, y0, back), (w, y0, back), (w, body, back), (-w, body, back)], (0, 0, -1), WOOD, shade(t, 0.6), 0)
-        self.quad([(-w, y0, back + 0.015), (w, y0, back + 0.015), (w, body, back + 0.015), (-w, body, back + 0.015)], (0, 0, 1), WOOD, shade(t, 0.35), 0)
+        self.slab((-w + th, y0, back + 0.001), (w - th, y0 + th, front - 0.001), self.band, shade(t, 0.8), grain=0, skip=("x-", "x+"))
+        self.quad([(-w, y0, back), (w, y0, back), (w, body, back), (-w, body, back)], (0, 0, -1), self.band, shade(t, 0.6), 0)
+        self.quad([(-w, y0, back + 0.015), (w, y0, back + 0.015), (w, body, back + 0.015), (-w, body, back + 0.015)], (0, 0, 1), self.band, shade(t, 0.35), 0)
         top = self.tone(k=0.05)
-        self.slab((-hw + 0.007, y1 - 0.034, back), (hw - 0.007, y1 - 0.022, front + 0.006), WOOD, shade(top, 0.7), grain=0)
-        self.slab((-hw, y1 - 0.022, back), (hw, y1, front + 0.012), WOOD, shade(top, 1.1), grain=0)
-        self.slab((-w + 0.05, y0 - 0.045, front - 0.030), (w - 0.05, y0, front - 0.012), WOOD, shade(t, 0.75), grain=0, skip=("y+",))
+        self.slab((-hw + 0.007, y1 - 0.034, back), (hw - 0.007, y1 - 0.022, front + 0.006), self.band, shade(top, 0.7), grain=0)
+        self.slab((-hw, y1 - 0.022, back), (hw, y1, front + 0.012), self.band, shade(top, 1.1), grain=0)
+        self.slab((-w + 0.05, y0 - 0.045, front - 0.030), (w - 0.05, y0, front - 0.012), self.band, shade(t, 0.75), grain=0, skip=("y+",))
         for sx in (-1, 1):
             for z in (back + 0.055, front - 0.055):
-                self.lathe((sx * (hw - 0.072), 0.0, z), [(0.024, 0.0), (0.036, 0.022), (0.043, 0.05), (0.030, feet * 0.72), (0.040, feet * 0.86), (0.040, feet + 0.002)], WOOD, [shade(t, k) for k in (0.45, 0.7, 1.0, 0.7, 0.9, 0.7)], seg=10, cap=False)
+                self.lathe((sx * (hw - 0.072), 0.0, z), [(0.024, 0.0), (0.036, 0.022), (0.043, 0.05), (0.030, feet * 0.72), (0.040, feet * 0.86), (0.040, feet + 0.002)], self.band, [shade(t, k) for k in (0.45, 0.7, 1.0, 0.7, 0.9, 0.7)], seg=10, cap=False)
+        return t
+
+    def boards(self, x0, x1, y0, y1, z, out, n, tint):
+        """Upright boards side by side, every other one a little proud, facing +Z (out 1) or -Z (out -1)."""
+        for i in range(n):
+            a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+            self.slab((a, y0, z - out * 0.016), (b, y1, z - out * 0.004 * (i % 2)), self.band, shade(self.tone(k=0.12), tint), grain=1, skip=("y-", "y+", "z-" if out > 0 else "z+"))
+
+    def carcass(self, hw, y0, y1, back, front, cx=0.0, panels=True, th=0.03):
+        """A cupboard's box that fills its size to the edge, so it can stand against its neighbour. Open in front."""
+        t = self.tone(); lo, hi = cx - hw, cx + hw
+        for s, x in ((-1, lo), (1, hi)):
+            if panels:
+                self.side_panel(x, y0, y1, back, front, s, t)
+            else:
+                self.quad([(x, y0, back), (x, y1, back), (x, y1, front), (x, y0, front)], (s, 0, 0), self.band, t, 1)
+            n = x - s * th
+            self.quad([(n, y0, back), (n, y1, back), (n, y1, front), (n, y0, front)], (-s, 0, 0), self.band, shade(t, 0.35), 1)
+            self.quad([(x, y0, front), (x, y1, front), (n, y1, front), (n, y0, front)], (0, 0, 1), self.band, t, 1)
+        for y, k in ((y0, 0.7), (y1 - th, 0.9)):
+            self.slab((lo + th, y, back + 0.001), (hi - th, y + th, front - 0.001), self.band, shade(t, k), grain=0, skip=("x-", "x+"))
+        self.quad([(lo, y0, back), (hi, y0, back), (hi, y1, back), (lo, y1, back)], (0, 0, -1), self.band, shade(t, 0.6), 0)
+        self.quad([(lo, y0, back + 0.02), (hi, y0, back + 0.02), (hi, y1, back + 0.02), (lo, y1, back + 0.02)], (0, 0, 1), self.band, shade(t, 0.35), 0)
         return t
 
 
