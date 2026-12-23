@@ -122,6 +122,21 @@ func is_light_on(point: Vector3, reach: float, beam_angle: float, weakest_charge
 			and _clear(light.global_position, point, through_glass)
 
 
+## The same, but also when the beam points at the point as the player sees it: the flashlight
+## sits in the hand, so far off a door frame may stand between it and a point that the
+## player sees lit past the frame.
+func is_light_on_as_seen(point: Vector3, reach: float, beam_angle: float, weakest_charge: float, through_glass: bool = false) -> bool:
+	if is_light_on(point, reach, beam_angle, weakest_charge, through_glass):
+		return true
+	var light: Flashlight = _player.flashlight
+	if not light.is_on or light.is_blacked_out() or light.charge <= weakest_charge:
+		return false
+	var toward: Vector3 = point - _head.global_position
+	return toward.length() <= reach \
+			and rad_to_deg((-light.global_basis.z).angle_to(toward)) <= beam_angle \
+			and _clear(_head.global_position, point, through_glass)
+
+
 func is_flashlight_on() -> bool:
 	return _player.flashlight.is_on and not _player.flashlight.is_blacked_out()
 

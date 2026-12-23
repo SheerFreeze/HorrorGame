@@ -86,6 +86,8 @@ func _run() -> void:
 	_entity.uses_false_catch = false
 	# The checks of lamps are written for a lamp that only holds it; the stand-off has its own part.
 	_entity.uses_lamp_standoff = false
+	# A bulb that bursts by itself would spoil any of them; it has its own part.
+	_entity.uses_bulb_bursts = false
 	# The checks below are written for the Crawler unless they say otherwise.
 	_entity.only_form = &"Crawler"
 	# The checks have to come out the same whatever is placed in the main scene, so that
@@ -134,7 +136,7 @@ func _run() -> void:
 	await _entity.get_node("Navigation").ready_to_walk
 	print("walkable area ready after %d ms" % (Time.get_ticks_msec() - began))
 	await _frames(5)
-	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff or memory.
+	# Parts can run on their own, side by side: -- --part=hunt, form, tall, still, change, hide, haunt, tv, off, figure, follow, house, outside, placed, copy, shot, well, false, attic, standoff, memory or bulbs.
 	var part: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--part="):
@@ -211,6 +213,9 @@ func _run() -> void:
 	# Also: -- --part=memory, the hiding places it remembers.
 	if part in ["", "memory"]:
 		await _check_memory()
+	# Also: -- --part=bulbs, the bulbs that burst by themselves and the new ones fitted.
+	if part in ["", "bulbs"]:
+		await _check_bulbs()
 	if part in ["", "placed"]:
 		await _check_placed_furniture()
 	if part in ["", "copy"]:
@@ -226,6 +231,10 @@ func _run() -> void:
 		await _check_false_catch_with_death()
 	if part in ["", "memory"]:
 		await _check_memory_after_death()
+	if part in ["", "bulbs"]:
+		await _check_bulbs_after_death()
+	if part in ["", "haunt"]:
+		await _check_eyes_in_placed_house()
 	_rooms.free()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failed == 0 else "FAIL", _failed])
 	get_tree().quit(_failed)
@@ -633,21 +642,9 @@ func _check_presence() -> void:
 	_lamp.interact(_player)
 	await _frames(2)
 	_say(_entity._presence.place == EntityPresence.Place.NOWHERE, "switching the lamp off drives it out")
-	# Eyes in the dark: they turn up out of view, and dart off when looked at.
-	_log.clear()
-	var found: bool = false
-	for _i: int in 200:
-		if _entity._presence._show_eyes():
-			found = true
-			break
-		await get_tree().physics_frame
-	_say(found and _entity._presence.gaze <= 0.0, "eyes turn up in the dark, not where the player is looking")
-	for _i: int in 60 * 5:
-		if _log.has("shuffled"):
-			break
-		_look_at(_entity._presence.global_position)
-		await get_tree().physics_frame
-	_say(_log.has("shuffled"), "the eyes dart off after being looked at")
+	# Eyes in the dark.
+	await _check_eyes()
+	_player.global_position = Vector3(8, 0.05, _lamp.global_position.z - _lamp.reach - 1.0)
 	# By itself it keeps moving from place to place.
 	_lamp.set_on(true)
 	_log.clear()
@@ -4713,6 +4710,8 @@ func _check_outside_off(stalker: EntityStalker) -> void:
 	looked -= _entity.get_sanity()
 	_say(is_zero_approx(hidden) and absf(aside - _entity.sanity_lost_by_stalker) < 0.001 and absf(looked - _entity.sanity_lost_by_seeing_stalker) < 0.003,
 			"outside: sanity lost in a second: %.3f hidden, %.3f where it could be seen, %.3f looked at" % [hidden, aside, looked])
+	_say(_entity._presence.place == EntityPresence.Place.NOWHERE,
+			"outside: while it watches from cover it is not also a pair of eyes in the dark or in a lamp")
 	_entity.stalk_spot_seconds = 0.4
 	stalker.vanish()
 
@@ -5634,6 +5633,7 @@ func _check_attic() -> void:
 	_say(noted, "attic: a player who has been up there may wake there after a false catch (on the floor %s, %s)" % [_player.is_on_floor(), _player.global_position])
 	_entity._false._visited.clear()
 	Progress.remember_value(EntityFalseCatch.VISITED_KEY, PackedVector3Array())
+	await _check_locked_hatch(hatch)
 	await _check_attic_shortcut(hatch)
 	# A level without a hatch: nothing of this, and nothing wrong.
 	await _set_hatch(hatch, false)
@@ -5662,6 +5662,91 @@ func _check_attic() -> void:
 		OS.delay_msec(2)
 		await get_tree().physics_frame
 	await _place(Vector3(20, 0.05, 28), Vector3(36, 0, 6), Entity.State.GONE)
+
+
+## The hatch as the story's gate: locked, it is only ever pulled down for a player who is
+## already above it.
+func _check_locked_hatch(hatch: AtticHatch) -> void:
+	var navigation: EntityNavigation = _entity._navigation
+	var key_before: StringName = hatch.key_id
+	var under: Vector3 = Vector3(hatch.global_position.x, 4.85, hatch.global_position.z + 1.0)
+	_become("Crawler")
+	_entity.only_form = &"Crawler"
+	# On its way up when the hatch is shut and locked in front of it, the player below.
+	hatch.key_id = &""
+	await _set_hatch(hatch, true)
+	await _wait_for_attic(true)
+	await _place(Vector3(8, 0.05, 20), ATTIC_HALL, Entity.State.WANDER)
+	_entity._mover.stop()
+	_entity._last_seen = navigation.closest(Vector3(ATTIC_PLAYER.x, 8.6, ATTIC_PLAYER.z))
+	_entity._change_state(Entity.State.INVESTIGATE)
+	await _frames(30)
+	var had_way_up: bool = _entity._mover._path.size() > 1 and navigation.is_up(_entity._mover._path[_entity._mover._path.size() - 1])
+	hatch.key_id = &"entity_check_no_such_key"
+	hatch.close()
+	var opened: bool = false
+	var reached: Array[bool] = [false]
+	var note: Callable = func(_hatch: AtticHatch) -> void: reached[0] = true
+	_entity.hatch_reached.connect(note)
+	for _i: int in 60 * 25:
+		await get_tree().physics_frame
+		if hatch.is_open and not hatch.is_moving:
+			opened = true
+	_entity.hatch_reached.disconnect(note)
+	_say(had_way_up and hatch.is_locked() and not opened and not hatch.is_open and not navigation.is_up(_entity.global_position),
+			"attic: a locked hatch shut in its way is never pulled down while the player is below (25 s, it came to the hatch %s, it is at %s)" % [reached[0], _entity.global_position])
+	# The player right under it, even a little off the floor: the attic stays unknown, and a
+	# hunt and its search never go up or open it.
+	await _place(under, ATTIC_HALL, Entity.State.GONE)
+	await _wait_for_attic(false)
+	var known: bool = false
+	for i: int in 60 * 3:
+		_player.global_position = under + Vector3.UP * (0.6 if i % 40 < 20 else 0.0)
+		_player.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		known = known or navigation.is_attic_known
+	_player.global_position = Vector3(8, 0.05, 20)
+	_entity.global_position = navigation.closest(under)
+	_entity._last_seen = navigation.closest(under)
+	_entity._was_chasing = true
+	_entity._change_state(Entity.State.INVESTIGATE)
+	opened = false
+	var went_up: bool = false
+	for _i: int in 60 * 30:
+		await get_tree().physics_frame
+		opened = opened or hatch.is_open or hatch.is_moving
+		went_up = went_up or navigation.is_up(_entity.global_position)
+		known = known or navigation.is_attic_known
+	_say(not known and not opened and not went_up,
+			"attic: under a shut, locked hatch the player does not make it know the attic, and a search there never opens it (known %s, opened %s, went up %s)" % [known, opened, went_up])
+	# And asked outright: a way that leads up the ladder, the hatch shut and locked, nobody above.
+	_entity._change_state(Entity.State.GONE)
+	_entity._mover.stop()
+	var mover: EntityMover = _entity._mover
+	var on_ladder: Vector3 = Vector3.INF
+	for step: int in 30:
+		var probe: Vector3 = hatch.global_position + Vector3(0.0, -3.4 + step * 0.1, 0.0) + hatch.global_basis.z * (2.4 - step * 0.08)
+		if navigation.hatch_at(probe) == hatch:
+			on_ladder = probe
+			break
+	_entity.global_position = on_ladder + hatch.global_basis.z * 0.4 - Vector3.UP * 0.1
+	var waited: bool = false
+	opened = false
+	for _i: int in 60 * 12:
+		mover._path = PackedVector3Array([_entity.global_position, _entity.global_position.lerp(on_ladder, 0.5), on_ladder])
+		mover._next = 1
+		waited = mover._wait_at_hatch(1.0 / 60.0) or waited
+		opened = opened or hatch.is_open or hatch.is_moving
+	mover.stop()
+	_say(on_ladder != Vector3.INF and waited and not opened,
+			"attic: even with a way up the ladder in hand it stands at a locked hatch and never pulls it (found the ladder %s, stood there %s, opened %s)" % [on_ladder != Vector3.INF, waited, opened])
+	# A player who is above it (the story let them up) is followed as before.
+	var above: Dictionary = await _hunt_into_attic("Crawler", hatch, true)
+	_say(above["pulled"] and above["seconds"] >= 0.0 and hatch.is_locked(),
+			"attic: with the player above it, it pulls a locked hatch down and comes as before (%.1f s)" % above["seconds"])
+	hatch.key_id = key_before
+	await _set_hatch(hatch, true)
+	await _wait_for_attic(true)
 
 
 ## Waits for the walkable area to be worked out again, attic and all. Returns the seconds
@@ -6454,3 +6539,534 @@ func _check_lamp_nearness() -> void:
 	_entity.uses_follower = uses[1]
 	_entity.uses_house = uses[2]
 	_entity.uses_stalker = uses[3]
+
+func _bulb_lamp(lamp_name: String, at: Vector3, path: String = "res://scenes/props/lights/table_lamp.tscn") -> LightFixture:
+	var lamp: LightFixture = (load(path) as PackedScene).instantiate()
+	lamp.name = lamp_name
+	lamp.position = at
+	_level.add_child(lamp)
+	return lamp
+
+
+## Counts what pick() takes in so many tries: {lamp: times}, and "near" for the ones the player stands in the light of.
+func _bulb_picks(tries: int) -> Dictionary:
+	var counts: Dictionary = {"near": 0, "none": 0}
+	for _try: int in tries:
+		var lamp: LightFixture = _entity._bulbs.pick()
+		if lamp == null:
+			counts["none"] += 1
+			continue
+		counts[lamp] = counts.get(lamp, 0) + 1
+		if _entity._bulbs.is_near(lamp):
+			counts["near"] += 1
+	return counts
+
+
+## Lets the time to the next bulb run out and says which one burst, or null.
+func _bulb_bursts_within(seconds: float) -> LightFixture:
+	var burst: Array[LightFixture] = []
+	var note: Callable = func(lamp: LightFixture, _seen: bool) -> void: burst.append(lamp)
+	_entity.bulb_burst.connect(note)
+	for _frame: int in roundi(seconds * 60.0):
+		await get_tree().physics_frame
+		if not burst.is_empty():
+			break
+	_entity.bulb_burst.disconnect(note)
+	return null if burst.is_empty() else burst[0]
+
+
+func _check_bulbs() -> void:
+	var bulbs: EntityBulbs = _entity._bulbs
+	var at := Vector3(8, 0, 20)
+	await _place(at, Vector3(20, 0, 20), Entity.State.GONE)
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_lamp.repair()
+	_lamp.set_on(true)
+	# Two near the player on the ground floor, two elsewhere on it, two upstairs, one in the cellar.
+	var near_two: LightFixture = _bulb_lamp("BulbNear", Vector3(10, 0.8, 22))
+	var far_one: LightFixture = _bulb_lamp("BulbFarOne", Vector3(40, 0.8, 8))
+	var far_two: LightFixture = _bulb_lamp("BulbFarTwo", Vector3(52, 0.8, 22))
+	var up_one: LightFixture = _bulb_lamp("BulbUpOne", Vector3(14, 5.6, 2))
+	var up_two: LightFixture = _bulb_lamp("BulbUpTwo", Vector3(40, 5.6, 8))
+	var cellar: LightFixture = _bulb_lamp("BulbCellar", Vector3(8, -2.0, 20))
+	var tv: LightFixture = _bulb_lamp("BulbTv", Vector3(30, 0, 30), "res://scenes/props/furniture/living/tv_stand.tscn")
+	var fridge: LightFixture = _bulb_lamp("BulbFridge", Vector3(34, 0, 30), "res://scenes/props/furniture/kitchen/fridge.tscn")
+	near_two.set_on(true)
+	_look_at(_lamp.global_position)
+	await _frames(5)
+	var ours: Array[LightFixture] = [_lamp, near_two, far_one, far_two, up_one, up_two, cellar]
+	var others: int = 0
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		if not ours.has(node as LightFixture) and node != tv and node != fridge:
+			others += 1
+	_say(others == 0, "bulbs: the only lights in this level are the ones of this check (%d others)" % others)
+	_say(bulbs.is_near(_lamp) and bulbs.is_near(near_two) and not bulbs.is_near(far_one) and not bulbs.is_near(far_two) and not bulbs.is_near(up_one) and not bulbs.is_near(cellar),
+			"bulbs: the player stands in the light of two lamps and of no other")
+	_say(bulbs.floor_of(cellar) == 0 and bulbs.floor_of(_lamp) == 1 and bulbs.floor_of(far_one) == 1 and bulbs.floor_of(up_one) == 2,
+			"bulbs: the floors are told apart by height: cellar, ground floor, upstairs")
+	# The time from one to the next.
+	var least: float = INF
+	var most: float = 0.0
+	for _roll: int in 400:
+		var wait: float = bulbs.next_wait()
+		least = minf(least, wait)
+		most = maxf(most, wait)
+	_say(least >= 360.0 and most <= 600.0 and most - least > 200.0, "bulbs: 6 to 10 minutes from one to the next (%.0f to %.0f s in 400 rolls)" % [least, most])
+	_say(bulbs.wait_left >= 0.0 and bulbs.wait_left <= 600.0, "bulbs: the first one is that far off too (%.0f s)" % bulbs.wait_left)
+	# Off for all the other parts: nothing counts, nothing bursts.
+	bulbs.wait_left = 0.5
+	var none: LightFixture = await _bulb_bursts_within(2.0)
+	_say(none == null and is_equal_approx(bulbs.wait_left, 0.5), "bulbs: with Uses Bulb Bursts off the time stands still and nothing bursts")
+	_entity.uses_bulb_bursts = true
+	_entity.uses_house = true
+	_entity.house_sanity_below = 0.0
+	# Which ones may burst.
+	var free: Array[LightFixture] = bulbs.free_bulbs()
+	_say(free.size() == 6 and not free.has(cellar) and not free.has(tv) and not free.has(fridge),
+			"bulbs: six of them may burst: not the only bulb in the cellar, not the TV, not the fridge (%d)" % free.size())
+	var counts: Dictionary = _bulb_picks(400)
+	_say(counts["near"] > 65 and counts["near"] < 135 and counts["none"] == 0,
+			"bulbs: about 1 time in 4 it is one whose light the player stands in (%d of 400)" % counts["near"])
+	_say(counts.get(cellar, 0) == 0 and counts.get(tv, 0) == 0 and counts.get(fridge, 0) == 0, "bulbs: never the last bulb in the cellar, the TV or the fridge in 400 picks")
+	_say(counts.get(far_one, 0) > 30 and counts.get(far_two, 0) > 30 and counts.get(up_one, 0) > 30 and counts.get(up_two, 0) > 30,
+			"bulbs: the others are spread over the rest of the house, upstairs too (%d, %d, %d, %d)" % [counts.get(far_one, 0), counts.get(far_two, 0), counts.get(up_one, 0), counts.get(up_two, 0)])
+	# Lit or not makes no difference.
+	_say(not far_one.is_lit() and counts.get(far_one, 0) > 0, "bulbs: a lamp that is switched off can burst as well")
+	# The lamp it hides in.
+	_entity._presence.hide_in(_lamp)
+	counts = _bulb_picks(400)
+	_say(_entity._presence.hiding_lamp() == _lamp and counts.get(_lamp, 0) == 0 and counts["near"] > 65, "bulbs: never the lamp it hides in (%d near ones, all the other lamp)" % counts["near"])
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	# What the house leaves alone.
+	far_one.add_to_group(EntityHouse.LEFT_ALONE_GROUP)
+	_entity.house_leaves_alone = ["BulbUpOne"]
+	counts = _bulb_picks(400)
+	_say(counts.get(far_one, 0) == 0 and counts.get(up_one, 0) == 0 and counts.get(far_two, 0) > 0,
+			"bulbs: never one in the group house_leaves_alone or named in House Leaves Alone")
+	far_one.remove_from_group(EntityHouse.LEFT_ALONE_GROUP)
+	_entity.house_leaves_alone = []
+	# The time runs out.
+	bulbs.wait_left = 1.0
+	_entity._mind.sanity = 1.0
+	none = await _bulb_bursts_within(0.8)
+	_say(none == null, "bulbs: none before its time")
+	var seen_flags: Array[bool] = []
+	var note: Callable = func(_l: LightFixture, seen: bool) -> void: seen_flags.append(seen)
+	_entity.bulb_burst.connect(note)
+	var first: LightFixture = await _bulb_bursts_within(1.0)
+	_say(first != null and first.is_broken and ours.has(first) and first != cellar, "bulbs: then one bursts by itself, with the player's sanity at 100%%: %s" % (String(first.name) if first != null else "none"))
+	_say(bulbs.wait_left >= 360.0 and bulbs.wait_left <= 600.0, "bulbs: and the next is 6 to 10 minutes off again (%.0f s)" % bulbs.wait_left)
+	_say(seen_flags.size() == 1 and first != null and seen_flags[0] == (first == _lamp or first == near_two), "bulbs: the signal says whether the player stood in its light")
+	var fitting: BulbKeeper = get_tree().get_first_node_in_group(BulbKeeper.GROUP) as BulbKeeper
+	_say(fitting != null and first != null and fitting.blown().has(String(_level.get_path_to(first))), "bulbs: which bulb is blown is kept for when the level starts again")
+	# Asked for by name.
+	if first == up_two:
+		up_two.repair()
+	seen_flags.clear()
+	bulbs.wait_left = 400.0
+	_say(_entity.burst_bulb(up_two), "bulbs: burst_bulb(lamp) asks for one")
+	var asked: LightFixture = await _bulb_bursts_within(1.0)
+	_say(asked == up_two and up_two.is_broken and seen_flags == [false], "bulbs: the lamp asked for bursts at once, unseen upstairs")
+	near_two.repair()
+	near_two.set_on(true)
+	seen_flags.clear()
+	_entity.burst_bulb(near_two)
+	await _bulb_bursts_within(1.0)
+	_say(near_two.is_broken and seen_flags == [true], "bulbs: one beside the player bursts seen")
+	_entity.bulb_burst.disconnect(note)
+	for lamp: LightFixture in ours:
+		lamp.repair()
+	await _frames(2)
+	var still_kept: int = 0
+	for lamp: LightFixture in ours:
+		if fitting != null and fitting.blown().has(String(_level.get_path_to(lamp))):
+			still_kept += 1
+	_say(fitting != null and still_kept == 0, "bulbs: with every bulb put right none of them is kept as blown")
+	# Never in a hunt: the time waits.
+	near_two.set_on(false)
+	_lamp.set_on(false)
+	await _place(at, Vector3(30, 0, 20), Entity.State.WANDER)
+	bulbs.wait_left = 0.5
+	none = await _bulb_bursts_within(3.0)
+	_say(none == null and is_equal_approx(bulbs.wait_left, 0.5) and _entity.is_physical, "bulbs: while it has a body nothing bursts and the time waits")
+	_say(_entity.burst_bulb(far_one), "bulbs: one can be asked for in a hunt")
+	none = await _bulb_bursts_within(1.0)
+	_say(none == null and not far_one.is_broken, "bulbs: it does not burst while the hunt is on")
+	_entity.fade_away()
+	_entity._state_time = -100000.0
+	var after: LightFixture = await _bulb_bursts_within(2.0)
+	_say(after == far_one, "bulbs: when the hunt is over it does")
+	far_one.repair()
+	# A story moment that turned the house off.
+	_entity.uses_house = false
+	bulbs.wait_left = 0.5
+	none = await _bulb_bursts_within(2.0)
+	_say(none == null and bulbs.wait_left == 0.0, "bulbs: with Uses House off (a story moment) the time goes by but the bulb waits")
+	_entity.can_haunt = false
+	_say(not _entity.burst_bulb(far_two), "bulbs: with Can Haunt off none can be asked for")
+	bulbs.wait_left = 0.5
+	none = await _bulb_bursts_within(2.0)
+	_say(none == null and is_equal_approx(bulbs.wait_left, 0.5), "bulbs: with Can Haunt off the time stands still and nothing bursts")
+	_entity.can_haunt = true
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	_entity.uses_house = true
+	bulbs.wait_left = 0.0
+	after = await _bulb_bursts_within(2.0)
+	_say(after != null, "bulbs: back on, the one that was due bursts")
+	for lamp: LightFixture in ours:
+		lamp.repair()
+	# Down to the last bulb on every floor.
+	up_one.pop()
+	far_one.pop()
+	far_two.pop()
+	near_two.pop()
+	counts = _bulb_picks(100)
+	_say(counts["none"] == 100, "bulbs: with one working bulb left on each floor none bursts (%d of 100 picks gave none)" % counts["none"])
+	bulbs.wait_left = 0.2
+	none = await _bulb_bursts_within(1.5)
+	_say(none == null and not _lamp.is_broken and not up_two.is_broken and not cellar.is_broken and bulbs.wait_left > 0.0, "bulbs: and it is tried again a little later")
+	# A new bulb.
+	_entity._lamps.add_wear(near_two, 0.6)
+	near_two.repair()
+	near_two.set_on(true)
+	await _frames(10)
+	_say(not near_two.is_broken and near_two.is_lit() and not fitting.blown().has(String(_level.get_path_to(near_two))), "bulbs: a mended light works again and is no longer kept as blown")
+	_say(_entity._lamps.wear_of(near_two) == 0.0, "bulbs: the new bulb is fresh: nothing of the old one's wear from holding it is left")
+	_say(bulbs.free_bulbs().has(near_two) and bulbs.free_bulbs().has(_lamp), "bulbs: with two working on that floor again, either may burst")
+	_say(_entity._presence.hide_in(near_two), "bulbs: it can hide in a lamp with a new bulb")
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+	Inventory.clear()
+	_entity.uses_bulb_bursts = false
+	_entity.uses_house = false
+	_entity.house_sanity_below = 0.85
+	for lamp: LightFixture in [near_two, far_one, far_two, up_one, up_two, cellar, tv, fridge]:
+		lamp.queue_free()
+	_lamp.repair()
+	_lamp.set_on(false)
+	await _frames(3)
+
+
+func _check_bulbs_after_death() -> void:
+	Progress.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(5)
+	var per_floor: Dictionary[int, int] = {}
+	var all: Array[LightFixture] = []
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		var lamp: LightFixture = node as LightFixture
+		if lamp != null and BulbKeeper.takes_bulb(lamp) and not lamp.is_broken:
+			per_floor[entity._bulbs.floor_of(lamp)] = per_floor.get(entity._bulbs.floor_of(lamp), 0) + 1
+			all.append(lamp)
+	print("bulbs: lights that take a bulb in the level: cellar %d, ground floor %d, upstairs %d" % [per_floor.get(0, 0), per_floor.get(1, 0), per_floor.get(2, 0)])
+	_say(all.size() >= 4, "bulbs: the level as placed has lights that can burst (%d)" % all.size())
+	if all.size() < 4:
+		return
+	# Three burst by themselves, and the player fits a new bulb in one of them.
+	var burst: Array[LightFixture] = []
+	entity.bulb_burst.connect(func(lamp: LightFixture, _seen: bool) -> void: burst.append(lamp))
+	for round_number: int in 3:
+		entity._bulbs.wait_left = 0.0
+		for _frame: int in 120:
+			await get_tree().physics_frame
+			if burst.size() > round_number:
+				break
+	_say(burst.size() == 3 and burst[0] != burst[1] and burst[1] != burst[2] and burst[0] != burst[2], "bulbs: three bulbs burst by themselves in the placed level (%d)" % burst.size())
+	if burst.size() < 3:
+		return
+	var level: Node = get_tree().current_scene
+	var paths: Array[NodePath] = []
+	for lamp: LightFixture in burst:
+		paths.append(level.get_path_to(lamp))
+	var fitting: BulbKeeper = get_tree().get_first_node_in_group(BulbKeeper.GROUP) as BulbKeeper
+	burst[2].repair()
+	await _frames(10)
+	_say(not burst[2].is_broken and fitting.blown().size() == 2, "bulbs: one of them gets a new bulb, two stay blown")
+	entity._catch()
+	await get_tree().create_timer(3.5).timeout
+	await _frames(30)
+	var again: Entity = get_tree().current_scene.get_node_or_null("Entity") if get_tree().current_scene != null else null
+	if again != null and not again._navigation.is_ready:
+		await again._navigation.ready_to_walk
+	await _frames(5)
+	level = get_tree().current_scene
+	var kept: bool = again != null and not is_instance_valid(entity)
+	var states: Array[bool] = []
+	if kept:
+		for path: NodePath in paths:
+			var lamp: LightFixture = level.get_node_or_null(path) as LightFixture
+			states.append(lamp != null and lamp.is_broken)
+	_say(kept and states == [true, true, false], "bulbs: after dying the two are still blown and the fitted one still works (%s)" % str(states))
+	var broken: int = 0
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		if (node as LightFixture).is_broken:
+			broken += 1
+	_say(broken == 2, "bulbs: and no other bulb is blown (%d blown)" % broken)
+	Progress.clear()
+	Inventory.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var fresh: Entity = get_tree().current_scene.get_node("Entity")
+	await fresh.get_node("Navigation").ready_to_walk
+	await _frames(5)
+	broken = 0
+	for node: Node in get_tree().get_nodes_in_group(LightFixture.GROUP):
+		if (node as LightFixture).is_broken:
+			broken += 1
+	_say(broken == 0, "bulbs: a new game has every bulb working again (%d blown)" % broken)
+
+## Shows the eyes somewhere, trying up to so many times. False when no place was found.
+func _eyes_shown(calls: int = 400) -> bool:
+	for _call: int in calls:
+		if _entity._presence._show_eyes():
+			return true
+	return false
+
+
+func _eyes_away() -> void:
+	_entity._presence.leave()
+	_entity._presence._stay_left = 100000.0
+
+
+## The eyes in the dark: far off, only in real dark, gone the instant light falls on them.
+func _check_eyes() -> void:
+	var presence: EntityPresence = _entity._presence
+	var eyes: Node3D = _entity.get_node("Presence/Eyes")
+	var lit_at: Array[Vector3] = []
+	var note: Callable = func(at: Vector3) -> void: lit_at.append(at)
+	_entity.eyes_lit.connect(note)
+	var chance: float = _entity.lamp_chance
+	_entity.lamp_chance = 0.0
+	_lamp.set_on(false)
+	_player.flashlight._set_on(false)
+	_eyes_away()
+	# Three lit lamps about the ground floor, and the eyes asked for from six places.
+	var lamps: Array[LightFixture] = []
+	for at: Vector3 in [Vector3(8, 0.8, 20), Vector3(30, 0.8, 5), Vector3(47, 0.8, 9)]:
+		var lamp: LightFixture = _bulb_lamp("EyesLamp%d" % lamps.size(), at)
+		lamp.set_on(true)
+		lamps.append(lamp)
+	await _frames(3)
+	var shown: int = 0
+	var asked: int = 0
+	var nearest: float = INF
+	var furthest: float = 0.0
+	var in_lamp_light: int = 0
+	var in_beam: int = 0
+	var in_view: int = 0
+	var behind_wall: int = 0
+	var with_beam: int = 0
+	for stand: Vector3 in [Vector3(28.5, 0.0, 22.0), Vector3(8, 0, 14), Vector3(19.7, 0, 5.8), Vector3(30, 0, 9), Vector3(44, 0, 9), Vector3(14, 4.85, 6.5)]:
+		_player.global_position = stand
+		_player.velocity = Vector3.ZERO
+		_look_at(stand + Vector3(0, 1.6, -5))
+		for round_number: int in 2:
+			# The second time round the flashlight is on: it only matters where its beam falls.
+			_player.flashlight._set_on(round_number == 1)
+			_player.flashlight.charge = 1.0
+			await _frames(20)
+			for _call: int in 60:
+				asked += 1
+				if not presence._show_eyes():
+					continue
+				shown += 1
+				with_beam += round_number
+				var at: Vector3 = presence.global_position
+				var distance: float = at.distance_to(_entity.player_eyes())
+				nearest = minf(nearest, distance)
+				furthest = maxf(furthest, distance)
+				for lamp: LightFixture in lamps:
+					if lamp.light.global_position.distance_to(at) < lamp.reach and _entity._senses.lamp_reaches(lamp.light.global_position, at + Vector3.DOWN * 0.9):
+						in_lamp_light += 1
+				if _entity._senses.is_light_on(at, 45.0, _entity.light_angle, _entity.light_weakest_charge, true):
+					in_beam += 1
+				if _player.get_node("Head/Camera").is_position_in_frustum(at):
+					in_view += 1
+				if not _entity._senses.is_clear_through_glass(_entity.player_eyes(), at):
+					behind_wall += 1
+				_eyes_away()
+	_player.flashlight._set_on(false)
+	print("eyes: shown %d times in %d askings from six places (%d of them with the flashlight on), %.1f to %.1f m off" % [shown, asked, with_beam, nearest, furthest])
+	_say(shown >= 40, "eyes: they find places to show in the dark house (%d in %d askings)" % [shown, asked])
+	_say(nearest >= _entity.eyes_least_distance and furthest <= _entity.eyes_most_distance + 0.5,
+			"eyes: never nearer than %.0f m and never further than %.0f m (%.1f to %.1f m)" % [_entity.eyes_least_distance, _entity.eyes_most_distance, nearest, furthest])
+	_say(in_lamp_light == 0, "eyes: never where a lit lamp's light reaches (%d)" % in_lamp_light)
+	_say(in_beam == 0 and with_beam > 0, "eyes: with the flashlight on they still show, but never in its beam (%d shown, %d in the beam)" % [with_beam, in_beam])
+	_say(in_view == 0 and behind_wall == 0, "eyes: always out of view at first, with nothing but perhaps a window in between (%d in view, %d behind something)" % [in_view, behind_wall])
+	for lamp: LightFixture in lamps:
+		lamp.queue_free()
+	await _frames(3)
+	# Watched in the dark they cost sanity, as before.
+	_player.global_position = Vector3(28.5, 0.0, 22.0)
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	await _frames(20)
+	var found: bool = _eyes_shown()
+	_say(found and presence.gaze <= 0.0 and eyes.visible, "eyes: two points turn up in the dark, not where the player is looking")
+	if not found:
+		_entity.eyes_lit.disconnect(note)
+		_entity.lamp_chance = chance
+		return
+	var first_place: Vector3 = presence.global_position
+	_entity._mind.sanity = 0.9
+	await _frames(30)
+	var unwatched: float = 0.9 - _entity.get_sanity()
+	_look_at(first_place)
+	_entity._mind.sanity = 0.9
+	await _frames(30)
+	var watched: float = 0.9 - _entity.get_sanity()
+	_say(presence.place == EntityPresence.Place.EYES and presence.gaze > 0.0 and watched > unwatched + 0.001,
+			"eyes: watched in the dark from %.0f m they cost sanity (%.2f%% in half a second, %.2f%% for the dark alone)" % [first_place.distance_to(_entity.player_eyes()), watched * 100.0, unwatched * 100.0])
+	var size: float = eyes.scale.x * 0.04 / first_place.distance_to(_entity.player_eyes())
+	_say(absf(size - 0.01) < 0.0005, "eyes: from there they are as big on screen as from 4 m (%.1f pixels wide each at 1080p)" % (size * 540.0 / tan(deg_to_rad(35.0))))
+	# The flashlight's beam on them: gone that instant, and that step costs nothing.
+	_log.clear()
+	lit_at.clear()
+	_player.flashlight._set_on(true)
+	_player.flashlight.charge = 1.0
+	var lit_frame: int = -1
+	var gone_frame: int = -1
+	var sanity_when_lit: float = 0.0
+	for frame: int in 120:
+		if presence.place != EntityPresence.Place.EYES:
+			gone_frame = frame
+			break
+		if lit_frame < 0 and not presence.is_dark_at(presence.global_position):
+			lit_frame = frame
+			sanity_when_lit = _entity.get_sanity()
+		await get_tree().physics_frame
+	_say(lit_frame >= 0 and gone_frame >= 0 and gone_frame - lit_frame <= 1,
+			"eyes: the flashlight's beam on them and they are gone in the same step (beam on them at step %d, gone at step %d)" % [lit_frame, gone_frame])
+	_say(not eyes.visible and presence.place == EntityPresence.Place.NOWHERE and not _log.has("shuffled"), "eyes: gone at once, without darting off first")
+	_say(lit_at.size() == 1 and lit_at[0].distance_to(first_place) < 0.01, "eyes: the signal eyes_lit says where they were")
+	_say(_entity.get_sanity() >= sanity_when_lit, "eyes: the step the light falls on them costs no sanity")
+	# Not back at once.
+	_say(presence._stay_left >= _entity.jump_shortest and presence._stay_left <= _entity.jump_longest,
+			"eyes: they are away for the usual %.0f to %.0f s (%.1f s)" % [_entity.jump_shortest, _entity.jump_longest, presence._stay_left])
+	var back_early: bool = false
+	for _frame: int in roundi(_entity.jump_shortest * 60.0) - 5:
+		back_early = back_early or presence.place == EntityPresence.Place.EYES
+		await get_tree().physics_frame
+	_say(not back_early, "eyes: not back before that time is over")
+	var back: bool = false
+	for _frame: int in 60 * 90:
+		_player.flashlight.charge = 1.0
+		if presence.place == EntityPresence.Place.EYES:
+			back = true
+			break
+		await get_tree().physics_frame
+	_say(back and presence.global_position.distance_to(first_place) > 1.0 and presence.is_dark_at(presence.global_position),
+			"eyes: later they are back somewhere else in the dark, with the flashlight still on")
+	_player.flashlight._set_on(false)
+	# A house light that reaches them does the same.
+	for kind: String in ["res://scenes/props/lights/table_lamp.tscn", "res://scenes/props/furniture/living/tv_stand.tscn"]:
+		_eyes_away()
+		_look_at(_player.global_position + Vector3(0, 1.6, -5))
+		await _frames(10)
+		if not _eyes_shown():
+			_say(false, "eyes: a place to show them for the light of %s" % kind.get_file())
+			continue
+		lit_at.clear()
+		_log.clear()
+		var place: Vector3 = presence.global_position
+		# On the way to them, 1.5 m short, with its front toward them.
+		var way: Vector3 = ((place - _entity.player_eyes()) * Vector3(1, 0, 1)).normalized()
+		var ground: Vector3 = _entity._navigation.closest(place - way * 1.5)
+		var light: LightFixture = _bulb_lamp("EyesLight", ground, kind)
+		light.rotation.y = atan2(way.x, way.z)
+		light.set_on(false)
+		await _frames(5)
+		var still_there: bool = presence.place == EntityPresence.Place.EYES
+		light.set_on(true)
+		await _frames(2)
+		_say(still_there and presence.place == EntityPresence.Place.NOWHERE and not eyes.visible and lit_at.size() == 1 and not _log.has("shuffled"),
+				"eyes: a %s switched on beside them (not before) and they are gone within two steps" % ("lamp" if light is not Television else "TV"))
+		var near_light: int = 0
+		var any: int = 0
+		for _call: int in 200:
+			if presence._show_eyes():
+				any += 1
+				# In its light: within its reach, in front of it when it shines one way, nothing in between.
+				var shown_at: Vector3 = presence.global_position
+				var from_light: Vector3 = shown_at - light.light.global_position
+				var in_front: bool = not light.light is SpotLight3D or rad_to_deg((-light.light.global_basis.z).angle_to(from_light)) <= (light.light as SpotLight3D).spot_angle
+				if from_light.length() < light.reach and in_front and _entity._senses.lamp_reaches(light.light.global_position, shown_at + Vector3.DOWN * 0.9):
+					near_light += 1
+				_eyes_away()
+		_say(near_light == 0, "eyes: and they do not show in its light while it is lit (%d of %d)" % [near_light, any])
+		light.queue_free()
+		await _frames(2)
+	# Walked up to, they dart off as they always did when looked at too long.
+	_eyes_away()
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	await _frames(10)
+	if _eyes_shown():
+		_log.clear()
+		var place: Vector3 = presence.global_position
+		var toward: Vector3 = (place - _entity.player_eyes()).normalized()
+		_player.global_position += toward * (place.distance_to(_entity.player_eyes()) - _entity.eyes_least_distance * 0.5 + 0.5) * Vector3(1, 0, 1)
+		_look_at(place)
+		await _frames(4)
+		_say(_log.has("shuffled"), "eyes: come within %.0f m and they dart off" % (_entity.eyes_least_distance * 0.5))
+		await _frames(40)
+	_eyes_away()
+	_player.global_position = Vector3(28.5, 0.0, 22.0)
+	_look_at(_player.global_position + Vector3(0, 1.6, -5))
+	await _frames(10)
+	if _eyes_shown():
+		_log.clear()
+		for _frame: int in 60 * 5:
+			if _log.has("shuffled"):
+				break
+			_look_at(presence.global_position)
+			await get_tree().physics_frame
+		_say(_log.has("shuffled"), "eyes: looked at for %.1f s in the dark they dart off" % _entity.eyes_look_seconds)
+		await _frames(40)
+	_entity.eyes_lit.disconnect(note)
+	_entity.lamp_chance = chance
+	presence.leave()
+
+
+## How often the house as it is furnished offers a dark place far enough off.
+func _check_eyes_in_placed_house() -> void:
+	Progress.clear()
+	get_tree().change_scene_to_file(_scene)
+	await _frames(10)
+	var entity: Entity = get_tree().current_scene.get_node("Entity")
+	await entity.get_node("Navigation").ready_to_walk
+	await _frames(5)
+	for off: String in ["uses_figure", "uses_follower", "uses_house", "uses_stalker", "uses_bulb_bursts", "can_hunt", "copies_furniture"]:
+		entity.set(off, false)
+	var player: PlayerController = get_tree().current_scene.get_node("Player")
+	player.flashlight._set_on(false)
+	var presence: EntityPresence = entity._presence
+	var places: int = 0
+	var at_once: int = 0
+	var in_five_seconds: int = 0
+	var nearest: float = INF
+	for _place: int in 80:
+		var stand: Vector3 = entity._navigation.random_point()
+		if stand.y > 8.0:
+			continue
+		places += 1
+		player.global_position = stand
+		player.velocity = Vector3.ZERO
+		presence.leave()
+		presence._stay_left = 100000.0
+		await _frames(3)
+		for call: int in 10:
+			if presence._show_eyes():
+				nearest = minf(nearest, presence.global_position.distance_to(entity.player_eyes()))
+				in_five_seconds += 1
+				if call == 0:
+					at_once += 1
+				break
+		presence.leave()
+		presence._stay_left = 100000.0
+	print("eyes: in the house as placed, from %d places where the player can stand: a place for them at the first asking from %d, within ten askings (5 s) from %d; nearest %.1f m" % [places, at_once, in_five_seconds, nearest])
+	_say(in_five_seconds > 0 and nearest >= entity.eyes_least_distance, "eyes: the house as placed has dark places far enough off (from %d of %d places)" % [in_five_seconds, places])

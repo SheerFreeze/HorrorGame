@@ -300,6 +300,14 @@ func is_in_attic(point: Vector3) -> bool:
 	return false
 
 
+## Is the player (anyone in attic_visitors) up in the attic itself, past the hatch?
+func is_visitor_in_attic() -> bool:
+	for visitor: Node3D in attic_visitors:
+		if is_instance_valid(visitor) and is_in_attic(visitor.global_position):
+			return true
+	return false
+
+
 ## The hatch whose ladder or hole this spot is on, or null.
 func hatch_at(point: Vector3) -> AtticHatch:
 	for hatch: AtticHatch in hatches:
@@ -320,7 +328,11 @@ func _is_attic_wanted() -> bool:
 		if not is_instance_valid(visitor):
 			continue
 		var at: Vector3 = visitor.global_position
-		if (is_in_attic(at) or hatch_at(at) != null) and _with_border(walk_area, 1.0).has_point(Vector3(at.x, walk_area.position.y, at.z)):
+		var on_ladder: AtticHatch = hatch_at(at)
+		# Under a shut, locked hatch nobody is on their way up.
+		if on_ladder != null and not on_ladder.is_open and on_ladder.is_locked():
+			on_ladder = null
+		if (is_in_attic(at) or on_ladder != null) and _with_border(walk_area, 1.0).has_point(Vector3(at.x, walk_area.position.y, at.z)):
 			return true
 	return false
 
