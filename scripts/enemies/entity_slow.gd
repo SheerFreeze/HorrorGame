@@ -2,14 +2,14 @@ class_name EntitySlow
 extends Node
 ## The slow one: now and then, when the player has come well into a room that has changed,
 ## something starts toward them from somewhere outside that room, out of sight, and walks.
-## It is slow, it opens doors, no light holds it and it never gives up. Three shots kill
-## it; reaching the player it kills them. While it is about, nothing else of the entity
+## It is slow, it opens doors, no light holds it and it never gives up. It takes many
+## bullets; reaching the player it kills them. While it is about, nothing else of the entity
 ## happens. Its body is `scenes/enemies/slow_one.tscn`; the numbers are on the Entity, in
 ## the group The slow one.
 
 signal came(place: Vector3)
 signal stepped(place: Vector3)
-signal was_hit(place: Vector3, hits_left: int)
+signal was_hit(place: Vector3, health_left: float)
 signal died(place: Vector3)
 signal caught_player
 
@@ -206,15 +206,15 @@ func _start(spot: Vector3) -> void:
 	thing.speed = _entity.slow_one_speed
 	thing.health = _entity.slow_one_health
 	thing.hit_stops_seconds = _entity.slow_one_hit_stops_seconds
+	thing.blow_stops_seconds = _entity.slow_one_blow_stops_seconds
 	thing.catch_distance = _entity.slow_one_catch_distance
 	thing.door_seconds = _entity.slow_one_door_seconds
-	thing.restart_when_caught = false
 	Progress.level_of(self).add_child(thing)
 	thing.global_position = spot
 	var toward: Vector3 = _player.global_position - spot
 	thing.rotation.y = atan2(-toward.x, -toward.z)
 	thing.stepped.connect(stepped.emit)
-	thing.was_hit.connect(func(hits_left: int) -> void: was_hit.emit(thing.global_position, hits_left))
+	thing.was_hit.connect(func(health_left: float) -> void: was_hit.emit(thing.global_position, health_left))
 	thing.died.connect(func() -> void: died.emit(thing.global_position))
 	thing.caught_player.connect(_on_caught)
 	Progress.remember_value(LAST_KEY, _played)

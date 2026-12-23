@@ -136,8 +136,9 @@ signal room_entered_changed(room: Node3D, stage: int)
 signal slow_one_came(place: Vector3)
 ## One of its footsteps.
 signal slow_one_stepped(place: Vector3)
-## A bullet hit it: it stops for a moment. `hits_left` 0 means that one killed it.
-signal slow_one_hit(place: Vector3, hits_left: int)
+## A bullet or a blow hit it: it stops for a moment. `health_left` 0 or less means that
+## one killed it.
+signal slow_one_hit(place: Vector3, health_left: float)
 signal slow_one_died(place: Vector3)
 ## It reached the player: they die.
 signal slow_one_caught
@@ -457,7 +458,7 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 ## Now and then, when the player has come well into a changed room, something starts
 ## toward them from outside that room, out of sight, and walks. It opens doors, no light
 ## holds it, it never gives up, and reaching the player it kills them (always a real
-## death). The pistol kills it. While it is about nothing else of the entity happens, and
+## death). It takes a dozen bullets. While it is about nothing else of the entity happens, and
 ## the dark costs no sanity. Off with Can Hunt: it is a body.
 @export var uses_slow_one: bool = true
 ## How often it comes, by how far the room has changed: 1 in 25, 1 in 10, 1 in 6.
@@ -474,9 +475,13 @@ enum State { WAITING, GONE, WANDER, INVESTIGATE, CHASE, SEARCH, CAUGHT }
 @export_range(0.2, 10.0, 0.05, "suffix:m/s") var slow_one_speed: float = 0.6
 ## Seconds a closed door holds it before it opens it.
 @export_range(0.0, 20.0, 0.1, "suffix:s") var slow_one_door_seconds: float = 3.0
-## Shots that kill it, and how long each one stops it.
-@export_range(1, 20) var slow_one_health: int = 3
-@export_range(0.0, 3.0, 0.05, "suffix:s") var slow_one_hit_stops_seconds: float = 0.45
+## What it takes to bring it down: a bullet takes 1 (a blow from a weapon in the hand what
+## that weapon says), and how long each bullet stops it where it is. It never staggers.
+@export_range(1.0, 100.0, 0.5) var slow_one_health: float = 12.0
+@export_range(0.0, 3.0, 0.05, "suffix:s") var slow_one_hit_stops_seconds: float = 0.3
+## How long a blow holds it where it stands. The bat swings once in 2 s at best: held for
+## less than that, it comes nearer with every swing and reaches a player who stands still.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var slow_one_blow_stops_seconds: float = 2.0
 @export_range(0.3, 2.0, 0.05, "suffix:m") var slow_one_catch_distance: float = 0.85
 
 @export_group("Sanity (1 is steady, 0 is gone)")
@@ -933,6 +938,8 @@ var _fear_left: float = 0.0
 var _retreat_left: float = 0.0
 var _retreat_point: Vector3 = Vector3.ZERO
 var _hit_ages: Array[float] = []
+## What each of those hits counts for: a bullet 1, a blow what its weapon says.
+var _hit_strengths: Array[float] = []
 var _stagger_left: float = 0.0
 var _catch_is_false: bool = false
 var _immune_left: float = 0.0
@@ -1024,6 +1031,7 @@ func _ready() -> void:
 	_stalker.struck.connect(stalker_struck.emit)
 	_stalker.gone.connect(stalker_gone.emit)
 	_hit.shot.connect(take_shot)
+	_hit.struck.connect(take_blow)
 	_well.started.connect(well_chase_started.emit)
 	_well.came_out.connect(came_out_of_well.emit)
 	_well.reached_door.connect(well_chase_reached_door.emit)
@@ -1149,7 +1157,7 @@ func _process(_delta: float) -> void:
 		elif _immune_left > 0.0:
 			parts.append("hits do not count for %.1f s" % _immune_left)
 		elif not _hit_ages.is_empty():
-			parts.append("hit %d of %d" % [_hit_ages.size(), _hits_needed()])
+			parts.append("hit %.1f of %d" % [_hits_so_far(), _hits_needed()])
 	else:
 		parts = [["nowhere", "hiding in a lamp", "eyes in the dark", _presence.mimic.describe()][_presence.place]]
 		if _presence.gaze > 0.0 and _presence.place != EntityPresence.Place.FURNITURE:
@@ -1199,14 +1207,27 @@ func hear(point: Vector3, carries: float) -> void:
 func take_shot(point: Vector3, _direction: Vector3 = Vector3.ZERO) -> void:
 	if not is_physical or not can_be_shot or state == State.CAUGHT or _player == null:
 		return
+	_be_hit(point, 1.0)
+
+
+## A blow from a weapon held in the hand. `strength` is what it counts for toward the
+## stagger: 1 is a bullet's worth, 0.5 half of one.
+func take_blow(point: Vector3, strength: float = 1.0) -> void:
+	if not is_physical or not can_be_shot or state == State.CAUGHT or _player == null or strength <= 0.0:
+		return
+	_be_hit(point, strength)
+
+
+func _be_hit(point: Vector3, strength: float) -> void:
 	if _stagger_left > 0.0 or _immune_left > 0.0:
 		entity_shot.emit(point, 0)
 		return
 	_hit_ages.append(0.0)
-	entity_shot.emit(point, _hit_ages.size())
+	_hit_strengths.append(strength)
+	entity_shot.emit(point, maxi(floori(_hits_so_far() + 0.001), 1))
 	if shot_starts_chase and state != State.CHASE:
 		_start_chase()
-	if _hit_ages.size() >= _hits_needed():
+	if _hits_so_far() >= _hits_needed() - 0.001:
 		stagger(point)
 	else:
 		_flinch_left = shot_flinch_seconds
@@ -1218,6 +1239,7 @@ func stagger(point: Vector3 = Vector3.INF) -> void:
 	if not is_physical or state == State.CAUGHT or _stagger_left > 0.0:
 		return
 	_hit_ages.clear()
+	_hit_strengths.clear()
 	_flinch_left = 0.0
 	_stagger_left = shot_stagger_seconds
 	form.stop(self)
@@ -2112,6 +2134,7 @@ func _update_hit(delta: float) -> void:
 		_hit_ages[index] += delta
 		if _hit_ages[index] > shot_window_seconds:
 			_hit_ages.remove_at(index)
+			_hit_strengths.remove_at(index)
 	# How that looks is the body's: it doubles over or sinks down, and shakes.
 	_bow = move_toward(_bow, 1.0 if _stagger_left > 0.0 else 0.0, delta * (6.0 if _stagger_left > 0.0 else 2.0))
 	_body.reel = _bow
@@ -2133,12 +2156,20 @@ func _stay_staggered(sees: bool, delta: float) -> void:
 		recovered.emit()
 
 
+func _hits_so_far() -> float:
+	var sum: float = 0.0
+	for strength: float in _hit_strengths:
+		sum += strength
+	return sum
+
+
 func _hits_needed() -> int:
 	return maxi(roundi(shot_hits_needed * form.hits_needed_times), 1)
 
 
 func _forget_shots() -> void:
 	_hit_ages.clear()
+	_hit_strengths.clear()
 	_stagger_left = 0.0
 	_immune_left = 0.0
 	_flinch_left = 0.0

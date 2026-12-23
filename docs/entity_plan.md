@@ -159,7 +159,8 @@ Notes:
   Shot Immune Seconds, Shot Flinch Seconds, Shot Flinch Slowdown, Shot Starts Chase); per form Hit Height, Hit Radius
   and Hits Needed Times. Testing: Stagger Now.
 - For sound and looks: `entity_shot(point, hits_so_far)` (0 when the hit did not count), `staggered(point)`,
-  `recovered`. `take_shot(point)` and `stagger()` do the same from outside; `is_staggered()`.
+  `recovered`. `take_shot(point)`, `take_blow(point, strength)` (a weapon in the hand: strength 1 counts as a bullet,
+  0.5 as half of one) and `stagger()` do the same from outside; `is_staggered()`.
 - Open: the pistol does not tell the entity about the shot's noise, so it does not hear a shot that misses. The
   pistol has the signal `fired`; one line on either side would do it. Earlier ideas not built: a different effect
   per form (head shots only for the Tall One, nothing for the Still One).
@@ -401,6 +402,23 @@ disappear in light."
   was left behind is in front of the player and hidden. With more than 400 extra lines it counts as seen.
 - The check counts a part as seen when it shows in a strip at least one pixel wide (of a screen 1080 high), and its
   failure line now names the point, the piece's turn, how far and how many pixels wide.
+
+### The slow one (built, look is a stand-in)
+
+- **Decided:** its own thing, not one of the attic's; so rare that a game may go by without it; 12 bullets.
+- When the player is well inside a changed room (3 m past where they came in, or at the middle of a smaller one) it is
+  rolled for: 1 in 25, 1 in 10 or 1 in 6 by how far that room has changed. Never in the first 10 minutes of play and never
+  within 20 minutes of the last one. The time played and the last coming are kept in `Progress`
+  (`entity_play_seconds`, `entity_slow_one_last`), so neither a death nor Continue starts them again.
+- It starts outside the room, out of sight, 8 to 15 m off by the way it has to walk, and comes at 0.6 m/s (the player
+  walks 1.8). It never rushes, never gives up and never goes back. A shut door holds it 3 s. No lamp or flashlight does.
+- Reaching the player it kills: always a real death, never a false catch.
+- `Slow One Health` 12: a bullet takes 1, a blow what the weapon says (`take_blow(point, strength)`; the bat's 0.5
+  makes 24 blows). A bullet stops it 0.3 s, a blow holds it 2 s (`Slow One Blow Stops Seconds`): the bat swings once in
+  2 s at best, and held for only 1 s it would come 0.6 m nearer with every swing and catch a player who stands still. Dead it lies there until the player is 10 m off and cannot see it. The 20 minutes count from when it came.
+- While it is about nothing else of the entity happens: no hunt, no haunting, no bulb, no room; every clock waits.
+  Sanity stands still, in the dark and in light, and looking at it costs nothing: it is a body to run from or shoot.
+- Off with Can Hunt. Testing: Slow One Now.
 
 ## Not built yet
 

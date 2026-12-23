@@ -1,13 +1,60 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/attic_thing.tscn" id="1_thing"]
-[ext_resource type="Script" path="res://scripts/enemies/slow_one.gd" id="2_slow"]
+[ext_resource type="Script" path="res://scripts/enemies/slow_one.gd" id="1_slow"]
 
-[node name="SlowOne" instance=ExtResource("1_thing")]
-script = ExtResource("2_slow")
-wake_distance = 0.5
-light_wake_distance = 0.5
-speed = 0.6
-give_up_seconds = 60.0
-reach = 200.0
-restart_when_caught = false
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.3
+height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_cloth"]
+albedo_color = Color(0.07, 0.065, 0.06, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_cloth"]
+material = SubResource("Mat_cloth")
+
+[sub_resource type="BoxMesh" id="Mesh_skin"]
+material = SubResource("Mat_skin")
+
+[node name="SlowOne" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_slow")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("Shape_body")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Coat" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.56, 0, 0, 0, 1.5, 0, 0, 0, 0.3, 0, 0.78, 0)
+mesh = SubResource("Mesh_cloth")
+
+[node name="Shoulders" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.7, 0, 0, 0, 0.16, 0, 0, 0, 0.32, 0, 1.56, 0)
+mesh = SubResource("Mesh_cloth")
+
+[node name="Head" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.2, 0, 0, 0, 0.25, 0.07, 0, -0.07, 0.2, 0, 1.76, -0.07)
+mesh = SubResource("Mesh_skin")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.11, 0, 0, 0, 1.0, 0, 0, 0, 0.11, -0.4, 1.06, 0)
+mesh = SubResource("Mesh_cloth")
+
+[node name="HandLeft" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.05, -0.4, 0.47, 0)
+mesh = SubResource("Mesh_skin")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.11, 0, 0, 0, 1.0, 0, 0, 0, 0.11, 0.4, 1.06, 0)
+mesh = SubResource("Mesh_cloth")
+
+[node name="HandRight" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.05, 0.4, 0.47, 0)
+mesh = SubResource("Mesh_skin")

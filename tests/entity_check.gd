@@ -4913,6 +4913,22 @@ func _check_shot() -> void:
 	_shoot_body()
 	_say(not_yet and _log.has("staggered"), "shot: a form with Hits Needed Times 2 takes six")
 	_entity.form.hits_needed_times = 1.0
+	# Blows from a weapon in the hand count for what that weapon says.
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shots.clear()
+	for _blow: int in 5:
+		hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	var five: bool = not _log.has("staggered")
+	hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	var six: bool = _log.has("staggered") and _shots == [1, 1, 1, 2, 2, 3]
+	await _place_to_shoot(player_at, entity_at, Entity.State.CHASE)
+	await _frames(3)
+	_shoot_body(2)
+	hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	var mixed: bool = not _log.has("staggered")
+	hit.take_blow(_entity.global_position + Vector3.UP, 0.5)
+	_say(five and six and mixed and _log.has("staggered"), "shot: blows of half a bullet's worth count as such: six stagger it, or two bullets and two blows")
 	# A wall and a closed door stop the bullet first.
 	await _place(Vector3(12.4, 4.85, 6.5), Vector3(24, 4.8, 9), Entity.State.WANDER)
 	_entity._mover.stop()
@@ -7724,5 +7740,380 @@ func _in_the_way(rooms: EntityRooms, piece: Node3D, own: Array[RID]) -> Array:
 	return found
 
 
+## Where the slow one started, measured against the rules: outside the room, out of sight,
+## 8 to 15 m off by the way it has to walk.
+func _slow_start(entity: Entity, player: PlayerController, room: AABB, place: Vector3) -> Dictionary:
+	var navigation: EntityNavigation = entity._navigation
+	var length: float = EntityNavigation.path_length(navigation.path(place, navigation.closest(player.global_position)))
+	var seen: bool = false
+	for height: float in [0.2, 0.9, 1.6]:
+		seen = seen or entity._senses.is_clear_to_eyes(place + Vector3.UP * height)
+	return {"length": length, "seen": seen, "inside": room.has_volume() and room.has_point(place + Vector3.UP * 0.5),
+			"ok": length >= entity.slow_one_nearest - 0.3 and length <= entity.slow_one_farthest + 0.3 and not seen and not (room.has_volume() and room.has_point(place + Vector3.UP * 0.5))}
+
+
+## Walks the player into a changed room as far as it takes for the slow one to be rolled for.
+func _go_deep(entity: Entity, player: PlayerController, room: EntityRooms.Room, outside: Vector3) -> void:
+	var navigation: EntityNavigation = entity._navigation
+	_put_player(player, outside)
+	await _frames(5)
+	var way: PackedVector3Array = navigation.path(navigation.closest(outside), navigation.closest(room.centre))
+	# Half a metre at a time, as someone walking in would.
+	for index: int in range(1, way.size()):
+		var steps: int = maxi(ceili(way[index - 1].distance_to(way[index]) / 0.5), 1)
+		for step: int in range(1, steps + 1):
+			_put_player(player, way[index - 1].lerp(way[index], float(step) / steps))
+			await get_tree().physics_frame
+	await _frames(5)
+
+
 func _check_slow() -> void:
-	pass
+	var entity: Entity = await _placed_level()
+	var level: Node = get_tree().current_scene
+	var player: PlayerController = level.get_node("Player")
+	var rooms: EntityRooms = entity._changed_rooms
+	var slow: EntitySlow = entity._slow
+	var navigation: EntityNavigation = entity._navigation
+	var events: Array = []
+	_room_events(entity, events)
+	var came: Array[Vector3] = []
+	var log: Array[String] = []
+	# Measured the moment it comes: the player walks on.
+	var starts: Array[Dictionary] = []
+	var from_room: Array[AABB] = [AABB()]
+	entity.slow_one_came.connect(func(place: Vector3) -> void:
+		came.append(place)
+		starts.append(_slow_start(entity, player, from_room[0], place)))
+	entity.slow_one_stepped.connect(func(_place: Vector3) -> void: log.append("step"))
+	entity.slow_one_hit.connect(func(_place: Vector3, left: float) -> void: log.append("hit %.1f" % left))
+	entity.slow_one_died.connect(func(_place: Vector3) -> void: log.append("died"))
+	entity.slow_one_caught.connect(func() -> void: log.append("caught"))
+	for name: String in ["took_form", "noticed", "chasing", "jumped", "bulb_burst", "room_crashed", "house_stirred"]:
+		if entity.has_signal(name):
+			entity.connect(name, func(_a: Variant = null, _b: Variant = null) -> void: log.append("other " + name))
+	entity.uses_slow_one = true
+	entity._mind.sanity = 1.0
+	rooms._find_rooms()
+	await _frames(5)
+	# The rules that are not chance.
+	entity.slow_one_chance_first = 1.0
+	slow._played = 599.0
+	slow.consider(AABB(), 1)
+	var too_soon: bool = not slow.is_wanted()
+	slow._played = 601.0
+	slow.consider(AABB(), 1)
+	var soon_enough: bool = slow.is_wanted()
+	slow._is_wanted = false
+	_say(too_soon and soon_enough, "slow: never in the first 10 minutes of play (at 599 s no, at 601 s yes)")
+	var refused: Array[String] = []
+	for off: String in ["uses_slow_one", "can_hunt"]:
+		entity.set(off, false)
+		slow.consider(AABB(), 1)
+		if not slow.is_wanted():
+			refused.append(off)
+		slow._is_wanted = false
+		entity.set(off, true)
+	_quiet(entity)
+	entity.uses_slow_one = true
+	entity.state = Entity.State.CHASE
+	slow.consider(AABB(), 1)
+	if not slow.is_wanted():
+		refused.append("hunt")
+	slow._is_wanted = false
+	entity.state = Entity.State.GONE
+	_say(refused.size() == 3, "slow: never with Uses Slow One or Can Hunt off, and never in a hunt %s" % [refused])
+	# How often, by how far the room has changed.
+	entity.slow_one_chance_first = 0.04
+	var rates: PackedFloat32Array = []
+	for stage: int in [1, 2, 3]:
+		var times: int = 0
+		for _roll: int in 8000:
+			slow.consider(AABB(), stage)
+			if slow.is_wanted():
+				times += 1
+			slow._is_wanted = false
+		rates.append(times / 8000.0)
+	_say(absf(rates[0] - 0.04) < 0.009 and absf(rates[1] - 0.1) < 0.014 and absf(rates[2] - 1.0 / 6.0) < 0.017,
+			"slow: it comes 1 time in 25, 1 in 10 and 1 in 6 by how far the room has changed (%.3f, %.3f, %.3f in 8000 visits each)" % [rates[0], rates[1], rates[2]])
+	# A room that has changed, big enough to come 3 m into.
+	entity.room_crash_seconds = 0.5
+	var room: EntityRooms.Room = null
+	for candidate: EntityRooms.Room in rooms._rooms:
+		if absf(candidate.floor_y) > 0.5 or candidate.box.size.x < 7.0 or candidate.box.size.z < 7.0 or candidate.box.size.x > 24.0:
+			continue
+		if navigation.closest(candidate.centre).distance_to(candidate.centre) > 1.5:
+			continue
+		_put_player(player, _far_from(entity, rooms, candidate))
+		await _frames(3)
+		if await _change_room(entity, candidate.node, 3, 6.0, events) >= 0.0:
+			room = candidate
+			break
+	_say(room != null, "slow: a room of the ground floor has changed (%s)" % (room.node.name if room != null else &"none"))
+	if room == null:
+		return
+	var outside: Vector3 = Vector3.INF
+	for _try: int in 300:
+		var spot: Vector3 = navigation.random_point_near(room.centre, 16.0)
+		if absf(spot.y - room.floor_y) < 0.5 and not room.box.grow(1.0).has_point(spot + Vector3.UP * 0.5) and not navigation.is_on_outdoor_map(spot):
+			outside = spot
+			break
+	# It comes: the real way, the player walking into the room.
+	entity.slow_one_chance_first = 1.0
+	entity.slow_one_chance_second = 1.0
+	entity.slow_one_chance_third = 1.0
+	slow._played = 1000.0
+	events.clear()
+	from_room[0] = room.box
+	await _go_deep(entity, player, room, outside)
+	for _frame: int in 60 * 8:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	var first: Dictionary = starts[0] if not came.is_empty() else {}
+	_say(not came.is_empty() and first["ok"] and entity.is_slow_one_about() and events.has("entered %s 3" % room.node.name),
+			"slow: with the player well inside the changed room it starts outside it, unseen, by the walked way %.1f m off (inside the room %s, in sight %s) %s" % [first.get("length", -1.0), first.get("inside", "?"), first.get("seen", "?"), [slow.describe(), outside, player.global_position, events, rooms._is_deep, entity.state, entity.is_physical] if came.is_empty() else []])
+	if came.is_empty():
+		return
+	var thing: SlowOne = slow.thing
+	_say(thing.collision_layer == 8 and is_equal_approx(thing.health, 12.0) and is_equal_approx(thing.speed, 0.6) and is_equal_approx(thing.door_seconds, 3.0) and is_equal_approx(thing.hit_stops_seconds, 0.3),
+			"slow: it is on layer 4, takes 12 bullets, walks 0.6 m/s, waits 3 s at a door and stops 0.3 s when hit")
+	# While it is about nothing else happens, whatever the light. The player keeps away.
+	var spots: PackedVector3Array = []
+	for other: EntityRooms.Room in rooms._rooms:
+		var spot: Vector3 = navigation.closest(other.centre + Vector3.UP * 0.2)
+		if spot.distance_to(other.centre) < 1.5 and absf(other.floor_y) < 0.5 and not navigation.is_on_outdoor_map(spot):
+			spots.append(spot)
+	# A small room behind one door, to see it open that door.
+	var closet: Vector3 = Vector3.INF
+	var closet_door: Door = null
+	for other: EntityRooms.Room in rooms._rooms:
+		if other.box.size.x > 7.0 or other.box.size.z > 7.0 or absf(other.floor_y) > 0.5:
+			continue
+		var doors_here: Array[Door] = []
+		for door: Door in navigation.doors:
+			if not door.locked and other.box.grow(0.5).has_point(door.global_position + Vector3.UP * 0.5):
+				doors_here.append(door)
+		var spot: Vector3 = navigation.closest(other.centre + Vector3.UP * 0.2)
+		if doors_here.size() == 1 and spot.distance_to(other.centre) < 1.5:
+			closet = spot
+			closet_door = doors_here[0]
+	entity.uses_bulb_bursts = true
+	entity._bulbs.wait_left = 5.0
+	rooms.wait_left = 5.0
+	entity._mind.sanity = 0.5
+	entity._state_time = -50.0
+	var sanity_was: float = entity.get_sanity()
+	var state_time_was: float = entity._state_time
+	player.flashlight._set_on(true)
+	log.clear()
+	var gave_up: bool = false
+	var got_nearer: int = 0
+	var legs: int = 0
+	var walked: float = 0.0
+	var walking_frames: int = 0
+	var last_at: Vector3 = thing.global_position
+	var at_door_frames: int = 0
+	var door_waits: PackedFloat32Array = []
+	var door_was_shut: bool = false
+	var seconds: float = 0.0
+	var closet_leg: int = -1
+	for leg: int in 12:
+		# Somewhere far from it, each time; once the room behind one shut door.
+		var best: Vector3 = spots[0]
+		for spot: Vector3 in spots:
+			if EntityNavigation.path_length(navigation.path(thing.global_position, spot)) > EntityNavigation.path_length(navigation.path(thing.global_position, best)):
+				best = spot
+		# Not while it stands in there itself.
+		if leg >= 2 and closet_leg < 0 and closet_door != null and thing.global_position.distance_to(closet) > 6.0:
+			closet_leg = leg
+			best = closet
+			closet_door.place(0.0, false)
+		_put_player(player, best)
+		await _frames(3)
+		var from: float = EntityNavigation.path_length(navigation.path(thing.global_position, navigation.closest(player.global_position)))
+		for _frame: int in 60 * (200 if best == closet else 25):
+			await get_tree().physics_frame
+			seconds += 1.0 / 60.0
+			_turn_player(player, thing.global_position + Vector3.UP * 1.2)
+			gave_up = gave_up or not is_instance_valid(thing) or not thing.is_coming()
+			if gave_up:
+				break
+			var moved: float = last_at.distance_to(thing.global_position)
+			last_at = thing.global_position
+			if thing.is_at_door():
+				at_door_frames += 1
+				door_was_shut = door_was_shut or (leg == closet_leg and thing._mover.door_ahead == closet_door)
+			else:
+				if at_door_frames > 0:
+					door_waits.append(at_door_frames / 60.0)
+				at_door_frames = 0
+				if moved > 0.0001:
+					walked += moved
+					walking_frames += 1
+			# In the closet it has to have opened the door first: that is what this one is for.
+			var is_near: bool = thing.global_position.distance_to(player.global_position) < (1.6 if best == closet else 4.0)
+			if is_near and (best != closet or closet_door.is_open):
+				break
+		if gave_up:
+			break
+		legs += 1
+		var to: float = EntityNavigation.path_length(navigation.path(thing.global_position, navigation.closest(player.global_position)))
+		if from - to > 6.0 or to < 5.0:
+			got_nearer += 1
+	var pace: float = walked / maxf(walking_frames / 60.0, 0.01)
+	_say(not gave_up and legs == 12 and got_nearer >= 11 and seconds >= 300.0, "slow: it never gives up: %.0f s of the player keeping away, and on each of 12 stretches it is still coming and has got nearer (%d of %d)" % [seconds, got_nearer, legs])
+	_say(absf(pace - 0.6) < 0.03, "slow: it walks at 0.6 m/s with the flashlight on it all the way (%.2f m/s over %.0f m)" % [pace, walked])
+	var three: int = 0
+	for wait: float in door_waits:
+		if wait > 2.95 and wait < 3.7:
+			three += 1
+	_say(not door_waits.is_empty() and three == door_waits.size() and door_was_shut and (closet_door == null or closet_door.is_open),
+			"slow: a shut door holds it 3 s, then it opens it and comes through as it swings (%d doors: %s s with the swing; the one shut behind the player %s, %s)" % [door_waits.size(), door_waits, door_was_shut, closet_door])
+	var others: Array[String] = []
+	for line: String in log:
+		if line.begins_with("other"):
+			others.append(line)
+	_say(others.is_empty() and is_equal_approx(entity.get_sanity(), sanity_was) and is_equal_approx(entity._state_time, state_time_was) and is_equal_approx(entity._bulbs.wait_left, 5.0)
+			and is_equal_approx(rooms.wait_left, 5.0) and entity.state == Entity.State.GONE and entity._presence.place == EntityPresence.Place.NOWHERE and log.count("step") > 100,
+			"slow: in that time nothing else of the entity happened: no hunt, no haunting, no bulb, no room, every clock stood still, and sanity is what it was (%.3f, mostly in the dark behind the flashlight) %s" % [entity.get_sanity(), others])
+	entity.uses_bulb_bursts = false
+	rooms.wait_left = 100000.0
+	# Hits: each stops it for a moment, nothing more.
+	_put_player(player, navigation.closest(thing.global_position + (thing.global_position - player.global_position).normalized() * -9.0))
+	await _frames(30)
+	var stops: PackedFloat32Array = []
+	for hit: int in 2:
+		await _frames(60)
+		var stood_at: Vector3 = thing.global_position
+		if hit == 0:
+			thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+		else:
+			thing.take_blow(thing.global_position + Vector3.UP, 2.5)
+		var frames: int = 0
+		while frames < 180 and thing.global_position.distance_to(stood_at) < 0.001:
+			await get_tree().physics_frame
+			frames += 1
+		stops.append(frames / 60.0)
+	await _frames(60)
+	var after_at: Vector3 = thing.global_position
+	await _frames(120)
+	var pace_after: float = after_at.distance_to(thing.global_position) / 2.0
+	_say(absf(stops[0] - 0.3) < 0.06 and absf(stops[1] - 2.0) < 0.06 and is_equal_approx(thing.health, 8.5) and thing.is_coming() and (pace_after < 0.63 or thing.is_at_door()),
+			"slow: a bullet takes 1 and a blow of 2.5 takes 2.5 (%.1f left), each stops it %.2f and %.2f s, and it comes on no faster (%.2f m/s)" % [thing.health, stops[0], stops[1], pace_after])
+	for _shot: int in 8:
+		thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	var alive: bool = thing.is_coming() and is_equal_approx(thing.health, 0.5)
+	thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	await _frames(60)
+	var lay_at: Vector3 = thing.global_position
+	await _frames(180)
+	_say(alive and log.has("died") and not entity.is_slow_one_about() and is_instance_valid(thing) and thing.state == SlowOne.State.DEAD and thing.collision_layer == 0
+			and thing.global_position.is_equal_approx(lay_at) and thing.get_node("Body").rotation.x < -1.5,
+			"slow: the last of its health kills it: it falls and lies there, and can no longer be hit or catch")
+	_say(entity._state_time > state_time_was + 2.0, "slow: with it dead the entity's own time goes on")
+	_put_player(player, _far_from(entity, rooms, room))
+	await _frames(120)
+	_say(not is_instance_valid(thing) and slow.thing == null, "slow: its body is gone once the player has left it far behind, out of sight")
+	# Never twice in 20 minutes of play.
+	var came_at: float = float(Progress.value_of(EntitySlow.LAST_KEY))
+	slow._played = came_at + 1199.0
+	slow.consider(AABB(), 3)
+	var too_early: bool = not slow.is_wanted()
+	slow._played = came_at + 1201.0
+	var late_enough: bool = slow.may_come()
+	_say(absf(came_at - 1000.0) < 5.0 and too_early and late_enough, "slow: never again within 20 minutes of play (1199 s after the last no, 1201 s yes)")
+	# Twelve bullets, counted, on one sent for from the Testing tick.
+	slow._played = came_at + 300.0
+	came.clear()
+	starts.clear()
+	from_room[0] = AABB()
+	log.clear()
+	_put_player(player, navigation.closest(room.centre))
+	player.flashlight._set_on(false)
+	await _frames(10)
+	entity.slow_one_now = true
+	for _frame: int in 60 * 10:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	var second: Dictionary = starts[0] if not came.is_empty() else {}
+	_say(not came.is_empty() and second["ok"], "slow: Slow One Now sends one whatever the chance and the times, and it too starts unseen, %.1f m off by the walked way" % second.get("length", -1.0))
+	if came.is_empty():
+		return
+	thing = slow.thing
+	for _shot: int in 11:
+		thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	var after_eleven: bool = thing.is_coming() and not log.has("died")
+	thing.take_shot(thing.global_position + Vector3.UP, Vector3.FORWARD)
+	_say(after_eleven and log.has("died") and thing.state == SlowOne.State.DEAD and log.count("died") == 1, "slow: eleven bullets leave it coming, the twelfth kills it")
+	slow.vanish()
+	# The bat: half a bullet's worth, once every 2 s, by a player who stands where they are.
+	came.clear()
+	log.clear()
+	entity.restart_when_caught = false
+	_put_player(player, navigation.closest(room.centre))
+	await _frames(10)
+	entity.slow_one_now = true
+	for _frame: int in 60 * 10:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	if not came.is_empty():
+		thing = slow.thing
+		var blows: int = 0
+		var nearest: float = INF
+		var since: int = 120
+		for _frame: int in 60 * 120:
+			await get_tree().physics_frame
+			since += 1
+			var gap: Vector3 = thing.global_position - player.global_position
+			var flat: float = Vector2(gap.x, gap.z).length()
+			nearest = minf(nearest, flat)
+			if flat <= 1.4 and since >= 120 and not thing.is_at_door():
+				thing.take_blow(thing.global_position + Vector3.UP, 0.5)
+				blows += 1
+				since = 0
+			if log.has("died") or log.has("caught"):
+				break
+		_say(blows == 24 and log.has("died") and not log.has("caught"),
+				"slow: 24 blows of 0.5, one every 2 s from 1.4 m, kill it before it gets to a player who stands still (%d blows, never nearer than %.2f m)" % [blows, nearest])
+	else:
+		_say(false, "slow: one comes to be beaten")
+	slow.vanish()
+	# It reaches a player who stands still: a real death, never a false one, and the level starts again.
+	slow._played = came_at + 2000.0
+	came.clear()
+	starts.clear()
+	from_room[0] = room.box
+	log.clear()
+	entity.restart_when_caught = true
+	entity.uses_false_catch = true
+	entity.false_catch_next = true
+	entity._mind.sanity = 0.5
+	await _go_deep(entity, player, room, outside)
+	for _frame: int in 60 * 8:
+		if not came.is_empty():
+			break
+		await get_tree().physics_frame
+	var third: Dictionary = starts[0] if not came.is_empty() else {}
+	_say(not came.is_empty() and third["ok"], "slow: 2000 s of play later it comes again into the changed room (%.1f m off, unseen)" % third.get("length", -1.0))
+	if came.is_empty():
+		return
+	var caught_after: float = -1.0
+	for frame: int in 60 * 90:
+		await get_tree().physics_frame
+		if log.has("caught"):
+			caught_after = frame / 60.0
+			break
+	var played_then: float = slow.played_seconds()
+	_say(caught_after > 0.0 and caught_after >= float(third["length"]) / 0.6 - 3.0, "slow: it reaches a player who stands still and takes them (%.0f s for %.1f m)" % [caught_after, third.get("length", -1.0)])
+	var again: Entity = await _level_again(entity)
+	_say(again != null, "slow: that is a real death, also when the next catch was to be a false one: the level starts again")
+	if again == null:
+		return
+	var slow_again: EntitySlow = again._slow
+	again.slow_one_chance_third = 1.0
+	slow_again.consider(AABB(), 3)
+	_say(slow_again.played_seconds() >= played_then and slow_again.played_seconds() < played_then + 60.0 and slow_again.seconds_since_last() < 200.0 and not slow_again.is_wanted()
+			and slow_again.thing == null and not again.is_slow_one_about(),
+			"slow: after the death the time played goes on from where it was (%.0f s) and the 20 minutes still count (%.0f s since the last): none comes, and none is left in the level" % [slow_again.played_seconds(), slow_again.seconds_since_last()])
