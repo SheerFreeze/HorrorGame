@@ -13,7 +13,7 @@ signal opened
 signal emptied
 
 ## The rooms whose switches count: names of the room nodes the lights stand under.
-@export var room_names: Array[StringName] = [&"Study", &"DiningRoom", &"Kitchen", &"Bedroom1", &"Bedroom3", &"Bedroom4"]
+@export var room_names: Array[StringName] = [&"Study", &"DiningRoom", &"Laundry", &"Bedroom1", &"Bedroom3", &"Bedroom4"]
 ## How many of them have to be switched on. The rest have to be off.
 @export_range(1, 12) var rooms_on: int = 3
 ## The pattern is kept in Progress under this name.
