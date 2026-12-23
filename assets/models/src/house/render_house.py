@@ -120,6 +120,13 @@ elif prefix == "roof":
     shot("4_eave_close", (4.5, 1.65, -3.2), (0.4, 8.3, -0.6), 30, sun_from=(140, 62))
     shot("5_chimney", (4.0, 17.5, 39.5), (11.4, 14.6, 30.9), 30)
     shot("6_flashlight_eave", (3.5, 1.65, -4.0), (0.3, 8.2, -0.5), 28, dark=True)
+elif prefix == "siding":
+    shot("1_front", (-22, 3.0, 62), (24, 6.0, 30), 24)
+    shot("2_left_gable", (-30, 1.65, 18), (0, 9.5, 16), 24)
+    shot("3_back_eave", (15.5, 1.65, -9.5), (22.0, 7.0, 0), 24, sun_from=(140, 62))
+    shot("4_back_corner", (-7.5, 1.65, -8.5), (2.0, 4.6, 0.5), 24, sun_from=(140, 62))
+    shot("5_back_close", (15.5, 1.65, -5.5), (20.5, 2.3, 0), 24, sun_from=(140, 62))
+    shot("6_flashlight_eave", (-4.0, 1.65, -6.0), (4.0, 7.6, 0), 22, dark=True)
 elif prefix == "walks":
     shot("1_front_walk", (31.6, 1.65, 50.5), (30.6, 0.6, 41.5), 20)
     shot("2_garage_walk", (-23.0, 1.65, 52.0), (-6.0, 0.0, 45.0), 20)

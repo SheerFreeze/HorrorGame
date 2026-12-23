@@ -29,16 +29,17 @@ def siding_textures():
     cloud = fbm(s, 4, 4, rng)
     shadow = step(within, 0.88, 1.0)            # under the lip of the board above
     lip = 1 - step(within, 0.0, 0.05)
-    tone = (0.95 - 0.16 * AGE + (0.07 + 0.22 * AGE) * rng.random(8))[row]                                   # no two boards quite alike
+    tone = (0.95 - 0.16 * AGE + (0.07 + 0.12 * AGE) * rng.random(8))[row]                                   # no two boards quite alike
     across = (np.arange(s) / s)[None, :] * np.ones((s, 1))
     joint = 1 - step(np.abs(((across - rng.random(8)[row]) + 0.5) % 1.0 - 0.5), 0.0003, 0.0011)    # a butt joint
     joint = joint * (rng.random(8) < 0.6)[row]                                  # on some boards only
     runs = step(smear(fbm(s, 32, 2, rng), 0, 420, 20), 0.55, 0.70)              # dirt carried down by rain
     chalk = step(fbm(s, 6, 4, rng), 0.35, 0.75)                                 # paint worn thin: the grey of the wood comes through
     paint = (np.array([0.76, 0.75, 0.70]) * (1 - 0.5 * AGE) + np.array([0.60, 0.62, 0.61]) * 0.5 * AGE)[None, None, :] * (tone * (0.94 + 0.06 * cloud) * (1 - 0.42 * shadow) * (1 + 0.05 * lip) * (1 - 0.5 * joint))[..., None]
-    paint = paint * (1 - 0.34 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
+    paint = paint * (1 - 0.14 * AGE * chalk * (0.6 + 0.8 * grain))[..., None]
     paint = paint * (1 - (0.04 + 0.16 * WEAR + 0.18 * AGE) * runs[..., None] * np.array([0.6, 0.8, 1.0]))
-    peel = step(0.55 * fbm(s, 7, 5, rng) + 0.45 * smear(fbm(s, 8, 3, rng), 1, 240, 10), 0.97 - 0.37 * WEAR - 0.20 * AGE, 1.0 - 0.37 * WEAR - 0.20 * AGE)
+    peel = step(0.55 * fbm(s, 14, 5, rng) + 0.45 * smear(fbm(s, 12, 3, rng), 1, 240, 10), 0.97 - 0.37 * WEAR - 0.34 * AGE, 1.0 - 0.37 * WEAR - 0.34 * AGE)
+    peel = peel * (0.75 + 0.25 * step(within, 0.0, 0.5))                        # flakes start at a board's lower edge
     wood = (np.array([0.25, 0.22, 0.19]) * (1 - AGE) + np.array([0.33, 0.33, 0.32]) * AGE)[None, None, :]   # old bare wood goes silver * (0.55 + 0.9 * grain)[..., None]
     colour = paint * (1 - peel[..., None]) + wood * peel[..., None]
     height = (1 - within) * 1.0 - 0.5 * joint + 0.04 * grain - 0.15 * peel
@@ -83,9 +84,13 @@ def grime(side, cut):
     the bottom and the damp under the eaves."""
     seed = list(SIDES).index(side)
     blotch, runs, fine = lattice(100 + seed, 64), lattice(200 + seed, 256), lattice(300 + seed, 128)
+    worn, worn_fine = lattice(400 + seed, 64), lattice(450 + seed, 128)
+    eave_deep, eave_much, drip, drip_long = lattice(500 + seed, 64), lattice(550 + seed, 64), lattice(600 + seed, 256), lattice(650 + seed, 256)
     sills = [(e, o[2]) for o in cut if not o[4] for e in (o[0] - CASING, o[1] + CASING)]
 
-    def at(u, y):
+    def at(u, y, under=None):
+        """under: how far below the roof's edge the point is (a gable's edge slopes)."""
+        under = max(0.0, TOP - y if under is None else under)
         d = 0.30 * max(0.0, blotch(u / 3.1, y / 2.3) - 0.35) / 0.65                 # big soft patches
         d += 0.30 * max(0.0, runs(u / 0.35, y / 9.0) - 0.55) / 0.45                 # runs: narrow across, long down
         d += 0.10 * fine(u / 0.9, y / 0.5)
@@ -93,10 +98,18 @@ def grime(side, cut):
             if y < sy and abs(u - su) < 0.5:
                 d += 0.55 * math.exp(-abs(u - su) / 0.10) * math.exp(-(sy - y) / 1.1)
         low = math.exp(-max(y - BOTTOM, 0.0) / 0.45)
-        d += 0.75 * low + 0.30 * min(1.0, max(0.0, (y - 7.5) / 1.0))
+        # damp under the roof: a band that is deep in one place and hardly there in the next, and dark runs that start at
+        # the roof's edge and trail down, some short and some a third of the way down the wall
+        damp = (0.25 + 0.75 * eave_much(u / 1.7, 0.0)) * math.exp(-under / (0.25 + 1.5 * eave_deep(u / 2.9, 0.0)))
+        run = max(0.0, drip(u / 0.28, 0.0) - 0.62) / 0.38
+        damp += 0.9 * run * math.exp(-under / (0.6 + 3.2 * drip_long(u / 0.28, 0.0))) * (0.6 + 0.4 * fine(u / 0.2, y / 0.7))
+        d += 0.75 * low + 0.55 * min(1.0, damp)
         d = min(1.0, d * (DIRT + 0.8 * WEAR))
         green = min(1.0, low * 1.2 + 0.25 * d)
         shade = 1 - 0.62 * d
+        # paint worn thin in big uneven patches, no two alike along the wall, so the picture's repeat does not show
+        thin = max(0.0, min(1.0, (0.7 * worn(u / 2.6, y / 1.7) + 0.3 * worn_fine(u / 0.8, y / 0.6) - 0.45) / 0.25))
+        shade *= 1 - 0.30 * AGE * thin
         return (shade * (1 - 0.16 * green), shade * (1 - 0.10 * green), shade * (1 - 0.34 * green))
     return at
 
@@ -129,12 +142,33 @@ def sheet(side, u0, u1, cut):
                         [(u / U_TILE + off, y / V_TILE) for u, y in corners], [dirt_at(u, y) for u, y in corners])
 
 
+def clip(poly, n, c):
+    """Keeps the part of a flat shape where n . p <= c."""
+    out = []
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        da, db = n[0] * a[0] + n[1] * a[1] - c, n[0] * b[0] + n[1] * b[1] - c
+        if da <= 0:
+            out.append(a)
+        if (da < 0) != (db < 0) and abs(da - db) > 1e-12:
+            t = da / (da - db); out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out
+
+
 def gable(side, u0, u1, top):
     """The triangle of wall under a roof's end."""
     mid = (u0 + u1) / 2
     pts = [place(side, u0, TOP, SKIN), place(side, u1, TOP, SKIN), place(side, mid, top, SKIN)]
-    shade = (0.90, 0.90, 0.90)
-    siding.face(pts, outward(side), [(u0 / U_TILE, TOP / V_TILE), (u1 / U_TILE, TOP / V_TILE), (mid / U_TILE, top / V_TILE)], shade)
+    dirt_at = grime(side, []); half = (u1 - u0) / 2; rise = (top - TOP) / half
+    edge = lambda u: top - rise * abs(u - mid)                # the roof's edge above a point
+    us = split([u0, mid, u1], 0.6); ys = split([TOP, top], 0.46)
+    for ua, ub in zip(us, us[1:]):
+        for ya, yb in zip(ys, ys[1:]):
+            poly = [(ua, ya), (ub, ya), (ub, yb), (ua, yb)]
+            poly = clip(poly, (rise, 1.0), top + rise * mid)      # under the right-hand slope
+            poly = clip(poly, (-rise, 1.0), top - rise * mid)     # under the left-hand slope
+            if len(poly) >= 3:
+                siding.face([place(side, u, y, SKIN) for u, y in poly], outward(side), [(u / U_TILE, y / V_TILE) for u, y in poly],
+                            [dirt_at(u, y, (edge(u) - y) * 0.8) for u, y in poly])
 
 
 for side, (run, at, out, length) in SIDES.items():
