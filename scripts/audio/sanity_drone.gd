@@ -16,8 +16,9 @@ extends Node
 @export_range(0.0, 1.0, 0.01) var starts_below: float = 0.2
 @export_group("Loudness")
 ## With no sanity left and nothing near.
-@export_range(-60.0, 12.0, 0.5, "suffix:dB") var full_db: float = 0.0
-## With the entity as near as it gets in a hunt, it sits this far under the chase drone's loudest.
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var full_db: float = -10.0
+## With the entity as near as it gets in a hunt, it sits at least this far under the chase drone's loudest
+## (it never gets louder for it: a `full_db` that is already lower stays as it is).
 ## The two recordings differ by 2 dB (RMS -14 here, -12 there), so 2 here is 4 dB in what is heard.
 @export_range(0.0, 40.0, 0.5, "suffix:dB") var under_drone_by_db: float = 2.0
 @export_group("Change")

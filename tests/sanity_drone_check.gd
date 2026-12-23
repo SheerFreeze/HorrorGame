@@ -21,6 +21,9 @@ func _ready() -> void:
 	_chase.follow_time = 0.05
 	_chase.set_distance(40.0)
 	_sanity.follow_time = 0.1
+	_expect("its own loudest (dB): in the background", _sanity.full_db, -20.0, -8.0)
+	# The rest is measured from 0 dB, where the giving way shows.
+	_sanity.full_db = 0.0
 
 	_expect("silent at 100 % sanity (dBFS)", await _at(1.0), -200.0, -70.0)
 	_expect("silent at 21 %", await _at(0.21), -200.0, -70.0)
