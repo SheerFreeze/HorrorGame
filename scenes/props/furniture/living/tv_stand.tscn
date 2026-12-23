@@ -44,6 +44,7 @@ reach = 11.0
 color = Color(0.62, 0.77, 1, 1)
 glow = 1.6
 broken_message = "The screen is dead"
+takes_bulb = false
 light = NodePath("Light")
 
 [node name="Cabinet" type="MeshInstance3D" parent="."]
