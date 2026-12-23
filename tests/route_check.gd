@@ -301,6 +301,10 @@ func _try_hanger() -> void:
 	_say(game.visible and game.is_in_group(&"open_screen"), "the crack is looked at up close")
 	game.shake = 0.0
 	game.stays_after_pull = 0.3
+	var hand: Array[String] = []
+	game.hand_came.connect(func() -> void: hand.append("came"))
+	game.hand_gripped.connect(func() -> void: hand.append("gripped"))
+	game.pulled_away.connect(func() -> void: hand.append("tore it away"))
 	game.steer(LatchGameScreen.HAND + Vector2(200, 0))
 	game.grip()
 	_say(not game.is_held, "the hanger is taken only with the mouse on it")
@@ -324,12 +328,22 @@ func _try_hanger() -> void:
 			game.steer(Vector2(530, up))
 			await _frames(1)
 		_say(game.good_tries == i + 1, "a slow lift gets the latch up")
+		if i == 2:
+			game.let_go()
+			_say(game.is_held and game.lifted() > 0.5, "the hand comes: the hanger cannot be let go of")
+			if _tape_first:
+				await _frames(27)
+				await _press("interact")
+				_say(not game.visible and Progress.has(&"hanger_lost"), "stepping back while the hand has it does not save the hanger")
+				return
+			await _frames(65)
 		await _frames(20)
 		_say(game.lifted() < 0.05, "and it drops back")
 		if i < 2:
 			game.let_go()
 	await _frames(40)
 	_say(not game.visible and not game.is_in_group(&"open_screen"), "the close look ends by itself")
+	_say(hand == ["came", "gripped", "tore it away"], "a hand comes, takes the wire and tears it away: %s" % [hand])
 	_say(Progress.has(&"hanger_lost"), "the third time something pulls it away")
 
 

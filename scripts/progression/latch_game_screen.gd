@@ -2,7 +2,8 @@ class_name LatchGameScreen
 extends CanvasLayer
 ## The close look at the crack of the latched door: the bent hanger is steered through the gap,
 ## hooked under the latch on the far side and lifted slowly. A good lift drops back; the last
-## one is pulled out of the hand. Scene: inside scenes/progression/latch_pick.tscn.
+## one is stopped by a hand that comes out of the dark, closes round the wire and tears it out
+## of his. Scene: inside scenes/progression/latch_pick.tscn.
 ## The game keeps running. A stand-in look, drawn flat; all its numbers are in board pixels
 ## (the board is 680 by 400).
 
@@ -15,7 +16,11 @@ signal latch_caught
 signal latch_dropped
 ## A lift went well and dropped back anyway. `count` starts at 1.
 signal good_try(count: int)
-## The last good lift: the hanger is torn out of the hand.
+## The last good lift: a hand comes up out of the dark on the far side.
+signal hand_came
+## It has closed round the wire and holds it, for a moment.
+signal hand_gripped
+## It tears the hanger out of his hand.
 signal pulled_away
 signal closed
 
@@ -27,6 +32,9 @@ const GAP_MIDDLE: float = 301.0
 const LATCH_LEFT: float = 450.0
 const LATCH_RIGHT: float = 610.0
 const LATCH_REST: float = 220.0
+## Which way the hand pulls, and where its arm comes from.
+const PULL: Vector2 = Vector2(0.8, 0.6)
+const ARM_FROM: Vector2 = Vector2(600, 470)
 
 ## Good lifts before it is pulled away.
 @export_range(1, 10) var tries_needed: int = 3
@@ -47,6 +55,13 @@ const LATCH_REST: float = 220.0
 @export_range(0.1, 1.0, 0.05) var pulled_at: float = 0.8
 ## How close to the hanger the mouse must be to take it.
 @export_range(10.0, 120.0, 1.0, "suffix:px") var grip_reach: float = 46.0
+@export_group("Hand")
+## How long the hand takes to come up out of the dark.
+@export_range(0.05, 2.0, 0.05, "suffix:s") var hand_comes_in: float = 0.35
+## How long it takes to close round the wire.
+@export_range(0.05, 1.0, 0.05, "suffix:s") var hand_closes_in: float = 0.15
+## How long it holds the wire, tugging, before it tears it away.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var hand_holds: float = 0.45
 @export_group("Leaving")
 @export_range(0.5, 5.0, 0.1, "suffix:m") var walk_off: float = 1.5
 ## How long the empty crack is shown after the hanger is gone.
@@ -62,8 +77,15 @@ var _target: Vector2 = HAND
 var _latch_y: float = LATCH_REST
 var _is_dropping: bool = false
 var _jolt: float = 0.0
-## The wire as it lay when it was snatched, and how far it has gone since.
-var _pulled_shape: PackedVector2Array = []
+var _hand: LatchHand = LatchHand.new()
+## Seconds since the hand began to come; below 0 there is none.
+var _hand_time: float = -1.0
+## Where it takes the wire, and the bit of wire beyond that, seen from there.
+var _taken_at: Vector2 = Vector2.ZERO
+var _beyond: Vector2 = Vector2.ZERO
+## How much wire there is from his hand to that place. It never gets longer.
+var _wire_length: float = 0.0
+## How far the hand has pulled it.
 var _pulled_by: float = 0.0
 var _pull_speed: float = 0.0
 var _player: PlayerController
@@ -79,6 +101,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_hand_time = -1.0
 	close()
 
 
@@ -117,6 +140,9 @@ func open() -> void:
 func close() -> void:
 	if not visible:
 		return
+	# Stepping back does not save the hanger.
+	if is_grabbed() and not is_pulled:
+		_tear_away()
 	hide()
 	is_held = false
 	if _player != null:
@@ -141,8 +167,13 @@ func grip(anywhere: bool = false) -> void:
 
 
 func let_go() -> void:
-	if is_held and not is_pulled:
+	if is_held and not is_grabbed():
 		_slip()
+
+
+## From the moment the hand comes.
+func is_grabbed() -> bool:
+	return _hand_time >= 0.0
 
 
 func tip() -> Vector2:
@@ -162,11 +193,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var ticks: float = delta * 60.0
 	_jolt = maxf(0.0, _jolt - ticks)
-	if is_pulled:
-		# Let go of: all of it goes through the gap, faster and faster.
-		_pull_speed = minf(_pull_speed + 2.5 * ticks, 70.0)
-		_pulled_by += _pull_speed * ticks
-		_tip.x += _pull_speed * ticks
+	if is_grabbed():
+		_move_hand(delta, ticks)
 	elif is_held:
 		_move_tip(delta, ticks)
 	if _is_dropping and not is_lifting:
@@ -212,18 +240,53 @@ func _move_tip(delta: float, ticks: float) -> void:
 	elif good_tries >= tries_needed - 1 and lifted() >= pulled_at:
 		good_tries = tries_needed
 		is_lifting = false
-		is_held = false
-		is_pulled = true
-		_pulled_shape = _wire_points()
-		# In the gap the whole way, so it can go through.
-		_pulled_shape[0] = Vector2(HAND.x - 24.0, GAP_MIDDLE)
-		_pulled_shape[1] = Vector2(HAND.x, GAP_MIDDLE)
-		_pulled_by = 0.0
-		_pull_speed = 6.0
-		_is_dropping = true
-		_jolt = 16.0
-		pulled_away.emit()
-		get_tree().create_timer(stays_after_pull, false).timeout.connect(close)
+		_begin_grab()
+
+
+func _begin_grab() -> void:
+	var corner: Vector2 = Vector2(DOOR_RIGHT + 10.0, GAP_MIDDLE)
+	_taken_at = corner.lerp(_tip, 0.5)
+	_beyond = _tip - _taken_at
+	_wire_length = _length(_route(_taken_at))
+	_pulled_by = 0.0
+	_pull_speed = 6.0
+	_hand_time = 0.0
+	hand_came.emit()
+
+
+## It comes up, closes round the wire, tugs at it and then tears it away.
+func _move_hand(delta: float, ticks: float) -> void:
+	var before: float = _hand_time
+	_hand_time += delta
+	var shut_at: float = hand_comes_in + hand_closes_in
+	if before < shut_at and _hand_time >= shut_at:
+		_jolt = 9.0
+		hand_gripped.emit()
+	if is_pulled:
+		# Let go of: all of it goes through the gap, faster and faster.
+		_pull_speed = minf(_pull_speed + 2.5 * ticks, 70.0)
+		_pulled_by += _pull_speed * ticks
+	elif _hand_time >= shut_at + hand_holds:
+		_tear_away()
+	elif _hand_time >= shut_at:
+		# Two tugs against his grip.
+		var held: float = (_hand_time - shut_at) / hand_holds
+		_pulled_by = 13.0 * absf(sin(held * TAU)) + randf_range(0.0, 2.0)
+	_tip = _hand_place() + _beyond
+
+
+func _tear_away() -> void:
+	is_held = false
+	is_pulled = true
+	_is_dropping = true
+	_jolt = 16.0
+	pulled_away.emit()
+	get_tree().create_timer(stays_after_pull, false).timeout.connect(close)
+
+
+## Where the hand has the wire.
+func _hand_place() -> Vector2:
+	return _taken_at + PULL * _pulled_by
 
 
 func _slip() -> void:
@@ -263,6 +326,40 @@ func _wire_points() -> PackedVector2Array:
 			points.append(Vector2(DOOR_RIGHT + 10.0, GAP_MIDDLE))
 	points.append(_tip)
 	return points
+
+
+## The way the wire takes from where his hand was, through the gap, to `end`.
+func _route(end: Vector2) -> PackedVector2Array:
+	return [Vector2(HAND.x - 24.0, HAND.y + 14.0), Vector2(HAND.x, HAND.y + 4.0), Vector2(DOOR_LEFT - 30.0, GAP_MIDDLE),
+			Vector2(DOOR_RIGHT + 10.0, GAP_MIDDLE), end]
+
+
+func _length(points: PackedVector2Array) -> float:
+	var length: float = 0.0
+	for index: int in range(1, points.size()):
+		length += points[index].distance_to(points[index - 1])
+	return length
+
+
+## The wire while the hand has it: as long as it was, slid along through the gap.
+func _taken_wire() -> PackedVector2Array:
+	var route: PackedVector2Array = _route(_hand_place())
+	var gone: float = _length(route) - _wire_length
+	while route.size() > 2 and gone >= route[0].distance_to(route[1]):
+		gone -= route[0].distance_to(route[1])
+		route.remove_at(0)
+	route[0] = route[0].move_toward(route[1], maxf(gone, 0.0))
+	route.append(_tip)
+	return route
+
+
+## The hand as it is now: up from below, turning toward the wire, then closing round it.
+func _place_hand() -> void:
+	var came: float = 1.0 - pow(1.0 - clampf(_hand_time / hand_comes_in, 0.0, 1.0), 3.0)
+	_hand.closed = clampf((_hand_time - hand_comes_in) / hand_closes_in, 0.0, 1.0)
+	_hand.at = _hand_place() + Vector2(90.0, 330.0) * (1.0 - came)
+	_hand.forward = Vector2(-PULL.x, -PULL.y).rotated(0.6 * (1.0 - came))
+	_hand.arm_from = ARM_FROM + PULL * _pulled_by + Vector2(20.0, 200.0) * (1.0 - came)
 
 
 func _draw_board() -> void:
@@ -318,13 +415,12 @@ func _draw_board() -> void:
 	_board.draw_circle(free_end, 6.0, Color(0.5, 0.38, 0.18))
 	_board.draw_circle(hinge, 10.0, Color(0.5, 0.38, 0.18))
 	_board.draw_circle(hinge, 4.0, Color(0.2, 0.15, 0.08))
-	# The wire, from the hand to the hook. Snatched, all of it goes as it lay.
+	# The wire, from his hand to the hook, and the other hand round it.
+	if is_grabbed():
+		_place_hand()
+		_hand.draw_behind(_board)
 	var wire: Color = Color(0.8, 0.8, 0.76)
-	var points: PackedVector2Array = _wire_points()
-	if is_pulled:
-		points = _pulled_shape.duplicate()
-		for index: int in points.size():
-			points[index].x += _pulled_by
+	var points: PackedVector2Array = _taken_wire() if is_grabbed() else _wire_points()
 	var shadow: PackedVector2Array = points.duplicate()
 	for index: int in shadow.size():
 		shadow[index] += Vector2(2.0, 3.0)
@@ -336,5 +432,7 @@ func _draw_board() -> void:
 	var held_end: Vector2 = points[0]
 	_board.draw_arc(held_end + Vector2(-9.0, 0.0), 9.0, 0.0, TAU, 20, wire, 3.0, true)
 	_board.draw_line(held_end, held_end + Vector2(8.0, -3.0), wire, 5.0, true)
+	if is_grabbed():
+		_hand.draw_in_front(_board)
 	if not is_held and not is_pulled:
 		_board.draw_arc(_tip, 26.0, 0.0, TAU, 32, Color(1, 1, 1, 0.5), 1.5, true)
