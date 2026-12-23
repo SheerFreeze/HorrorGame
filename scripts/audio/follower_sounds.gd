@@ -9,6 +9,8 @@ extends Node3D
 @export var default_surface: FootstepSurface
 ## Ground that has boards in it. Anywhere else nothing creaks.
 @export var creaking_surfaces: Array[FootstepSurface] = []
+## From this loudness on it runs, and takes the running steps: the entity walks at up to 0.6 and runs at 0.75 to 1.
+@export_range(0.0, 1.0, 0.05) var run_from_loudness: float = 0.7
 @export_group("Loudness")
 ## A step of loudness 1 at `Unit Size` metres (set on the Step players). The player's own walk is at -6,
 ## but not placed in the room, which makes it 3 dB louder than these at the same number.
@@ -41,7 +43,7 @@ func _on_stepped(place: Vector3, loudness: float, surface: FootstepSurface) -> v
 	var player: AudioStreamPlayer3D = _steps[_next_player]
 	_next_player = (_next_player + 1) % _steps.size()
 	player.global_position = place + Vector3.UP * 0.1
-	player.stream = _ground.steps
+	player.stream = _ground.run if loudness >= run_from_loudness and _ground.run != null else _ground.steps
 	player.volume_db = step_db + linear_to_db(loudness) + _ground.trim_db
 	player.max_db = loudest_step_db + _ground.trim_db
 	player.play()
